@@ -216,7 +216,7 @@ function BookingModal({ doc, patientCountry = 'IN', isOpen, onClose, toast, addA
               </div>
             </div>
             <p className="text-[10px] text-slate-500 pt-2 border-t border-slate-200">
-              🔒 Private & confidential. Governed under NMC Telemedicine Guidelines.
+              🔒 Your booking uses your authenticated HealNari account.
             </p>
           </div>
 
@@ -244,8 +244,8 @@ function DoctorCard({ doc, patientCountry = 'IN', onBook, onFavorite, favorites,
     return getConvertedDisplayPrice(doc.fee, doc.currency || 'INR', patientCountry);
   }, [doc.fee, doc.currency, patientCountry]);
 
-  const ratingVal = doc.rating ? Number(doc.rating).toFixed(1) : '4.9';
-  const reviewsCount = doc.reviews_count || 128;
+  const ratingVal = Number.isFinite(Number(doc.rating)) && doc.rating !== null ? Number(doc.rating).toFixed(1) : null;
+  const reviewsCount = Number(doc.reviews_count) || 0;
   const qualifications = doc.qualifications || 'MBBS, MD';
   const expYears = doc.experience_years || 10;
   const languages = doc.languages || 'English, Hindi';
@@ -323,8 +323,7 @@ function DoctorCard({ doc, patientCountry = 'IN', onBook, onFavorite, favorites,
                 title="View verified patient reviews"
               >
                 <i className="fas fa-star text-amber-500 text-[9px]" />
-                <span>{ratingVal}</span>
-                <span className="text-amber-600 font-medium">({reviewsCount})</span>
+                {ratingVal ? <><span>{ratingVal}</span><span className="text-amber-600 font-medium">({reviewsCount})</span></> : <span className="text-slate-500">No reviews yet</span>}
               </button>
             </div>
           </div>
@@ -350,7 +349,7 @@ function DoctorCard({ doc, patientCountry = 'IN', onBook, onFavorite, favorites,
         <div className="flex items-center justify-between py-2.5 px-3 bg-aubergine-50/40 rounded-xl border border-aubergine-100/60 mb-3 text-xs">
           <div className="flex flex-col">
             <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Registration</span>
-            <span className="text-slate-700 font-mono font-bold text-[11px]">{doc.regNo || 'NMC-Verified'}</span>
+            {doc.regNo && <span className="text-slate-700 font-mono font-bold text-[11px]">{doc.regNo}</span>}
           </div>
           <div className="flex flex-col items-end">
             <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Consult Fee</span>
@@ -506,18 +505,18 @@ function PatientDiscovery() {
     specialty: d.specialty,
     regNo: d.registration_no,
     registration_no: d.registration_no,
-    qualifications: d.qualifications || 'MBBS, MD',
-    experience_years: d.experience_years || 10,
-    languages: d.languages || 'English, Hindi',
-    clinic_name: d.clinic_name || 'HealNari Clinical Care Network',
-    clinic_address: d.clinic_address || 'Online Telemedicine & Partner Clinic',
-    medical_council: d.medical_council || 'Medical / Allied Health Council',
-    bio: d.bio || 'Dedicated consultant delivering personalized clinical guidelines, evidence-based care, and holistic outcomes.',
-    ethos: d.ethos || 'Root-cause medicine, holistic lifestyle regulation & compassionate clinical care',
-    rating: d.rating || 4.9,
-    reviews_count: d.reviews_count || 128,
-    fee: d.consultation_fee || (d.currency === 'USD' ? 29 : 799),
-    consultation_fee: d.consultation_fee || (d.currency === 'USD' ? 29 : 799),
+    qualifications: d.qualifications || null,
+    experience_years: d.experience_years ?? null,
+    languages: d.languages || null,
+    clinic_name: d.clinic_name || null,
+    clinic_address: d.clinic_address || null,
+    medical_council: d.medical_council || null,
+    bio: d.bio || null,
+    ethos: d.ethos || null,
+    rating: d.rating ?? null,
+    reviews_count: d.reviews_count ?? 0,
+    fee: d.consultation_fee ?? null,
+    consultation_fee: d.consultation_fee ?? null,
     currency: d.currency || (d.country === 'IN' ? 'INR' : 'USD'),
     country: d.country,
     verified: !!d.kyc_verified,

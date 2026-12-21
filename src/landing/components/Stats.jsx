@@ -2,10 +2,10 @@ import React from 'react';
 
 function Stats() {
   const stats = [
-    { value: '50,000+', label: 'Women treated globally', icon: 'fa-users' },
-    { value: '87%', label: 'Symptom improvement within 90 days*', icon: 'fa-chart-line' },
-    { value: '4.98★', label: 'Average doctor rating', icon: 'fa-star' },
-    { value: '40+', label: 'Specialist doctors & nutrition coaches', icon: 'fa-user-md' }
+    { value: 'Online', label: 'Consultations', icon: 'fa-video' },
+    { value: 'Women’s', label: 'Health focus', icon: 'fa-heart-pulse' },
+    { value: 'Clinician', label: 'Authored care records', icon: 'fa-file-medical' },
+    { value: 'Follow-up', label: 'Care options', icon: 'fa-calendar-check' }
   ];
 
   return (

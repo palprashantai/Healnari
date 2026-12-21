@@ -72,8 +72,8 @@ function ProviderBenefits() {
         <ol className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-14 text-center list-none p-0 m-0">
           {[
             { step: '01', icon: 'fa-file-medical', label: 'Apply in 3 Minutes', desc: 'Fill a short form with your specialty & registration number. No long paperwork.' },
-            { step: '02', icon: 'fa-certificate', label: 'Credential Verified (48 hrs)', desc: 'Our clinical team verifies your NMC / State Medical Council registration.' },
-            { step: '03', icon: 'fa-circle-play', label: 'Go Live & Start Earning', desc: 'Your profile goes live, patients start booking, payouts go weekly to your bank.' },
+            { step: '02', icon: 'fa-certificate', label: 'Credential review', desc: 'Our team reviews the registration and qualification details you submit.' },
+            { step: '03', icon: 'fa-circle-play', label: 'Go Live', desc: 'Once approved and activated, your profile can be listed for eligible patient bookings.' },
           ].map((s) => (
             <li key={s.step} className="flex flex-col items-center gap-3 bg-aubergine-50/60 border border-aubergine-100 rounded-3xl p-6">
               <div className="w-12 h-12 rounded-2xl bg-aubergine-700 text-white flex items-center justify-center text-lg">

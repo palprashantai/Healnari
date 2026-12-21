@@ -11,49 +11,11 @@ import FloatingCTA from '../../tools/FloatingCTA.jsx';
 import ScrollProgressBar from '../../components/ScrollProgressBar.jsx';
 import { trackEvent, AnalyticsEvents } from '../../lib/analytics.js';
 import { apiFetch } from '../../lib/apiClient.js';
+import { formatCurrency } from '../../lib/currency.js';
 
 // Lazy load below-the-fold components
 const Footer = lazy(() => import('../components/Footer.jsx'));
 const SymptomChecker = lazy(() => import('../../tools/SymptomChecker.jsx'));
-
-const DOCTOR_PROFILES = {
-  'demo-1': {
-    id: 'demo-1',
-    name: 'Dr. Ananya Mehta',
-    specialty: 'Reproductive Endocrinologist & Gynaecologist',
-    qualification: 'MBBS, MD (OBG), Fellowship in Reproductive Endocrinology (AIIMS)',
-    regNo: 'NMC / MCI-15201',
-    experience: '15+ Years Clinical Experience',
-    avatar_url: '/generated/doc1.webp',
-    rating: '4.98',
-    reviewsCount: 214,
-    consultFee: 799,
-  },
-  'demo-2': {
-    id: 'demo-2',
-    name: 'Dr. Ritu Khanna',
-    specialty: 'Endocrinologist & Metabolic Health Lead',
-    qualification: 'MBBS, MD (Medicine), DM (Endocrinology)',
-    regNo: 'DMC-92810',
-    experience: '12+ Years Clinical Experience',
-    avatar_url: '/generated/doc2.webp',
-    rating: '4.95',
-    reviewsCount: 168,
-    consultFee: 799,
-  },
-  'demo-3': {
-    id: 'demo-3',
-    name: 'Dr. Shreya Verma',
-    specialty: 'Trichologist & Clinical Dermatologist',
-    qualification: 'MBBS, MD (Dermatology, Venereology & Leprosy)',
-    regNo: 'KMC-33821',
-    experience: '10+ Years Clinical Experience',
-    avatar_url: '/generated/doc3.webp',
-    rating: '4.96',
-    reviewsCount: 142,
-    consultFee: 799,
-  },
-};
 
 function ConditionPage() {
   const { conditionId, slug } = useParams();
@@ -68,6 +30,7 @@ function ConditionPage() {
   const [confirmedDetails, setConfirmedDetails] = useState(null);
   const [activeFaq, setActiveFaq] = useState(null);
   const [doctorsList, setDoctorsList] = useState([]);
+  const [doctorsLoadFailed, setDoctorsLoadFailed] = useState(false);
   const [showMobileBar, setShowMobileBar] = useState(false);
 
   useEffect(() => {
@@ -171,12 +134,14 @@ function ConditionPage() {
 
     // Fetch doctors from API if possible
     apiFetch('/doctors/search', { skipAuth: true })
-      .then(res => {
-        if (Array.isArray(res) && res.length > 0) {
-          setDoctorsList(res);
-        }
+      .then((res) => {
+        setDoctorsList(Array.isArray(res) ? res : []);
+        setDoctorsLoadFailed(false);
       })
-      .catch(() => {});
+      .catch(() => {
+        setDoctorsList([]);
+        setDoctorsLoadFailed(true);
+      });
 
     const handleScroll = () => {
       setShowMobileBar(window.scrollY > 400);
@@ -223,21 +188,15 @@ function ConditionPage() {
     setIsSuccessOpen(false);
   };
 
-  // Get featured doctors for this condition
-  const conditionDocs = doctorsList.length > 0
-    ? doctorsList.slice(0, 2).map(d => ({
-        id: d.id,
-        name: d.full_name || d.name,
-        specialty: d.specialty || condition.specialistRole || 'Clinical Specialist',
-        qualification: d.qualifications || 'MBBS, MD',
-        regNo: d.medical_reg_no || 'Verified Clinician',
-        experience: d.experience_years ? `${d.experience_years}+ Years Clinical Experience` : '10+ Years Clinical Experience',
-        avatar_url: d.avatar_url || (doctorsList.indexOf(d) === 0 ? '/generated/doc1.webp' : '/generated/doc2.webp'),
-        rating: d.rating || '4.98',
-        reviewsCount: d.reviews_count || Math.floor(Math.random() * 100) + 50,
-        consultFee: d.consultation_fee || 799,
-      }))
-    : (condition.featuredDoctorIds || ['demo-1', 'demo-2']).map(id => DOCTOR_PROFILES[id] || Object.values(DOCTOR_PROFILES)[0]).filter(Boolean);
+  // Only render clinicians returned by the public backend directory. Never
+  // substitute fictional clinicians, credentials, fees or reviews.
+  const conditionDocs = doctorsList.slice(0, 2).map((doctor) => ({
+    ...doctor,
+    name: doctor.full_name || doctor.name || 'Clinician',
+    qualification: doctor.qualifications || doctor.qualification || 'Qualifications not listed',
+    experience: doctor.experience_years ? `${doctor.experience_years}+ years experience` : null,
+    consultFee: doctor.consultation_fee || doctor.consultFee || doctor.fee || null,
+  }));
 
   // Get related guides
   const relatedArticles = (condition.relatedGuides || [])
@@ -342,15 +301,15 @@ function ConditionPage() {
             {/* Trust Badges */}
             <div className="pt-2 flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-slate-500 font-medium">
               <span className="flex items-center gap-1">
-                <i className="fas fa-lock text-emerald-600"></i> 100% Confidential
+                <i className="fas fa-lock text-emerald-600"></i> Account-protected access
               </span>
               <span>•</span>
               <span className="flex items-center gap-1">
-                <i className="fas fa-star text-amber-500"></i> 4.98/5 Rating (8,500+ Patients)
+                <i className="fas fa-user-doctor text-amber-500"></i> Clinician profiles and consultation options
               </span>
               <span>•</span>
               <span className="flex items-center gap-1">
-                <i className="fas fa-certificate text-aubergine-600"></i> Board-Certified MDs
+                <i className="fas fa-certificate text-aubergine-600"></i> Credentials shown when available
               </span>
             </div>
 
@@ -381,8 +340,8 @@ function ConditionPage() {
                 <div className="p-3 bg-sand-50/70 rounded-xl border border-sand-200 flex items-start gap-3 text-xs">
                   <i className="fas fa-video text-aubergine-600 mt-0.5 shrink-0 text-sm"></i>
                   <div>
-                    <strong className="text-slate-900 block">45-Minute Detailed Consultation</strong>
-                    <span className="text-slate-600">Thorough root-cause analysis of your symptoms &amp; health history.</span>
+                    <strong className="text-slate-900 block">Clinician consultation</strong>
+                    <span className="text-slate-600">Discuss your health concerns with an available clinician.</span>
                   </div>
                 </div>
 
@@ -390,7 +349,7 @@ function ConditionPage() {
                   <i className="fas fa-vial-circle-check text-magenta-600 mt-0.5 shrink-0 text-sm"></i>
                   <div>
                     <strong className="text-slate-900 block">Personalized Lab Roadmap</strong>
-                    <span className="text-slate-600">Specific biomarker recommendations without unnecessary test costs.</span>
+                    <span className="text-slate-600">Any investigations are decided by your clinician based on your consultation.</span>
                   </div>
                 </div>
 
@@ -582,7 +541,7 @@ function ConditionPage() {
                 Consult Qualified Specialists
               </h2>
               <p className="text-xs sm:text-sm text-slate-600">
-                Book a 45-minute video consultation with board-verified doctors specializing in this field:
+                Browse available clinician profiles and consultation options:
               </p>
             </div>
             <Link 
@@ -594,36 +553,36 @@ function ConditionPage() {
           </div>
 
           <div className="grid sm:grid-cols-2 gap-6">
-            {conditionDocs.map((doc, idx) => (
+            {conditionDocs.length === 0 ? (
+              <div className="sm:col-span-2 rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">
+                {doctorsLoadFailed ? 'Clinician profiles could not be loaded. Please retry or check the directory again.' : 'No clinician profiles are currently available. Please check the full directory for current availability.'}
+              </div>
+            ) : conditionDocs.map((doc) => (
               <div 
-                key={idx} 
+                key={doc.id}
                 className="bg-white border border-sand-200/90 rounded-3xl p-6 shadow-card flex flex-col justify-between space-y-4 hover:shadow-card-hover hover:border-aubergine-300 transition-all"
               >
                 <div className="flex items-start gap-4">
                   <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-aubergine-200 bg-slate-100 shrink-0 shadow-sm">
-                    <img 
-                      src={doc.avatar_url || '/generated/doc1.webp'} 
-                      alt={doc.name || doc.full_name} 
-                      className="w-full h-full object-cover" 
-                    />
+                    {doc.avatar_url ? <img src={doc.avatar_url} alt={doc.name} className="w-full h-full object-cover" /> : <span className="flex h-full items-center justify-center text-xl font-bold text-slate-500">{doc.name.slice(0, 1)}</span>}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <h3 className="font-extrabold text-slate-900 text-base sm:text-lg font-display truncate">
                         {doc.name || doc.full_name}
                       </h3>
-                      <span className="text-emerald-600 text-xs shrink-0" title="NMC / GMC Verified Doctor">
+                      {doc.kyc_verified === true && <span className="text-emerald-600 text-xs shrink-0" title="Verified clinician profile">
                         <i className="fas fa-circle-check"></i>
-                      </span>
+                      </span>}
                     </div>
                     <p className="text-xs font-bold text-aubergine-700 mt-0.5">{doc.specialty}</p>
                     <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">{doc.qualification}</p>
                     <div className="flex items-center gap-2 text-xs text-slate-600 pt-1.5 font-semibold">
                       <span className="text-amber-600 flex items-center gap-1">
-                        <i className="fas fa-star text-amber-500 text-xs"></i> {doc.rating || '4.98'}
+                        {Number(doc.rating || doc.average_rating) > 0 ? <><i className="fas fa-star text-amber-500 text-xs"></i> {doc.rating || doc.average_rating} ({doc.reviews_count || doc.reviewsCount || 0} reviews)</> : 'No rating yet'}
                       </span>
                       <span>•</span>
-                      <span>{doc.experience || '12+ Years Exp'}</span>
+                      <span>{doc.experience || 'Experience not listed'}</span>
                     </div>
                   </div>
                 </div>
@@ -631,7 +590,7 @@ function ConditionPage() {
                 <div className="flex items-center justify-between border-t border-sand-200/80 pt-3.5 text-xs">
                   <div>
                     <span className="text-[10px] text-slate-400 uppercase font-bold block">Consultation Fee</span>
-                    <strong className="text-slate-900 font-extrabold text-base font-sans">₹{doc.consultFee || 799}</strong>
+                    <strong className="text-slate-900 font-extrabold text-base font-sans">{doc.consultFee ? formatCurrency(doc.consultFee, doc.currency || 'INR') : 'Fee not listed'}</strong>
                   </div>
                   <div className="flex items-center gap-2">
                     <Link

@@ -158,7 +158,7 @@ function ProviderFooter({ onApply, onOpenAuth }) {
         {/* Compact Clinical Disclaimer for Providers */}
         <div className="mt-8 pt-4 border-t border-white/10 text-[10.5px] text-slate-400 leading-relaxed">
           <p>
-            <strong className="text-slate-200">Clinical Autonomy:</strong> Doctors on the HealNari network practice independently and maintain 100% clinical discretion over all diagnoses, prescriptions, and lab protocols in compliance with NMC Telemedicine Practice Guidelines.
+            <strong className="text-slate-200">Clinical Autonomy:</strong> Clinicians make care decisions within their professional scope and applicable local requirements.
           </p>
         </div>
 
@@ -175,9 +175,9 @@ function ProviderFooter({ onApply, onOpenAuth }) {
               <i className="fab fa-instagram text-xs"></i> @healnarii
             </a>
             <span>•</span>
-            <span>256-Bit TLS Secured</span>
+            <span>Account-protected access</span>
             <span>•</span>
-            <span>NMC Verified</span>
+            <span>Credential review process</span>
           </div>
         </div>
 

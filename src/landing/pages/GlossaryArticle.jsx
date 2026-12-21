@@ -539,7 +539,7 @@ function GlossaryArticle() {
 
               <div className="mt-4 pt-4 border-t border-sand-200 flex items-center justify-between text-[11px] text-slate-500 font-medium">
                 <span className="flex items-center gap-1 text-emerald-600 font-bold">
-                  <i className="fas fa-shield-check"></i> 100% Confidential
+                  <i className="fas fa-shield-check"></i> Account-protected access
                 </span>
                 <span>Verified MD Doctors</span>
               </div>

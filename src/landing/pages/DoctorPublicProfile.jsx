@@ -104,23 +104,6 @@ function DoctorPublicProfile() {
     const prevTwTitle = updateMeta('meta[name="twitter:title"]', pageTitle);
     const prevTwDesc = updateMeta('meta[name="twitter:description"]', pageDesc);
 
-    if (doctor.isDemo) {
-      const prevRobots = updateMeta('meta[name="robots"]', 'noindex, nofollow');
-      return () => {
-        document.title = originalTitle;
-        if (prevDesc?.el && prevDesc?.original) prevDesc.el.setAttribute('content', prevDesc.original);
-        if (prevOgTitle?.el && prevOgTitle?.original) prevOgTitle.el.setAttribute('content', prevOgTitle.original);
-        if (prevOgDesc?.el && prevOgDesc?.original) prevOgDesc.el.setAttribute('content', prevOgDesc.original);
-        if (prevOgUrl?.el && prevOgUrl?.original) prevOgUrl.el.setAttribute('content', prevOgUrl.original);
-        if (prevCanonical?.el && prevCanonical?.original) prevCanonical.el.setAttribute('href', prevCanonical.original);
-        if (prevTwTitle?.el && prevTwTitle?.original) prevTwTitle.el.setAttribute('content', prevTwTitle.original);
-        if (prevTwDesc?.el && prevTwDesc?.original) prevTwDesc.el.setAttribute('content', prevTwDesc.original);
-        if (prevRobots?.el && prevRobots?.original) prevRobots.el.setAttribute('content', prevRobots.original);
-        const existing = document.getElementById('healnari-physician-schema');
-        if (existing) existing.remove();
-      };
-    }
-
     // JSON-LD Structured Data Schema for Physician
     const schemaScript = document.createElement('script');
     schemaScript.type = 'application/ld+json';
@@ -136,17 +119,17 @@ function DoctorPublicProfile() {
           "medicalSpecialty": doctor.specialty,
           "url": canonicalUrl,
           "image": doctor.avatar_url ? `https://healnari.vercel.app${doctor.avatar_url}` : undefined,
-          "priceRange": formatCurrency(doctor.consultFee || 799, doctor.currency || 'INR'),
+          ...(doctor.consultation_fee || doctor.consultFee || doctor.fee
+            ? { "priceRange": formatCurrency(doctor.consultation_fee || doctor.consultFee || doctor.fee, doctor.currency || 'INR') }
+            : {}),
           "currenciesAccepted": "INR",
-          "availableService": {
-            "@type": "MedicalConsultation",
-            "name": "45-Minute Telemedicine Video Consultation"
-          },
-          "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": doctor.rating || "4.98",
-            "reviewCount": String(doctor.reviewsCount || "180")
-          },
+          ...((doctor.rating || doctor.average_rating) && (doctor.reviews_count || doctor.reviewsCount || doctor.total_reviews)
+            ? { "aggregateRating": {
+                "@type": "AggregateRating",
+                "ratingValue": doctor.rating || doctor.average_rating,
+                "reviewCount": String(doctor.reviews_count || doctor.reviewsCount || doctor.total_reviews)
+              } }
+            : {}),
           "worksFor": {
             "@type": "MedicalOrganization",
             "name": "HealNari Telemedicine",
@@ -298,7 +281,7 @@ function DoctorPublicProfile() {
 
           <div className="flex items-center gap-3">
             <span className="hidden sm:inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold px-3 py-1 rounded-full">
-              <i className="fas fa-shield-halved text-emerald-600"></i> NMC / GMC Verified
+              <i className="fas fa-user-doctor text-emerald-600"></i> Clinician profile
             </span>
             <NavLink
               to="/"
@@ -366,10 +349,11 @@ function DoctorPublicProfile() {
 
                   <div className="flex items-center gap-3 text-xs font-semibold text-slate-600 pt-1 flex-wrap justify-center sm:justify-start">
                     <span className="flex items-center gap-1 text-amber-600 font-bold">
-                      <i className="fas fa-star text-xs text-amber-500"></i> {doc.rating || '4.98'} ({doc.reviewsCount || 180}+ reviews)
+                      {Number(doc.rating || doc.average_rating) > 0 && <i className="fas fa-star text-xs text-amber-500"></i>}
+                      {Number(doc.rating || doc.average_rating) > 0 ? `${doc.rating || doc.average_rating} (${doc.reviews_count || doc.reviewsCount || doc.total_reviews || 0} reviews)` : 'No rating yet'}
                     </span>
                     <span>•</span>
-                    <span className="text-slate-500 font-mono">Reg: {doc.regNo || doc.registration_no || 'NMC Verified'}</span>
+                    {(doc.regNo || doc.registration_no) && <span className="text-slate-500 font-mono">Registration: {doc.regNo || doc.registration_no}</span>}
                   </div>
                 </div>
               </div>

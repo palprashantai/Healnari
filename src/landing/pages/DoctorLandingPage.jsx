@@ -327,7 +327,7 @@ function DoctorLandingPage() {
                       </div>
                       <div className="p-4 bg-white/5 border border-white/10 rounded-2xl">
                         <i className="fas fa-certificate text-forest-400 text-xl mb-2 block"></i>
-                        <span>NMC, GMC &amp; Board Verified</span>
+                        <span>Credential review before activation</span>
                       </div>
                       <div className="p-4 bg-white/5 border border-white/10 rounded-2xl">
                         <i className="fas fa-file-shield text-amber-400 text-xl mb-2 block"></i>

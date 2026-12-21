@@ -58,7 +58,6 @@ export const conditionsData = {
       }
     ],
     relatedGuides: ['pcos-vs-pcod-terminology', 'pcos-personalized-nutrition', 'pcos-weight-loss', 'cortisol-balance'],
-    featuredDoctorIds: ['demo-1', 'demo-2']
   },
 
   'gynecology-womens-health': {
@@ -115,7 +114,6 @@ export const conditionsData = {
       }
     ],
     relatedGuides: ['pcos-vs-pcod-terminology', 'cortisol-balance', 'sleep-hormonal-health'],
-    featuredDoctorIds: ['demo-1', 'demo-3']
   },
 
   'thyroid-consultation': {
@@ -188,7 +186,6 @@ export const conditionsData = {
       }
     ],
     relatedGuides: ['cortisol-balance', 'hair-fall-triggers', 'anti-inflammatory-foods'],
-    featuredDoctorIds: ['demo-2', 'demo-1']
   },
 
   'hormonal-dermatology-acne': {
@@ -244,7 +241,6 @@ export const conditionsData = {
       }
     ],
     relatedGuides: ['hair-fall-triggers', 'anti-inflammatory-foods', 'pcos-weight-loss'],
-    featuredDoctorIds: ['demo-3', 'demo-1']
   },
 
   'hair-loss-trichology': {
@@ -301,7 +297,6 @@ export const conditionsData = {
       }
     ],
     relatedGuides: ['hair-fall-triggers', 'anti-inflammatory-foods', 'cortisol-balance'],
-    featuredDoctorIds: ['demo-3', 'demo-2']
   },
 
   'clinical-nutrition-dietetics': {
@@ -357,7 +352,6 @@ export const conditionsData = {
       }
     ],
     relatedGuides: ['pcos-personalized-nutrition', 'anti-inflammatory-foods', 'seed-cycling-guide', 'pcos-weight-loss'],
-    featuredDoctorIds: ['demo-2', 'demo-1']
   },
 
   'yoga-movement-therapy': {
@@ -412,7 +406,6 @@ export const conditionsData = {
       }
     ],
     relatedGuides: ['cortisol-balance', 'sleep-hormonal-health', 'pcos-weight-loss'],
-    featuredDoctorIds: ['demo-1', 'demo-3']
   },
 
   'fertility-preconception-care': {
@@ -469,7 +462,6 @@ export const conditionsData = {
       }
     ],
     relatedGuides: ['pcos-vs-pcod-terminology', 'pcos-personalized-nutrition', 'cortisol-balance', 'sleep-hormonal-health'],
-    featuredDoctorIds: ['demo-1', 'demo-2']
   },
 
   'hormonal-weight-loss': {
@@ -526,7 +518,6 @@ export const conditionsData = {
       }
     ],
     relatedGuides: ['pcos-weight-loss', 'pcos-personalized-nutrition', 'anti-inflammatory-foods', 'cortisol-balance'],
-    featuredDoctorIds: ['demo-0', 'demo-3']
   },
 
   'general-medicine-primary-care': {
@@ -583,6 +574,5 @@ export const conditionsData = {
       }
     ],
     relatedGuides: ['anti-inflammatory-foods', 'cortisol-balance', 'sleep-hormonal-health'],
-    featuredDoctorIds: ['demo-0', 'demo-2']
   }
 };

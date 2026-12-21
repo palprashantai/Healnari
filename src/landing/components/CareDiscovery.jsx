@@ -217,7 +217,7 @@ export default function CareDiscovery({ onSelectSpecialty, onStartConsult }) {
                     {activeConcern.recommendedSpecialist}
                   </p>
                   <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                    NMC / Board-verified clinicians offering 45-min detailed video consultations with digital prescriptions.
+                    Clinician profiles show available specialties and consultation options.
                   </p>
                 </div>
 

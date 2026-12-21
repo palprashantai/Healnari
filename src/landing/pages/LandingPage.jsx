@@ -279,7 +279,7 @@ function LandingPage() {
             onStartConsult={openBooking}
           />
 
-          {/* Featured Council-Verified Doctors across Specialties */}
+          {/* Featured clinician profiles across specialties */}
           {adminSettings?.toggles?.showFeaturedDoctors !== false && (
             <Doctors onSelectDoctor={openBooking} />
           )}

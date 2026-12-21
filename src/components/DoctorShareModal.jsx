@@ -16,12 +16,12 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
   const [posterTemplate, setPosterTemplate] = useState('desk');
 
   const doc = doctor || {};
-  const docId = doc.id || (doc.name ? doc.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'sarah-mitchell');
-  const docName = doc.name || doc.full_name || 'Dr. Sarah Mitchell';
-  const docSpecialty = doc.specialty || 'Gynaecologist & Obstetrician';
-  const docQual = doc.qualification || doc.qualifications || 'MBBS, MD (OBG)';
-  const docReg = doc.regNo || doc.registration_no || doc.mci_number || 'NMC Verified • Reg: 15201';
-  const consultFee = doc.consultFee || doc.fee || 799;
+  const docId = doc.id || (doc.name ? doc.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') : null);
+  const docName = doc.name || doc.full_name || 'Clinician';
+  const docSpecialty = doc.specialty || 'Specialty not listed';
+  const docQual = doc.qualification || doc.qualifications || 'Qualifications not listed';
+  const docReg = doc.regNo || doc.registration_no || doc.mci_number || 'Registration details not listed';
+  const consultFee = doc.consultFee || doc.consultation_fee || doc.fee;
   const docCurrency = doc.currency || 'INR';
 
   // Real doctor photo resolution
@@ -88,7 +88,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
     });
   };
 
-  const referralText = `Hi! I recommend consulting with ${docName} (${docSpecialty}) on HealNari. You can view their verified credentials, reviews, and book direct appointments here:\n\n${publicProfileUrl}\n\n• Verified Specialist • Digital Prescription & Follow-up`;
+  const referralText = `Hi! You can view ${docName}'s profile (${docSpecialty}) on HealNari and check current appointment availability here:\n\n${publicProfileUrl}`;
   const doctorSelfText = `Hello! You can view my clinical profile and book a direct video consultation with me (${docName} — ${docSpecialty}) on HealNari here:\n\n${publicProfileUrl}\n\n• Fee: ${formatCurrency(consultFee, docCurrency || 'INR')}\n• Digital prescription and follow-up care`;
 
   const shareText = isPatientView ? referralText : doctorSelfText;
@@ -172,7 +172,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
             <!-- Clinical Trust Safeguards -->
             <div class="trust-grid">
               <div class="trust-item">
-                <strong>NMC Verified</strong>
+                <strong>${doc.kyc_verified ? 'Verified profile' : 'Clinician profile'}</strong>
                 <span>Direct Specialist Care</span>
               </div>
               <div class="trust-item">
@@ -739,6 +739,8 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
       });
   };
 
+  if (!doctor || !docId) return null;
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={isPatientView ? `Refer ${docName}` : "Doctor Profile & QR Print Studio"} size="lg">
       <div className="space-y-6">
@@ -753,9 +755,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <h4 className="font-extrabold text-white text-sm truncate">{docName}</h4>
-                <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[9px] font-black px-2 py-0.5 rounded-full whitespace-nowrap">
-                  NMC VERIFIED
-                </span>
+                {doc.kyc_verified === true && <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[9px] font-black px-2 py-0.5 rounded-full whitespace-nowrap">Verified profile</span>}
               </div>
               <p className="text-xs text-aubergine-200 truncate">{docSpecialty} • {formatCurrency(consultFee, docCurrency || 'INR')} / consult</p>
             </div>
@@ -1093,7 +1093,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
                 {/* Trust Pills */}
                 <div className="grid grid-cols-3 gap-1 pt-2 border-t border-slate-100 text-center">
                   <div>
-                    <strong className="text-[10px] text-slate-800 block font-bold">NMC Verified</strong>
+                    <strong className="text-[10px] text-slate-800 block font-bold">{doc.kyc_verified ? 'Verified profile' : 'Clinician profile'}</strong>
                     <span className="text-[8.5px] text-slate-400">Direct Care</span>
                   </div>
                   <div>

@@ -40,8 +40,8 @@ function DoctorCard({ doc, onSelect, onViewProfile }) {
     ? 'Next slot: ~1 hr'
     : 'Next slot: Tomorrow';
 
-  const ratingVal = doc.rating ? Number(doc.rating).toFixed(1) : '4.9';
-  const reviewsCount = doc.reviews_count || 128;
+  const ratingVal = Number.isFinite(Number(doc.rating)) && doc.rating !== null ? Number(doc.rating).toFixed(1) : null;
+  const reviewsCount = Number(doc.reviews_count) || 0;
   const qualifications = doc.qualifications || doc.qualification || 'MBBS, MD';
   const fee = doc.consultation_fee || doc.fee || 799;
   const currency = doc.currency || 'INR';
@@ -61,7 +61,7 @@ function DoctorCard({ doc, onSelect, onViewProfile }) {
             {avail.label}
           </div>
 
-          <button
+          {ratingVal ? <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
@@ -74,7 +74,7 @@ function DoctorCard({ doc, onSelect, onViewProfile }) {
             <i className="fas fa-star text-amber-500 text-[9px]" />
             <span>{ratingVal}</span>
             <span className="text-amber-600 font-semibold text-[9px]">({reviewsCount})</span>
-          </button>
+          </button> : <span className="text-[10px] text-slate-500">No reviews yet</span>}
         </div>
 
         {/* Avatar */}
@@ -319,7 +319,7 @@ function Doctors({ onSelectDoctor }) {
           Care Led by Experienced Specialists
         </h2>
         <p className="text-slate-500 text-sm md:text-base leading-relaxed">
-          General Physicians, Dermatologists, Endocrinologists, Gynaecologists &amp; Dietitians — all verified, all committed to root-cause care.
+          Browse currently listed clinicians across women’s health and related specialties.
         </p>
       </Reveal>
 

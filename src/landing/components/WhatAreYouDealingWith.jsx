@@ -410,7 +410,7 @@ export default function WhatAreYouDealingWith() {
         </div>
 
         <p className="mt-3 text-xs text-slate-400 px-4">
-          Takes ~2 minutes • 100% Confidential • Non-diagnostic clinical navigation
+          Brief intake • Account-protected access • Non-diagnostic clinical navigation
         </p>
       </Reveal>
     </section>

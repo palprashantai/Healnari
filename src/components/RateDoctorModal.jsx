@@ -78,7 +78,8 @@ export function RateDoctorModal({ isOpen, onClose, doctor, onSuccess }) {
     triggerHaptic('medium');
 
     try {
-      const docId = doctor.id || doctor._id || 'demo-1';
+      const docId = doctor.id || doctor._id;
+      if (!docId) throw new Error('This clinician profile is unavailable for reviews.');
       const result = await apiFetch(`/doctors/${docId}/reviews`, {
         method: 'POST',
         body: {

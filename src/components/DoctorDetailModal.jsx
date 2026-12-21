@@ -27,39 +27,17 @@ export function DoctorDetailModal({ isOpen, onClose, doctor, onBook }) {
   useEffect(() => {
     if (isOpen && doctor) {
       setLoadingReviews(true);
-      const docId = doctor.id || doctor._id || 'demo-1';
+      if (!doctor.id && !doctor._id) {
+        setReviewsData(null);
+        setLoadingReviews(false);
+        return;
+      }
+      const docId = doctor.id || doctor._id;
       apiFetch(`/doctors/${docId}/reviews`, { skipAuth: true })
         .then(data => {
           setReviewsData(data);
         })
-        .catch(() => {
-          // Fallback reviews
-          setReviewsData({
-            averageRating: 4.9,
-            totalReviews: 3,
-            distribution: { 5: 2, 4: 1, 3: 0, 2: 0, 1: 0 },
-            reviews: [
-              {
-                id: 'fb-1',
-                patient_name: 'Pooja K.',
-                rating: 5,
-                comment: 'Extremely detailed explanation of my hormonal symptoms and ultrasound findings. She suggested a sustainable lifestyle approach rather than just prescribing pills.',
-                tags: ['Empathetic', 'Accurate Diagnosis', 'Highly Recommended'],
-                is_verified: true,
-                created_at: new Date(Date.now() - 2 * 86400000).toISOString(),
-              },
-              {
-                id: 'fb-2',
-                patient_name: 'Meera S.',
-                rating: 5,
-                comment: 'Very patient listener. Never felt rushed in the 30-minute consult. My cycle regularity has improved noticeably in 3 months.',
-                tags: ['Clear Explanation', 'Effective Treatment'],
-                is_verified: true,
-                created_at: new Date(Date.now() - 7 * 86400000).toISOString(),
-              },
-            ],
-          });
-        })
+        .catch(() => setReviewsData(null))
         .finally(() => setLoadingReviews(false));
     }
   }, [isOpen, doctor]);
@@ -68,18 +46,18 @@ export function DoctorDetailModal({ isOpen, onClose, doctor, onBook }) {
 
   const docName = doctor.full_name || doctor.name || 'Doctor';
   const docSpecialty = doctor.specialty || 'Specialist';
-  const docQualifications = doctor.qualifications || doctor.qualification || 'MBBS, MD';
-  const docExp = doctor.experience_years || doctor.experienceYears || 10;
-  const docFee = doctor.consultation_fee || doctor.fee || (doctor.currency === 'USD' ? 29 : 799);
+  const docQualifications = doctor.qualifications || doctor.qualification || 'Not provided';
+  const docExp = doctor.experience_years || doctor.experienceYears;
+  const docFee = doctor.consultation_fee || doctor.fee;
   const docCurrency = doctor.currency || 'INR';
-  const docReg = doctor.registration_no || doctor.regNo || 'NMC-Verified';
-  const docBio = doctor.bio || doctor.ethos || 'Experienced specialist committed to personalized, root-cause hormonal care, transparent diagnosis, and evidence-based medicine.';
-  const docLanguages = doctor.languages || 'English, Hindi';
-  const docClinic = doctor.clinic_name || doctor.clinicName || 'HealNari Clinical Care Network';
-  const docAddress = doctor.clinic_address || doctor.clinicAddress || 'Online Telehealth & Verified Partner Center';
+  const docReg = doctor.registration_no || doctor.regNo || 'Not provided';
+  const docBio = doctor.bio || doctor.ethos || 'No profile description provided.';
+  const docLanguages = doctor.languages || 'Not provided';
+  const docClinic = doctor.clinic_name || doctor.clinicName || 'Not provided';
+  const docAddress = doctor.clinic_address || doctor.clinicAddress || 'Not provided';
 
-  const avgRating = reviewsData?.averageRating || 4.9;
-  const totalReviews = reviewsData?.totalReviews || (reviewsData?.reviews?.length ?? 128);
+  const avgRating = Number(reviewsData?.averageRating || 0);
+  const totalReviews = Number(reviewsData?.totalReviews ?? reviewsData?.reviews?.length ?? 0);
   const reviewsList = reviewsData?.reviews || [];
 
   const handleReviewAdded = (newReview) => {
@@ -119,9 +97,9 @@ export function DoctorDetailModal({ isOpen, onClose, doctor, onBook }) {
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                   <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white">{docName}</h3>
-                  <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1">
+                  {doctor.kyc_verified === true && <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1">
                     <i className="fas fa-certificate text-[9px]"></i> Verified Physician
-                  </span>
+                  </span>}
                 </div>
 
                 <p className="text-aubergine-300 text-xs sm:text-sm font-bold uppercase tracking-wider mt-1">
@@ -129,7 +107,7 @@ export function DoctorDetailModal({ isOpen, onClose, doctor, onBook }) {
                 </p>
 
                 <p className="text-slate-300 text-xs font-semibold mt-1">
-                  {docQualifications} • {docExp}+ Years Clinical Experience
+                  {docQualifications}{docExp ? ` · ${docExp}+ years experience` : ''}
                 </p>
 
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-3 text-xs text-slate-300">
@@ -147,8 +125,8 @@ export function DoctorDetailModal({ isOpen, onClose, doctor, onBook }) {
               {/* Fee badge */}
               <div className="bg-white/10 border border-white/10 p-3 rounded-2xl text-center sm:text-right shrink-0">
                 <span className="text-[10px] uppercase font-bold text-aubergine-300 block">Consultation Fee</span>
-                <span className="text-xl font-black text-white font-sans">{formatCurrency(docFee, docCurrency)}</span>
-                <span className="text-[10px] text-slate-400 block mt-0.5">30 min video/clinic</span>
+                <span className="text-xl font-black text-white font-sans">{docFee ? formatCurrency(docFee, docCurrency) : 'Fee not listed'}</span>
+                <span className="text-[10px] text-slate-400 block mt-0.5">Consultation</span>
               </div>
             </div>
           </div>
@@ -169,7 +147,7 @@ export function DoctorDetailModal({ isOpen, onClose, doctor, onBook }) {
               </span>
               <p className="font-bold text-xs text-slate-800">Registration & Council</p>
               <p className="text-[11px] text-slate-500 leading-relaxed font-mono">
-                {doctor.medical_council || 'State Medical Council'} ({docReg})
+                {doctor.medical_council || 'Registration details'} ({docReg})
               </p>
             </div>
           </div>
@@ -209,24 +187,24 @@ export function DoctorDetailModal({ isOpen, onClose, doctor, onBook }) {
             <div className="p-4 bg-gradient-to-r from-amber-50/50 via-white to-aubergine-50/40 border border-amber-200/60 rounded-2xl flex flex-col sm:flex-row items-center gap-5">
               <div className="text-center sm:text-left shrink-0">
                 <div className="text-3xl sm:text-4xl font-black text-slate-900 font-display flex items-baseline justify-center sm:justify-start gap-1">
-                  <span>{avgRating}</span>
+                  <span>{totalReviews > 0 ? avgRating : '—'}</span>
                   <span className="text-sm text-slate-400 font-bold">/ 5.0</span>
                 </div>
                 <div className="flex items-center gap-1 text-amber-400 text-sm mt-1 justify-center sm:justify-start">
                   {[1, 2, 3, 4, 5].map(s => (
-                    <i key={s} className={`fas fa-star ${s <= Math.round(avgRating) ? 'text-amber-400' : 'text-slate-200'}`}></i>
+                    <i key={s} className={`fas fa-star ${totalReviews > 0 && s <= Math.round(avgRating) ? 'text-amber-400' : 'text-slate-200'}`}></i>
                   ))}
                 </div>
                 <p className="text-[11px] font-bold text-slate-500 mt-1">
-                  Based on {totalReviews} verified patient reviews
+                  {totalReviews > 0 ? `Based on ${totalReviews} verified patient reviews` : 'No verified patient reviews yet'}
                 </p>
               </div>
 
               {/* Progress Bars */}
               <div className="flex-1 w-full space-y-1 text-xs">
                 {[5, 4, 3, 2, 1].map(stars => {
-                  const count = reviewsData?.distribution?.[stars] || (stars === 5 ? Math.round(totalReviews * 0.85) : stars === 4 ? Math.round(totalReviews * 0.12) : 0);
-                  const pct = totalReviews > 0 ? Math.round((count / totalReviews) * 100) : (stars === 5 ? 85 : stars === 4 ? 15 : 0);
+                  const count = reviewsData?.distribution?.[stars] || 0;
+                  const pct = totalReviews > 0 ? Math.round((count / totalReviews) * 100) : 0;
                   return (
                     <div key={stars} className="flex items-center gap-2">
                       <span className="w-6 text-[11px] font-bold text-slate-500 text-right">{stars}★</span>
@@ -323,7 +301,7 @@ export function DoctorDetailModal({ isOpen, onClose, doctor, onBook }) {
               }}
               className="w-full sm:flex-1 py-3 rounded-xl bg-gradient-to-r from-aubergine-600 to-magenta-600 hover:from-aubergine-700 hover:to-magenta-700 text-white text-sm font-bold transition-all shadow-lg shadow-aubergine-500/20 flex items-center justify-center gap-2 active:scale-95"
             >
-              <i className="fas fa-calendar-check"></i> Book Consultation ({formatCurrency(docFee, docCurrency)})
+              <i className="fas fa-calendar-check"></i> Book Consultation{docFee ? ` (${formatCurrency(docFee, docCurrency)})` : ''}
             </button>
           </div>
         </div>

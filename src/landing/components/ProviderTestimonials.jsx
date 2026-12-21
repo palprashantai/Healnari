@@ -4,49 +4,7 @@ import Reveal from '../../components/Reveal.jsx';
 function ProviderTestimonials({ testimonials: customTestimonials }) {
   const [selectedSpecialty, setSelectedSpecialty] = useState('all');
 
-  const defaultTestimonials = [
-    {
-      name: 'Dr. Ananya Mehta',
-      category: 'endocrine',
-      specialty: 'Reproductive Endocrinologist',
-      experience: '15+ yrs exp',
-      regNo: 'NMC / MCI-15201',
-      hospital: 'Ex-AIIMS Fellow',
-      image: '/generated/doc1.webp',
-      quote: "HealNari has transformed how I manage complex PCOS and hormonal cases. Having the AI summarize biomarker histories before I even enter the video call saves me 20 minutes per consultation.",
-      stat: '420+ Consultations Completed',
-      statIcon: 'fa-user-check',
-      highlightBadge: 'Top Endocrinologist 2026'
-    },
-    {
-      name: 'Dr. Ritu Khanna',
-      category: 'gynae',
-      specialty: 'Endocrinologist & Gynaecology Specialist',
-      experience: '12+ yrs exp',
-      regNo: 'DMC-92810',
-      hospital: 'Apollo Health Alum',
-      image: '/generated/doc2.webp',
-      quote: "The ability to practice functional, root-cause gynaecology with zero clinic overhead and weekly automated payouts has given me complete autonomy over my work hours.",
-      stat: '₹1.6L Avg Monthly Payout',
-      statIcon: 'fa-wallet',
-      highlightBadge: '98% Patient Adherence'
-    },
-    {
-      name: 'Dr. Shreya Verma',
-      category: 'derma',
-      specialty: 'Trichologist & Clinical Dermatologist',
-      experience: '10+ yrs exp',
-      regNo: 'KMC-33821',
-      hospital: 'Manipal Hospital Alum',
-      image: '/generated/doc3.webp',
-      quote: "The patient quality is night and day compared to other teleconsult platforms. HealNari pre-screens patients with detailed symptom audits, meaning I see motivated, high-compliance patients.",
-      stat: '4.98 / 5.0 Provider Rating',
-      statIcon: 'fa-star',
-      highlightBadge: 'Hormonal Hair & Skin Lead'
-    }
-  ];
-
-  const rawList = (customTestimonials && customTestimonials.length > 0) ? customTestimonials : defaultTestimonials;
+  const rawList = Array.isArray(customTestimonials) ? customTestimonials : [];
   const testimonials = rawList.map((t, idx) => ({
     name: t.name || t.author || 'Verified Doctor',
     category: t.category || 'all',

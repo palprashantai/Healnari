@@ -206,15 +206,15 @@ function Hero({ onStartConsult, onOpenChecker, title, subtitle }) {
             </span>
             <span className="flex items-center gap-1.5">
               <i className="fas fa-video text-aubergine-500 text-xs" />
-              <span>45-min video visits</span>
+              <span>Video consultations</span>
             </span>
             <span className="flex items-center gap-1.5">
               <i className="fas fa-comment-medical text-forest-500 text-xs" />
-              <span>14-day free chat follow-up</span>
+              <span>Follow-up care options</span>
             </span>
             <span className="flex items-center gap-1.5">
               <i className="fas fa-shield-halved text-forest-500 text-xs" />
-              <span>100% Confidential</span>
+              <span>Authenticated account access</span>
             </span>
           </div>
 
@@ -223,8 +223,8 @@ function Hero({ onStartConsult, onOpenChecker, title, subtitle }) {
             <div className="flex items-start gap-2">
               <i className="fas fa-circle-check text-emerald-600 text-sm mt-0.5 shrink-0" aria-hidden="true" />
               <div>
-                <p className="text-xs font-bold text-slate-800">Council-Verified</p>
-                <p className="text-[11px] text-slate-500 font-medium">Licensed MD/MS doctors</p>
+                <p className="text-xs font-bold text-slate-800">Clinician profiles</p>
+                <p className="text-[11px] text-slate-500 font-medium">Review credentials on each profile</p>
               </div>
             </div>
 
@@ -247,8 +247,8 @@ function Hero({ onStartConsult, onOpenChecker, title, subtitle }) {
             <div className="flex items-start gap-2">
               <i className="fas fa-clock-rotate-left text-forest-600 text-sm mt-0.5 shrink-0" aria-hidden="true" />
               <div>
-                <p className="text-xs font-bold text-slate-800">From ₹799</p>
-                <p className="text-[11px] text-slate-500 font-medium">45-min consult + 14-d chat</p>
+                <p className="text-xs font-bold text-slate-800">Consultation options</p>
+                <p className="text-[11px] text-slate-500 font-medium">See availability and fees per clinician</p>
               </div>
             </div>
           </div>
@@ -287,22 +287,21 @@ function Hero({ onStartConsult, onOpenChecker, title, subtitle }) {
                 <i className="fas fa-shield-heart" aria-hidden="true" />
               </div>
               <span className="text-[10px] sm:text-[11px] font-bold text-slate-800 whitespace-nowrap">
-                100% Doctor-Led
+                Clinician care
               </span>
             </div>
 
-            {/* Bottom-Right Floating Badge: 4.98 / 5.0 Rating */}
             <div className="absolute -bottom-2 sm:-bottom-4 -right-2 sm:right-4 bg-white/95 backdrop-blur-md rounded-xl sm:rounded-2xl shadow-xl border border-sand-200 p-2 sm:p-3.5 flex items-center gap-1.5 sm:gap-3 animate-float z-10 scale-90 sm:scale-100 origin-bottom-right">
               <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-amber-50 flex items-center justify-center text-amber-500 text-xs sm:text-lg shrink-0">
                 <i className="fas fa-star" aria-hidden="true" />
               </div>
               <div>
                 <div className="flex items-center gap-1 sm:gap-1.5">
-                  <span className="font-extrabold text-slate-800 text-xs sm:text-base leading-none">4.98</span>
-                  <span className="text-[9px] sm:text-[11px] text-slate-400 font-bold">/ 5.0</span>
+                  <span className="font-extrabold text-slate-800 text-xs sm:text-base leading-none">Care</span>
+                  <span className="text-[9px] sm:text-[11px] text-slate-400 font-bold">with clinicians</span>
                 </div>
                 <p className="text-[9px] sm:text-[11px] text-slate-500 font-bold mt-0.5 whitespace-nowrap">
-                  2,000+ verified consults
+                  Women's health support
                 </p>
               </div>
             </div>

@@ -3788,7 +3788,7 @@ function DoctorTelemedicine() {
       doctor: {
         name: caps.displayName || user?.name,
         specialty: caps.specialtyLabel,
-        regNo: user?.profile?.registration_no || user?.registrationNo || 'NMC-VERIFIED',
+        regNo: user?.profile?.registration_no || user?.registrationNo || '',
       },
       patient: {
         name: histItem.patient,
