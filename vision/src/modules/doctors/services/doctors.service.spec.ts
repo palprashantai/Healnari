@@ -8,6 +8,7 @@ describe('DoctorsService — Slots & Timezone Safety', () => {
     role: ProfileRole.DOCTOR,
     full_name: 'Dr. Sarah Jenkins',
     kyc_verified: true,
+    status: 'Active',
     timezone: 'Asia/Kolkata',
     min_advance_booking_minutes: 30,
     max_advance_booking_days: 36500, // allow future test dates
@@ -64,6 +65,17 @@ describe('DoctorsService — Slots & Timezone Safety', () => {
 
     expect(result.availableSlots).toEqual([]);
     expect(result.reason).toBe('on_leave');
+  });
+
+  it('does not expose slots for a suspended doctor', async () => {
+    const { supabase } = createSupabaseMock({
+      profiles: [{ data: { ...verifiedDoctor, status: 'Suspended' } }],
+    });
+    const service = new DoctorsService(supabase as any, {} as any);
+
+    await expect(
+      service.getAvailableSlots('doc-123', '2099-06-16'),
+    ).rejects.toThrow();
   });
 
   it('filters out already booked slots on the given date', async () => {

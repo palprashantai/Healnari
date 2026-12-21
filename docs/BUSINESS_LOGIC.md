@@ -11,6 +11,9 @@
 - Approved staff leave (`leave_requests.staff_id IS NOT NULL`) does **not** block doctor bookings or slot generation (`.is('staff_id', null)`).
 - Doctor schedule slot counts respect each day's configured `slotDurationMinutes` (no hardcoded 30-min assumption).
 - Only the backend marks appointments confirmed/paid after verified payment events (client-side status promotion calls removed).
+- Only doctors with `kyc_verified = true` and `status = 'Active'` are discoverable, have slots exposed, or may receive a new appointment. Existing appointments are preserved when a doctor is suspended; admin decides their disposition.
+- Patients may cancel or reschedule at least 8 hours before the appointment. A paid cancellation creates a `Refund Pending` payment and an admin-reviewed refund request; the appointment action itself does not claim that money has been returned.
+- `No Show` is not refundable under the current policy. Any exception requires an explicit admin decision and a separately recorded refund.
 
 ## 3. Prescription Lifecycle (Document 1 — Clinical)
 - States: `Draft` → `Finalized` → `Superseded` (via Amend) or `Cancelled`.
@@ -24,3 +27,8 @@
 - Stored independently in `lifestyle_plans`, `wellness_goals`, and `wellness_goal_logs` — linked to `patient_id` and `appointment_id` without polluting medical Rx rows.
 - Drafts are editable in place; active plans are immutable in place (create a new version to update).
 - Only the assigned patient can log goal completion (`UNIQUE (goal_id, log_date)`).
+
+## 5. Financial Policy Boundary
+
+- Backend records commission, provider payable amounts, refunds and payout state from authoritative payment/ledger data.
+- Tax/TDS and payment-gateway fee allocation are not inferred by the application. They remain outside the payout calculation until an approved finance policy defines jurisdiction, payer, rounding, and ledger treatment.

@@ -781,6 +781,12 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
             <PulseLine color="#ffffff" opacity={0.25} />
           </div>
 
+          {!isDoctor && (
+            <p className="px-4 py-2 bg-amber-50 border-b border-amber-100 text-[10px] leading-snug text-amber-900">
+              AI-generated information is for education and does not replace advice from a qualified clinician.
+            </p>
+          )}
+
           {/* Doctor: page context + patient strip under header */}
           {isDoctor && (
             <div className="px-4 py-2 bg-slate-50 border-b border-slate-200 shrink-0 flex flex-wrap items-center gap-x-3 gap-y-1">

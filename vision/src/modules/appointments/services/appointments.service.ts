@@ -232,13 +232,13 @@ export class AppointmentsService {
     }
     const { data: doctor } = await this.supabase.admin
       .from('profiles')
-      .select('specialty, kyc_verified, timezone, email, full_name, currency, country, consultation_fee')
+      .select('specialty, kyc_verified, status, timezone, email, full_name, currency, country, consultation_fee')
       .eq('id', body.doctorId)
       .eq('role', ProfileRole.DOCTOR)
       .maybeSingle();
     // DOCTOR_NOT_FOUND doubles as the message here rather than leaking which
     // doctor IDs exist but aren't verified yet.
-    if (!doctor || !doctor.kyc_verified)
+    if (!doctor || !doctor.kyc_verified || doctor.status !== 'Active')
       throw new NotFoundException(ERROR_MESSAGES.DOCTOR_NOT_FOUND);
 
     // Prevent booking if the doctor is on an approved leave on this date (exclude staff leaves)

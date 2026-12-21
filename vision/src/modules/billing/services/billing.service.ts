@@ -72,7 +72,10 @@ export class BillingService {
       .in('id', ids);
     const nameById = new Map((profiles || []).map((p) => [p.id, p.full_name]));
     return payments.map((p) => {
-      const payoutAmount = p.doctor_payout_amount ?? p.provider_payout_amount ?? (p.amount ? Number((p.amount * 0.85).toFixed(2)) : 0);
+      const payoutAmount =
+        p.doctor_payout_amount ??
+        p.provider_payout_amount ??
+        CommissionCalculator.fromStoredPayment(p).providerPayoutAmount;
       const payoutCurrency = p.doctor_payout_currency || p.provider_payout_currency || p.base_currency || p.currency || 'INR';
       return {
         ...p,
@@ -126,7 +129,9 @@ export class BillingService {
   /** Convert any stored payment payout into the doctor's operating currency */
   private getPayoutInCurrency(payment: any, targetCurrency: string): number {
     const rawAmt = Number(
-      payment.doctor_payout_amount ?? payment.provider_payout_amount ?? (payment.amount ? payment.amount * 0.85 : 0),
+      payment.doctor_payout_amount ??
+        payment.provider_payout_amount ??
+        CommissionCalculator.fromStoredPayment(payment).providerPayoutAmount,
     );
     const payCurr = (
       payment.doctor_payout_currency ||

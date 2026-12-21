@@ -1,5 +1,7 @@
 # HealNari — Production Readiness Audit
 
+> **Status note (revalidated 2026-12-21):** This report's findings and deployment claims below were written on 2026-08-12 and are historical. Several findings have since been fixed in source/migrations, and production migration state is not available from this checkout. Use `docs/END_TO_END_AUDIT.md` for the current evidence boundary and `docs/PRODUCT_AUDIT.md` for the current repository status. Do not use the old readiness score or checklists below as a current production assessment.
+
 **Date:** 2026-08-12
 **Scope:** Full-repository static audit (backend `vision/`, frontend `src/`, database `supabase/migrations/`) plus this session's own hands-on build-and-live-verify work on the payment, refund, booking, and consultation systems.
 **Target markets:** India (primary) → UAE/Dubai (secondary)

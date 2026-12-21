@@ -209,19 +209,19 @@ export function ClinicDataProvider({ children }) {
       // together instead of one-by-one; on every page load this used to add
       // up to 8-9 sequential round trips before the loading spinner cleared.
       if (user.role === 'doctor') {
-        const pts = await apiFetch('/patients').catch(() => []);
+        const pts = await apiFetch('/patients');
         setPatients(Array.isArray(pts) ? pts.map(adaptPatient).filter(Boolean) : []);
       } else if (user.role === 'patient') {
         const [me, rxRes, logs, vitalsData, lifestyle, connections, favs, wait, txns] = await Promise.all([
-          apiFetch('/patients/me').catch(() => null),
-          apiFetch('/records/prescriptions?limit=100').catch(() => []),
-          apiFetch('/patients/me/cycle-logs').catch(() => []),
-          apiFetch('/patients/me/vitals').catch(() => ({})),
-          apiFetch('/patients/me/lifestyle-logs').catch(() => []),
-          apiFetch('/patients/me/care-connections').catch(() => []),
-          apiFetch('/patients/me/favorites').catch(() => []),
-          apiFetch('/patients/me/waitlist').catch(() => []),
-          apiFetch('/billing/transactions').catch(() => []),
+          apiFetch('/patients/me'),
+          apiFetch('/records/prescriptions?limit=100'),
+          apiFetch('/patients/me/cycle-logs'),
+          apiFetch('/patients/me/vitals'),
+          apiFetch('/patients/me/lifestyle-logs'),
+          apiFetch('/patients/me/care-connections'),
+          apiFetch('/patients/me/favorites'),
+          apiFetch('/patients/me/waitlist'),
+          apiFetch('/billing/transactions'),
         ]);
 
         if (me) {

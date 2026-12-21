@@ -33,25 +33,10 @@ insert into public.message_templates (
   'onboarding',
   '🩺 Welcome Dr. {{doctorName}} — Your HealNari Provider Credentials & Login Details',
   'Your doctor provider account has been approved and created.',
-  'Sent to doctor when administrator approves pre-registration application, generating account login credentials.',
+  'Sent to doctor when an administrator approves a pre-registration application. New accounts receive a one-time password setup link.',
   true,
-  '["doctorName", "email", "password", "loginUrl"]'::jsonb,
-  '<div style="margin-bottom: 20px;">
-    <div style="display: inline-block; background-color: #F3E8FF; border: 1px solid #DDD6FE; color: #6B46C1; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px;">Provider Access</div>
-    <h2 style="color: #4C1D95; font-size: 21px; font-weight: 800; margin: 0 0 12px 0; line-height: 1.3;">Welcome to HealNari Provider Network</h2>
-    <p style="color: #475569; font-size: 14px; line-height: 1.6; margin: 0 0 16px 0;">Dear Dr. <strong>{{doctorName}}</strong>,</p>
-    <p style="color: #475569; font-size: 14px; line-height: 1.6; margin: 0 0 20px 0;">Congratulations! Your specialist provider application has been approved. A doctor account has been set up for you with the following login credentials:</p>
-    
-    <div style="background-color: #F8F6FF; border: 1px solid #DDD6FE; border-radius: 12px; padding: 18px; margin: 20px 0;">
-      <p style="margin: 4px 0; font-size: 13px; color: #4C1D95;"><strong>Login Email:</strong> <span style="font-family: monospace; color: #6B46C1; font-size: 14px; font-weight: bold;">{{email}}</span></p>
-      <p style="margin: 8px 0 4px 0; font-size: 13px; color: #4C1D95;"><strong>Temporary Password:</strong> <span style="font-family: monospace; color: #6B46C1; font-size: 14px; font-weight: bold;">{{password}}</span></p>
-      <p style="margin: 12px 0 0 0; font-size: 11px; color: #6B21A8;">* Please change your password after logging into your dashboard for security.</p>
-    </div>
-
-    <div style="text-align: center; margin: 26px 0;">
-      <a href="{{loginUrl}}" style="background-color: #6B46C1; color: #FFFFFF; text-decoration: none; padding: 14px 32px; border-radius: 10px; font-weight: 700; font-size: 14px; display: inline-block; box-shadow: 0 4px 14px rgba(107, 70, 193, 0.25);">Log In to Provider Dashboard &rarr;</a>
-    </div>
-  </div>'
+  '["doctorName", "email", "accountMessage", "buttonLabel", "credentialUrl"]'::jsonb,
+  '<div style="margin-bottom:20px"><h2>Welcome to HealNari Provider Network</h2><p>Dear Dr. <strong>{{doctorName}}</strong>,</p><p>Your specialist provider application has been approved.</p><p><strong>Login email:</strong> {{email}}</p><p>{{accountMessage}}</p><p style="text-align:center;margin:26px 0"><a href="{{credentialUrl}}" style="background:#6B46C1;color:#fff;text-decoration:none;padding:14px 32px;border-radius:10px;font-weight:700;display:inline-block">{{buttonLabel}}</a></p></div>'
 ),
 (
   'doctor_kyc_rejected',

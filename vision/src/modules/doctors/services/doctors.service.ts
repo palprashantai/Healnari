@@ -236,8 +236,9 @@ export class DoctorsService {
       .select()
       .eq('id', doctorId)
       .eq('role', ProfileRole.DOCTOR)
+      .eq('status', 'Active')
       .maybeSingle();
-    if (!doctor || !doctor.kyc_verified)
+    if (!doctor || !doctor.kyc_verified || doctor.status !== 'Active')
       throw new NotFoundException(ERROR_MESSAGES.DOCTOR_NOT_FOUND);
 
     // Enforce booking window — patients cannot book too far ahead or too close

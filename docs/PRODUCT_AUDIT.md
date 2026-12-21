@@ -27,9 +27,20 @@
 | **P1** | PDF | Decorative non-scannable QR SVG; unsigned PDF lacked watermark; diet mixed into Rx PDF | Real QR via `generateQrUrl()` pointing to non-PHI `/verify`, `DRAFT — NOT SIGNED` watermark, removed inline diet from Rx PDF | `prescriptionPrint.js` |
 | **P2** | Quality | `admin.service.ts` had 1,153 ESLint errors (mostly untyped Supabase rows + prettier) | Fixed real unused vars & floating promise, formatted with `eslint --fix`, aligned `eslint.config.mjs` | `admin.service.ts`, `eslint.config.mjs` |
 
-## 3. Remaining Open Backlog (Requires Live Env / Next Sprint)
-- Apply `supabase/migrations/0091_structured_rx_and_lifestyle_plans.sql` in Supabase.
-- Live E2E testing against staging Supabase, Cashfree sandbox webhooks, and Metered WebRTC.
-- `/invite/:token` flow (requires backend invite-token API).
-- Moving remaining `localStorage`-only wellness trackers to DB persistence.
-- Splitting monolithic `src/doctor/pages/Prescriptions.jsx` (2,846 lines) into step components.
+## 3. Revalidated Findings and Changes
+
+- **Fixed in this work:** suspended doctors are now rejected by both slot lookup and appointment creation, including direct API requests. Regression tests cover both gates.
+- **Fixed in this work:** profile edits replace optimistic client state with the backend's canonical user and restore prior state on API failure.
+- **Fixed in this work:** clinic context data loads no longer turn failed requests into empty lists; failures reach the existing error state/banner.
+- **Fixed in this work:** newly provisioned doctors are sent a one-time Supabase recovery link to choose a password. The email no longer includes a temporary password. Migration `0092_secure_doctor_account_activation.sql` updates already-seeded email templates.
+- **Already present in this checkout:** repaired public-leads migration `0018`, double-booking migration `0076`, Cashfree/payment migrations, timezone/currency columns and FX utilities, scoped RLS migrations, request-level suspended-account check, per-route auth throttling, Sentry integration, and admin/PHI audit logging. These are source facts, not evidence that production has applied the migrations or configured the external services.
+
+## 4. Remaining Open Backlog
+
+- Apply and verify migrations through `0092` in staging, then production under the approved backup/rollback plan.
+- Run browser E2E against staging Supabase, Cashfree sandbox webhooks/refunds, notification providers, and two-peer WebRTC.
+- Decide cancellation/refund/no-show, payout settlement, tax/gateway fee, and suspended-doctor handling policies where not already explicit; encode canonical transitions after approval.
+- Build `/invite/:token` only if provider onboarding still requires a separate invitation flow; provider approval currently has an account activation path.
+- Move remaining local-only wellness trackers to backend persistence if cross-device synchronization is required.
+- Complete high-volume authorization, concurrency, accessibility, and observability verification.
+- Consider splitting the large doctor prescriptions UI after business/data integrity work is complete.

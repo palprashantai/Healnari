@@ -31,6 +31,7 @@ describe('AppointmentsService.create — double-booking conflict handling', () =
     id: 'doctor-1',
     role: ProfileRole.DOCTOR,
     kyc_verified: true,
+    status: 'Active',
     specialty: 'Gynecology',
   };
   const notifications = { create: jest.fn().mockResolvedValue(null) };
@@ -101,6 +102,23 @@ describe('AppointmentsService.create — double-booking conflict handling', () =
     );
 
     await expect(service.create(patient, body)).rejects.toBe(dbError);
+  });
+
+  it('does not allow booking with a suspended doctor', async () => {
+    const { supabase } = createSupabaseMock({
+      profiles: [{ data: { ...doctorProfile, status: 'Suspended' } }],
+    });
+    const service = new AppointmentsService(
+      supabase as any,
+      notifications as any,
+      ai as any,
+      email as any,
+      fxRateService as any,
+    );
+
+    await expect(service.create(patient, body)).rejects.toThrow(
+      'Doctor not found or not verified.',
+    );
   });
 
   it('succeeds and notifies the doctor when no conflict occurs', async () => {

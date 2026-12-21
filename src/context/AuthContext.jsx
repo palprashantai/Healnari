@@ -155,9 +155,9 @@ export function AuthProvider({ children }) {
     }
   }, [setAndCacheUser, queryClient]);
 
-  /** Optimistic local merge + best-effort persist of the fields `vision` tracks on `profiles`. */
+  /** Optimistic local merge, followed by replacement with the backend's canonical profile. */
   const updateUser = useCallback(async (updates) => {
-    // Optimistically update local state so the UI reflects the edit instantly
+    const previousUser = user;
     const nextUser = { ...user, ...updates };
     setAndCacheUser(nextUser);
 
@@ -198,7 +198,6 @@ export function AuthProvider({ children }) {
       patch.country = updates.country.trim().toUpperCase().slice(0, 10);
       // Auto-derive currency from country — IN = INR, everything else = USD
       patch.currency = patch.country === 'IN' ? 'INR' : 'USD';
-      try { localStorage.setItem('healnari_currency', patch.currency); } catch {}
     }
     if (updates.currency !== undefined) {
       // Only allow INR or USD — never store a third currency
@@ -207,15 +206,19 @@ export function AuthProvider({ children }) {
       if (updates.country === undefined) {
         patch.country = patch.currency === 'USD' ? 'US' : 'IN';
       }
-      try { localStorage.setItem('healnari_currency', patch.currency); } catch {}
     }
     if (updates.emailNotifications !== undefined) patch.emailNotifications = updates.emailNotifications;
     if (updates.smsNotifications !== undefined) patch.smsNotifications = updates.smsNotifications;
     if (Object.keys(patch).length === 0) return;
 
     try {
-      await apiFetch('/auth/me', { method: 'PUT', body: patch });
+      const savedUser = await apiFetch('/auth/me', { method: 'PUT', body: patch });
+      setAndCacheUser(savedUser);
+      if (savedUser?.currency) {
+        try { localStorage.setItem('healnari_currency', savedUser.currency); } catch {}
+      }
     } catch (error) {
+      setAndCacheUser(previousUser);
       console.error('Failed to save profile', error);
       throw error;
     }

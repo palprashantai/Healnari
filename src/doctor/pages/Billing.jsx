@@ -217,7 +217,7 @@ function DoctorBilling() {
     return transactions.map(t => {
       const payoutCurr = t.doctor_payout_currency || t.provider_payout_currency || userCurrency || 'INR';
       const grossCurr = t.paid_currency || t.currency || userCurrency || 'INR';
-      const payoutAmt = Number(t.doctor_payout_amount ?? t.provider_payout_amount ?? (t.amount ? t.amount * 0.85 : 0));
+      const payoutAmt = Number(t.doctor_payout_amount ?? t.provider_payout_amount ?? (t.amount ? Number((t.amount * 0.90).toFixed(2)) : 0));
       const grossAmt = Number(t.paid_amount ?? t.amount ?? t.base_amount ?? 0);
       const feeAmt = Number(t.platform_commission_amount ?? t.platform_fee_amount ?? Math.max(0, grossAmt - payoutAmt));
       const commRate = t.commission_rate !== undefined && t.commission_rate !== null

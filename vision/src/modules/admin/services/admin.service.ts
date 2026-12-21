@@ -1767,7 +1767,30 @@ export class AdminService {
               });
             }
 
-            // Send Welcome Email (include tempPassword only for newly provisioned accounts; existing users keep their password)
+            // New accounts receive a one-time password setup link. Never email
+            // the generated bootstrap password or any reusable credential.
+            let credentialUrl = this.email.getUrl(
+              `/for-doctors?auth=login&email=${encodeURIComponent(normalizedEmail)}`,
+            );
+            if (createdFreshAccount) {
+              const { data: linkData, error: linkError } =
+                await this.supabase.admin.auth.admin.generateLink({
+                  type: 'recovery',
+                  email: normalizedEmail,
+                  options: { redirectTo: this.email.getUrl('/reset-password') },
+                });
+              if (linkError || !linkData?.properties?.action_link) {
+                this.logger.error(
+                  `Could not generate doctor password setup link for provider application ${id}`,
+                  linkError,
+                );
+                throw new InternalServerErrorException(
+                  'Doctor account was created but its setup link could not be generated. Retry the approval notification.',
+                );
+              }
+              credentialUrl = linkData.properties.action_link;
+            }
+
             this.email
               .sendTemplateEmail({
                 templateKey: 'doctor_welcome_credentials',
@@ -1775,12 +1798,13 @@ export class AdminService {
                 variables: {
                   doctorName: app.full_name || 'Doctor',
                   email: normalizedEmail,
-                  password: createdFreshAccount
-                    ? tempPassword
-                    : '(Use your existing account password or click Forgot Password)',
-                  loginUrl: this.email.getUrl(
-                    `/for-doctors?auth=login&email=${encodeURIComponent(normalizedEmail)}`,
-                  ),
+                  credentialUrl,
+                  accountMessage: createdFreshAccount
+                    ? 'Use this secure, one-time link to choose a password for your new account.'
+                    : 'Sign in with your existing password. If needed, use Forgot Password to reset it.',
+                  buttonLabel: createdFreshAccount
+                    ? 'Set Your Password'
+                    : 'Log In to Provider Dashboard',
                 },
                 entityType: 'provider_application',
                 entityId: id,

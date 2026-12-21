@@ -23,3 +23,10 @@
 - Live Cashfree sandbox webhook delivery & signature check.
 - Live Metered WebRTC two-peer audio/video session.
 - Automated Playwright browser E2E suite (not installed in local environment).
+
+## Revalidation on 2026-12-21
+
+- Frontend build and 28-page prerender: **PASS** after portal state/error handling and AI disclaimer changes.
+- Backend build: **PASS** after suspension checks and doctor account activation link changes.
+- Backend Jest: **PASS**, 14 suites passed, 1 skipped; 80 tests passed, 1 skipped. Added regression coverage for suspended doctors being denied both slot discovery and booking.
+- The live staging items above remain unverified. Local tests do not prove deployment migration state or external service delivery.
