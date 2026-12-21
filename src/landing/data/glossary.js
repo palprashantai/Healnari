@@ -257,8 +257,8 @@ export const glossaryData = {
         <li>Ratios measured on different cycle days or under different circumstances are not comparable and cannot be meaningfully interpreted without knowing the cycle timing.</li>
       </ul>
 
-      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5 mb-6">
-        <p class="text-sm text-blue-800 font-semibold"><i class="fas fa-info-circle mr-2"></i>The timing of your LH and FSH blood test critically determines what the numbers mean. A test done on Day 14 of your cycle (at ovulation) will look very different from one done on Day 2–3 (early follicular), and the "normal" interpretation changes accordingly.</p>
+      <div class="bg-forest-50 border border-forest-200 rounded-2xl p-5 mb-6">
+        <p class="text-sm text-forest-800 font-semibold"><i class="fas fa-info-circle mr-2"></i>The timing of your LH and FSH blood test critically determines what the numbers mean. A test done on Day 14 of your cycle (at ovulation) will look very different from one done on Day 2–3 (early follicular), and the "normal" interpretation changes accordingly.</p>
       </div>
 
       <h2 class="text-2xl font-bold text-slate-900 mt-10 mb-4 font-display">What Does an Elevated LH/FSH Ratio Mean?</h2>
@@ -426,8 +426,8 @@ export const glossaryData = {
       <p class="mb-4 text-slate-600 leading-relaxed">A prolactinoma — a benign prolactin-secreting pituitary tumour — can cause significantly elevated prolactin levels (often above 100–200 ng/mL for macroprolactinomas). In these cases, the combined effects of very high prolactin, oestrogen deficiency, and potential androgen changes may contribute to hair thinning and shedding more substantially than in mild hyperprolactinemia.</p>
       <p class="mb-4 text-slate-600 leading-relaxed">Treatment of prolactinoma with dopamine agonist medications (such as cabergoline or bromocriptine) often normalises prolactin levels, restores ovarian function, and — once hormonal balance is re-established — may help improve hair loss over time. However, hair regrowth takes time and is not guaranteed.</p>
 
-      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5 mb-6">
-        <p class="text-sm text-blue-800 font-semibold"><i class="fas fa-info-circle mr-2"></i>Important perspective: High prolactin is not the cause of every case of hair loss. Most women presenting with hair loss have other primary causes — nutritional deficiencies, thyroid dysfunction, androgenic alopecia, or stress-related shedding. Prolactin should be measured as part of a comprehensive hormonal work-up, not assumed to be the reason.</p>
+      <div class="bg-forest-50 border border-forest-200 rounded-2xl p-5 mb-6">
+        <p class="text-sm text-forest-800 font-semibold"><i class="fas fa-info-circle mr-2"></i>Important perspective: High prolactin is not the cause of every case of hair loss. Most women presenting with hair loss have other primary causes — nutritional deficiencies, thyroid dysfunction, androgenic alopecia, or stress-related shedding. Prolactin should be measured as part of a comprehensive hormonal work-up, not assumed to be the reason.</p>
       </div>
 
       <h2 class="text-2xl font-bold text-slate-900 mt-10 mb-4 font-display">Other Hormonal and Non-Hormonal Causes of Hair Loss</h2>

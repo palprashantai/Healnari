@@ -161,10 +161,10 @@ function AdminCommunications() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => { setIsTestModalOpen(true); setTestResult(null); }}
-            className="flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl border border-purple-200 bg-purple-50/50 hover:bg-purple-100/70 text-purple-700 shadow-sm transition-all"
+            className="flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl border border-forest-200 bg-forest-50/50 hover:bg-forest-100/70 text-forest-700 shadow-sm transition-all"
             title="Open Email System Diagnostics & Test Delivery"
           >
-            <i className="fas fa-envelope-circle-check text-purple-600"></i>
+            <i className="fas fa-envelope-circle-check text-forest-600"></i>
             Test Email Delivery
           </button>
           <AIButton
@@ -346,11 +346,11 @@ function AdminCommunications() {
                 <div
                   key={idx}
                   onClick={() => handleApplyCampaignPreset(p)}
-                  className="bg-slate-50 hover:bg-purple-50/50 border border-slate-200 hover:border-purple-300 rounded-2xl p-4 cursor-pointer transition-all space-y-1.5 group"
+                  className="bg-slate-50 hover:bg-forest-50/50 border border-slate-200 hover:border-forest-300 rounded-2xl p-4 cursor-pointer transition-all space-y-1.5 group"
                 >
                   <div className="flex items-center justify-between">
-                    <h4 className="font-bold text-xs text-slate-800 group-hover:text-purple-700">{p.topic}</h4>
-                    <span className="text-[10px] font-bold text-purple-600 bg-purple-100 px-2 py-0.5 rounded-md">Use Template</span>
+                    <h4 className="font-bold text-xs text-slate-800 group-hover:text-forest-700">{p.topic}</h4>
+                    <span className="text-[10px] font-bold text-forest-600 bg-forest-100 px-2 py-0.5 rounded-md">Use Template</span>
                   </div>
                   <p className="text-[11px] font-bold text-slate-600">Subject: "{p.subject}"</p>
                   <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">{p.body}</p>
@@ -393,12 +393,12 @@ function AdminCommunications() {
                   value={testEmailAddress}
                   onChange={(e) => setTestEmailAddress(e.target.value)}
                   placeholder="Enter recipient email..."
-                  className="flex-1 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-purple-200"
+                  className="flex-1 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-forest-200"
                 />
                 <button
                   onClick={() => runEmailTest()}
                   disabled={testingEmail}
-                  className="bg-purple-700 hover:bg-purple-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
+                  className="bg-forest-700 hover:bg-forest-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
                 >
                   <i className={`fas ${testingEmail ? 'fa-spinner fa-spin' : 'fa-paper-plane'}`}></i>
                   {testingEmail ? 'Testing...' : 'Send Test'}
@@ -412,7 +412,7 @@ function AdminCommunications() {
                     setTestEmailAddress('palprashant90.ai@gmail.com');
                     runEmailTest('palprashant90.ai@gmail.com');
                   }}
-                  className="text-[11px] font-bold text-purple-600 hover:text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-100 transition-colors"
+                  className="text-[11px] font-bold text-forest-600 hover:text-forest-700 bg-forest-50 px-2 py-0.5 rounded-md border border-forest-100 transition-colors"
                 >
                   palprashant90.ai@gmail.com (Resend Owner)
                 </button>
@@ -481,14 +481,14 @@ function AdminCommunications() {
             {/* Provider Configuration Guide Box */}
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 space-y-1.5">
               <p className="font-bold text-slate-700">
-                <i className="fas fa-sliders mr-1 text-purple-600"></i> Supported Delivery Providers:
+                <i className="fas fa-sliders mr-1 text-forest-600"></i> Supported Delivery Providers:
               </p>
               <ul className="list-disc pl-4 space-y-1">
                 <li>
                   <strong>Brevo (Recommended for Render free tier):</strong> HTTPS Port 443, no domain setup needed, free 300 emails/day to any recipient. Add <code className="bg-slate-200 px-1 rounded">BREVO_API_KEY</code> in Render.
                 </li>
                 <li>
-                  <strong>Resend:</strong> HTTPS Port 443. Free sandbox key works for <code className="bg-slate-200 px-1 rounded">palprashant90.ai@gmail.com</code>. Verify your domain at <a href="https://resend.com/domains" target="_blank" rel="noreferrer" className="text-purple-600 underline">resend.com/domains</a> to send to all recipients.
+                  <strong>Resend:</strong> HTTPS Port 443. Free sandbox key works for <code className="bg-slate-200 px-1 rounded">palprashant90.ai@gmail.com</code>. Verify your domain at <a href="https://resend.com/domains" target="_blank" rel="noreferrer" className="text-forest-600 underline">resend.com/domains</a> to send to all recipients.
                 </li>
                 <li>
                   <strong>Gmail SMTP:</strong> Direct SMTP on port 587. Works locally and on VPS/paid Render instances (free tier blocks port 587).

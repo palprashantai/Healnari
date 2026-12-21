@@ -36,7 +36,7 @@ export const SYMPTOM_CATEGORIES = [
     id: 'vaginal_health',
     label: 'Vaginal Health',
     icon: 'fa-hand-dots',
-    color: 'text-pink-700 bg-pink-50/90 border-pink-200',
+    color: 'text-blush-700 bg-blush-50/90 border-blush-200',
     description: 'Itching, unusual discharge, burning, dryness, unusual smell, and discomfort during intimacy',
     symptoms: [
       { id: 'vaginal_itching', label: 'Vaginal Itching', subtitle: 'Itching, burning, or persistent irritation inside or around vulva?', icon: 'fa-hand-dots' },
@@ -65,7 +65,7 @@ export const SYMPTOM_CATEGORIES = [
     id: 'hair_scalp',
     label: 'Hair & Scalp',
     icon: 'fa-wind',
-    color: 'text-teal-700 bg-teal-50/90 border-teal-200',
+    color: 'text-sage-700 bg-sage-50/90 border-sage-200',
     description: 'Hair fall, hair thinning, dandruff, itchy scalp, and extra facial/body hair',
     symptoms: [
       { id: 'hair_fall', label: 'Hair Fall', subtitle: 'Losing more hair than usual in brush, shower, or pillow?', icon: 'fa-wind' },
@@ -93,7 +93,7 @@ export const SYMPTOM_CATEGORIES = [
     id: 'fertility',
     label: 'Fertility',
     icon: 'fa-seedling',
-    color: 'text-violet-700 bg-violet-50/90 border-violet-200',
+    color: 'text-forest-700 bg-forest-50/90 border-forest-200',
     description: 'Trying to conceive, fertility questions, irregular ovulation, and pre-pregnancy health',
     symptoms: [
       { id: 'difficulty_conceiving', label: 'Trying to Conceive', subtitle: 'Not achieving pregnancy after months of regular, timed unprotected intercourse?', icon: 'fa-seedling' },
@@ -106,7 +106,7 @@ export const SYMPTOM_CATEGORIES = [
     id: 'mind_lifestyle',
     label: 'Mind & Lifestyle',
     icon: 'fa-brain',
-    color: 'text-purple-700 bg-purple-50/90 border-purple-200',
+    color: 'text-forest-700 bg-forest-50/90 border-forest-200',
     description: 'Stress, poor sleep, low energy, and mood changes',
     symptoms: [
       { id: 'stress', label: 'Stress', subtitle: 'High mental tension, feeling overwhelmed, or nervous system exhaustion?', icon: 'fa-brain' },
@@ -119,7 +119,7 @@ export const SYMPTOM_CATEGORIES = [
     id: 'general_health',
     label: 'General Health',
     icon: 'fa-notes-medical',
-    color: 'text-blue-700 bg-blue-50/90 border-blue-200',
+    color: 'text-forest-700 bg-forest-50/90 border-forest-200',
     description: 'Headache, dizziness, digestive problems, temperature sensitivity, and other concerns',
     symptoms: [
       { id: 'headache', label: 'Headache', subtitle: 'Tension ache, throbbing migraines, or cycle-linked headaches?', icon: 'fa-head-side-cough' },

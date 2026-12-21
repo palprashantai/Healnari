@@ -310,7 +310,7 @@ function CycleTracker() {
                   <i className="fas fa-user-doctor text-aubergine-600"></i>
                   <span className="font-bold text-sm">Doctor's View</span>
                 </div>
-                <span className="text-[10px] font-bold bg-[#EDE7FF] text-[#6B46C1] border border-[#D6C7FF] px-2 py-0.5 rounded-full">Pro Feature</span>
+                <span className="text-[10px] font-bold bg-[#EBF1EE] text-[#244C40] border border-[#C8D9CE] px-2 py-0.5 rounded-full">Pro Feature</span>
               </div>
               <div className="p-5 md:p-6 bg-white space-y-5">
                 <p className="text-xs text-slate-500 font-medium">This is what your assigned doctor sees on their dashboard to monitor your progress.</p>

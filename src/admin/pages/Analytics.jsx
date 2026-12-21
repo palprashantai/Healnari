@@ -9,25 +9,25 @@ import { ChartTooltip } from '../../components/charts/ChartTooltip.jsx';
 import { standardCartesianGrid, standardXAxis, standardYAxis } from '../../components/charts/chartTheme.js';
 
 const CURRENCY_COLORS = {
-  USD: '#6B46C1', // Aubergine Purple
-  GBP: '#0284c7', // Sky Blue
+  USD: '#244C40', // Aubergine Purple
+  GBP: '#789985', // Sky Blue
   AED: '#10b981', // Emerald Green
   EUR: '#f59e0b', // Amber
-  INR: '#E23E8C', // Magenta Pink
-  CAD: '#8b5cf6', // Violet
+  INR: '#C2827B', // Magenta Pink
+  CAD: '#326052', // Violet
   AUD: '#06b6d4', // Cyan
 };
 
 const STATUS_COLORS = {
   Done: '#10b981',
-  Upcoming: '#0284c7',
+  Upcoming: '#789985',
   Waiting: '#f59e0b',
-  'In Progress': '#6B46C1',
+  'In Progress': '#244C40',
   'No Show': '#94a3b8',
   Cancelled: '#f43f5e',
 };
 
-const CONSULT_TYPE_COLORS = { video: '#6B46C1', clinic: '#10b981' };
+const CONSULT_TYPE_COLORS = { video: '#244C40', clinic: '#10b981' };
 const CONSULT_TYPE_LABELS = { video: 'Video Consults (WebRTC)', clinic: 'Clinic Visits (In-Person)' };
 
 function AdminAnalytics() {
@@ -89,7 +89,7 @@ function AdminAnalytics() {
       .map(([key, value]) => ({ 
         name: CONSULT_TYPE_LABELS[key] || key, 
         value, 
-        color: CONSULT_TYPE_COLORS[key] || '#6B46C1' 
+        color: CONSULT_TYPE_COLORS[key] || '#244C40' 
       }));
   }, [data]);
 
@@ -306,7 +306,7 @@ function AdminAnalytics() {
                       stroke="none"
                     >
                       {revenueByCurrency.map((entry) => (
-                        <Cell key={`cell-${entry.currency}`} fill={CURRENCY_COLORS[entry.currency] || '#6B46C1'} />
+                        <Cell key={`cell-${entry.currency}`} fill={CURRENCY_COLORS[entry.currency] || '#244C40'} />
                       ))}
                     </Pie>
                     <Tooltip 
@@ -415,12 +415,12 @@ function AdminAnalytics() {
                 <AreaChart data={crossBorderTrends} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="intlGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#6B46C1" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#6B46C1" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#244C40" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#244C40" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="domGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0284c7" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#0284c7" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#789985" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#789985" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid {...standardCartesianGrid} />
@@ -428,8 +428,8 @@ function AdminAnalytics() {
                   <YAxis {...standardYAxis} allowDecimals={false} />
                   <Tooltip content={<ChartTooltip unit="Patients" />} />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: '11px', fontWeight: '700' }} />
-                  <Area type="monotone" dataKey="International" name="International Patients" stroke="#6B46C1" strokeWidth={3} fill="url(#intlGrad)" />
-                  <Area type="monotone" dataKey="Domestic" name="Domestic Patients" stroke="#0284c7" strokeWidth={2} fill="url(#domGrad)" />
+                  <Area type="monotone" dataKey="International" name="International Patients" stroke="#244C40" strokeWidth={3} fill="url(#intlGrad)" />
+                  <Area type="monotone" dataKey="Domestic" name="Domestic Patients" stroke="#789985" strokeWidth={2} fill="url(#domGrad)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -464,7 +464,7 @@ function AdminAnalytics() {
                     stroke="none"
                   >
                     {specialtyRevenue.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color || '#6B46C1'} />
+                      <Cell key={`cell-${index}`} fill={entry.color || '#244C40'} />
                     ))}
                   </Pie>
                   <Tooltip content={<ChartTooltip currency="INR" />} />
@@ -495,7 +495,7 @@ function AdminAnalytics() {
                   <Tooltip content={<ChartTooltip unit="Sessions" />} />
                   <Bar dataKey="count" name="Appointments" radius={[0, 4, 4, 0]} barSize={18}>
                     {statusBreakdown.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={STATUS_COLORS[entry.status || entry.name] || '#6B46C1'} />
+                      <Cell key={`cell-${index}`} fill={STATUS_COLORS[entry.status || entry.name] || '#244C40'} />
                     ))}
                   </Bar>
                 </BarChart>

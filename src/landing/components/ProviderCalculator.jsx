@@ -191,7 +191,7 @@ function ProviderCalculator({ onApply, commissionRate }) {
                     <label className="text-sm font-extrabold text-slate-900">2. Consultations Per Day</label>
                     <p className="text-xs text-slate-500 mt-0.5">Patient volume you wish to consult on clinic days</p>
                   </div>
-                  <span className="text-base sm:text-lg font-black text-white bg-indigo-700 px-3 sm:px-4 py-1 sm:py-1.5 rounded-2xl shadow-md font-sans shrink-0 whitespace-nowrap">
+                  <span className="text-base sm:text-lg font-black text-white bg-forest-700 px-3 sm:px-4 py-1 sm:py-1.5 rounded-2xl shadow-md font-sans shrink-0 whitespace-nowrap">
                     {consultsPerDay} / day
                   </span>
                 </div>
@@ -215,8 +215,8 @@ function ProviderCalculator({ onApply, commissionRate }) {
                       onClick={() => setConsultsPerDay(val)}
                       className={`text-xs font-extrabold px-3 py-1.5 rounded-xl border transition-all ${
                         consultsPerDay === val
-                          ? 'bg-indigo-700 text-white border-indigo-700 shadow-md scale-105'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-white'
+                          ? 'bg-forest-700 text-white border-forest-700 shadow-md scale-105'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-forest-300 hover:bg-white'
                       }`}
                     >
                       {val} {val === 1 ? 'patient' : 'patients'}
@@ -283,7 +283,7 @@ function ProviderCalculator({ onApply, commissionRate }) {
             </div>
 
             {/* Right Column: High-Contrast Results Card */}
-            <div className="lg:col-span-5 bg-gradient-to-br from-[#1E1035] via-[#2A1647] to-[#160B28] border border-aubergine-500/40 text-white rounded-[1.5rem] sm:rounded-[2rem] p-5 sm:p-7 lg:p-9 shadow-2xl relative flex flex-col justify-between space-y-5 sm:space-y-7">
+            <div className="lg:col-span-5 bg-gradient-to-br from-[#142A23] via-[#162E27] to-[#162E27] border border-aubergine-500/40 text-white rounded-[1.5rem] sm:rounded-[2rem] p-5 sm:p-7 lg:p-9 shadow-2xl relative flex flex-col justify-between space-y-5 sm:space-y-7">
               
               {/* Header Badge & Hero Number */}
               <div className="space-y-2">

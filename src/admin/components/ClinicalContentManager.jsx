@@ -296,7 +296,7 @@ export function ClinicalContentManager() {
                   const statusColors = {
                     Draft: 'bg-slate-100 text-slate-700 border-slate-200',
                     'Clinical Review': 'bg-amber-50 text-amber-800 border-amber-200',
-                    Approved: 'bg-blue-50 text-blue-800 border-blue-200',
+                    Approved: 'bg-forest-50 text-forest-800 border-forest-200',
                     Published: 'bg-emerald-50 text-emerald-800 border-emerald-200'
                   };
 

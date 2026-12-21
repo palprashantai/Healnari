@@ -307,28 +307,18 @@ function AdminDashboard() {
 
   return (
     <div className="space-y-6 animate-fade-in pb-12">
-      {/* ═══ ADMIN COMMAND CENTER AURORA HEADER ═══ */}
-      <div
-        className="relative rounded-3xl overflow-hidden shadow-sm"
-        style={{ background: 'linear-gradient(135deg, #0F172A 0%, #1E1B4B 40%, #312E81 75%, #4338CA 100%)' }}
-      >
-        {/* Glow orbs */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute -top-12 -right-12 w-64 h-64 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, #818CF8, transparent 70%)' }} />
-          <div className="absolute -bottom-8 -left-8 w-48 h-48 rounded-full opacity-15" style={{ background: 'radial-gradient(circle, #38BDF8, transparent 70%)' }} />
-          <div className="absolute top-1/2 left-1/3 w-32 h-32 rounded-full opacity-10" style={{ background: 'radial-gradient(circle, #C084FC, transparent 70%)' }} />
-        </div>
-
+      {/* ═══ ADMIN COMMAND CENTER HEADER ═══ */}
+      <div className="relative rounded-2xl overflow-hidden bg-[#162E27] border border-[#244C40] shadow-card">
         <div className="relative z-10 px-6 py-6 sm:px-8 sm:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="flex items-center gap-4 sm:gap-5">
             {/* Command Icon */}
-            <div className="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-white/20 to-white/10 border-2 border-white/30 backdrop-blur-md flex items-center justify-center text-2xl sm:text-3xl shadow-xl text-white">
-              <i className="fas fa-shield-halved text-indigo-200"></i>
+            <div className="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-2xl sm:text-3xl text-white">
+              <i className="fas fa-shield-halved text-[#C8D9CE]"></i>
             </div>
 
             <div>
               <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <span className="text-[10px] font-mono font-black tracking-widest text-indigo-200/90 uppercase bg-white/10 px-2.5 py-0.5 rounded-full border border-white/15">
+                <span className="text-[10px] font-mono font-black tracking-widest text-forest-200/90 uppercase bg-white/10 px-2.5 py-0.5 rounded-full border border-white/15">
                   Admin Command Center
                 </span>
                 <span className="text-[10px] text-white/60 font-medium">• Live Telemetry</span>
@@ -341,7 +331,7 @@ function AdminDashboard() {
                 <span>Global Telehealth Operations</span>
                 <span className="inline-block">🌐</span>
               </h1>
-              <p className="text-xs sm:text-sm text-indigo-100/80 mt-0.5 font-medium">
+              <p className="text-xs sm:text-sm text-forest-100/80 mt-0.5 font-medium">
                 Cross-border clinical governance, physician credentialing &amp; multi-currency settlement.
               </p>
             </div>
@@ -355,7 +345,7 @@ function AdminDashboard() {
                 onClick={() => setReportingCurrency('INR')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 ${
                   reportingCurrency === 'INR'
-                    ? 'bg-white text-indigo-950 shadow-md'
+                    ? 'bg-white text-forest-950 shadow-md'
                     : 'text-white/75 hover:text-white'
                 }`}
               >
@@ -366,7 +356,7 @@ function AdminDashboard() {
                 onClick={() => setReportingCurrency('USD')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 ${
                   reportingCurrency === 'USD'
-                    ? 'bg-white text-indigo-950 shadow-md'
+                    ? 'bg-white text-forest-950 shadow-md'
                     : 'text-white/75 hover:text-white'
                 }`}
               >
@@ -377,9 +367,9 @@ function AdminDashboard() {
             <button
               onClick={handleRefresh}
               disabled={refreshing}
-              className="flex items-center gap-2 bg-white text-indigo-950 hover:bg-indigo-50 disabled:opacity-50 font-black px-4 py-2.5 rounded-xl transition-all text-xs shadow-md active:scale-95"
+              className="flex items-center gap-2 bg-white text-forest-950 hover:bg-forest-50 disabled:opacity-50 font-black px-4 py-2.5 rounded-xl transition-all text-xs shadow-md active:scale-95"
             >
-              <i className={`fas fa-rotate-right text-indigo-600 ${refreshing ? 'animate-spin' : ''}`} />
+              <i className={`fas fa-rotate-right text-forest-600 ${refreshing ? 'animate-spin' : ''}`} />
               <span>Refresh Telemetry</span>
             </button>
           </div>
@@ -565,7 +555,7 @@ function AdminDashboard() {
             </div>
             <div className="bg-white/5 p-2.5 rounded-xl border border-white/5">
               <span className="text-slate-400 text-[10px] font-bold block">Clinical Completion</span>
-              <span className="font-mono font-black text-sky-400 text-sm">{scorecard.dimensions.quality.completionRate}</span>
+              <span className="font-mono font-black text-sage-400 text-sm">{scorecard.dimensions.quality.completionRate}</span>
             </div>
             <div className="bg-white/5 p-2.5 rounded-xl border border-white/5">
               <span className="text-slate-400 text-[10px] font-bold block">No-Show Rate</span>
@@ -573,11 +563,11 @@ function AdminDashboard() {
             </div>
             <div className="bg-white/5 p-2.5 rounded-xl border border-white/5">
               <span className="text-slate-400 text-[10px] font-bold block">Repeat Patients</span>
-              <span className="font-mono font-black text-fuchsia-300 text-sm">{scorecard.dimensions.retention.repeatPatientRate}</span>
+              <span className="font-mono font-black text-blush-300 text-sm">{scorecard.dimensions.retention.repeatPatientRate}</span>
             </div>
             <div className="bg-white/5 p-2.5 rounded-xl border border-white/5">
               <span className="text-slate-400 text-[10px] font-bold block">AI Credits Used</span>
-              <span className="font-mono font-black text-indigo-300 text-sm">{scorecard.dimensions.ai.totalCreditsConsumed.toLocaleString()}</span>
+              <span className="font-mono font-black text-forest-300 text-sm">{scorecard.dimensions.ai.totalCreditsConsumed.toLocaleString()}</span>
             </div>
           </div>
         </div>
@@ -663,20 +653,20 @@ function AdminDashboard() {
                 <AreaChart data={consultationTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorIntlDash" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0284c7" stopOpacity={0.35}/>
-                      <stop offset="95%" stopColor="#0284c7" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="#789985" stopOpacity={0.35}/>
+                      <stop offset="95%" stopColor="#789985" stopOpacity={0}/>
                     </linearGradient>
                     <linearGradient id="colorDomDash" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#6B46C1" stopOpacity={0.35}/>
-                      <stop offset="95%" stopColor="#6B46C1" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="#244C40" stopOpacity={0.35}/>
+                      <stop offset="95%" stopColor="#244C40" stopOpacity={0}/>
                     </linearGradient>
                   </defs>
                   <CartesianGrid {...standardCartesianGrid} />
                   <XAxis dataKey="day" {...standardXAxis} />
                   <YAxis {...standardYAxis} allowDecimals={false} />
                   <Tooltip content={<ChartTooltip unit="Signups" />} />
-                  <Area type="monotone" dataKey="international" name="International Signups" stroke="#0284c7" strokeWidth={2.5} fillOpacity={1} fill="url(#colorIntlDash)" />
-                  <Area type="monotone" dataKey="domestic" name="Domestic Signups" stroke="#6B46C1" strokeWidth={2.5} fillOpacity={1} fill="url(#colorDomDash)" />
+                  <Area type="monotone" dataKey="international" name="International Signups" stroke="#789985" strokeWidth={2.5} fillOpacity={1} fill="url(#colorIntlDash)" />
+                  <Area type="monotone" dataKey="domestic" name="Domestic Signups" stroke="#244C40" strokeWidth={2.5} fillOpacity={1} fill="url(#colorDomDash)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>

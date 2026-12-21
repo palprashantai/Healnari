@@ -468,15 +468,15 @@ function DoctorBilling() {
               <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorEarningsDoctor" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6B46C1" stopOpacity={0.35}/>
-                    <stop offset="95%" stopColor="#6B46C1" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#244C40" stopOpacity={0.35}/>
+                    <stop offset="95%" stopColor="#244C40" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="date" {...standardXAxis} minTickGap={20} />
                 <YAxis {...standardYAxis} tickFormatter={(val) => formatCurrency(val, userCurrency)} />
                 <CartesianGrid {...standardCartesianGrid} />
                 <Tooltip content={<ChartTooltip currency={userCurrency} />} />
-                <Area type="monotone" dataKey="Net Earnings" stroke="#6B46C1" strokeWidth={2.5} fillOpacity={1} fill="url(#colorEarningsDoctor)" activeDot={{ r: 5 }} />
+                <Area type="monotone" dataKey="Net Earnings" stroke="#244C40" strokeWidth={2.5} fillOpacity={1} fill="url(#colorEarningsDoctor)" activeDot={{ r: 5 }} />
               </AreaChart>
             </ResponsiveContainer>
           </div>

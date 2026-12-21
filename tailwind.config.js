@@ -7,90 +7,151 @@ export default {
   theme: {
     extend: {
       colors: {
-        // ── Official HealNari Controlled Brand Palette ────────────────────────
+        // ── Official HealNari Botanical Clinical Palette ───────────────────
         healnari: {
-          purple:   '#6B46C1', // Primary Royal Purple
-          magenta:  '#E23E8C', // Secondary Magenta Pink
-          lilac:    '#A78BFA', // Soft Lilac Accent
-          rose:     '#F98BD2', // Soft Rose Tint
-          softbg:   '#EDE7FF', // Light Background Tint
-          navy:     '#334155', // Slate Text / Navy
-          dark:     '#2A1647', // Dark Theme Purple
+          primary:   '#244C40', // Deep Botanical Forest
+          secondary: '#789985', // Clinical Sage
+          bg:        '#F6F4EC', // Warm Alabaster
+          surface:   '#FFFFFF', // Pure Surface
+          accent:    '#D9A6A0', // Muted Dusty Blush
+          text:      '#26352F', // Pine Charcoal
+          muted:     '#58685F', // Muted Sage Grey (WCAG AA contrast)
+          border:    '#E5E9E3', // Soft Linen Border
+          dark:      '#162E27', // Deepest Forest
+          // Legacy aliases remapped cleanly
+          purple:    '#244C40',
+          magenta:   '#D9A6A0',
+          lilac:     '#789985',
+          rose:      '#EBD0CC',
+          softbg:    '#EBF1EE',
+          navy:      '#26352F',
         },
-        // ── Aubergine & Brand Unified Scale ─────────────────────────────
+        // ── Explicit New Botanical Scales ──────────────────────────────────
+        forest: {
+          50:  '#F2F6F4',
+          100: '#E5EDE9',
+          200: '#C8D9CE',
+          300: '#9FBAA9',
+          400: '#789985',
+          500: '#3D6B5C',
+          600: '#244C40', // Primary
+          700: '#1D3E34',
+          800: '#162E27',
+          900: '#0F211C',
+          950: '#091511',
+        },
+        sage: {
+          50:  '#F4F7F5',
+          100: '#E7EFE9',
+          200: '#D0DFD5',
+          300: '#ADC4B5',
+          400: '#789985', // Secondary
+          500: '#5E806C',
+          600: '#496655',
+          700: '#3A5244',
+          800: '#2C3E33',
+          900: '#1E2B23',
+        },
+        blush: {
+          50:  '#FCF6F5',
+          100: '#F8ECEA',
+          200: '#EED4D0',
+          300: '#E3B9B3',
+          400: '#D9A6A0', // Accent
+          500: '#C2827B',
+          600: '#A3635C',
+          700: '#824B45',
+          800: '#643834',
+          900: '#4A2825',
+        },
+        alabaster: {
+          50:  '#FCFBF8',
+          100: '#F6F4EC', // Background
+          200: '#EDE9DC',
+          300: '#DFD9C7',
+          400: '#CBC2AB',
+        },
+        // ── Remapped Legacy Scales (seamless migration across 2,000+ refs) ─
         aubergine: {
-          50:  '#F8F6FF',
-          100: '#EDE7FF', // Soft Tint
-          200: '#D6C7FF',
-          300: '#A78BFA', // Soft Lilac
-          400: '#8B5CF6',
-          500: '#6B46C1', // Primary Royal Purple
-          600: '#522F9E', // Primary Hover
-          700: '#3A1C78', // Deep Purple
-          800: '#2A1647', // Dark Purple
-          900: '#1E1035', // Deep Dark Purple
+          50:  '#F2F6F4',
+          100: '#EBF1EE',
+          200: '#C8D9CE',
+          300: '#9FBAA9',
+          400: '#789985', // Secondary Sage
+          500: '#326052',
+          600: '#244C40', // Primary Forest
+          700: '#1B3B31', // Primary Hover / Deep Forest
+          800: '#162E27', // Dark Forest
+          900: '#142A23', // Sidebar Deep Forest
+          950: '#0D1E18',
         },
         brand: {
-          DEFAULT: '#6B46C1',
-          magenta: '#E23E8C',
-          light:   '#EDE7FF',
-          dark:    '#2A1647',
-          hover:   '#522F9E',
-          border:  '#A78BFA',
-          50:  '#F8F6FF',
-          100: '#EDE7FF',
-          200: '#D6C7FF',
-          300: '#A78BFA',
-          400: '#8B5CF6',
-          500: '#6B46C1',
-          600: '#522F9E',
-          700: '#3A1C78',
-          800: '#2A1647',
-          900: '#1E1035',
+          DEFAULT: '#244C40',
+          magenta: '#C2827B',
+          light:   '#EBF1EE',
+          dark:    '#162E27',
+          hover:   '#1B3B31',
+          border:  '#C8D9CE',
+          50:  '#F2F6F4',
+          100: '#EBF1EE',
+          200: '#C8D9CE',
+          300: '#9FBAA9',
+          400: '#789985',
+          500: '#326052',
+          600: '#244C40',
+          700: '#1B3B31',
+          800: '#162E27',
+          900: '#142A23',
         },
         magenta: {
-          50:  '#FFF0F7',
-          100: '#FFE0F0',
-          200: '#F98BD2', // Soft Rose
-          300: '#F45BB7',
-          400: '#F45BB7',
-          500: '#E23E8C', // Official Magenta Pink
-          600: '#C22572', // Magenta Hover
-          700: '#9E1759',
-          800: '#7A0F43',
-          900: '#58082E',
+          50:  '#FCF6F5',
+          100: '#F8ECEA',
+          200: '#EED4D0',
+          300: '#E3B9B3',
+          400: '#D9A6A0', // Muted Dusty Blush Accent
+          500: '#C2827B',
+          600: '#A3635C',
+          700: '#824B45',
+          800: '#643834',
+          900: '#4A2825',
         },
         surface: {
-          page:   '#F8F6FF',
+          page:   '#F6F4EC',
           card:   '#FFFFFF',
-          border: '#EDE7FF',
-          muted:  '#F1EDFC',
+          border: '#E5E9E3',
+          muted:  '#F0EFE9',
         },
-        // ── Semantic Status Colors (strictly for status, not decorative) ────
+        ink: {
+          DEFAULT: '#26352F',
+          muted:   '#58685F',
+          subtle:  '#718078',
+        },
+        // ── Semantic Status Colors (accessible clinical contrast) ──────────
         status: {
-          success: '#10B981',
-          'success-bg': '#ECFDF5',
-          warning: '#F59E0B',
-          'warning-bg': '#FFFBEB',
-          danger:  '#EF4444',
-          'danger-bg':  '#FEF2F2',
-          info:    '#6B46C1',
-          'info-bg':    '#EDE7FF',
+          success: '#2E7D5B',
+          'success-bg': '#EDF6F2',
+          warning: '#B57B27',
+          'warning-bg': '#FBF5EA',
+          danger:  '#B94A48',
+          'danger-bg':  '#FBF0F0',
+          info:    '#244C40',
+          'info-bg':    '#EBF1EE',
         },
-        // ── Extra slate shades used across the app ────
+        // ── Neutral Slate Adjustments ──────────────────────────────────────
         slate: {
-          150: '#eef2f6',
-          450: '#8091a7',
-          550: '#5c6f88',
-          650: '#3f516a',
-          850: '#172237',
+          150: '#ECEEEB',
+          450: '#7D8B84',
+          550: '#5F6E67',
+          650: '#45544D',
+          850: '#1E2A25',
         },
       },
       fontFamily: {
-        serif:   ['Playfair Display', 'serif'],
-        display: ['Playfair Display', 'serif'],
-        sans:    ['Inter', 'sans-serif'],
-        mono:    ['JetBrains Mono', 'monospace'],
+        serif:   ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+        heading: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+        sans:    ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        mono:    ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       fontSize: {
         '2.5xl': '1.625rem',
@@ -103,47 +164,47 @@ export default {
         semibold: '600',
         bold: '700',
         extrabold: '800',
-        black: '900',
+        black: '800', // Soften overly heavy 900 weights for refined SaaS polish
       },
       borderRadius: {
-        '2xl': '1rem',
-        '3xl': '1.5rem',
-        '4xl': '2rem',
+        '2xl': '0.875rem',
+        '3xl': '1.25rem',
+        '4xl': '1.75rem',
       },
       boxShadow: {
-        'soft':       '0 2px 15px -3px rgba(107, 70, 193, 0.08), 0 10px 20px -2px rgba(107, 70, 193, 0.04)',
-        'card':       '0 1px 3px rgba(107, 70, 193, 0.04), 0 4px 12px rgba(107, 70, 193, 0.06)',
-        'card-hover': '0 8px 30px rgba(107, 70, 193, 0.12), 0 2px 8px rgba(226, 62, 140, 0.08)',
-        'brand-glow': '0 0 25px rgba(107, 70, 193, 0.25)',
-        'magenta-glow': '0 0 25px rgba(226, 62, 140, 0.25)',
+        'soft':       '0 1px 2px rgba(38, 53, 47, 0.04), 0 4px 16px rgba(38, 53, 47, 0.04)',
+        'card':       '0 1px 3px rgba(38, 53, 47, 0.04), 0 2px 8px rgba(38, 53, 47, 0.03)',
+        'card-hover': '0 8px 24px rgba(36, 76, 64, 0.08), 0 2px 6px rgba(38, 53, 47, 0.04)',
+        'brand-glow': '0 4px 18px rgba(36, 76, 64, 0.16)',
+        'magenta-glow': '0 4px 18px rgba(217, 166, 160, 0.28)',
       },
       animation: {
-        'fade-in':        'pageFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both',
-        'slide-up':       'slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both',
-        'slide-in-right': 'slideInRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) both',
+        'fade-in':        'pageFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both',
+        'slide-up':       'slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both',
+        'slide-in-right': 'slideInRight 0.45s cubic-bezier(0.16, 1, 0.3, 1) both',
         'pulse-subtle':   'pulseSubtle 2.5s infinite ease-in-out',
         'float':          'float 4s ease-in-out infinite',
       },
       keyframes: {
         pageFadeIn: {
-          '0%':   { opacity: '0', transform: 'translateY(10px)' },
+          '0%':   { opacity: '0', transform: 'translateY(8px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         slideUp: {
-          '0%':   { transform: 'translateY(20px)', opacity: '0' },
+          '0%':   { transform: 'translateY(16px)', opacity: '0' },
           '100%': { transform: 'translateY(0)', opacity: '1' },
         },
         slideInRight: {
-          '0%':   { transform: 'translateX(30px)', opacity: '0' },
+          '0%':   { transform: 'translateX(24px)', opacity: '0' },
           '100%': { transform: 'translateX(0)', opacity: '1' },
         },
         pulseSubtle: {
           '0%, 100%': { transform: 'scale(1)', opacity: '1' },
-          '50%':      { transform: 'scale(1.03)', opacity: '0.9' },
+          '50%':      { transform: 'scale(1.02)', opacity: '0.92' },
         },
         float: {
           '0%, 100%': { transform: 'translateY(0)' },
-          '50%':      { transform: 'translateY(-10px)' },
+          '50%':      { transform: 'translateY(-8px)' },
         },
       },
     },

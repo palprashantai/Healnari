@@ -180,7 +180,7 @@ function AdminUsers() {
                           u.aiPlan?.id === 'patient_plan_3'
                             ? 'bg-amber-50 text-amber-800 border-amber-200'
                             : u.aiPlan?.id === 'patient_plan_2'
-                            ? 'bg-purple-50 text-purple-700 border-purple-200'
+                            ? 'bg-forest-50 text-forest-700 border-forest-200'
                             : 'bg-slate-100 text-slate-700 border-slate-200'
                         }`}>
                           {u.aiPlan?.name || 'Patient Basic'}

@@ -334,8 +334,8 @@ function LandingPage() {
               <Reveal>
                 <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-600 to-brand-700 px-5 py-10 sm:px-8 sm:py-12 md:p-16 text-center text-white shadow-xl glow-purple">
                   {/* Background design accents */}
-                  <div className="absolute top-0 right-0 -mt-12 -mr-12 w-48 h-48 rounded-full bg-violet-600/10 blur-2xl"></div>
-                  <div className="absolute bottom-0 left-0 -mb-12 -ml-12 w-48 h-48 rounded-full bg-indigo-500/15 blur-2xl"></div>
+                  <div className="absolute top-0 right-0 -mt-12 -mr-12 w-48 h-48 rounded-full bg-forest-600/10 blur-2xl"></div>
+                  <div className="absolute bottom-0 left-0 -mb-12 -ml-12 w-48 h-48 rounded-full bg-forest-500/15 blur-2xl"></div>
                   
                   <div className="relative z-10 space-y-6 max-w-3xl mx-auto">
                     <span className="inline-flex items-center gap-1.5 bg-brand-800/60 backdrop-blur border border-brand-700 text-brand-200 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
@@ -351,7 +351,7 @@ function LandingPage() {
                     <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-2">
                       <button 
                         onClick={() => openBooking('')}
-                        className="w-full sm:w-auto bg-white text-brand-900 hover:bg-indigo-50 font-bold px-8 py-3.5 rounded-xl shadow-lg transition-all btn-interactive flex items-center justify-center gap-2 text-base md:text-lg"
+                        className="w-full sm:w-auto bg-white text-brand-900 hover:bg-forest-50 font-bold px-8 py-3.5 rounded-xl shadow-lg transition-all btn-interactive flex items-center justify-center gap-2 text-base md:text-lg"
                       >
                         <i className="fas fa-calendar-check"></i> Book My ₹{dynamicPricing} Consult
                       </button>

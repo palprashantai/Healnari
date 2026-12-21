@@ -8,47 +8,63 @@ import { HealNariLogo } from '../../components/HealNariLogo.jsx';
 import { PageTransition } from '../../components/PageTransition.jsx';
 import { PatientCarePassModal } from '../../components/PatientCarePassModal.jsx';
 import { DataErrorBanner } from '../../components/DataErrorBanner.jsx';
-import { NavHoverRail } from '../../components/NavHoverRail.jsx';
 import { ModuleAccentBar } from '../../components/ModuleAccentBar.jsx';
+import { AppSidebar } from '../../components/AppSidebar.jsx';
 import AiChatWidget from '../../tools/AiChatWidget.jsx';
+import {
+  LayoutDashboard,
+  Stethoscope,
+  CalendarCheck,
+  Sparkles,
+  Activity,
+  CircleDot,
+  FileText,
+  Pill,
+  Leaf,
+  Users,
+  CreditCard,
+  UserCircle,
+  Eye,
+  EyeOff,
+} from 'lucide-react';
 
 import { triggerHaptic } from '../../lib/haptics.js';
 
-const DEFAULT_ACCENT = '#6B46C1';
+const DEFAULT_ACCENT = '#244C40';
 
-const MENU_CATEGORIES = [
+const PATIENT_NAV_CATEGORIES = [
   {
-    title: 'Core',
+    title: 'Main',
     items: [
-      { name: 'Dashboard',          icon: 'fa-house',          path: '/patient-dashboard',              color: '#6B46C1' },
-      { name: 'AI Health Hub',      icon: 'fa-wand-magic-sparkles', path: '/patient-dashboard/ai',      color: '#6B46C1', badge: 'AI' },
-      { name: 'Find a Specialist',  icon: 'fa-user-doctor',    path: '/patient-dashboard/find-doctor',   color: '#6B46C1' },
-    ]
+      { name: 'Dashboard',       icon: LayoutDashboard, path: '/patient-dashboard',              end: true },
+      { name: 'Find Doctors',    icon: Stethoscope,     path: '/patient-dashboard/find-doctor' },
+      { name: 'My Appointments', icon: CalendarCheck,   path: '/patient-dashboard/appointments' },
+      { name: 'AI Health Hub',   icon: Sparkles,        path: '/patient-dashboard/ai',           badge: 'AI', badgeVariant: 'accent' },
+    ],
   },
   {
-    title: 'Care & Records',
+    title: 'My Health',
     items: [
-      { name: 'My Appointments',    icon: 'fa-calendar-check', path: '/patient-dashboard/appointments',  color: '#6B46C1' },
-      { name: 'Medical Records',    icon: 'fa-file-medical',   path: '/patient-dashboard/records',       color: '#6B46C1' },
-      { name: 'Prescriptions & Care', icon: 'fa-pills',        path: '/patient-dashboard/prescriptions', color: '#6B46C1' },
-    ]
+      { name: 'Cycle Tracker',   icon: CircleDot, path: '/patient-dashboard/fertility' },
+      { name: 'Health Tracking', icon: Activity,  path: '/patient-dashboard/tracking' },
+      { name: 'Medical History', icon: FileText,  path: '/patient-dashboard/records' },
+    ],
   },
   {
-    title: 'Wellness & Specialty',
+    title: 'Documents',
     items: [
-      { name: 'Diet & Yoga Plan',   icon: 'fa-seedling',       path: '/patient-dashboard/lifestyle',     color: '#6B46C1', badge: 'Active' },
-      { name: 'Health Tracking',    icon: 'fa-heart-pulse',    path: '/patient-dashboard/tracking',      color: '#6B46C1' },
-      { name: 'Cycle & Fertility',  icon: 'fa-circle-dot',     path: '/patient-dashboard/fertility',     color: '#6B46C1' },
-    ]
+      { name: 'Prescriptions',   icon: Pill, path: '/patient-dashboard/prescriptions' },
+      { name: 'Lifestyle Plans', icon: Leaf, path: '/patient-dashboard/lifestyle', badge: 'Active' },
+    ],
   },
   {
     title: 'Account',
     items: [
-      { name: 'Care Circle & Support', icon: 'fa-users',       path: '/patient-dashboard/family',        color: '#6B46C1' },
-      { name: 'Billing & Payments', icon: 'fa-credit-card',    path: '/patient-dashboard/billing',       color: '#6B46C1' },
-      { name: 'My Profile',         icon: 'fa-circle-user',    path: '/patient-dashboard/profile',       color: '#6B46C1' },
-    ]
-  }
+      { name: 'Care Circle',        icon: Users,      path: '/patient-dashboard/family' },
+      { name: 'Billing & Payments', icon: CreditCard, path: '/patient-dashboard/billing' },
+      { name: 'My Profile',         icon: UserCircle, path: '/patient-dashboard/profile' },
+    ],
+  },
 ];
 
 // Bottom 5 ergonomic tabs shown on mobile with elevated Center Consult
@@ -70,121 +86,6 @@ function timeAgo(iso) {
   if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
   const days = Math.floor(hours / 24);
   return `${days} day${days === 1 ? '' : 's'} ago`;
-}
-
-function Sidebar({ onClose, onItemHover }) {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const toast = useToast();
-  const [discreet, setDiscreet] = useState(localStorage.getItem('discreet_mode') === 'true');
-
-  useEffect(() => {
-    const handler = () => setDiscreet(localStorage.getItem('discreet_mode') === 'true');
-    window.addEventListener('discreet_mode_changed', handler);
-    return () => window.removeEventListener('discreet_mode_changed', handler);
-  }, []);
-
-  const toggleDiscreet = () => {
-    const next = !discreet;
-    localStorage.setItem('discreet_mode', next ? 'true' : 'false');
-    window.dispatchEvent(new Event('discreet_mode_changed'));
-    toast(next ? 'Discreet mode enabled.' : 'Discreet mode disabled.', 'info');
-  };
-
-  const handleLogout = () => {
-    logout();
-    toast('Signed out. See you soon!', 'info');
-    navigate('/');
-  };
-
-  return (
-    <div className="w-full h-full flex flex-col bg-aubergine-900">
-      {/* Logo */}
-      <div className="h-16 flex items-center px-5 border-b border-white/10 shrink-0 justify-between">
-        <NavLink to="/patient-dashboard" className="flex items-center">
-          <HealNariLogo showTagline={false} size="sm" variant="dark" />
-        </NavLink>
-        {onClose && (
-          <button onClick={onClose} className="text-aubergine-300 hover:text-white md:hidden ml-2">
-            <i className="fas fa-xmark text-lg"></i>
-          </button>
-        )}
-      </div>
-
-      {/* Navigation */}
-      <div className="p-3 flex-1 overflow-y-auto hide-scrollbar">
-        <NavHoverRail indicatorClassName="bg-aubergine-800/40 rounded-xl">
-          {MENU_CATEGORIES.map((category, catIdx) => (
-            <details key={category.title} className={`group/nav-cat ${catIdx > 0 ? "mt-4" : ""}`} open>
-              <summary className="text-[10px] font-bold text-aubergine-300/60 uppercase tracking-widest mb-1.5 px-3 cursor-pointer list-none flex items-center justify-between hover:text-white transition-colors select-none">
-                {category.title}
-                <i className="fas fa-chevron-down text-[8px] transition-transform group-open/nav-cat:-rotate-180"></i>
-              </summary>
-              <div className="space-y-0.5">
-                {category.items.map(item => (
-                  <NavLink key={item.name} to={item.path} end={item.path === '/patient-dashboard'}
-                    onClick={onClose}
-                    onMouseEnter={() => onItemHover?.(item.color)}
-                    onMouseLeave={() => onItemHover?.(null)}
-                    data-nav-item
-                    className={({ isActive }) =>
-                      `group flex items-center gap-3.5 px-4 py-2.5 rounded-xl font-medium text-[13.5px] tracking-wide transition-all duration-300 ${
-                        isActive
-                          ? 'bg-gradient-to-r from-aubergine-600/90 to-aubergine-700/50 text-white shadow-md shadow-aubergine-900/40 border border-aubergine-500/30'
-                          : 'text-aubergine-200/70 hover:text-white border border-transparent'
-                      }`
-                    }>
-                    {({ isActive }) => (
-                      <>
-                        <div className={`w-5 flex justify-center items-center transition-all duration-300 ${isActive ? 'text-white drop-shadow-md scale-110' : 'text-aubergine-300/70 group-hover:text-white group-hover:scale-110'}`}>
-                          <i className={`fas ${item.icon} text-[15px]`}></i>
-                        </div>
-                        <span className="flex-1 truncate">{item.name}</span>
-                        {item.badge && (
-                          <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30">
-                            {item.badge}
-                          </span>
-                        )}
-                      </>
-                    )}
-                  </NavLink>
-                ))}
-              </div>
-            </details>
-          ))}
-        </NavHoverRail>
-      </div>
-
-      {/* Footer */}
-      <div className="p-4 border-t border-aubergine-700/40 shrink-0 space-y-2.5 pb-28 md:pb-4 safe-area-pb">
-        {/* Discreet mode */}
-        <button onClick={toggleDiscreet}
-          className={`flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm transition-all w-full ${discreet ? 'bg-aubergine-600/50 text-white' : 'text-aubergine-100/60 hover:bg-aubergine-700/40 hover:text-white'}`}>
-          <div className="w-5 text-center"><i className={`fas ${discreet ? 'fa-eye-slash' : 'fa-eye'}`}></i></div>
-          {discreet ? 'Discreet: ON' : 'Discreet Mode'}
-        </button>
-
-        {/* Privacy badges */}
-        <div className="bg-aubergine-950/60 p-2.5 rounded-xl border border-aubergine-700/40">
-          <div className="flex items-center gap-2 text-[10px] font-semibold text-aubergine-200/70 uppercase tracking-wide">
-            <i className="fas fa-shield-halved text-emerald-400"></i> DPDP Act, 2023 Compliant
-          </div>
-          <div className="flex items-center gap-2 text-[10px] font-semibold text-aubergine-200/70 uppercase tracking-wide mt-1">
-            <i className="fas fa-lock text-emerald-400"></i> Private, Doctor-Only Access
-          </div>
-        </div>
-
-        {/* High-Visibility Logout Button */}
-        <button 
-          onClick={handleLogout}
-          className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm bg-rose-500/20 text-rose-300 hover:bg-rose-600 hover:text-white border border-rose-500/30 transition-all w-full shadow-sm active:scale-95"
-        >
-          <i className="fas fa-arrow-right-from-bracket"></i>
-          <span>Sign Out / Logout</span>
-        </button>
-      </div>
-    </div>
-  );
 }
 
 function NotificationsPanel({ notifications, onMarkAllRead, onMarkRead, onClose, panelRef, navigate }) {
@@ -260,7 +161,7 @@ function NotificationsPanel({ notifications, onMarkAllRead, onMarkRead, onClose,
 }
 
 function PatientLayout() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
@@ -283,6 +184,14 @@ function PatientLayout() {
     .toUpperCase() || 'PS';
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem('healnari_sidebar_collapsed') === 'true');
+  const toggleSidebarCollapse = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem('healnari_sidebar_collapsed', String(next));
+      return next;
+    });
+  };
   const [notifOpen, setNotifOpen] = useState(false);
   const [carePassOpen, setCarePassOpen] = useState(false);
   const [hoveredColor, setHoveredColor] = useState(null);
@@ -315,29 +224,60 @@ function PatientLayout() {
     return () => window.removeEventListener('discreet_mode_changed', handler);
   }, []);
 
+  const toggleDiscreet = () => {
+    const next = !discreet;
+    localStorage.setItem('discreet_mode', next ? 'true' : 'false');
+    window.dispatchEvent(new Event('discreet_mode_changed'));
+    toast(next ? 'Discreet mode enabled.' : 'Discreet mode disabled.', 'info');
+  };
+
+  const handleLogout = () => {
+    logout();
+    toast('Signed out. See you soon!', 'info');
+    navigate('/');
+  };
+
   return (
-    <div className="flex h-screen h-[100dvh] overflow-hidden font-sans" style={{ backgroundColor: 'var(--color-surface-page)' }}>
-
-      {/* Mobile Overlay */}
-      {mobileSidebarOpen && (
-        <div className="fixed inset-0 bg-slate-900/50 z-[100] md:hidden" onClick={() => setMobileSidebarOpen(false)}></div>
-      )}
-
-      {/* Desktop Sidebar */}
-      <aside className="w-60 hidden md:flex flex-col flex-shrink-0">
-        <Sidebar onItemHover={setHoveredColor} />
-      </aside>
-
-      {/* Mobile Sidebar Drawer */}
-      <aside className={`fixed left-0 top-0 h-full w-60 z-[110] flex flex-col flex-shrink-0 transition-transform duration-300 md:hidden bg-aubergine-900 shadow-2xl ${mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <Sidebar onClose={() => setMobileSidebarOpen(false)} />
-      </aside>
+    <div className="flex h-screen h-[100dvh] overflow-hidden font-sans bg-[#F6F4EC]">
+      <AppSidebar
+        homePath="/patient-dashboard"
+        roleLabel="Patient Portal"
+        categories={PATIENT_NAV_CATEGORIES}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={toggleSidebarCollapse}
+        mobileOpen={mobileSidebarOpen}
+        onCloseMobile={() => setMobileSidebarOpen(false)}
+        user={{ name: user?.name || own?.name || 'Care Member' }}
+        userSubtitle="Care Member"
+        avatarUrl={userAvatarUrl}
+        onProfileClick={() => navigate('/patient-dashboard/profile')}
+        onLogout={handleLogout}
+        helpPath="/patient-dashboard/family"
+        footerExtras={
+          <button
+            type="button"
+            onClick={toggleDiscreet}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-colors ${
+              discreet
+                ? 'bg-[#EBF1EE] text-[#244C40]'
+                : 'text-[#58685F] hover:bg-[#F2F6F4] hover:text-[#26352F]'
+            }`}
+          >
+            {discreet ? (
+              <EyeOff className="w-[17px] h-[17px] shrink-0" strokeWidth={1.75} />
+            ) : (
+              <Eye className="w-[17px] h-[17px] shrink-0" strokeWidth={1.75} />
+            )}
+            <span className="truncate">{discreet ? 'Discreet Mode: ON' : 'Discreet Mode'}</span>
+          </button>
+        }
+      />
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <ModuleAccentBar color={hoveredColor || DEFAULT_ACCENT} className="rounded-none" />
         {/* Topbar */}
-        <header className="h-16 border-b border-slate-200 flex items-center justify-between px-3 sm:px-4 md:px-6 shrink-0" style={{ backgroundColor: 'var(--color-surface-page)' }}>
+        <header className="h-16 border-b border-[#E5E9E3] bg-white/95 backdrop-blur-md flex items-center justify-between px-3 sm:px-4 md:px-6 shrink-0">
           {/* Mobile hamburger */}
           <button
             aria-label="Open navigation menu"
@@ -377,10 +317,10 @@ function PatientLayout() {
             {/* Care Pass */}
             <button
               onClick={() => setCarePassOpen(true)}
-              className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border bg-purple-50 text-aubergine-800 border-purple-200 hover:bg-purple-100 active:scale-95 shadow-2xs"
+              className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 border bg-[#EBF1EE] text-[#244C40] border-[#C8D9CE] hover:bg-[#DCE7E1] active:scale-95"
               title="My Emergency Care Pass & Health QR"
             >
-              <i className="fas fa-id-card text-aubergine-600 text-xs"></i>
+              <i className="fas fa-id-card text-[#244C40] text-xs"></i>
               <span className="hidden sm:inline">Care Pass</span>
             </button>
 
@@ -462,10 +402,10 @@ function PatientLayout() {
                 <>
                   {tab.isFab ? (
                     <div className="flex flex-col items-center group">
-                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-aubergine-600 via-magenta-600 to-aubergine-700 text-white flex items-center justify-center text-lg shadow-lg shadow-magenta-500/30 ring-4 ring-white transition-transform active:scale-90">
+                      <div className="w-12 h-12 rounded-2xl bg-[#244C40] hover:bg-[#1B3B31] text-white flex items-center justify-center text-lg shadow-lg shadow-[#244C40]/25 ring-4 ring-white transition-transform active:scale-90">
                         <i className={`fas ${tab.icon}`}></i>
                       </div>
-                      <span className="text-[10px] font-black text-aubergine-700 mt-1 tracking-tight whitespace-nowrap">
+                      <span className="text-[10px] font-bold text-[#244C40] mt-1 tracking-tight whitespace-nowrap">
                         {tab.name}
                       </span>
                     </div>

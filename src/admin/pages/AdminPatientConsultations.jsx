@@ -58,7 +58,7 @@ function AdminPatientConsultations() {
                   <tr key={c.id} onClick={() => navigate(`/admin-dashboard/users/${id}/consultations/${c.id}`)} className="hover:bg-slate-50/80 cursor-pointer transition-colors group">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white shadow-inner shrink-0 ${c.type === 'Video' ? 'bg-indigo-600' : 'bg-pink-600'}`}>
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white shadow-inner shrink-0 ${c.type === 'Video' ? 'bg-forest-600' : 'bg-blush-600'}`}>
                           <i className={`fas ${c.type === 'Video' ? 'fa-video' : 'fa-hospital'}`}></i>
                         </div>
                         <div>
@@ -103,7 +103,7 @@ function AdminPatientConsultations() {
         `}</style>
         <div id="printable-invoice" className="bg-white p-8 rounded-none border border-slate-200 relative overflow-hidden" style={{ width: '100%', maxWidth: '800px', margin: '0 auto' }}>
           {/* Top Banner */}
-          <div className="absolute top-0 left-0 right-0 h-2 bg-[#6B46C1]"></div>
+          <div className="absolute top-0 left-0 right-0 h-2 bg-[#244C40]"></div>
 
           {/* Header */}
           <div className="flex justify-between items-start pt-6 pb-8 border-b border-slate-200">
@@ -157,7 +157,7 @@ function AdminPatientConsultations() {
           <div className="overflow-x-auto min-w-0">
             <table className="w-full min-w-[600px] text-left mb-8 relative z-10 border-collapse">
             <thead>
-              <tr className="bg-[#6B46C1] text-white">
+              <tr className="bg-[#244C40] text-white">
                 <th className="py-3 px-4 text-xs font-bold uppercase tracking-widest rounded-tl">Description / Service</th>
                 <th className="py-3 px-4 text-xs font-bold uppercase tracking-widest">Payment Mode</th>
                 <th className="py-3 px-4 text-xs font-bold uppercase tracking-widest">Status</th>
@@ -190,7 +190,7 @@ function AdminPatientConsultations() {
               </div>
               <div className="flex justify-between items-center">
                 <span className="font-bold text-slate-800">Total Amount</span>
-                <span className="text-2xl font-black text-[#6B46C1]">₹{selectedInvoice?.cost?.toLocaleString()}</span>
+                <span className="text-2xl font-black text-[#244C40]">₹{selectedInvoice?.cost?.toLocaleString()}</span>
               </div>
             </div>
           </div>

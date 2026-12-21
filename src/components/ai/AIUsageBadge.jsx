@@ -26,14 +26,14 @@ export function AIUsageBadge({ className = '', onUpgrade }) {
         }}
         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-all ${
           isPremium
-            ? 'bg-purple-100 text-purple-900 border border-purple-200'
-            : 'bg-slate-100 text-slate-700 border border-slate-200 hover:border-purple-300'
+            ? 'bg-forest-100 text-forest-900 border border-forest-200'
+            : 'bg-slate-100 text-slate-700 border border-slate-200 hover:border-forest-300'
         } ${className}`}
         title={isPremium ? 'Active Pro Tier' : 'Click to upgrade for unlimited AI'}
       >
-        <span className={`w-1.5 h-1.5 rounded-full ${isPremium ? 'bg-purple-600 animate-pulse' : 'bg-emerald-500'}`}></span>
+        <span className={`w-1.5 h-1.5 rounded-full ${isPremium ? 'bg-forest-600 animate-pulse' : 'bg-emerald-500'}`}></span>
         <span>{isPremium ? 'AI Pro' : `${creditsRemaining} AI Left`}</span>
-        {!isPremium && <i className="fas fa-sparkles text-[10px] text-purple-600 ml-0.5"></i>}
+        {!isPremium && <i className="fas fa-sparkles text-[10px] text-forest-600 ml-0.5"></i>}
       </button>
 
       <AIPaywallModal

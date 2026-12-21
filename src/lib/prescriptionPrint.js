@@ -1,4 +1,5 @@
 import { parseDoseSchedule } from '../components/DoseSchedule.jsx';
+import { generateQrUrl } from './qrCode.js';
 
 function formatSchedule(schedule) {
   if (!schedule) return '';
@@ -45,59 +46,8 @@ export function computeSignatureDigest(rxId, date, doctorReg, patientMrn) {
  * Generates an authentic inline SVG QR code pattern without external network dependencies
  */
 export function generateQrSvgData(url, size = 64) {
-  const matrix = Array.from({ length: 21 }, () => Array(21).fill(0));
-  
-  // Standard 7x7 position detection patterns at 3 corners
-  const addFinder = (r0, c0) => {
-    for (let r = 0; r < 7; r++) {
-      for (let c = 0; c < 7; c++) {
-        if (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)) {
-          matrix[r0 + r][c0 + c] = 1;
-        }
-      }
-    }
-  };
-  addFinder(0, 0);
-  addFinder(0, 14);
-  addFinder(14, 0);
-
-  // Timing patterns
-  for (let i = 8; i < 13; i++) {
-    matrix[6][i] = i % 2 === 0 ? 1 : 0;
-    matrix[i][6] = i % 2 === 0 ? 1 : 0;
-  }
-
-  // Populate data cells deterministically based on input URL hash
-  let h = 0x811c9dc5;
-  for (let i = 0; i < url.length; i++) {
-    h ^= url.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  for (let r = 0; r < 21; r++) {
-    for (let c = 0; c < 21; c++) {
-      if ((r < 7 && c < 7) || (r < 7 && c >= 14) || (r >= 14 && c < 7)) continue;
-      if (r === 6 || c === 6) continue;
-      h = Math.imul(h ^ (r * 21 + c), 1664525) + 1013904223;
-      if ((h >>> 30) % 2 === 1) {
-        matrix[r][c] = 1;
-      }
-    }
-  }
-
-  const cells = [];
-  for (let r = 0; r < 21; r++) {
-    for (let c = 0; c < 21; c++) {
-      if (matrix[r][c] === 1) {
-        cells.push(`<rect x="${c}" y="${r}" width="1" height="1" fill="#0f172a" />`);
-      }
-    }
-  }
-
-  return `
-    <svg viewBox="0 0 21 21" width="${size}" height="${size}" shape-rendering="crispEdges" style="background:#ffffff;border-radius:4px;display:block;">
-      ${cells.join('')}
-    </svg>
-  `;
+  const qrImgUrl = generateQrUrl(url, Math.max(160, size * 3));
+  return `<img src="${escapeHtml(qrImgUrl)}" width="${size}" height="${size}" alt="Verification QR" style="display:block;border-radius:4px;background:#fff;" />`;
 }
 
 /**
@@ -298,13 +248,25 @@ export function generatePrescriptionHtml({
 
   // Prescription ID & Status
   const displayRxId = rxId ? String(rxId).toUpperCase() : `RX-HN-${Math.floor(100000 + Math.random() * 900000)}`;
-  const isSuperseded = status === 'Superseded' || String(status).toLowerCase() === 'superseded';
+  const normalizedStatus = String(status || '').toLowerCase();
+  const isSuperseded = normalizedStatus === 'superseded';
+  const isCancelled = normalizedStatus === 'cancelled' || normalizedStatus === 'discontinued';
+  const isDraft = !isSuperseded && !isCancelled && (normalizedStatus === 'draft' || !signedAt);
   const isAmended = Number(version) > 1 || Boolean(amendmentReason) || Boolean(amendedFromId);
 
-  // Real Digital Security Digest & Inline Vector QR
+  // Real Digital Security Digest & Scannable Verification QR (no PHI in URL)
   const effectiveSigHash = signatureHash || computeSignatureDigest(rxId, date || consultationDate, doctorRegNo, patientMrn);
-  const verifyUrl = `${safeOrigin}/verify-rx?rxId=${encodeURIComponent(displayRxId)}&hash=${encodeURIComponent(effectiveSigHash.slice(0, 16))}`;
-  const qrSvg = generateQrSvgData(verifyUrl, 44);
+  const apiBase = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ? import.meta.env.VITE_API_URL.replace(/\/$/, '') : safeOrigin;
+  const verifyUrl = rxId
+    ? `${apiBase}/api/records/prescriptions/${encodeURIComponent(rxId)}/verify?hash=${encodeURIComponent(effectiveSigHash.slice(0, 16))}`
+    : `${safeOrigin}/verify-rx?rxId=${encodeURIComponent(displayRxId)}&hash=${encodeURIComponent(effectiveSigHash.slice(0, 16))}`;
+  const qrSvg = !isDraft ? generateQrSvgData(verifyUrl, 52) : '';
+
+  const normalizedLabTests = Array.isArray(labTests)
+    ? labTests.map((t) => (typeof t === 'string' ? t : t?.name || t?.test_name || '')).filter(Boolean)
+    : typeof labTests === 'string' && labTests.trim()
+    ? labTests.split(/[,;\n]/).map((s) => s.trim()).filter(Boolean)
+    : [];
 
   // Parse structured medicines
   const parsedMedicines = (medicines || []).map(parseMedicineDetails);
@@ -349,7 +311,7 @@ export function generatePrescriptionHtml({
   const parsedDiet = parseDietProtocolText(dietPlan);
 
   const medicinesRowsHtml = parsedMedicines.map((m, idx) => `
-    <tr class="med-item-row" style="border-bottom: 1px solid #e2e8f0;">
+    <tr class="med-item-row" style="border-bottom: 1px solid #E5E9E3;">
       <td class="col-num" style="padding: 10px 8px; vertical-align: top; font-size: 11px;">${idx + 1})</td>
       <td class="col-med" style="padding: 10px 8px; vertical-align: top; font-size: 11px;">
         <div style="font-weight: 700; color: #1e293b;">
@@ -378,14 +340,14 @@ export function generatePrescriptionHtml({
       <title>Prescription ${isAmended ? `(v${version}) ` : ''}— ${escapeHtml(patientName)} — HealNari</title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
         
         * { box-sizing: border-box; margin: 0; padding: 0; }
         
         body { 
           font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
-          color: #0f172a; 
-          background: #f1f5f9;
+          color: #26352F; 
+          background: #F6F4EC;
           padding: 0;
           margin: 0;
           -webkit-font-smoothing: antialiased;
@@ -397,7 +359,7 @@ export function generatePrescriptionHtml({
           top: 0;
           left: 0;
           right: 0;
-          background: #1e1b4b;
+          background: #162E27;
           color: #ffffff;
           padding: 12px 24px;
           display: flex;
@@ -412,11 +374,11 @@ export function generatePrescriptionHtml({
           gap: 12px;
           font-weight: 700;
           font-size: 14px;
-          color: #f8fafc;
+          color: #FCFBF8;
         }
         .toolbar-badge {
-          background: #4c1d95;
-          color: #e9d5ff;
+          background: #244C40;
+          color: #EBF1EE;
           font-size: 11px;
           padding: 3px 10px;
           border-radius: 999px;
@@ -435,7 +397,7 @@ export function generatePrescriptionHtml({
           gap: 10px;
         }
         .btn-toolbar-print {
-          background: #059669;
+          background: #244C40;
           color: white;
           border: none;
           font-weight: 700;
@@ -449,11 +411,11 @@ export function generatePrescriptionHtml({
           transition: background 0.15s;
         }
         .btn-toolbar-print:hover {
-          background: #047857;
+          background: #1B3B31;
         }
         .btn-toolbar-close {
           background: #334155;
-          color: #f8fafc;
+          color: #FCFBF8;
           border: none;
           font-weight: 600;
           font-size: 13px;
@@ -475,7 +437,7 @@ export function generatePrescriptionHtml({
           border-radius: 12px;
           overflow: hidden;
           position: relative;
-          border: 1px solid #e2e8f0;
+          border: 1px solid #E5E9E3;
         }
 
         /* Superseded Watermark */
@@ -532,7 +494,7 @@ export function generatePrescriptionHtml({
 
         /* Clinic Official Letterhead */
         .clinic-header {
-          background: #1e1b4b;
+          background: #162E27;
           color: #ffffff;
           padding: 24px 32px 20px;
           position: relative;
@@ -565,16 +527,16 @@ export function generatePrescriptionHtml({
           font-weight: 800;
           text-transform: uppercase;
           letter-spacing: 1.2px;
-          color: #a78bfa;
+          color: #9FBAA9;
         }
         .clinic-address {
           font-size: 11px;
-          color: #cbd5e1;
+          color: #EBF1EE;
           margin-top: 1px;
         }
         .clinic-contacts {
           font-size: 10.5px;
-          color: #94a3b8;
+          color: #C8D9CE;
           margin-top: 2px;
         }
 
@@ -602,7 +564,7 @@ export function generatePrescriptionHtml({
           gap: 8px;
         }
         .meta-field-label {
-          color: #94a3b8;
+          color: #C8D9CE;
         }
         .meta-field-val {
           font-weight: 700;
@@ -612,7 +574,7 @@ export function generatePrescriptionHtml({
           display: inline-flex;
           align-items: center;
           gap: 4px;
-          background: #059669;
+          background: #244C40;
           color: #ffffff;
           font-size: 9.5px;
           font-weight: 800;
@@ -635,20 +597,20 @@ export function generatePrescriptionHtml({
           margin-bottom: 20px;
         }
         .profile-card {
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
+          background: #FCFBF8;
+          border: 1px solid #E5E9E3;
           border-radius: 8px;
           overflow: hidden;
         }
         .profile-card-header {
-          background: #f1f5f9;
+          background: #F6F4EC;
           padding: 6px 12px;
           font-size: 10px;
           font-weight: 800;
           text-transform: uppercase;
           letter-spacing: 0.6px;
           color: #475569;
-          border-bottom: 1px solid #e2e8f0;
+          border-bottom: 1px solid #E5E9E3;
           display: flex;
           justify-content: space-between;
           align-items: center;
@@ -660,7 +622,7 @@ export function generatePrescriptionHtml({
         .profile-name {
           font-size: 14px;
           font-weight: 800;
-          color: #0f172a;
+          color: #26352F;
           margin-bottom: 3px;
         }
         .profile-details-row {
@@ -672,8 +634,8 @@ export function generatePrescriptionHtml({
           margin-bottom: 8px;
         }
         .diagnosis-box {
-          background: #f5f3ff;
-          border: 1px solid #ddd6fe;
+          background: #F6F4EC;
+          border: 1px solid #C8D9CE;
           border-radius: 6px;
           padding: 5px 8px;
           margin-top: 6px;
@@ -683,13 +645,13 @@ export function generatePrescriptionHtml({
           font-size: 9px;
           font-weight: 800;
           text-transform: uppercase;
-          color: #6B46C1;
+          color: #244C40;
           letter-spacing: 0.5px;
         }
         .diag-text {
           font-size: 11.5px;
           font-weight: 700;
-          color: #3b0764;
+          color: #162E27;
         }
         .allergy-notice {
           margin-top: 6px;
@@ -717,11 +679,11 @@ export function generatePrescriptionHtml({
         }
         .doctor-sub-details .qual {
           font-weight: 700;
-          color: #1e1b4b;
+          color: #162E27;
         }
         .doctor-sub-details .spec {
           font-weight: 600;
-          color: #6B46C1;
+          color: #244C40;
         }
         .doctor-sub-details .reg {
           font-size: 10px;
@@ -734,7 +696,7 @@ export function generatePrescriptionHtml({
           display: flex;
           align-items: center;
           justify-content: space-between;
-          border-bottom: 2px solid #6B46C1;
+          border-bottom: 2px solid #244C40;
           padding-bottom: 6px;
           margin-bottom: 12px;
         }
@@ -747,7 +709,7 @@ export function generatePrescriptionHtml({
           font-family: Georgia, serif;
           font-size: 24px;
           font-weight: 900;
-          color: #6B46C1;
+          color: #244C40;
           line-height: 1;
         }
         .rx-section-title {
@@ -755,13 +717,13 @@ export function generatePrescriptionHtml({
           font-weight: 800;
           text-transform: uppercase;
           letter-spacing: 0.6px;
-          color: #1e1b4b;
+          color: #162E27;
         }
         .rx-item-count {
           font-size: 11px;
           font-weight: 700;
-          color: #6B46C1;
-          background: #f3e8ff;
+          color: #244C40;
+          background: #EBF1EE;
           padding: 2px 8px;
           border-radius: 999px;
         }
@@ -769,7 +731,7 @@ export function generatePrescriptionHtml({
         /* Medicines Table */
         .meds-table-container {
           margin-bottom: 20px;
-          border: 1px solid #e2e8f0;
+          border: 1px solid #E5E9E3;
           border-radius: 8px;
           overflow: hidden;
         }
@@ -779,8 +741,8 @@ export function generatePrescriptionHtml({
           text-align: left;
         }
         .meds-table thead {
-          background: #f8fafc;
-          border-bottom: 1px solid #e2e8f0;
+          background: #FCFBF8;
+          border-bottom: 1px solid #E5E9E3;
         }
         .meds-table th {
           padding: 8px 10px;
@@ -792,7 +754,7 @@ export function generatePrescriptionHtml({
         }
         .meds-table td {
           padding: 10px;
-          border-bottom: 1px solid #f1f5f9;
+          border-bottom: 1px solid #F6F4EC;
           font-size: 11.5px;
           vertical-align: middle;
         }
@@ -820,21 +782,21 @@ export function generatePrescriptionHtml({
         }
         .med-prefix {
           font-weight: 800;
-          color: #6B46C1;
+          color: #244C40;
           font-size: 10px;
           text-transform: uppercase;
         }
         .med-main-name {
           font-size: 13.5px;
           font-weight: 800;
-          color: #0f172a;
+          color: #26352F;
           letter-spacing: -0.2px;
         }
         .med-strength-tag {
           font-size: 10px;
           font-weight: 700;
-          color: #4338ca;
-          background: #e0e7ff;
+          color: #244C40;
+          background: #EBF1EE;
           padding: 1px 6px;
           border-radius: 4px;
           border: 1px solid #c7d2fe;
@@ -842,7 +804,7 @@ export function generatePrescriptionHtml({
         .med-route-tag {
           font-size: 9.5px;
           font-weight: 700;
-          color: #047857;
+          color: #1B3B31;
           background: #d1fae5;
           padding: 1px 5px;
           border-radius: 4px;
@@ -875,7 +837,7 @@ export function generatePrescriptionHtml({
           line-height: 1.4;
         }
         .med-special-note .note-bullet {
-          color: #6B46C1;
+          color: #244C40;
           font-weight: bold;
         }
 
@@ -886,7 +848,7 @@ export function generatePrescriptionHtml({
         .matrix-pill-group {
           display: inline-flex;
           align-items: center;
-          border: 1px solid #e2e8f0;
+          border: 1px solid #E5E9E3;
           border-radius: 6px;
           overflow: hidden;
           background: #ffffff;
@@ -898,7 +860,7 @@ export function generatePrescriptionHtml({
           justify-content: center;
           padding: 3px 8px;
           min-width: 32px;
-          border-right: 1px solid #f1f5f9;
+          border-right: 1px solid #F6F4EC;
         }
         .matrix-cell:last-child {
           border-right: none;
@@ -916,33 +878,33 @@ export function generatePrescriptionHtml({
           font-weight: 800;
           line-height: 1;
         }
-        .matrix-cell.active-morning { background: #eff6ff; color: #1d4ed8; }
+        .matrix-cell.active-morning { background: #eff6ff; color: #244C40; }
         .matrix-cell.active-afternoon { background: #fffbeb; color: #b45309; }
-        .matrix-cell.active-night { background: #faf5ff; color: #6B46C1; }
+        .matrix-cell.active-night { background: #F6F4EC; color: #244C40; }
         .matrix-cell.inactive { background: #ffffff; color: #cbd5e1; }
         .matrix-sub-schedule { font-size: 9px; color: #64748b; margin-top: 3px; font-weight: 600; }
 
         /* Other Tables, Callouts... */
         .col-timing, .col-dur, .col-qty { font-size: 11px; }
         .food-badge { font-size: 9.5px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
-        .food-after { background: #ecfdf5; color: #047857; }
+        .food-after { background: #ecfdf5; color: #1B3B31; }
         .food-before { background: #fff7ed; color: #c2410c; }
         .duration-pill { font-size: 10.5px; font-weight: 700; color: #334155; }
         
-        .callout-box { border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; border-left: 4px solid #e2e8f0; background: #f8fafc; font-size: 11px; }
+        .callout-box { border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; border-left: 4px solid #E5E9E3; background: #FCFBF8; font-size: 11px; }
         .callout-title { font-size: 9.5px; font-weight: 800; text-transform: uppercase; color: #475569; margin-bottom: 4px; }
-        .notes-callout { border-left-color: #6B46C1; background: #faf5ff; }
-        .diet-callout { border-left-color: #059669; background: #f0fdf4; }
+        .notes-callout { border-left-color: #244C40; background: #F6F4EC; }
+        .diet-callout { border-left-color: #244C40; background: #f0fdf4; }
         .sos-callout { border-left-color: #d97706; background: #fffbeb; }
 
-        .prescription-footer { border-top: 2px solid #e2e8f0; padding-top: 16px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .prescription-footer { border-top: 2px solid #E5E9E3; padding-top: 16px; display: flex; justify-content: space-between; align-items: flex-end; }
         .legal-notice-box { max-width: 60%; font-size: 9px; color: #64748b; line-height: 1.45; }
         .security-badge-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 9.5px; color: #475569; }
         .security-qr-mock { width: 48px; height: 48px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; display: flex; align-items: center; justify-content: center; padding: 2px; flex-shrink: 0; }
         .signature-box { text-align: right; min-width: 200px; }
-        .signature-cursive { font-family: 'Plus Jakarta Sans', Georgia, serif; font-size: 20px; font-style: italic; font-weight: 700; color: #1e1b4b; margin-bottom: 4px; }
-        .signature-line { border-top: 1.5px solid #0f172a; padding-top: 4px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
-        .signature-verified-pill { display: inline-flex; align-items: center; gap: 4px; background: #ecfdf5; color: #059669; font-size: 8px; font-weight: 800; padding: 2px 6px; border-radius: 4px; border: 1px solid #a7f3d0; margin-top: 4px; }
+        .signature-cursive { font-family: 'Plus Jakarta Sans', Georgia, serif; font-size: 20px; font-style: italic; font-weight: 700; color: #162E27; margin-bottom: 4px; }
+        .signature-line { border-top: 1.5px solid #26352F; padding-top: 4px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+        .signature-verified-pill { display: inline-flex; align-items: center; gap: 4px; background: #ecfdf5; color: #244C40; font-size: 8px; font-weight: 800; padding: 2px 6px; border-radius: 4px; border: 1px solid #a7f3d0; margin-top: 4px; }
 
         @media print {
           @page { size: A4 portrait; margin: 10mm 12mm 14mm 12mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 8pt; color: #64748b; } }
@@ -959,10 +921,12 @@ export function generatePrescriptionHtml({
     </head>
     <body>
       ${isSuperseded ? `<div class="superseded-watermark">SUPERSEDED</div>` : ''}
+      ${isCancelled ? `<div class="superseded-watermark">CANCELLED</div>` : ''}
+      ${isDraft ? `<div class="superseded-watermark" style="color:rgba(100,116,139,0.16);border-color:rgba(100,116,139,0.22);">DRAFT — NOT SIGNED</div>` : ''}
       <div class="print-toolbar">
         <div class="toolbar-brand">
           <span>HealNari Tele-EMR</span>
-          <span class="toolbar-badge">${isAmended ? `Amended Prescription (v${version})` : isSuperseded ? 'Superseded Prescription' : 'Prescription Document'}</span>
+          <span class="toolbar-badge">${isAmended ? `Amended Prescription (v${version})` : isSuperseded ? 'Superseded Prescription' : isCancelled ? 'Cancelled Prescription' : isDraft ? 'Draft (Unsigned)' : 'Signed Prescription'}</span>
         </div>
         <div class="toolbar-actions">
           <button onclick="window.print()" class="btn-toolbar-print">Print / Save as PDF</button>
@@ -975,7 +939,7 @@ export function generatePrescriptionHtml({
           <div style="display: flex; gap: 15px; align-items: center;">
             <img src="${logoSvgUrl}" alt="Clinic Logo" style="height: 50px; max-width: 150px; object-fit: contain;" onerror="this.onerror=null;this.src='/brand/logo.svg';" />
             <div>
-              <div style="font-size: 24px; font-weight: 800; color: #1e1b4b; letter-spacing: 0.5px;">${escapeHtml(safeOrigin.replace(/^https?:\/\//, '').split('.')[0].toUpperCase() || 'HEALNARI CLINIC')}</div>
+              <div style="font-size: 24px; font-weight: 800; color: #162E27; letter-spacing: 0.5px;">${escapeHtml(safeOrigin.replace(/^https?:\/\//, '').split('.')[0].toUpperCase() || 'HEALNARI CLINIC')}</div>
               <div style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase;">Multispecialty Care</div>
             </div>
           </div>
@@ -983,7 +947,8 @@ export function generatePrescriptionHtml({
             <div style="font-size: 18px; font-weight: 800; color: #1e293b;">${escapeHtml(doctorName)}</div>
             <div style="font-size: 10px; font-weight: 600;">${escapeHtml(doctorQualifications)}</div>
             <div style="font-size: 10px; font-weight: 600;">${escapeHtml(doctorSpecialty)}</div>
-            <div style="font-size: 11px; margin-top: 6px; font-weight: 700;">Mob.: +91-9219884868</div>
+            <div style="font-size: 10px; font-weight: 700; color: #475569; margin-top: 2px;">Reg. No.: ${escapeHtml(doctorRegNo)}</div>
+            ${doctor?.phone ? `<div style="font-size: 11px; margin-top: 4px; font-weight: 700;">Mob.: ${escapeHtml(doctor.phone)}</div>` : ''}
           </div>
         </div>
 
@@ -1024,25 +989,36 @@ export function generatePrescriptionHtml({
           </tbody>
         </table>
 
-        <!-- Other Info -->
-        ${parsedDiet && parsedDiet.meals.length > 0 ? `
-          <div style="margin-bottom: 15px;">
-            <strong style="font-size:11px; color:#334155;">Diet Protocol:</strong>
-            <div style="font-size:10px; color:#475569; display: flex; gap: 10px; flex-wrap: wrap;">
-              ${parsedDiet.meals.map(m => `<span><strong>${escapeHtml(m.time)}:</strong> ${escapeHtml(m.foods)}</span>`).join(' | ')}
-            </div>
-          </div>` : ''}
-        
-        ${displayInstructions && !displayInstructions.includes('Tests Prescribed:') ? `<div style="font-size:11px; margin-bottom: 10px;"><strong>Notes:</strong> ${escapeHtml(displayInstructions)}</div>` : ''}
+        <!-- Prescribed Investigations / Lab Orders -->
+        ${normalizedLabTests.length > 0 ? `
+        <div style="font-size: 11px; margin-bottom: 12px; padding: 8px 10px; background: #FCFBF8; border: 1px solid #E5E9E3; border-radius: 6px;">
+          <strong style="color: #1e293b;">Investigations / Lab Tests:</strong>
+          <span style="color: #334155;"> ${normalizedLabTests.map((t) => escapeHtml(t)).join(', ')}</span>
+        </div>` : ''}
+
+        <!-- Strictly clinical notes only (Lifestyle & Diet Plan is issued as a separate document) -->
+        ${displayInstructions && !displayInstructions.includes('Tests Prescribed:') ? `<div style="font-size:11px; margin-bottom: 10px;"><strong>Clinical Notes:</strong> ${escapeHtml(displayInstructions)}</div>` : ''}
+
+        <!-- Follow-Up Advice -->
+        ${followUpAdvice ? `
+        <div style="font-size: 11px; margin-bottom: 12px; padding: 8px 10px; background: #fefce8; border: 1px solid #fde68a; border-radius: 6px; color: #713f12;">
+          <strong>Follow-Up:</strong> ${escapeHtml(followUpAdvice)}
+        </div>` : ''}
         
         <footer style="margin-top: 40px; border-top: 1px solid #cbd5e1; padding-top: 15px; display: flex; justify-content: space-between; align-items: flex-end;">
-          <div style="font-size: 9px; color: #64748b; width: 60%;">
-            Powered by HealNari EMR.<br/>
-            Security Hash: SHA256:${escapeHtml(effectiveSigHash.slice(0, 32))}
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 9px; color: #64748b; width: 62%;">
+            ${qrSvg ? `<div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px; background: #fff; flex-shrink: 0;">${qrSvg}</div>` : `<div style="width: 58px; height: 58px; border: 1px dashed #cbd5e1; border-radius: 6px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 8px; color: #94a3b8; flex-shrink: 0;">QR on Sign</div>`}
+            <div>
+              <div style="font-weight: 700; color: #334155;">Powered by HealNari Tele-EMR</div>
+              <div>Document ID: ${escapeHtml(displayRxId)} | Valid Until: ${escapeHtml(validUntilDate)}</div>
+              <div>${isDraft ? 'UNSIGNED DRAFT — Verification QR generated upon signature' : `SHA-256: ${escapeHtml(effectiveSigHash.slice(0, 24))}…`}</div>
+              <div>${signedAt ? `Signed: ${escapeHtml(new Date(signedAt).toLocaleString('en-IN'))}` : 'UNSIGNED DRAFT — Not valid for dispensing'}</div>
+            </div>
           </div>
           <div style="text-align: right; width: 35%;">
             <div style="font-family: Georgia, serif; font-size: 18px; color: #1e293b; font-style: italic; margin-bottom: 5px;">${escapeHtml(doctorName)}</div>
             <div style="font-size: 10px; font-weight: 700; color: #334155; border-top: 1px solid #334155; padding-top: 3px;">${escapeHtml(doctorName)}</div>
+            <div style="font-size: 9px; color: #64748b;">Reg. No.: ${escapeHtml(doctorRegNo)}</div>
           </div>
         </footer>
       </div>
@@ -1281,14 +1257,14 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
       <title>Lifestyle &amp; Nutrition Protocol — ${escapeHtml(patientName)} — HealNari</title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
         
         * { box-sizing: border-box; margin: 0; padding: 0; }
         
         body { 
           font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
-          color: #0f172a; 
-          background: #f8fafc;
+          color: #26352F; 
+          background: #FCFBF8;
           padding: 0;
           margin: 0;
           -webkit-font-smoothing: antialiased;
@@ -1299,7 +1275,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           top: 0;
           left: 0;
           right: 0;
-          background: #1e1b4b;
+          background: #162E27;
           color: #ffffff;
           padding: 12px 24px;
           display: flex;
@@ -1314,11 +1290,11 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           gap: 12px;
           font-weight: 700;
           font-size: 14px;
-          color: #f8fafc;
+          color: #FCFBF8;
         }
         .toolbar-badge {
-          background: #4c1d95;
-          color: #e9d5ff;
+          background: #244C40;
+          color: #EBF1EE;
           font-size: 11px;
           padding: 3px 10px;
           border-radius: 999px;
@@ -1329,7 +1305,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           gap: 10px;
         }
         .btn-toolbar-print {
-          background: #059669;
+          background: #244C40;
           color: white;
           border: none;
           font-weight: 700;
@@ -1343,10 +1319,10 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           box-shadow: 0 2px 8px rgba(5,150,105,0.4);
           transition: all 0.2s;
         }
-        .btn-toolbar-print:hover { background: #047857; }
+        .btn-toolbar-print:hover { background: #1B3B31; }
         .btn-toolbar-close {
           background: rgba(255,255,255,0.12);
-          color: #e2e8f0;
+          color: #E5E9E3;
           border: 1px solid rgba(255,255,255,0.2);
           font-weight: 600;
           font-size: 13px;
@@ -1365,13 +1341,13 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           border-radius: 16px;
           overflow: hidden;
           position: relative;
-          border: 1px solid #e2e8f0;
+          border: 1px solid #E5E9E3;
         }
 
         .clinic-header {
-          background: #f8fafc;
+          background: #FCFBF8;
           padding: 22px 32px 18px;
-          border-bottom: 3.5px solid #6B46C1;
+          border-bottom: 3.5px solid #244C40;
           position: relative;
         }
         .header-top-row {
@@ -1421,7 +1397,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
         .doc-main-title {
           font-size: 19px;
           font-weight: 900;
-          color: #1e1b4b;
+          color: #162E27;
           letter-spacing: 1.1px;
           text-transform: uppercase;
           margin-bottom: 5px;
@@ -1443,7 +1419,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           font-weight: 600;
         }
         .meta-field-val {
-          color: #0f172a;
+          color: #26352F;
           font-weight: 700;
           text-align: right;
         }
@@ -1460,7 +1436,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
         }
         .profile-card {
           border-radius: 10px;
-          border: 1px solid #e2e8f0;
+          border: 1px solid #E5E9E3;
           background: #ffffff;
         }
         .profile-card-header {
@@ -1474,14 +1450,14 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           align-items: center;
         }
         .patient-card .profile-card-header {
-          background: #f8fafc;
+          background: #FCFBF8;
           color: #475569;
-          border-bottom: 1px solid #e2e8f0;
+          border-bottom: 1px solid #E5E9E3;
         }
         .doctor-card .profile-card-header {
-          background: #faf5ff;
-          color: #6B46C1;
-          border-bottom: 1px solid #f3e8ff;
+          background: #F6F4EC;
+          color: #244C40;
+          border-bottom: 1px solid #EBF1EE;
         }
         .profile-card-body {
           padding: 10px 12px;
@@ -1489,7 +1465,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
         .profile-name {
           font-size: 14px;
           font-weight: 800;
-          color: #0f172a;
+          color: #26352F;
           margin-bottom: 3px;
         }
         .profile-details-row {
@@ -1505,19 +1481,19 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           color: #475569;
           line-height: 1.45;
         }
-        .doctor-sub-details .spec { color: #6B46C1; font-weight: 700; }
+        .doctor-sub-details .spec { color: #244C40; font-weight: 700; }
         .doctor-sub-details .reg { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #64748b; margin-top: 2px; }
 
         .protocol-section {
           margin-bottom: 18px;
           border-radius: 10px;
-          border: 1px solid #e2e8f0;
+          border: 1px solid #E5E9E3;
           background: #ffffff;
         }
         .section-header {
           padding: 9px 14px;
-          background: #faf5ff;
-          border-bottom: 1px solid #f3e8ff;
+          background: #F6F4EC;
+          border-bottom: 1px solid #EBF1EE;
           display: flex;
           align-items: center;
           justify-content: space-between;
@@ -1531,18 +1507,18 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
         .section-title {
           font-size: 12px;
           font-weight: 800;
-          color: #6B46C1;
+          color: #244C40;
           text-transform: uppercase;
           letter-spacing: 0.8px;
         }
         .section-tag-pill {
           font-size: 10px;
           font-weight: 700;
-          color: #6B46C1;
+          color: #244C40;
           background: #ede9fe;
           padding: 2px 8px;
           border-radius: 999px;
-          border: 1px solid #ddd6fe;
+          border: 1px solid #C8D9CE;
         }
         .section-body {
           padding: 14px 16px;
@@ -1555,8 +1531,8 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           gap: 8px;
           margin-bottom: 12px;
           padding: 8px 12px;
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
+          background: #FCFBF8;
+          border: 1px solid #E5E9E3;
           border-radius: 8px;
         }
         .macro-pill {
@@ -1568,7 +1544,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
         .macro-val {
           font-size: 12px;
           font-weight: 800;
-          color: #1e1b4b;
+          color: #162E27;
         }
         .macro-lbl {
           font-size: 9px;
@@ -1597,16 +1573,16 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           margin-bottom: 12px;
         }
         .protocol-card {
-          border: 1px solid #e2e8f0;
+          border: 1px solid #E5E9E3;
           border-radius: 8px;
           background: #ffffff;
           padding: 8px 11px;
         }
         .protocol-card.meal-card {
-          border-left: 3px solid #6B46C1;
+          border-left: 3px solid #244C40;
         }
         .protocol-card.asana-card {
-          border-left: 3px solid #059669;
+          border-left: 3px solid #244C40;
         }
         .card-head {
           display: flex;
@@ -1616,7 +1592,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           flex-wrap: wrap;
         }
         .time-badge {
-          background: #f1f5f9;
+          background: #F6F4EC;
           color: #334155;
           font-family: 'JetBrains Mono', monospace;
           font-size: 9.5px;
@@ -1626,7 +1602,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
         }
         .num-badge {
           background: #ecfdf5;
-          color: #047857;
+          color: #1B3B31;
           font-family: 'JetBrains Mono', monospace;
           font-size: 9.5px;
           font-weight: 800;
@@ -1636,19 +1612,19 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
         .card-title-strong {
           font-size: 11.5px;
           font-weight: 800;
-          color: #0f172a;
+          color: #26352F;
         }
         .portion-tag {
           font-size: 9.5px;
           color: #64748b;
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
+          background: #FCFBF8;
+          border: 1px solid #E5E9E3;
           padding: 1px 6px;
           border-radius: 4px;
         }
         .dur-tag {
           font-size: 9.5px;
-          color: #047857;
+          color: #1B3B31;
           background: #ecfdf5;
           border: 1px solid #a7f3d0;
           padding: 1px 6px;
@@ -1665,8 +1641,8 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           font-size: 10px;
           color: #64748b;
           line-height: 1.4;
-          background: #f8fafc;
-          border: 1px dashed #e2e8f0;
+          background: #FCFBF8;
+          border: 1px dashed #E5E9E3;
           padding: 3px 8px;
           border-radius: 4px;
         }
@@ -1742,8 +1718,8 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
 
         /* Pranayama, Cardio, Precautions */
         .breathwork-card {
-          border: 1px solid #e0e7ff;
-          background: #f5f3ff;
+          border: 1px solid #EBF1EE;
+          background: #F6F4EC;
           border-radius: 8px;
           padding: 8px 10px;
           margin-top: 8px;
@@ -1763,7 +1739,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
         }
         .breathwork-item {
           font-size: 10px;
-          color: #312e81;
+          color: #244C40;
           line-height: 1.4;
         }
         .cardio-callout {
@@ -1791,20 +1767,20 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           gap: 6px;
         }
         .advisory-box {
-          background: #faf5ff;
-          border: 1px solid #e9d5ff;
+          background: #F6F4EC;
+          border: 1px solid #EBF1EE;
           border-radius: 8px;
           padding: 8px 12px;
           margin-top: 10px;
           font-size: 10.5px;
-          color: #4c1d95;
+          color: #244C40;
           line-height: 1.45;
         }
 
         .prescription-footer {
           margin-top: 24px;
           padding-top: 14px;
-          border-top: 2px solid #e2e8f0;
+          border-top: 2px solid #E5E9E3;
           display: flex;
           justify-content: space-between;
           align-items: flex-end;
@@ -1827,15 +1803,15 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           font-size: 18px;
           font-style: italic;
           font-weight: 700;
-          color: #1e1b4b;
+          color: #162E27;
           margin-bottom: 3px;
         }
         .signature-line {
-          border-top: 1.5px solid #0f172a;
+          border-top: 1.5px solid #26352F;
           padding-top: 3px;
           font-size: 10px;
           font-weight: 800;
-          color: #0f172a;
+          color: #26352F;
           text-transform: uppercase;
           letter-spacing: 0.5px;
         }
@@ -1844,7 +1820,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           align-items: center;
           gap: 4px;
           background: #ecfdf5;
-          color: #059669;
+          color: #244C40;
           font-size: 8.5px;
           font-weight: 800;
           padding: 2px 5px;
@@ -1870,7 +1846,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           }
           body {
             background: #ffffff !important;
-            color: #0f172a !important;
+            color: #26352F !important;
             font-size: 10pt !important;
           }
           .print-toolbar {
@@ -1887,7 +1863,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           }
           .clinic-header {
             padding: 10px 16px 8px !important;
-            border-bottom: 2.5px solid #6B46C1 !important;
+            border-bottom: 2.5px solid #244C40 !important;
           }
           .clinic-brand-logo {
             height: 34px !important;
@@ -2060,7 +2036,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
                 </div>
                 <div class="doc-meta-row">
                   <span class="meta-field-label">Consult Mode:</span>
-                  <span class="meta-field-val" style="color: #6B46C1;">Digital Care Plan</span>
+                  <span class="meta-field-val" style="color: #244C40;">Digital Care Plan</span>
                 </div>
               </div>
             </div>
@@ -2084,7 +2060,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
                   <span><strong>Blood:</strong> ${escapeHtml(patientBlood)}</span>
                 </div>
                 ${diagnosis ? `
-                <div style="font-size: 10.5px; color: #6B46C1; font-weight: 700; margin-top: 3px;">
+                <div style="font-size: 10.5px; color: #244C40; font-weight: 700; margin-top: 3px;">
                   Indication: ${escapeHtml(diagnosis)}
                 </div>` : ''}
               </div>
@@ -2182,7 +2158,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
             </div>
             <div class="section-body">
               ${yogaPhase ? `
-                <div style="font-size: 11px; font-weight: 700; color: #047857; margin-bottom: 8px;">
+                <div style="font-size: 11px; font-weight: 700; color: #1B3B31; margin-bottom: 8px;">
                   Prescribed Therapy Phase: ${escapeHtml(yogaPhase)}
                 </div>
               ` : ''}
@@ -2200,7 +2176,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
                         <span class="card-title-strong">${escapeHtml(a.name)}</span>
                         ${a.duration ? `<span class="dur-tag">${escapeHtml(a.duration)}</span>` : ''}
                       </div>
-                      <div class="card-body-desc"><strong style="color: #047857;">Clinical Benefit:</strong> ${escapeHtml(a.benefit)}</div>
+                      <div class="card-body-desc"><strong style="color: #1B3B31;">Clinical Benefit:</strong> ${escapeHtml(a.benefit)}</div>
                       ${a.cues ? `<div class="card-clinical-note"><strong>Alignment &amp; Cue:</strong> ${escapeHtml(a.cues)}</div>` : ''}
                     </div>
                   `).join('')}
@@ -2241,7 +2217,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
           ${(clinicalNotes || followUpAdvice) ? `
             <div class="advisory-box">
               ${clinicalNotes ? `<div><strong>Specialist Clinical Notes:</strong> ${escapeHtml(clinicalNotes)}</div>` : ''}
-              ${followUpAdvice ? `<div style="margin-top: 4px; font-weight: 700; color: #6B46C1;"><strong>Recommended Next Review:</strong> ${escapeHtml(followUpAdvice)}</div>` : ''}
+              ${followUpAdvice ? `<div style="margin-top: 4px; font-weight: 700; color: #244C40;"><strong>Recommended Next Review:</strong> ${escapeHtml(followUpAdvice)}</div>` : ''}
             </div>
           ` : ''}
 
@@ -2379,14 +2355,14 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
       <title>EMR Summary — ${escapeHtml(patientName)} — HealNari</title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
         
         * { box-sizing: border-box; margin: 0; padding: 0; }
         
         body { 
           font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
-          color: #0f172a; 
-          background: #f1f5f9;
+          color: #26352F; 
+          background: #F6F4EC;
           padding: 0;
           margin: 0;
           -webkit-font-smoothing: antialiased;
@@ -2398,7 +2374,7 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           top: 0;
           left: 0;
           right: 0;
-          background: #1e1b4b;
+          background: #162E27;
           color: #ffffff;
           padding: 12px 24px;
           display: flex;
@@ -2413,11 +2389,11 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           gap: 12px;
           font-weight: 700;
           font-size: 14px;
-          color: #f8fafc;
+          color: #FCFBF8;
         }
         .toolbar-badge {
-          background: #4c1d95;
-          color: #e9d5ff;
+          background: #244C40;
+          color: #EBF1EE;
           font-size: 11px;
           padding: 3px 10px;
           border-radius: 999px;
@@ -2436,7 +2412,7 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           gap: 10px;
         }
         .btn-toolbar-print {
-          background: #059669;
+          background: #244C40;
           color: white;
           border: none;
           font-weight: 700;
@@ -2450,10 +2426,10 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           box-shadow: 0 2px 8px rgba(5,150,105,0.4);
           transition: all 0.2s;
         }
-        .btn-toolbar-print:hover { background: #047857; transform: translateY(-1px); }
+        .btn-toolbar-print:hover { background: #1B3B31; transform: translateY(-1px); }
         .btn-toolbar-close {
           background: rgba(255,255,255,0.12);
-          color: #e2e8f0;
+          color: #E5E9E3;
           border: 1px solid rgba(255,255,255,0.2);
           font-weight: 600;
           font-size: 13px;
@@ -2473,14 +2449,14 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           border-radius: 16px;
           overflow: hidden;
           position: relative;
-          border: 1px solid #e2e8f0;
+          border: 1px solid #E5E9E3;
         }
 
         /* Modern Medical Letterhead - Matching Invoice Header */
         .clinic-header {
-          background: #f8fafc;
+          background: #FCFBF8;
           padding: 26px 40px 22px;
-          border-bottom: 4px solid #6B46C1;
+          border-bottom: 4px solid #244C40;
           position: relative;
         }
 
@@ -2539,7 +2515,7 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
         .doc-main-title {
           font-size: 24px;
           font-weight: 900;
-          color: #0f172a;
+          color: #26352F;
           letter-spacing: 1.2px;
           text-transform: uppercase;
           margin-bottom: 6px;
@@ -2565,7 +2541,7 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
         }
 
         .meta-field-val {
-          color: #0f172a;
+          color: #26352F;
           font-weight: 700;
           text-align: right;
         }
@@ -2575,7 +2551,7 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           align-items: center;
           gap: 5px;
           background: #ecfdf5;
-          color: #047857;
+          color: #1B3B31;
           border: 1px solid #a7f3d0;
           padding: 2px 7px;
           border-radius: 5px;
@@ -2597,7 +2573,7 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           margin-bottom: 12px;
           margin-top: 22px;
           padding-bottom: 6px;
-          border-bottom: 2px solid #f1f5f9;
+          border-bottom: 2px solid #F6F4EC;
         }
         .section-header:first-of-type { margin-top: 0; }
         .section-title {
@@ -2605,7 +2581,7 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           font-weight: 800;
           text-transform: uppercase;
           letter-spacing: 1px;
-          color: #1e1b4b;
+          color: #162E27;
           display: flex;
           align-items: center;
           gap: 8px;
@@ -2620,7 +2596,7 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
         }
         .profile-card {
           border-radius: 12px;
-          border: 1px solid #e2e8f0;
+          border: 1px solid #E5E9E3;
           background: #ffffff;
           overflow: hidden;
         }
@@ -2635,20 +2611,20 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           align-items: center;
         }
         .patient-card .profile-card-header {
-          background: #f8fafc;
+          background: #FCFBF8;
           color: #475569;
-          border-bottom: 1px solid #e2e8f0;
+          border-bottom: 1px solid #E5E9E3;
         }
         .doctor-card .profile-card-header {
-          background: #faf5ff;
-          color: #6B46C1;
-          border-bottom: 1px solid #f3e8ff;
+          background: #F6F4EC;
+          color: #244C40;
+          border-bottom: 1px solid #EBF1EE;
         }
         .profile-card-body { padding: 12px 14px; }
         .profile-name {
           font-size: 16px;
           font-weight: 800;
-          color: #0f172a;
+          color: #26352F;
           margin-bottom: 4px;
         }
         .profile-details-row {
@@ -2663,9 +2639,9 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
         .profile-details-row strong { color: #1e293b; }
 
         .diagnosis-box {
-          background: #faf5ff;
-          border: 1px solid #e9d5ff;
-          border-left: 3px solid #6B46C1;
+          background: #F6F4EC;
+          border: 1px solid #EBF1EE;
+          border-left: 3px solid #244C40;
           border-radius: 6px;
           padding: 7px 10px;
           margin-top: 6px;
@@ -2675,11 +2651,11 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           font-weight: 800;
           text-transform: uppercase;
           letter-spacing: 0.6px;
-          color: #6B46C1;
+          color: #244C40;
           display: block;
           margin-bottom: 2px;
         }
-        .diag-text { font-size: 12.5px; font-weight: 700; color: #3b0764; }
+        .diag-text { font-size: 12.5px; font-weight: 700; color: #162E27; }
 
         .allergy-notice {
           margin-top: 6px;
@@ -2708,7 +2684,7 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           line-height: 1.5;
         }
         .doctor-sub-details .qual { font-weight: 700; color: #1e293b; }
-        .doctor-sub-details .spec { color: #6B46C1; font-weight: 600; }
+        .doctor-sub-details .spec { color: #244C40; font-weight: 600; }
         .doctor-sub-details .reg { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #64748b; margin-top: 4px; }
 
         /* Vitals Cards Grid */
@@ -2719,8 +2695,8 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           margin-bottom: 22px;
         }
         .vital-card {
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
+          background: #FCFBF8;
+          border: 1px solid #E5E9E3;
           border-radius: 10px;
           padding: 10px 14px;
         }
@@ -2734,12 +2710,12 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
         .vital-val {
           font-size: 15px;
           font-weight: 800;
-          color: #0f172a;
+          color: #26352F;
           margin-top: 2px;
         }
         .vital-sub {
           font-size: 9.5px;
-          color: #059669;
+          color: #244C40;
           font-weight: 700;
           margin-top: 2px;
         }
@@ -2759,7 +2735,7 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           text-align: left;
         }
         .meds-table thead {
-          background: #6B46C1;
+          background: #244C40;
           color: #ffffff;
         }
         .meds-table th {
@@ -2772,26 +2748,26 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
         }
         .meds-table td {
           padding: 10px 12px;
-          border-bottom: 1px solid #f1f5f9;
+          border-bottom: 1px solid #F6F4EC;
           vertical-align: middle;
         }
         .meds-table tbody tr:last-child td { border-bottom: none; }
-        .meds-table tbody tr:nth-child(even) { background: #f8fafc; }
+        .meds-table tbody tr:nth-child(even) { background: #FCFBF8; }
         .col-num { width: 32px; text-align: center; color: #94a3b8; font-weight: 800; font-size: 11px; }
         .col-med { width: 40%; }
         .med-name-line { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-        .med-prefix { font-weight: 800; color: #6B46C1; font-size: 10.5px; text-transform: uppercase; }
-        .med-main-name { font-size: 13.5px; font-weight: 800; color: #0f172a; }
-        .med-strength-tag { font-size: 10.5px; font-weight: 700; color: #4338ca; background: #e0e7ff; padding: 1px 6px; border-radius: 4px; }
+        .med-prefix { font-weight: 800; color: #244C40; font-size: 10.5px; text-transform: uppercase; }
+        .med-main-name { font-size: 13.5px; font-weight: 800; color: #26352F; }
+        .med-strength-tag { font-size: 10.5px; font-weight: 700; color: #244C40; background: #EBF1EE; padding: 1px 6px; border-radius: 4px; }
         .med-special-note { font-size: 10.5px; color: #64748b; margin-top: 3px; }
-        .note-bullet { color: #6B46C1; font-weight: bold; }
+        .note-bullet { color: #244C40; font-weight: bold; }
 
         /* Dosing Matrix */
         .col-matrix { width: 22%; }
         .matrix-pill-group {
           display: inline-flex;
           align-items: center;
-          border: 1px solid #e2e8f0;
+          border: 1px solid #E5E9E3;
           border-radius: 7px;
           overflow: hidden;
           background: #ffffff;
@@ -2803,23 +2779,23 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           justify-content: center;
           padding: 3px 8px;
           min-width: 34px;
-          border-right: 1px solid #f1f5f9;
+          border-right: 1px solid #F6F4EC;
         }
         .matrix-cell:last-child { border-right: none; }
         .cell-label { font-size: 8px; text-transform: uppercase; color: #94a3b8; line-height: 1; margin-bottom: 2px; font-weight: 800; }
         .cell-val { font-size: 11px; font-weight: 800; line-height: 1; }
-        .matrix-cell.active-morning { background: #eff6ff; color: #1d4ed8; }
+        .matrix-cell.active-morning { background: #eff6ff; color: #244C40; }
         .matrix-cell.active-afternoon { background: #fffbeb; color: #b45309; }
-        .matrix-cell.active-night { background: #faf5ff; color: #6B46C1; }
+        .matrix-cell.active-night { background: #F6F4EC; color: #244C40; }
         .matrix-cell.inactive { background: #ffffff; color: #94a3b8; }
         .matrix-sub-schedule { font-size: 9.5px; color: #64748b; font-weight: 600; margin-top: 3px; }
 
         .col-timing { width: 18%; }
         .food-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 5px; }
-        .food-after { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+        .food-after { background: #ecfdf5; color: #1B3B31; border: 1px solid #a7f3d0; }
         .food-before { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
-        .food-bed { background: #faf5ff; color: #6B46C1; border: 1px solid #e9d5ff; }
-        .food-general { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+        .food-bed { background: #F6F4EC; color: #244C40; border: 1px solid #EBF1EE; }
+        .food-general { background: #F6F4EC; color: #475569; border: 1px solid #E5E9E3; }
 
         .col-dur { width: 17%; }
         .duration-pill { font-weight: 700; color: #1e293b; font-size: 10.5px; }
@@ -2832,7 +2808,7 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           margin-bottom: 22px;
         }
         .diag-card {
-          border: 1px solid #e2e8f0;
+          border: 1px solid #E5E9E3;
           border-radius: 10px;
           padding: 12px 14px;
           background: #ffffff;
@@ -2853,7 +2829,7 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           justify-content: space-between;
           align-items: center;
           padding: 5px 0;
-          border-bottom: 1px dashed #f1f5f9;
+          border-bottom: 1px dashed #F6F4EC;
           font-size: 11px;
         }
         .report-row:last-child { border-bottom: none; }
@@ -2863,13 +2839,13 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           padding: 1px 6px;
           border-radius: 4px;
         }
-        .status-reviewed { background: #ecfdf5; color: #059669; }
+        .status-reviewed { background: #ecfdf5; color: #244C40; }
         .status-pending { background: #fffbeb; color: #b45309; }
 
         .clinical-note-item {
           padding: 7px 9px;
-          background: #faf5ff;
-          border-left: 3px solid #6B46C1;
+          background: #F6F4EC;
+          border-left: 3px solid #244C40;
           border-radius: 4px;
           margin-bottom: 6px;
           font-size: 11px;
@@ -2878,20 +2854,20 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
         .clinical-note-item:last-child { margin-bottom: 0; }
         .note-meta { font-size: 9px; color: #64748b; font-weight: 700; margin-bottom: 3px; }
         .note-text { font-size: 11px; color: #1e293b; line-height: 1.5; margin-bottom: 5px; }
-        .holistic-note { border-left-color: #059669; background: #f0fdf4; }
-        .note-section { margin-top: 6px; padding-top: 5px; border-top: 1px dashed #e2e8f0; font-size: 10.5px; }
+        .holistic-note { border-left-color: #244C40; background: #f0fdf4; }
+        .note-section { margin-top: 6px; padding-top: 5px; border-top: 1px dashed #E5E9E3; font-size: 10.5px; }
         .note-section-label { font-weight: 800; font-size: 10px; display: block; margin-bottom: 2px; }
         .note-section-body { white-space: pre-wrap; line-height: 1.5; color: #374151; padding-left: 8px; border-left: 2px solid currentColor; }
-        .diet-section .note-section-label { color: #059669; }
-        .diet-section .note-section-body { border-color: #059669; }
-        .yoga-section .note-section-label { color: #7c3aed; }
-        .yoga-section .note-section-body { border-color: #7c3aed; }
+        .diet-section .note-section-label { color: #244C40; }
+        .diet-section .note-section-body { border-color: #244C40; }
+        .yoga-section .note-section-label { color: #244C40; }
+        .yoga-section .note-section-body { border-color: #244C40; }
         .followup-section { color: #92400e; font-size: 10px; }
         .followup-section .note-section-label { color: #92400e; display: inline; }
 
         /* Footer & Signature Block */
         .prescription-footer {
-          border-top: 2px solid #e2e8f0;
+          border-top: 2px solid #E5E9E3;
           padding-top: 18px;
           display: flex;
           justify-content: space-between;
@@ -2910,15 +2886,15 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           font-size: 22px;
           font-style: italic;
           font-weight: 700;
-          color: #1e1b4b;
+          color: #162E27;
           margin-bottom: 4px;
         }
         .signature-line {
-          border-top: 1.5px solid #0f172a;
+          border-top: 1.5px solid #26352F;
           padding-top: 4px;
           font-size: 11px;
           font-weight: 800;
-          color: #0f172a;
+          color: #26352F;
           text-transform: uppercase;
         }
         .signature-meta { font-size: 9.5px; color: #64748b; margin-top: 2px; }
@@ -2927,7 +2903,7 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           align-items: center;
           gap: 4px;
           background: #ecfdf5;
-          color: #059669;
+          color: #244C40;
           font-size: 9px;
           font-weight: 800;
           padding: 2px 6px;
@@ -3110,10 +3086,10 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
           <!-- Active Prescriptions -->
           <div class="section-header">
             <div class="section-title">
-              <span style="font-family: 'Plus Jakarta Sans', serif; font-size: 16px; font-weight: 800; color: #6B46C1;">℞</span>
+              <span style="font-family: 'Plus Jakarta Sans', serif; font-size: 16px; font-weight: 800; color: #244C40;">℞</span>
               Active Medication Regimen
             </div>
-            <span style="font-size: 11px; font-weight: 700; color: #6B46C1;">${parsedMeds.length} Prescribed Medicine${parsedMeds.length === 1 ? '' : 's'}</span>
+            <span style="font-size: 11px; font-weight: 700; color: #244C40;">${parsedMeds.length} Prescribed Medicine${parsedMeds.length === 1 ? '' : 's'}</span>
           </div>
           <div class="meds-table-container">
             <table class="meds-table">
@@ -3279,23 +3255,23 @@ export function openInvoicePrintWindow({ invoice, patient, doctor, currency }) {
       <base href="${origin}/" />
       <title>Invoice — ${escapeHtml(invoiceId)} — HealNari</title>
       <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
           font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-          background: #f8fafc;
-          color: #0f172a;
+          background: #FCFBF8;
+          color: #26352F;
           margin: 0;
           padding: 0;
         }
         .print-toolbar {
           position: sticky; top: 0; left: 0; right: 0;
-          background: #1e1b4b; color: white; padding: 12px 24px;
+          background: #162E27; color: white; padding: 12px 24px;
           display: flex; justify-content: space-between; align-items: center;
           z-index: 999;
         }
         .btn-toolbar-print {
-          background: #059669; color: white; border: none; font-weight: 700;
+          background: #244C40; color: white; border: none; font-weight: 700;
           font-size: 13px; padding: 8px 18px; border-radius: 10px; cursor: pointer;
         }
         .btn-toolbar-close {
@@ -3304,13 +3280,13 @@ export function openInvoicePrintWindow({ invoice, patient, doctor, currency }) {
         }
         .page-container {
           max-width: 820px; margin: 28px auto 60px; background: white;
-          border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden;
+          border-radius: 16px; border: 1px solid #E5E9E3; overflow: hidden;
           box-shadow: 0 10px 30px rgba(0,0,0,0.05);
         }
         .clinic-header {
-          background: #f8fafc;
+          background: #FCFBF8;
           padding: 26px 40px 22px;
-          border-bottom: 4px solid #6B46C1;
+          border-bottom: 4px solid #244C40;
           display: flex;
           justify-content: space-between;
           align-items: center;
@@ -3354,7 +3330,7 @@ export function openInvoicePrintWindow({ invoice, patient, doctor, currency }) {
         .doc-main-title {
           font-size: 24px;
           font-weight: 900;
-          color: #0f172a;
+          color: #26352F;
           letter-spacing: 1.2px;
           text-transform: uppercase;
           margin-bottom: 6px;
@@ -3362,24 +3338,24 @@ export function openInvoicePrintWindow({ invoice, patient, doctor, currency }) {
         .doc-meta-table { display: inline-flex; flex-direction: column; gap: 3px; font-size: 11px; }
         .doc-meta-row { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
         .meta-field-label { color: #64748b; font-weight: 600; }
-        .meta-field-val { color: #0f172a; font-weight: 700; text-align: right; }
+        .meta-field-val { color: #26352F; font-weight: 700; text-align: right; }
 
         .meta-strip {
-          background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 14px 40px;
+          background: #ffffff; border-bottom: 1px solid #E5E9E3; padding: 14px 40px;
           display: flex; justify-content: space-between; font-size: 12px; color: #334155;
         }
         .content { padding: 28px 40px 36px; }
         .table { width: 100%; border-collapse: collapse; margin: 18px 0 24px; font-size: 12.5px; }
-        .table th { background: #6B46C1; color: #ffffff; padding: 10px 14px; text-align: left; font-size: 10.5px; text-transform: uppercase; font-weight: 800; letter-spacing: 0.8px; }
-        .table td { padding: 14px; border-bottom: 1px solid #e2e8f0; }
+        .table th { background: #244C40; color: #ffffff; padding: 10px 14px; text-align: left; font-size: 10.5px; text-transform: uppercase; font-weight: 800; letter-spacing: 0.8px; }
+        .table td { padding: 14px; border-bottom: 1px solid #E5E9E3; }
         .total-box {
-          background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+          background: #FCFBF8; border: 1px solid #E5E9E3; border-radius: 12px;
           padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;
           margin-top: 16px;
         }
-        .total-amount { font-size: 22px; font-weight: 800; color: #1e1b4b; }
+        .total-amount { font-size: 22px; font-weight: 800; color: #162E27; }
         .footer {
-          margin-top: 36px; padding-top: 18px; border-top: 2px solid #e2e8f0;
+          margin-top: 36px; padding-top: 18px; border-top: 2px solid #E5E9E3;
           display: flex; justify-content: space-between; align-items: flex-end; font-size: 10.5px; color: #64748b;
         }
         @media print {
@@ -3436,7 +3412,7 @@ export function openInvoicePrintWindow({ invoice, patient, doctor, currency }) {
         <div class="meta-strip">
           <div><strong>Billed To:</strong> ${escapeHtml(patientName)} <span style="color:#64748b; font-family: monospace;">(MRN: ${escapeHtml(patientMrn)})</span></div>
           <div><strong>Attending Doctor:</strong> ${escapeHtml(doctorName)}</div>
-          <div><strong>Payment Mode:</strong> <span style="font-weight: 700; color: #047857;">${escapeHtml(invoice?.method || 'Online UPI / Card')}</span></div>
+          <div><strong>Payment Mode:</strong> <span style="font-weight: 700; color: #1B3B31;">${escapeHtml(invoice?.method || 'Online UPI / Card')}</span></div>
         </div>
         <div class="content">
           <table class="table">
@@ -3457,7 +3433,7 @@ export function openInvoicePrintWindow({ invoice, patient, doctor, currency }) {
           </table>
           <div class="total-box">
             <div>
-              <div style="font-weight: 800; color: #047857;">● Payment Settled / Paid in Full</div>
+              <div style="font-weight: 800; color: #1B3B31;">● Payment Settled / Paid in Full</div>
               <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Ref: ${escapeHtml(invoice?.txnRef || 'TXN-991823')}</div>
             </div>
             <div>
@@ -3471,8 +3447,8 @@ export function openInvoicePrintWindow({ invoice, patient, doctor, currency }) {
               <p>GSTIN: 29AAAAH0000A1Z5 • Health Services Exemption applicable as per Notification 12/2017</p>
             </div>
             <div style="text-align: right;">
-              <div style="font-size: 15px; font-weight: 800; color: #1e1b4b;"><span style="color:#6B46C1">Heal</span><span style="color:#E23E8C">Nari</span> Healthcare</div>
-              <div style="border-top: 1px solid #0f172a; padding-top: 3px; font-size: 9px; font-weight: 700; text-transform: uppercase;">Accounts Department Seal</div>
+              <div style="font-size: 15px; font-weight: 800; color: #162E27;"><span style="color:#244C40">Heal</span><span style="color:#C2827B">Nari</span> Healthcare</div>
+              <div style="border-top: 1px solid #26352F; padding-top: 3px; font-size: 9px; font-weight: 700; text-transform: uppercase;">Accounts Department Seal</div>
             </div>
           </div>
         </div>

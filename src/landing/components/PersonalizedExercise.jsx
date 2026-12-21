@@ -61,9 +61,9 @@ export function PersonalizedExercise({
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-purple-100/80 shadow-sm overflow-hidden text-left">
+    <div className="bg-white rounded-3xl border border-forest-100/80 shadow-sm overflow-hidden text-left">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-emerald-50/80 via-teal-50/40 to-purple-50/40 p-6 sm:p-8 border-b border-purple-100/70">
+      <div className="bg-gradient-to-r from-emerald-50/80 via-sage-50/40 to-forest-50/40 p-6 sm:p-8 border-b border-forest-100/70">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100/90 text-emerald-800 border border-emerald-300/80 mb-2">
@@ -78,7 +78,7 @@ export function PersonalizedExercise({
             </p>
           </div>
 
-          <div className="shrink-0 bg-white/95 backdrop-blur-sm border border-purple-100 px-3.5 py-2.5 rounded-2xl shadow-xs text-left sm:text-right">
+          <div className="shrink-0 bg-white/95 backdrop-blur-sm border border-forest-100 px-3.5 py-2.5 rounded-2xl shadow-xs text-left sm:text-right">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Care Label</span>
             <span className="text-xs font-extrabold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md inline-block mt-0.5">
               General wellness guidance — not a treatment or diagnosis
@@ -102,7 +102,7 @@ export function PersonalizedExercise({
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                   isActive
                     ? 'bg-slate-900 text-white shadow-md'
-                    : 'bg-white/90 hover:bg-white text-slate-700 border border-slate-200/80 shadow-2xs hover:border-purple-200'
+                    : 'bg-white/90 hover:bg-white text-slate-700 border border-slate-200/80 shadow-2xs hover:border-forest-200'
                 }`}
               >
                 <i className={`fas ${ex.icon} ${isActive ? 'text-emerald-400' : 'text-slate-400'} text-xs`} />
@@ -130,7 +130,7 @@ export function PersonalizedExercise({
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                 {currentExercise.difficulty}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-forest-50 text-forest-800 border border-forest-200">
                 <i className="fas fa-clock text-[10px] mr-1" /> {currentExercise.duration}
               </span>
             </div>
@@ -145,7 +145,7 @@ export function PersonalizedExercise({
             className={`px-6 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shrink-0 shadow-md ${
               startedExercises[currentExercise.id]
                 ? 'bg-emerald-600 text-white shadow-emerald-200 hover:bg-emerald-700'
-                : 'bg-healnari-purple hover:bg-aubergine-600 text-white shadow-purple-200 hover:scale-[1.02] active:scale-[0.98]'
+                : 'bg-healnari-purple hover:bg-aubergine-600 text-white shadow-forest-200 hover:scale-[1.02] active:scale-[0.98]'
             }`}
           >
             <i className={`fas ${startedExercises[currentExercise.id] ? 'fa-check-circle' : 'fa-play'} text-xs`} />
@@ -156,8 +156,8 @@ export function PersonalizedExercise({
         </div>
 
         {/* Benefits Box */}
-        <div className="bg-purple-50/40 rounded-2xl p-4 sm:p-5 border border-purple-100/80">
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-purple-900/70 block mb-1">
+        <div className="bg-forest-50/40 rounded-2xl p-4 sm:p-5 border border-forest-100/80">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-forest-900/70 block mb-1">
             Supportive Clinical Context
           </span>
           <p className="text-sm font-medium text-slate-800 leading-relaxed">
@@ -178,7 +178,7 @@ export function PersonalizedExercise({
           <ol className="space-y-3">
             {currentExercise.instructions.map((step, idx) => (
               <li key={idx} className="flex items-start gap-3 text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50/70 p-3 sm:p-3.5 rounded-xl border border-slate-100">
-                <span className="w-5 h-5 rounded-full bg-purple-100 text-purple-800 text-xs font-black flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-full bg-forest-100 text-forest-800 text-xs font-black flex items-center justify-center shrink-0 mt-0.5">
                   {idx + 1}
                 </span>
                 <span>{step}</span>

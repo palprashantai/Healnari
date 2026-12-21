@@ -207,7 +207,7 @@ function AdminRevenue() {
       return [];
     }
 
-    const palette = ['#6B46C1', '#E23E8C', '#10B981', '#F59E0B', '#8B5CF6', '#334155'];
+    const palette = ['#244C40', '#C2827B', '#10B981', '#F59E0B', '#326052', '#334155'];
     return revenueData.revenueBySpecialty.map((s, idx) => ({
       specialty: s.specialty || 'General Practice',
       revenue: Number(s.revenue) || 0,
@@ -606,8 +606,8 @@ function AdminRevenue() {
                   <AreaChart data={monthlyRevenueStream} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                     <defs>
                       <linearGradient id="colorGrossReporting" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#6B46C1" stopOpacity={0.4}/>
-                        <stop offset="95%" stopColor="#6B46C1" stopOpacity={0}/>
+                        <stop offset="5%" stopColor="#244C40" stopOpacity={0.4}/>
+                        <stop offset="95%" stopColor="#244C40" stopOpacity={0}/>
                       </linearGradient>
                       <linearGradient id="colorPlatformReporting" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor="#10B981" stopOpacity={0.4}/>
@@ -619,7 +619,7 @@ function AdminRevenue() {
                     <YAxis {...standardYAxis} tickFormatter={(val) => formatCompactCurrency(val, reportingCurrency)} />
                     <Tooltip content={<ChartTooltip currency={reportingCurrency} />} />
                     <Legend wrapperStyle={{ fontSize: '11px', fontWeight: '700', paddingTop: '10px' }} />
-                    <Area type="monotone" dataKey="grossReporting" name={`Gross GMV (${reportingCurrency})`} stroke="#6B46C1" strokeWidth={3} fillOpacity={1} fill="url(#colorGrossReporting)" activeDot={{ r: 5 }} />
+                    <Area type="monotone" dataKey="grossReporting" name={`Gross GMV (${reportingCurrency})`} stroke="#244C40" strokeWidth={3} fillOpacity={1} fill="url(#colorGrossReporting)" activeDot={{ r: 5 }} />
                     <Area type="monotone" dataKey="platformReporting" name={`Platform Take (${reportingCurrency})`} stroke="#10B981" strokeWidth={2.5} fillOpacity={1} fill="url(#colorPlatformReporting)" activeDot={{ r: 5 }} />
                   </AreaChart>
                 ) : (
@@ -629,7 +629,7 @@ function AdminRevenue() {
                     <YAxis {...standardYAxis} tickFormatter={(val) => formatCompactCurrency(val, reportingCurrency)} />
                     <Tooltip content={<ChartTooltip currency={reportingCurrency} />} />
                     <Legend wrapperStyle={{ fontSize: '11px', fontWeight: '700', paddingTop: '10px' }} />
-                    <Bar dataKey="grossReporting" name={`Gross GMV (${reportingCurrency})`} fill="#6B46C1" radius={[4, 4, 0, 0]} maxBarSize={38} />
+                    <Bar dataKey="grossReporting" name={`Gross GMV (${reportingCurrency})`} fill="#244C40" radius={[4, 4, 0, 0]} maxBarSize={38} />
                     <Bar dataKey="platformReporting" name={`Platform Take (${reportingCurrency})`} fill="#10B981" radius={[4, 4, 0, 0]} maxBarSize={38} />
                   </BarChart>
                 )}

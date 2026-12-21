@@ -493,16 +493,16 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
   }, [filteredCategories]);
 
   return (
-    <div className="min-h-screen bg-[#FAF9FD] text-slate-800 flex flex-col font-sans selection:bg-purple-100 selection:text-healnari-purple relative overflow-x-clip">
+    <div className="min-h-screen bg-[#FAF9FD] text-slate-800 flex flex-col font-sans selection:bg-forest-100 selection:text-healnari-purple relative overflow-x-clip">
       
       {/* ── Soft Ambient Healthcare Glows ── */}
       <div 
         aria-hidden="true" 
-        className="fixed -top-24 right-1/4 w-[550px] h-[550px] bg-gradient-to-br from-purple-200/35 via-pink-200/20 to-transparent rounded-full blur-3xl pointer-events-none -z-10" 
+        className="fixed -top-24 right-1/4 w-[550px] h-[550px] bg-gradient-to-br from-forest-200/35 via-blush-200/20 to-transparent rounded-full blur-3xl pointer-events-none -z-10" 
       />
       <div 
         aria-hidden="true" 
-        className="fixed top-80 -left-20 w-[450px] h-[450px] bg-gradient-to-tr from-indigo-200/25 via-purple-100/30 to-transparent rounded-full blur-3xl pointer-events-none -z-10" 
+        className="fixed top-80 -left-20 w-[450px] h-[450px] bg-gradient-to-tr from-forest-200/25 via-forest-100/30 to-transparent rounded-full blur-3xl pointer-events-none -z-10" 
       />
 
       {/* ── PRINT-SPECIFIC CSS ── */}
@@ -518,7 +518,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
           .print-header {
             display: block !important;
             margin-bottom: 2rem;
-            border-bottom: 2px solid #6B46C1;
+            border-bottom: 2px solid #244C40;
             padding-bottom: 1rem;
           }
           body {
@@ -534,7 +534,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
       `}</style>
 
       {/* ── TOP APP BAR / HEADER (Refined High-End Healthcare Navbar) ──── */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-purple-100/90 transition-all shadow-[0_2px_15px_rgba(107,70,193,0.04)]">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-forest-100/90 transition-all shadow-[0_2px_15px_rgba(107,70,193,0.04)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
           
           {/* Left: Back Button & Logo */}
@@ -542,7 +542,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
             <button
               type="button"
               onClick={handleBack}
-              className="w-9 h-9 rounded-full bg-slate-50 hover:bg-purple-50 border border-slate-200/80 hover:border-purple-300 text-slate-600 hover:text-healnari-purple flex items-center justify-center transition-all active:scale-95 shadow-2xs group"
+              className="w-9 h-9 rounded-full bg-slate-50 hover:bg-forest-50 border border-slate-200/80 hover:border-forest-300 text-slate-600 hover:text-healnari-purple flex items-center justify-center transition-all active:scale-95 shadow-2xs group"
               aria-label="Go back"
               title="Return to previous screen"
             >
@@ -551,7 +551,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
 
             <NavLink to="/" className="shrink-0 flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-healnari-purple rounded-lg group">
               <HealNariLogo size="sm" />
-              <span className="hidden md:inline-flex items-center gap-1.5 ml-1 pl-2.5 border-l border-slate-200 text-[11px] font-bold tracking-wider uppercase text-purple-900/60">
+              <span className="hidden md:inline-flex items-center gap-1.5 ml-1 pl-2.5 border-l border-slate-200 text-[11px] font-bold tracking-wider uppercase text-forest-900/60">
                 <span>Care Navigator</span>
               </span>
             </NavLink>
@@ -572,7 +572,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                     key={st.step}
                     className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold transition-all duration-300 ${
                       isCurrent
-                        ? 'bg-gradient-to-r from-purple-700 to-indigo-700 text-white shadow-sm ring-1 ring-purple-500/30'
+                        ? 'bg-gradient-to-r from-forest-700 to-forest-700 text-white shadow-sm ring-1 ring-forest-500/30'
                         : isPast
                           ? 'bg-emerald-100/90 text-emerald-800'
                           : 'text-slate-400 hidden sm:flex'
@@ -593,7 +593,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
               })}
             </div>
 
-            <div className="hidden lg:flex items-center gap-1 text-[11px] font-bold text-purple-900 bg-purple-50/90 px-2.5 py-1 rounded-full border border-purple-200/80 shadow-2xs">
+            <div className="hidden lg:flex items-center gap-1 text-[11px] font-bold text-forest-900 bg-forest-50/90 px-2.5 py-1 rounded-full border border-forest-200/80 shadow-2xs">
               <i className="far fa-clock text-healnari-purple text-[10px]" />
               <span>~2 min</span>
             </div>
@@ -617,7 +617,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
               <button
                 type="button"
                 onClick={() => setIsAuthOpen(true)}
-                className="text-xs font-bold text-healnari-purple bg-purple-50/90 hover:bg-purple-100 border border-purple-200/90 px-3.5 py-1.5 rounded-full transition-all shadow-2xs flex items-center gap-1.5"
+                className="text-xs font-bold text-healnari-purple bg-forest-50/90 hover:bg-forest-100 border border-forest-200/90 px-3.5 py-1.5 rounded-full transition-all shadow-2xs flex items-center gap-1.5"
               >
                 <i className="fas fa-user-circle text-xs" />
                 <span className="hidden sm:inline">Log In</span>
@@ -637,7 +637,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
         {/* Silky 2px Progress Accent Line */}
         <div className="w-full bg-slate-100 h-[2.5px] relative overflow-hidden">
           <div 
-            className="bg-gradient-to-r from-healnari-purple via-healnari-magenta to-indigo-600 h-[2.5px] transition-all duration-500 ease-out shadow-[0_0_8px_rgba(226,62,140,0.5)]"
+            className="bg-gradient-to-r from-healnari-purple via-healnari-magenta to-forest-600 h-[2.5px] transition-all duration-500 ease-out shadow-[0_0_8px_rgba(226,62,140,0.5)]"
             style={{ width: `${(currentStep / 3) * 100}%` }}
           />
         </div>
@@ -645,7 +645,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
 
       {/* Draft Restored Toast Notification */}
       {draftRestored && (
-        <div className="fixed top-16 right-4 z-50 bg-white/95 backdrop-blur-md border border-purple-200 shadow-xl rounded-2xl px-4 py-2.5 text-xs text-slate-800 flex items-center gap-2.5 animate-slide-up">
+        <div className="fixed top-16 right-4 z-50 bg-white/95 backdrop-blur-md border border-forest-200 shadow-xl rounded-2xl px-4 py-2.5 text-xs text-slate-800 flex items-center gap-2.5 animate-slide-up">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
           <span className="font-semibold">Restored your in-progress concerns</span>
           <button
@@ -677,21 +677,21 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
           <div className="space-y-6 sm:space-y-7 animate-fade-in text-left">
             
             {/* ── Problem-First Hero Presentation Banner ── */}
-            <div className="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-white via-purple-50/50 to-pink-50/30 border border-purple-100/90 shadow-[0_4px_25px_rgba(107,70,193,0.05)] overflow-hidden">
+            <div className="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-white via-forest-50/50 to-blush-50/30 border border-forest-100/90 shadow-[0_4px_25px_rgba(107,70,193,0.05)] overflow-hidden">
               <div 
                 aria-hidden="true" 
-                className="absolute right-0 top-0 w-72 h-72 bg-purple-200/30 rounded-full blur-3xl pointer-events-none" 
+                className="absolute right-0 top-0 w-72 h-72 bg-forest-200/30 rounded-full blur-3xl pointer-events-none" 
               />
               
               <div className="relative z-10 max-w-3xl">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold bg-white/90 text-purple-900 border border-purple-200/80 shadow-2xs mb-3">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold bg-white/90 text-forest-900 border border-forest-200/80 shadow-2xs mb-3">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                   <i className="fas fa-heart-pulse text-[11px] text-healnari-purple" />
                   <span>Problem-First Care Navigation • Patient Intake</span>
                 </div>
 
                 <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 font-display tracking-tight leading-tight">
-                  What are you <span className="bg-gradient-to-r from-purple-700 via-healnari-magenta to-indigo-600 bg-clip-text text-transparent">experiencing?</span>
+                  What are you <span className="bg-gradient-to-r from-forest-700 via-healnari-magenta to-forest-600 bg-clip-text text-transparent">experiencing?</span>
                 </h1>
                 
                 <p className="text-slate-600 text-sm sm:text-base mt-2.5 leading-relaxed font-normal">
@@ -699,7 +699,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                 </p>
 
                 {/* Micro Clinical Reassurance */}
-                <div className="mt-4 pt-3.5 border-t border-purple-100/80 flex items-center gap-2 text-xs text-slate-600">
+                <div className="mt-4 pt-3.5 border-t border-forest-100/80 flex items-center gap-2 text-xs text-slate-600">
                   <i className="fas fa-shield-halved text-healnari-purple text-sm shrink-0" />
                   <span className="leading-normal">
                     <strong>Care Navigation, Not Automated Diagnosis:</strong> HealNari maps your symptoms to relevant clinical evaluation pathways and specialist consultations without diagnosing you automatically.
@@ -710,13 +710,13 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
 
             {/* PCOD Clarification Banner (If searching for PCOD/PCOS) */}
             {isPcodSearch && (
-              <div className="bg-fuchsia-50/90 border border-fuchsia-200 rounded-3xl p-5 text-xs text-fuchsia-950 animate-slide-up flex items-start gap-3.5 shadow-sm">
-                <i className="fas fa-circle-info text-fuchsia-600 text-lg mt-0.5 shrink-0" />
+              <div className="bg-blush-50/90 border border-blush-200 rounded-3xl p-5 text-xs text-blush-950 animate-slide-up flex items-start gap-3.5 shadow-sm">
+                <i className="fas fa-circle-info text-blush-600 text-lg mt-0.5 shrink-0" />
                 <div className="space-y-1">
-                  <strong className="font-extrabold text-fuchsia-900 text-sm block">
+                  <strong className="font-extrabold text-blush-900 text-sm block">
                     PCOD vs. PCOS: Clarifying the Terminology
                   </strong>
-                  <p className="leading-relaxed text-fuchsia-900/90">
+                  <p className="leading-relaxed text-blush-900/90">
                     In South Asia, <strong>PCOD</strong> (Polycystic Ovarian Disease) is commonly used colloquially to describe ovaries with multiple immature follicles. In modern evidence-based medicine, <strong>PCOS</strong> (Polycystic Ovary Syndrome) is the recognized medical term for an endocrine and metabolic condition characterized by ovulatory variations, androgen sensitivity, and metabolic factors. PCOD is not a separate automated diagnosis. Neither can be diagnosed from symptoms alone—a full clinical assessment by a Gynaecologist or Endocrinologist is required.
                   </p>
                 </div>
@@ -724,17 +724,17 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
             )}
 
             {/* Search Console & Popular Pills */}
-            <div className="bg-white p-4 sm:p-5 rounded-3xl border border-purple-100/90 shadow-[0_8px_30px_rgba(107,70,193,0.06)] focus-within:border-healnari-purple focus-within:ring-4 focus-within:ring-purple-200/50 transition-all">
+            <div className="bg-white p-4 sm:p-5 rounded-3xl border border-forest-100/90 shadow-[0_8px_30px_rgba(107,70,193,0.06)] focus-within:border-healnari-purple focus-within:ring-4 focus-within:ring-forest-200/50 transition-all">
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <div className="relative flex-grow">
-                  <i className="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-purple-400 text-sm" />
+                  <i className="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-forest-400 text-sm" />
                   <input
                     ref={searchInputRef}
                     type="text"
                     value={searchFilter}
                     onChange={(e) => setSearchFilter(e.target.value)}
                     placeholder="Search problems (e.g. hair fall, acne, cramps, itching, feeling tired, pelvic pain)..."
-                    className="w-full bg-slate-50/80 border border-slate-200/80 rounded-2xl pl-11 pr-9 py-3 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-purple-300 transition-all"
+                    className="w-full bg-slate-50/80 border border-slate-200/80 rounded-2xl pl-11 pr-9 py-3 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-forest-300 transition-all"
                   />
                   {searchFilter && (
                     <button
@@ -749,7 +749,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                 </div>
 
                 <div className="flex items-center justify-between sm:justify-end gap-3 px-1">
-                  <span className="text-xs font-bold text-slate-600 whitespace-nowrap bg-purple-50/60 px-3 py-1.5 rounded-xl border border-purple-100/80">
+                  <span className="text-xs font-bold text-slate-600 whitespace-nowrap bg-forest-50/60 px-3 py-1.5 rounded-xl border border-forest-100/80">
                     Selected: <strong className="text-healnari-purple font-black">{selectedSymptoms.length}</strong> concerns
                   </span>
                   {selectedSymptoms.length > 0 && (
@@ -792,8 +792,8 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                       }}
                       className={`text-xs font-bold px-3 py-1.5 rounded-full shrink-0 transition-all flex items-center gap-1.5 ${
                         isSelected
-                          ? 'bg-gradient-to-r from-purple-700 to-indigo-700 text-white shadow-sm ring-2 ring-purple-400/40'
-                          : 'bg-slate-100/80 hover:bg-purple-50 text-slate-700 hover:text-healnari-purple border border-slate-200/60 hover:-translate-y-0.5'
+                          ? 'bg-gradient-to-r from-forest-700 to-forest-700 text-white shadow-sm ring-2 ring-forest-400/40'
+                          : 'bg-slate-100/80 hover:bg-forest-50 text-slate-700 hover:text-healnari-purple border border-slate-200/60 hover:-translate-y-0.5'
                       }`}
                     >
                       <i className={`fas ${item.icon} text-[10px]`} />
@@ -806,7 +806,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
             </div>
 
             {/* ── Friendly Problem Categories Segmented Tab Bar ── */}
-            <div className="bg-white rounded-3xl p-3 sm:p-4 border border-purple-100/90 shadow-[0_4px_20px_rgba(107,70,193,0.04)]">
+            <div className="bg-white rounded-3xl p-3 sm:p-4 border border-forest-100/90 shadow-[0_4px_20px_rgba(107,70,193,0.04)]">
               <div className="flex items-center justify-between gap-2 px-1 mb-2.5">
                 <span className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                   <i className="fas fa-shapes text-healnari-purple text-xs" />
@@ -837,8 +837,8 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                   }}
                   className={`px-4 py-2 rounded-2xl text-xs font-extrabold shrink-0 transition-all flex items-center gap-2 ${
                     activeCategoryFilter === 'all'
-                      ? 'bg-gradient-to-r from-purple-700 to-indigo-700 text-white shadow-md ring-2 ring-purple-400/40'
-                      : 'bg-slate-100/80 hover:bg-purple-50 text-slate-700 hover:text-healnari-purple border border-slate-200/60'
+                      ? 'bg-gradient-to-r from-forest-700 to-forest-700 text-white shadow-md ring-2 ring-forest-400/40'
+                      : 'bg-slate-100/80 hover:bg-forest-50 text-slate-700 hover:text-healnari-purple border border-slate-200/60'
                   }`}
                 >
                   <i className="fas fa-asterisk text-[10px]" />
@@ -862,8 +862,8 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                       }}
                       className={`px-3.5 py-2 rounded-2xl text-xs font-bold shrink-0 transition-all flex items-center gap-2 ${
                         isSelected
-                          ? 'bg-gradient-to-r from-purple-700 to-indigo-700 text-white shadow-md ring-2 ring-purple-400/40'
-                          : 'bg-slate-100/80 hover:bg-purple-50 text-slate-700 hover:text-healnari-purple border border-slate-200/60'
+                          ? 'bg-gradient-to-r from-forest-700 to-forest-700 text-white shadow-md ring-2 ring-forest-400/40'
+                          : 'bg-slate-100/80 hover:bg-forest-50 text-slate-700 hover:text-healnari-purple border border-slate-200/60'
                       }`}
                     >
                       <i className={`fas ${cat.icon} text-[10px]`} />
@@ -881,7 +881,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
 
             {/* Selected Symptoms Chips Bar (Quick Review Drawer) */}
             {selectedSymptoms.length > 0 && (
-              <div className="bg-gradient-to-r from-purple-50 via-white to-pink-50 border border-purple-200/90 rounded-3xl p-4 sm:p-5 animate-slide-up shadow-card">
+              <div className="bg-gradient-to-r from-forest-50 via-white to-blush-50 border border-forest-200/90 rounded-3xl p-4 sm:p-5 animate-slide-up shadow-card">
                 <div className="flex items-center justify-between gap-2 mb-2.5">
                   <span className="text-[11px] font-extrabold text-healnari-purple uppercase tracking-wider flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -907,7 +907,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                           }
                           toggleSymptom(id);
                         }}
-                        className="inline-flex items-center gap-1.5 bg-white text-slate-800 border border-purple-200 px-3.5 py-1.5 rounded-full text-xs font-extrabold shadow-sm hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-all active:scale-95 group"
+                        className="inline-flex items-center gap-1.5 bg-white text-slate-800 border border-forest-200 px-3.5 py-1.5 rounded-full text-xs font-extrabold shadow-sm hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-all active:scale-95 group"
                         title="Click to remove"
                       >
                         <span>{info.label}</span>
@@ -922,7 +922,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
             {/* Empty Search State */}
             {searchFilter && filteredCategories.length === 0 && (
               <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200/90 text-center space-y-3 shadow-card">
-                <div className="w-12 h-12 rounded-2xl bg-purple-50 text-healnari-purple flex items-center justify-center mx-auto text-xl shadow-sm">
+                <div className="w-12 h-12 rounded-2xl bg-forest-50 text-healnari-purple flex items-center justify-center mx-auto text-xl shadow-sm">
                   <i className="fas fa-magnifying-glass" />
                 </div>
                 <h3 className="text-base font-extrabold text-slate-900">
@@ -934,7 +934,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                 <button
                   type="button"
                   onClick={() => setSearchFilter('')}
-                  className="bg-purple-50 hover:bg-purple-100 text-healnari-purple font-bold text-xs px-4 py-2 rounded-xl transition-all inline-block mt-2 shadow-sm"
+                  className="bg-forest-50 hover:bg-forest-100 text-healnari-purple font-bold text-xs px-4 py-2 rounded-xl transition-all inline-block mt-2 shadow-sm"
                 >
                   Clear Search Filter
                 </button>
@@ -944,7 +944,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
             {/* Large Problem Cards Grid Grouped by Friendly Health Area */}
             <div className="space-y-6">
               {filteredCategories.map(cat => (
-                <div key={cat.id} className="bg-white rounded-3xl p-5 sm:p-7 border border-purple-100/90 shadow-card text-left transition-all">
+                <div key={cat.id} className="bg-white rounded-3xl p-5 sm:p-7 border border-forest-100/90 shadow-card text-left transition-all">
                   
                   {/* Category Header */}
                   <div className="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
@@ -984,19 +984,19 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                             aria-pressed={isSelected}
                             className={`p-4 sm:p-5 rounded-2xl border text-left transition-all duration-200 flex items-start justify-between gap-3.5 group active:scale-[0.99] relative overflow-hidden ${
                               isSelected
-                                ? 'bg-gradient-to-br from-purple-50/95 via-fuchsia-50/40 to-white border-healnari-purple ring-2 ring-purple-400/50 shadow-[0_4px_20px_rgba(107,70,193,0.12)]'
-                                : 'bg-white hover:bg-purple-50/30 border-slate-200/90 hover:border-purple-300 shadow-sm hover:shadow-card-hover hover:-translate-y-0.5'
+                                ? 'bg-gradient-to-br from-forest-50/95 via-blush-50/40 to-white border-healnari-purple ring-2 ring-forest-400/50 shadow-[0_4px_20px_rgba(107,70,193,0.12)]'
+                                : 'bg-white hover:bg-forest-50/30 border-slate-200/90 hover:border-forest-300 shadow-sm hover:shadow-card-hover hover:-translate-y-0.5'
                             }`}
                           >
                             <div className="flex items-start gap-3.5 min-w-0">
                               <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 text-base shadow-sm transition-transform group-hover:scale-105 ${
-                                isSelected ? 'bg-healnari-purple text-white shadow-purple-300/50' : 'bg-purple-50 text-healnari-purple border border-purple-100'
+                                isSelected ? 'bg-healnari-purple text-white shadow-forest-300/50' : 'bg-forest-50 text-healnari-purple border border-forest-100'
                               }`}>
                                 <i className={`fas ${sym.icon || 'fa-notes-medical'}`} />
                               </div>
                               <div className="min-w-0">
                                 <h3 className={`text-base sm:text-lg font-black tracking-tight transition-colors ${
-                                  isSelected ? 'text-purple-950' : 'text-slate-900 group-hover:text-healnari-purple'
+                                  isSelected ? 'text-forest-950' : 'text-slate-900 group-hover:text-healnari-purple'
                                 }`}>
                                   {sym.label}
                                 </h3>
@@ -1007,8 +1007,8 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                                 <div className="mt-2.5 flex items-center gap-2">
                                   <span className={`text-[11px] font-black px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 transition-all ${
                                     isSelected
-                                      ? 'bg-purple-600 text-white shadow-2xs'
-                                      : 'text-purple-800 bg-purple-50 group-hover:bg-purple-100'
+                                      ? 'bg-forest-600 text-white shadow-2xs'
+                                      : 'text-forest-800 bg-forest-50 group-hover:bg-forest-100'
                                   }`}>
                                     {isSelected ? (
                                       <>
@@ -1029,16 +1029,16 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                             <div className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 mt-1 transition-all ${
                               isSelected
                                 ? 'bg-healnari-purple border-healnari-purple text-white shadow-sm scale-110'
-                                : 'border-slate-300 group-hover:border-purple-400 bg-white'
+                                : 'border-slate-300 group-hover:border-forest-400 bg-white'
                             }`}>
-                              {isSelected ? <i className="fas fa-check text-xs" /> : <span className="w-2 h-2 rounded-full bg-slate-200 group-hover:bg-purple-300" />}
+                              {isSelected ? <i className="fas fa-check text-xs" /> : <span className="w-2 h-2 rounded-full bg-slate-200 group-hover:bg-forest-300" />}
                             </div>
                           </button>
 
                           {/* Inline Drawer for Something Else */}
                           {isSomethingElse && (isSelected || isCustomConcernOpen) && (
-                            <div className="mt-2 bg-purple-50/90 border border-purple-200 rounded-2xl p-3.5 sm:p-4 text-xs space-y-2 animate-slide-up">
-                              <label className="font-bold text-purple-950 block">
+                            <div className="mt-2 bg-forest-50/90 border border-forest-200 rounded-2xl p-3.5 sm:p-4 text-xs space-y-2 animate-slide-up">
+                              <label className="font-bold text-forest-950 block">
                                 Tell us what you're experiencing in your own words:
                               </label>
                               <div className="flex gap-2">
@@ -1050,7 +1050,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                                     handleAnswerChange('additional_notes', `Custom concern reported: ${e.target.value}`);
                                   }}
                                   placeholder="e.g. Sharp pain in right lower abdomen during ovulation, extreme breast swelling..."
-                                  className="flex-grow bg-white border border-purple-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-healnari-purple"
+                                  className="flex-grow bg-white border border-forest-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-healnari-purple"
                                 />
                                 {customConcernText && (
                                   <button
@@ -1087,11 +1087,11 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
           <div className="space-y-7 sm:space-y-8 animate-fade-in text-left">
             
             {/* ── Persistent Selected Problems Banner (Step Continuity) ── */}
-            <div className="bg-gradient-to-r from-purple-50 via-white to-pink-50 border border-purple-200/90 rounded-3xl p-5 sm:p-6 shadow-sm text-left">
+            <div className="bg-gradient-to-r from-forest-50 via-white to-blush-50 border border-forest-200/90 rounded-3xl p-5 sm:p-6 shadow-sm text-left">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                  <span className="text-xs font-black uppercase tracking-wider text-purple-950">
+                  <span className="text-xs font-black uppercase tracking-wider text-forest-950">
                     Your Selected Concern{selectedSymptoms.length > 1 ? 's' : ''} ({selectedSymptoms.length})
                   </span>
                 </div>
@@ -1101,7 +1101,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                     setCurrentStep(1);
                     triggerHaptic('light');
                   }}
-                  className="text-xs font-bold text-healnari-purple hover:underline flex items-center gap-1.5 self-start sm:self-auto bg-white px-3.5 py-1.5 rounded-full border border-purple-200 shadow-2xs hover:bg-purple-50 transition-colors"
+                  className="text-xs font-bold text-healnari-purple hover:underline flex items-center gap-1.5 self-start sm:self-auto bg-white px-3.5 py-1.5 rounded-full border border-forest-200 shadow-2xs hover:bg-forest-50 transition-colors"
                 >
                   <i className="fas fa-pencil text-[10px]" />
                   <span>Change / Add concerns</span>
@@ -1115,7 +1115,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                   return (
                     <span
                       key={id}
-                      className="inline-flex items-center gap-2 bg-white text-slate-800 border border-purple-200/90 px-3.5 py-1.5 rounded-full text-xs font-black shadow-2xs"
+                      className="inline-flex items-center gap-2 bg-white text-slate-800 border border-forest-200/90 px-3.5 py-1.5 rounded-full text-xs font-black shadow-2xs"
                     >
                       <i className={`fas ${symInfo.icon || 'fa-notes-medical'} text-healnari-purple text-[11px]`} />
                       <span>{symInfo.label}</span>
@@ -1126,7 +1126,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
             </div>
 
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold bg-purple-100 text-purple-900 border border-purple-200/80 mb-2.5 shadow-sm">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold bg-forest-100 text-forest-900 border border-forest-200/80 mb-2.5 shadow-sm">
                 <i className="fas fa-sliders text-[11px] text-healnari-purple" />
                 Step 2 of 3: Clinical Context &amp; Safety Triage
               </span>
@@ -1139,9 +1139,9 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
             </div>
 
             {/* Context Questions Progress Meter */}
-            <div className="bg-white p-4 sm:p-5 rounded-3xl border border-purple-100/90 shadow-card flex items-center justify-between gap-4">
+            <div className="bg-white p-4 sm:p-5 rounded-3xl border border-forest-100/90 shadow-card flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-purple-100 text-healnari-purple flex items-center justify-center font-bold text-sm shadow-sm">
+                <div className="w-10 h-10 rounded-2xl bg-forest-100 text-healnari-purple flex items-center justify-center font-bold text-sm shadow-sm">
                   <i className="fas fa-clipboard-check" />
                 </div>
                 <div>
@@ -1154,7 +1154,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                 </div>
               </div>
               <div className="text-right">
-                <span className="text-xs font-bold text-healnari-purple bg-purple-50 px-3 py-1.5 rounded-full border border-purple-200/80">
+                <span className="text-xs font-bold text-healnari-purple bg-forest-50 px-3 py-1.5 rounded-full border border-forest-200/80">
                   {selectedSymptoms.length} Concerns Under Review
                 </span>
               </div>
@@ -1163,7 +1163,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
             {/* Dynamic Questions List */}
             <div className="space-y-6">
               {contextualQuestions.map((q, idx) => (
-                <div key={q.id} className="bg-white rounded-3xl p-5 sm:p-7 border border-purple-100/90 shadow-card text-left">
+                <div key={q.id} className="bg-white rounded-3xl p-5 sm:p-7 border border-forest-100/90 shadow-card text-left">
                   <div className="mb-4">
                     <span className="text-[10px] font-black text-healnari-purple uppercase tracking-wider block mb-1">
                       Question {idx + 1} of {contextualQuestions.length}
@@ -1188,8 +1188,8 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                             key={opt.value}
                             className={`p-4 rounded-2xl border flex items-start gap-3.5 cursor-pointer transition-all ${
                               isChecked
-                                ? 'bg-gradient-to-r from-purple-50/95 to-indigo-50/40 border-healnari-purple shadow-sm ring-2 ring-purple-300/40'
-                                : 'bg-slate-50/50 hover:bg-purple-50/20 border-slate-200/80'
+                                ? 'bg-gradient-to-r from-forest-50/95 to-forest-50/40 border-healnari-purple shadow-sm ring-2 ring-forest-300/40'
+                                : 'bg-slate-50/50 hover:bg-forest-50/20 border-slate-200/80'
                             }`}
                           >
                             <input
@@ -1201,7 +1201,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                               className="mt-1 text-healnari-purple focus:ring-healnari-purple"
                             />
                             <div>
-                              <p className={`text-xs sm:text-sm font-extrabold ${isChecked ? 'text-purple-900' : 'text-slate-800'}`}>
+                              <p className={`text-xs sm:text-sm font-extrabold ${isChecked ? 'text-forest-900' : 'text-slate-800'}`}>
                                 {opt.label}
                               </p>
                               {opt.desc && (
@@ -1228,7 +1228,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                               isChecked
                                 ? opt.isRedFlag
                                   ? 'bg-rose-50 border-rose-400 ring-2 ring-rose-300/40'
-                                  : 'bg-purple-50/90 border-healnari-purple ring-2 ring-purple-300/40'
+                                  : 'bg-forest-50/90 border-healnari-purple ring-2 ring-forest-300/40'
                                 : 'bg-slate-50/50 hover:bg-white border-slate-200/80'
                             }`}
                           >
@@ -1242,7 +1242,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                             />
                             <div>
                               <p className={`text-xs sm:text-sm font-extrabold ${
-                                isChecked ? (opt.isRedFlag ? 'text-rose-900' : 'text-purple-900') : 'text-slate-800'
+                                isChecked ? (opt.isRedFlag ? 'text-rose-900' : 'text-forest-900') : 'text-slate-800'
                               }`}>
                                 {opt.isRedFlag && <i className="fas fa-triangle-exclamation text-rose-500 mr-1.5" />}
                                 {opt.label}
@@ -1257,7 +1257,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
               ))}
 
               {/* Optional Additional Notes Card */}
-              <div className="bg-white rounded-3xl p-5 sm:p-7 border border-purple-100/90 shadow-card text-left">
+              <div className="bg-white rounded-3xl p-5 sm:p-7 border border-forest-100/90 shadow-card text-left">
                 <h3 className="text-base font-extrabold text-slate-900 mb-1">
                   Anything else you'd like to share? (Optional)
                 </h3>
@@ -1344,11 +1344,11 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
               <div className="space-y-8">
                 
                 {/* ── High-Impact Executive Care Route Hero Card ── */}
-                <div className="bg-gradient-to-br from-white via-purple-50/40 to-fuchsia-50/30 rounded-3xl p-6 sm:p-8 border border-purple-200/90 shadow-card relative overflow-hidden">
+                <div className="bg-gradient-to-br from-white via-forest-50/40 to-blush-50/30 rounded-3xl p-6 sm:p-8 border border-forest-200/90 shadow-card relative overflow-hidden">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
                     <div>
                       <div className="flex flex-wrap items-center gap-2 mb-2.5">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-purple-700 to-indigo-700 text-white shadow-sm">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-forest-700 to-forest-700 text-white shadow-sm">
                           <i className="fas fa-star text-[10px]" />
                           Primary Recommended Specialist
                         </span>
@@ -1357,7 +1357,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                           Assessment Complete
                         </span>
                         {savedToProfile && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-forest-100 text-forest-800 border border-forest-200">
                             <i className="fas fa-cloud text-[10px]" />
                             Saved to Profile
                           </span>
@@ -1370,22 +1370,22 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                       
                       <p className="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
                         Based on your {selectedSymptoms.length} reported symptoms, your recommended starting point for medical evaluation is a{' '}
-                        <strong className="text-purple-900 font-extrabold">
+                        <strong className="text-forest-900 font-extrabold">
                           {assessmentResult.primarySpecialist?.name || 'Gynaecologist'}
                         </strong>.
                       </p>
 
                       <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-slate-700">
-                        <span className="bg-white/80 border border-purple-100 px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1.5">
+                        <span className="bg-white/80 border border-forest-100 px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1.5">
                           <i className="fas fa-heart-pulse text-healnari-purple" />
                           <span>{selectedSymptoms.length} Reported Concerns</span>
                         </span>
-                        <span className="bg-white/80 border border-purple-100 px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1.5">
+                        <span className="bg-white/80 border border-forest-100 px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1.5">
                           <i className="fas fa-dna text-healnari-magenta" />
                           <span>{assessmentResult.relevantHealthAreaLabels?.length || 2} Connected Areas</span>
                         </span>
-                        <span className="bg-white/80 border border-purple-100 px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1.5">
-                          <i className="fas fa-user-doctor text-indigo-600" />
+                        <span className="bg-white/80 border border-forest-100 px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1.5">
+                          <i className="fas fa-user-doctor text-forest-600" />
                           <span>{assessmentResult.recommendedSpecialists?.length || 1} Mapped Specialists</span>
                         </span>
                       </div>
@@ -1396,7 +1396,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                       <button
                         type="button"
                         onClick={() => handleBookSpecialist(assessmentResult.primarySpecialist || { name: 'Specialist' })}
-                        className="bg-gradient-to-r from-purple-700 via-healnari-purple to-magenta-600 hover:from-purple-800 hover:to-magenta-700 text-white font-extrabold px-6 py-3.5 rounded-xl shadow-md transition-all hover:scale-105 active:scale-95 text-xs sm:text-sm flex items-center justify-center gap-2"
+                        className="bg-gradient-to-r from-forest-700 via-healnari-purple to-magenta-600 hover:from-forest-800 hover:to-magenta-700 text-white font-extrabold px-6 py-3.5 rounded-xl shadow-md transition-all hover:scale-105 active:scale-95 text-xs sm:text-sm flex items-center justify-center gap-2"
                       >
                         <i className="fas fa-calendar-check text-xs" />
                         <span>Book Starting Specialist</span>
@@ -1406,7 +1406,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                         <button
                           type="button"
                           onClick={handlePrintSummary}
-                          className="bg-white hover:bg-purple-50 text-slate-700 hover:text-healnari-purple border border-slate-200/90 font-bold px-3.5 py-2.5 rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 flex-1"
+                          className="bg-white hover:bg-forest-50 text-slate-700 hover:text-healnari-purple border border-slate-200/90 font-bold px-3.5 py-2.5 rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 flex-1"
                           title="Print or save as PDF"
                         >
                           <i className="fas fa-print text-xs" />
@@ -1419,7 +1419,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                           className={`font-bold px-3.5 py-2.5 rounded-xl text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 flex-1 ${
                             copiedSummary
                               ? 'bg-emerald-600 text-white'
-                              : 'bg-white hover:bg-purple-50 text-slate-700 hover:text-healnari-purple border border-slate-200/90'
+                              : 'bg-white hover:bg-forest-50 text-slate-700 hover:text-healnari-purple border border-slate-200/90'
                           }`}
                           title="Copy summary text"
                         >
@@ -1432,8 +1432,8 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                 </div>
 
                 {/* Non-Diagnostic Clinical Disclaimer Banner */}
-                <div className="bg-white/95 border border-purple-100/90 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 text-xs text-slate-700 shadow-card">
-                  <div className="w-8 h-8 rounded-xl bg-purple-50 text-healnari-purple border border-purple-100 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                <div className="bg-white/95 border border-forest-100/90 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 text-xs text-slate-700 shadow-card">
+                  <div className="w-8 h-8 rounded-xl bg-forest-50 text-healnari-purple border border-forest-100 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                     <i className="fas fa-shield-halved text-sm" />
                   </div>
                   <div>
@@ -1447,7 +1447,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                 </div>
 
                 {/* 1. SECTION: YOU TOLD US */}
-                <section className="bg-white rounded-3xl p-5 sm:p-7 border border-purple-100/90 shadow-card space-y-4">
+                <section className="bg-white rounded-3xl p-5 sm:p-7 border border-forest-100/90 shadow-card space-y-4">
                   <div className="flex items-center justify-between gap-4 pb-3 border-b border-slate-100">
                     <div>
                       <span className="text-xs font-black text-healnari-purple uppercase tracking-wider block mb-0.5">
@@ -1479,13 +1479,13 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                         return (
                           <div
                             key={sym.id}
-                            className="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200/90 flex items-start gap-3 shadow-2xs"
+                            className="p-3.5 rounded-2xl bg-forest-50/70 border border-forest-200/90 flex items-start gap-3 shadow-2xs"
                           >
                             <div className="w-8 h-8 rounded-xl bg-healnari-purple text-white flex items-center justify-center shrink-0 text-xs shadow-sm mt-0.5">
                               <i className={`fas ${sym.icon || 'fa-notes-medical'}`} />
                             </div>
                             <div className="min-w-0">
-                              <p className="text-xs sm:text-sm font-black text-purple-950">
+                              <p className="text-xs sm:text-sm font-black text-forest-950">
                                 {isCustom ? `Something Else: "${customConcernText}"` : sym.label}
                               </p>
                               {sym.subtitle && !isCustom && (
@@ -1501,8 +1501,8 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                   </div>
 
                   {/* Multi-Concern Clinical Pattern Explanation */}
-                  <div className="bg-gradient-to-r from-purple-50/90 via-pink-50/50 to-purple-50/90 border border-purple-200 rounded-2xl p-4 sm:p-5 space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-black text-purple-900 uppercase tracking-wider">
+                  <div className="bg-gradient-to-r from-forest-50/90 via-blush-50/50 to-forest-50/90 border border-forest-200 rounded-2xl p-4 sm:p-5 space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-black text-forest-900 uppercase tracking-wider">
                       <i className="fas fa-link text-healnari-purple" />
                       <span>
                         {selectedSymptoms.length > 1
@@ -1513,7 +1513,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                     <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
                       {assessmentResult.multiSymptomExplanation}
                     </p>
-                    <div className="pt-2 flex items-center gap-2 text-[11px] text-slate-500 border-t border-purple-100">
+                    <div className="pt-2 flex items-center gap-2 text-[11px] text-slate-500 border-t border-forest-100">
                       <i className="fas fa-shield-halved text-healnari-purple text-xs shrink-0" />
                       <span>
                         PCOS is one condition that can sometimes be associated with this group of symptoms. A doctor needs to evaluate your symptoms and medical history.
@@ -1558,7 +1558,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                 </section>
 
                 {/* 2. SECTION: THIS MAY BE RELATED TO */}
-                <section className="bg-white rounded-3xl p-5 sm:p-7 border border-purple-100/90 shadow-card space-y-4">
+                <section className="bg-white rounded-3xl p-5 sm:p-7 border border-forest-100/90 shadow-card space-y-4">
                   <div>
                     <span className="text-xs font-black text-healnari-purple uppercase tracking-wider block mb-0.5">
                       Step 2 • Understand Possible Causes
@@ -1585,9 +1585,9 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                     ]).map((reason, idx) => (
                       <div
                         key={idx}
-                        className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80 flex items-start gap-3 hover:bg-purple-50/40 hover:border-purple-200 transition-colors"
+                        className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80 flex items-start gap-3 hover:bg-forest-50/40 hover:border-forest-200 transition-colors"
                       >
-                        <div className="w-7 h-7 rounded-lg bg-purple-100 text-healnari-purple flex items-center justify-center shrink-0 text-xs font-black mt-0.5">
+                        <div className="w-7 h-7 rounded-lg bg-forest-100 text-healnari-purple flex items-center justify-center shrink-0 text-xs font-black mt-0.5">
                           {idx + 1}
                         </div>
                         <div>
@@ -1609,7 +1609,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                       {assessmentResult.relevantHealthAreaLabels.map((areaLabel, idx) => (
                         <span
                           key={idx}
-                          className="px-3 py-1 rounded-full text-xs font-extrabold bg-purple-50 text-purple-900 border border-purple-200/90 flex items-center gap-1.5 shadow-2xs"
+                          className="px-3 py-1 rounded-full text-xs font-extrabold bg-forest-50 text-forest-900 border border-forest-200/90 flex items-center gap-1.5 shadow-2xs"
                         >
                           <i className="fas fa-link text-[10px] text-healnari-purple" />
                           <span>{areaLabel}</span>
@@ -1639,14 +1639,14 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                         key={spec.id}
                         className={`bg-white rounded-3xl p-5 sm:p-6 border shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between text-left ${
                           spec.isPrimaryStartingPoint
-                            ? 'border-healnari-purple ring-2 ring-purple-400/40'
-                            : 'border-purple-100/90'
+                            ? 'border-healnari-purple ring-2 ring-forest-400/40'
+                            : 'border-forest-100/90'
                         }`}
                       >
                         <div>
                           <div className="flex items-center justify-between gap-3 mb-2.5">
                             {spec.isPrimaryStartingPoint ? (
-                              <span className="px-2.5 py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-purple-700 to-indigo-700 text-white shadow-sm flex items-center gap-1">
+                              <span className="px-2.5 py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-forest-700 to-forest-700 text-white shadow-sm flex items-center gap-1">
                                 <i className="fas fa-star text-[9px]" />
                                 Recommended Starting Point
                               </span>
@@ -1663,12 +1663,12 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                           </h3>
                           
                           {/* Plain Language Specialist Description */}
-                          <p className="text-xs sm:text-sm text-purple-900 font-bold italic mt-0.5">
+                          <p className="text-xs sm:text-sm text-forest-900 font-bold italic mt-0.5">
                             {spec.plainLanguageDescription || spec.title}
                           </p>
 
-                          <div className="mt-3 bg-purple-50/60 p-3.5 rounded-2xl border border-purple-100/80">
-                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-900/70 block mb-0.5">
+                          <div className="mt-3 bg-forest-50/60 p-3.5 rounded-2xl border border-forest-100/80">
+                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-forest-900/70 block mb-0.5">
                               Why this specialist is relevant for you:
                             </span>
                             <p className="text-xs text-slate-700 leading-relaxed">
@@ -1697,7 +1697,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                 </section>
 
                 {/* 4. SECTION: WHAT YOU CAN DO NEXT (5-STEP CARE PATHWAY) */}
-                <section className="bg-white rounded-3xl p-6 sm:p-8 border border-purple-100/90 shadow-card space-y-6">
+                <section className="bg-white rounded-3xl p-6 sm:p-8 border border-forest-100/90 shadow-card space-y-6">
                   <div>
                     <span className="text-xs font-black text-healnari-purple uppercase tracking-wider block mb-0.5">
                       Step 4 • Actionable Plan
@@ -1744,7 +1744,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                       <button
                         type="button"
                         onClick={() => handleBookSpecialist(assessmentResult.primarySpecialist || { name: 'Specialist' })}
-                        className="bg-gradient-to-r from-purple-700 via-healnari-purple to-magenta-600 hover:from-purple-800 hover:to-magenta-700 text-white font-extrabold px-6 py-3 rounded-2xl shadow-md transition-all hover:scale-105 active:scale-95 text-xs sm:text-sm flex items-center justify-center gap-2 flex-grow sm:flex-grow-0"
+                        className="bg-gradient-to-r from-forest-700 via-healnari-purple to-magenta-600 hover:from-forest-800 hover:to-magenta-700 text-white font-extrabold px-6 py-3 rounded-2xl shadow-md transition-all hover:scale-105 active:scale-95 text-xs sm:text-sm flex items-center justify-center gap-2 flex-grow sm:flex-grow-0"
                       >
                         <i className="fas fa-calendar-check" />
                         <span>Talk to a Specialist</span>
@@ -1759,7 +1759,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                             setSavedToProfile(true);
                           }
                         }}
-                        className="bg-purple-50 hover:bg-purple-100 text-healnari-purple font-bold px-4 py-3 rounded-2xl text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 flex-grow sm:flex-grow-0 border border-purple-200"
+                        className="bg-forest-50 hover:bg-forest-100 text-healnari-purple font-bold px-4 py-3 rounded-2xl text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 flex-grow sm:flex-grow-0 border border-forest-200"
                       >
                         <i className="fas fa-bookmark text-healnari-purple" />
                         <span>Save My Results</span>
@@ -1779,7 +1779,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                 </section>
 
                 {/* 5. SECTION: WHAT A DOCTOR MAY EVALUATE */}
-                <section className="bg-white rounded-3xl p-6 sm:p-8 border border-purple-100/90 shadow-card space-y-5">
+                <section className="bg-white rounded-3xl p-6 sm:p-8 border border-forest-100/90 shadow-card space-y-5">
                   <div>
                     <span className="text-xs font-bold text-healnari-purple uppercase tracking-wider block mb-1">
                       Clinical Preparation
@@ -1794,7 +1794,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80">
-                      <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center text-xs font-bold mb-2">
+                      <div className="w-8 h-8 rounded-xl bg-forest-100 text-forest-800 flex items-center justify-center text-xs font-bold mb-2">
                         <i className="fas fa-notes-medical" />
                       </div>
                       <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
@@ -1806,7 +1806,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                     </div>
 
                     <div className="bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80">
-                      <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center text-xs font-bold mb-2">
+                      <div className="w-8 h-8 rounded-xl bg-forest-100 text-forest-800 flex items-center justify-center text-xs font-bold mb-2">
                         <i className="fas fa-stethoscope" />
                       </div>
                       <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
@@ -1818,7 +1818,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                     </div>
 
                     <div className="bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80">
-                      <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center text-xs font-bold mb-2">
+                      <div className="w-8 h-8 rounded-xl bg-forest-100 text-forest-800 flex items-center justify-center text-xs font-bold mb-2">
                         <i className="fas fa-vial" />
                       </div>
                       <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
@@ -1831,10 +1831,10 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                   </div>
 
                   {/* Interactive Questions to Ask Your Doctor */}
-                  <div className="bg-purple-50/80 border border-purple-200 rounded-3xl p-5 sm:p-6">
+                  <div className="bg-forest-50/80 border border-forest-200 rounded-3xl p-5 sm:p-6">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
                       <div>
-                        <span className="text-xs font-black uppercase tracking-wider text-purple-950 flex items-center gap-1.5">
+                        <span className="text-xs font-black uppercase tracking-wider text-forest-950 flex items-center gap-1.5">
                           <i className="fas fa-circle-question text-healnari-purple" />
                           Questions you can ask your doctor at your consultation:
                         </span>
@@ -1849,7 +1849,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                         className={`text-xs font-extrabold px-3.5 py-1.5 rounded-full transition-all shadow-sm flex items-center gap-1.5 shrink-0 ${
                           copiedQuestions
                             ? 'bg-emerald-600 text-white'
-                            : 'bg-white hover:bg-purple-100 text-healnari-purple border border-purple-200'
+                            : 'bg-white hover:bg-forest-100 text-healnari-purple border border-forest-200'
                         }`}
                       >
                         <i className={`fas ${copiedQuestions ? 'fa-check' : 'fa-copy'} text-[11px]`} />
@@ -1865,7 +1865,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                             key={idx}
                             onClick={() => toggleDoctorQuestion(idx)}
                             className={`flex items-start gap-3 p-3 rounded-2xl cursor-pointer transition-all ${
-                              isChecked ? 'bg-white text-purple-900 font-bold shadow-sm' : 'text-slate-700 hover:bg-white/60'
+                              isChecked ? 'bg-white text-forest-900 font-bold shadow-sm' : 'text-slate-700 hover:bg-white/60'
                             }`}
                           >
                             <span className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 mt-0.5 text-[9px] ${
@@ -1899,11 +1899,11 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                     {assessmentResult.conditionsToDiscuss.map(cond => (
                       <div
                         key={cond.id}
-                        className="bg-white rounded-3xl p-5 sm:p-6 border border-purple-100/90 shadow-card hover:shadow-card-hover hover:border-purple-300 transition-all flex flex-col justify-between"
+                        className="bg-white rounded-3xl p-5 sm:p-6 border border-forest-100/90 shadow-card hover:shadow-card-hover hover:border-forest-300 transition-all flex flex-col justify-between"
                       >
                         <div>
                           <div className="flex items-center justify-between gap-3 mb-2.5">
-                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-fuchsia-50 text-fuchsia-900 border border-fuchsia-200">
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blush-50 text-blush-900 border border-blush-200">
                               {cond.category}
                             </span>
                             <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1">
@@ -1921,8 +1921,8 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
 
                           {/* PCOD Clarification Note if PCOS */}
                           {cond.pcodClarification && (
-                            <div className="mt-3 bg-fuchsia-50/70 p-3 rounded-xl border border-fuchsia-200 text-xs text-fuchsia-950">
-                              <strong className="text-fuchsia-900 font-bold block mb-0.5">Terminology Note:</strong> {cond.pcodClarification}
+                            <div className="mt-3 bg-blush-50/70 p-3 rounded-xl border border-blush-200 text-xs text-blush-950">
+                              <strong className="text-blush-900 font-bold block mb-0.5">Terminology Note:</strong> {cond.pcodClarification}
                             </div>
                           )}
                         </div>
@@ -1998,9 +1998,9 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
       {/* ── FLOATING SMART ACTION DOCK (Luxury Glass Capsule) ─────────── */}
       {currentStep === 1 && selectedSymptoms.length > 0 && (
         <div className="fixed bottom-5 inset-x-3 sm:inset-x-6 z-40 max-w-4xl mx-auto smart-dock animate-slide-up">
-          <div className="bg-white/95 backdrop-blur-xl border border-purple-200/90 shadow-[0_16px_50px_rgba(42,22,71,0.2)] rounded-3xl p-3 sm:p-4 flex items-center justify-between gap-3">
+          <div className="bg-white/95 backdrop-blur-xl border border-forest-200/90 shadow-[0_16px_50px_rgba(42,22,71,0.2)] rounded-3xl p-3 sm:p-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="w-9 h-9 rounded-2xl bg-gradient-to-r from-purple-700 to-indigo-700 text-white flex items-center justify-center shrink-0 font-black text-xs shadow-md">
+              <span className="w-9 h-9 rounded-2xl bg-gradient-to-r from-forest-700 to-forest-700 text-white flex items-center justify-center shrink-0 font-black text-xs shadow-md">
                 {selectedSymptoms.length}
               </span>
               <div className="min-w-0">
@@ -2025,7 +2025,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
               <button
                 type="button"
                 onClick={handleProceedToStep2}
-                className="bg-gradient-to-r from-purple-700 via-healnari-purple to-magenta-600 hover:from-purple-800 hover:to-magenta-700 text-white font-extrabold text-xs sm:text-sm px-5 sm:px-7 py-2.5 sm:py-3 rounded-2xl shadow-lg shadow-purple-500/25 transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
+                className="bg-gradient-to-r from-forest-700 via-healnari-purple to-magenta-600 hover:from-forest-800 hover:to-magenta-700 text-white font-extrabold text-xs sm:text-sm px-5 sm:px-7 py-2.5 sm:py-3 rounded-2xl shadow-lg shadow-forest-500/25 transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
               >
                 <span>Continue to Context (Step 2)</span>
                 <i className="fas fa-arrow-right text-xs" />
@@ -2037,7 +2037,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
 
       {currentStep === 2 && (
         <div className="fixed bottom-5 inset-x-3 sm:inset-x-6 z-40 max-w-4xl mx-auto smart-dock animate-slide-up">
-          <div className="bg-white/95 backdrop-blur-xl border border-purple-200/90 shadow-[0_16px_50px_rgba(42,22,71,0.2)] rounded-3xl p-3 sm:p-4 flex items-center justify-between gap-3">
+          <div className="bg-white/95 backdrop-blur-xl border border-forest-200/90 shadow-[0_16px_50px_rgba(42,22,71,0.2)] rounded-3xl p-3 sm:p-4 flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={handleBack}
@@ -2050,7 +2050,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
             <button
               type="button"
               onClick={handleProceedToStep3}
-              className="bg-gradient-to-r from-purple-700 via-healnari-purple to-magenta-600 hover:from-purple-800 hover:to-magenta-700 text-white font-extrabold text-xs sm:text-sm px-6 sm:px-8 py-2.5 sm:py-3 rounded-2xl shadow-lg shadow-purple-500/25 transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
+              className="bg-gradient-to-r from-forest-700 via-healnari-purple to-magenta-600 hover:from-forest-800 hover:to-magenta-700 text-white font-extrabold text-xs sm:text-sm px-6 sm:px-8 py-2.5 sm:py-3 rounded-2xl shadow-lg shadow-forest-500/25 transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
             >
               <span>View My Health Snapshot</span>
               <i className="fas fa-arrow-right text-xs" />
@@ -2066,10 +2066,10 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl border border-purple-100 p-6 sm:p-8 text-left animate-slide-up space-y-5 my-auto">
+          <div className="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl border border-forest-100 p-6 sm:p-8 text-left animate-slide-up space-y-5 my-auto">
             <div className="flex items-start justify-between gap-4 pb-3 border-b border-slate-100">
               <div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-900 uppercase tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-forest-100 text-forest-900 uppercase tracking-wider">
                   {activeConditionModal.category}
                 </span>
                 <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 font-display mt-1">
@@ -2131,8 +2131,8 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
             </div>
 
             {/* 4. Which specialist may help? */}
-            <div className="bg-purple-50/60 p-4 rounded-2xl border border-purple-200">
-              <h4 className="text-xs font-black uppercase tracking-wider text-purple-950 mb-1 flex items-center gap-1.5">
+            <div className="bg-forest-50/60 p-4 rounded-2xl border border-forest-200">
+              <h4 className="text-xs font-black uppercase tracking-wider text-forest-950 mb-1 flex items-center gap-1.5">
                 <i className="fas fa-user-doctor text-[11px] text-healnari-purple" />
                 <span>4. Which specialist may help?</span>
               </h4>
@@ -2145,8 +2145,8 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
             </div>
 
             {/* 5. What can I do next? */}
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-50 via-white to-pink-50 border border-purple-200 space-y-3">
-              <h4 className="text-xs font-black uppercase tracking-wider text-purple-950 flex items-center gap-1.5">
+            <div className="p-4 rounded-2xl bg-gradient-to-r from-forest-50 via-white to-blush-50 border border-forest-200 space-y-3">
+              <h4 className="text-xs font-black uppercase tracking-wider text-forest-950 flex items-center gap-1.5">
                 <i className="fas fa-arrow-right-long text-[11px] text-healnari-purple" />
                 <span>5. What can I do next?</span>
               </h4>
@@ -2160,7 +2160,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                   setActiveConditionModal(null);
                   handleBookSpecialist({ name: specName, title: specName });
                 }}
-                className="w-full bg-gradient-to-r from-purple-700 via-healnari-purple to-magenta-600 hover:from-purple-800 hover:to-magenta-700 text-white font-extrabold py-3 px-4 rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-[0.98] text-xs sm:text-sm flex items-center justify-center gap-2"
+                className="w-full bg-gradient-to-r from-forest-700 via-healnari-purple to-magenta-600 hover:from-forest-800 hover:to-magenta-700 text-white font-extrabold py-3 px-4 rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-[0.98] text-xs sm:text-sm flex items-center justify-center gap-2"
               >
                 <i className="fas fa-calendar-check" />
                 <span>Talk to a {activeConditionModal.specialist?.primary || 'Specialist'}</span>

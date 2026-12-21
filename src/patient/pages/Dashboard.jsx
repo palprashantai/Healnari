@@ -499,14 +499,14 @@ function WellnessScoreWidget({ vitals, lifestyle, waterCount, moodLogged, discre
 
       <div className="relative w-28 h-28 flex items-center justify-center z-10 mb-2">
         <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="40" stroke="#EDE7FF" strokeWidth="8" fill="transparent" />
+          <circle cx="50" cy="50" r="40" stroke="#EBF1EE" strokeWidth="8" fill="transparent" />
           <circle cx="50" cy="50" r="40" stroke="url(#score-gradient)" strokeWidth="8" fill="transparent"
             strokeDasharray={circumference} strokeDashoffset={strokeDashoffset} strokeLinecap="round"
             className="transition-all duration-1000 ease-out" />
           <defs>
             <linearGradient id="score-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#6B46C1" />
-              <stop offset="100%" stopColor="#E23E8C" />
+              <stop offset="0%" stopColor="#244C40" />
+              <stop offset="100%" stopColor="#C2827B" />
             </linearGradient>
           </defs>
         </svg>
@@ -692,11 +692,11 @@ function MoodEnergyLogger({ logCycle, cycleLogs, toast }) {
 
 /* ─── 5 Life-Stage Modes ─── */
 export const LIFE_MODES = [
-  { id: 'cycle', label: 'Cycle & Wellness', icon: 'fa-droplet', color: 'from-rose-500 to-pink-500', desc: 'Menstrual rhythm & phases' },
+  { id: 'cycle', label: 'Cycle & Wellness', icon: 'fa-droplet', color: 'from-rose-500 to-blush-500', desc: 'Menstrual rhythm & phases' },
   { id: 'pcos', label: 'PCOS & Metabolic', icon: 'fa-sliders', color: 'from-aubergine-600 to-aubergine-800', desc: 'Androgen mapping & insulin' },
-  { id: 'ttc', label: 'TTC & Fertility', icon: 'fa-egg', color: 'from-emerald-500 to-teal-600', desc: 'Ovulation peak & BBT shift' },
-  { id: 'pregnancy', label: 'Pregnancy Journey', icon: 'fa-baby', color: 'from-amber-500 to-orange-500', desc: 'Fetal growth & milestones' },
-  { id: 'menopause', label: 'Perimenopause', icon: 'fa-fire-flame-curved', color: 'from-purple-600 to-rose-500', desc: 'Vasomotor & bone health' },
+  { id: 'ttc', label: 'TTC & Fertility', icon: 'fa-egg', color: 'from-emerald-500 to-sage-600', desc: 'Ovulation peak & BBT shift' },
+  { id: 'pregnancy', label: 'Pregnancy Journey', icon: 'fa-baby', color: 'from-amber-500 to-amber-500', desc: 'Fetal growth & milestones' },
+  { id: 'menopause', label: 'Perimenopause', icon: 'fa-fire-flame-curved', color: 'from-forest-600 to-rose-500', desc: 'Vasomotor & bone health' },
 ];
 
 /* ─── Mode-Tailored Feature Cards ─── */
@@ -734,7 +734,7 @@ function PregnancyJourneyCard({ navigate, toast }) {
   };
 
   return (
-    <div className="glass-panel rounded-3xl p-6 lg:col-span-2 bg-gradient-to-br from-amber-50/70 via-orange-50/50 to-white border border-amber-200/80 shadow-md">
+    <div className="glass-panel rounded-3xl p-6 lg:col-span-2 bg-gradient-to-br from-amber-50/70 via-amber-50/50 to-white border border-amber-200/80 shadow-md">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-xl shadow-md shadow-amber-300">
@@ -795,7 +795,7 @@ function PcosMetabolicCard({ navigate }) {
   const mfg = vitals.mfg_score?.value;
 
   return (
-    <div className="glass-panel rounded-3xl p-6 lg:col-span-2 bg-gradient-to-br from-aubergine-50/70 via-purple-50/50 to-white border border-aubergine-200/80 shadow-md">
+    <div className="glass-panel rounded-3xl p-6 lg:col-span-2 bg-gradient-to-br from-aubergine-50/70 via-forest-50/50 to-white border border-aubergine-200/80 shadow-md">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl bg-aubergine-600 text-white flex items-center justify-center text-xl shadow-md shadow-aubergine-300">
@@ -813,27 +813,27 @@ function PcosMetabolicCard({ navigate }) {
       </div>
 
       <div className="grid sm:grid-cols-3 gap-3 my-4">
-        <div className="p-3.5 rounded-2xl bg-white border border-purple-100 shadow-sm">
+        <div className="p-3.5 rounded-2xl bg-white border border-forest-100 shadow-sm">
           <p className="text-[10px] font-bold text-slate-400 uppercase">Hirsutism mFG Score</p>
           <p className="text-lg font-black text-slate-800 mt-0.5">{mfg ? `${mfg}/36 points` : 'Not evaluated'}</p>
           <span className="text-[10px] text-aubergine-600 font-bold">{mfg && Number(mfg) >= 8 ? 'Androgen elevation noted' : 'Minimal androgen excess'}</span>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-white border border-purple-100 shadow-sm">
+        <div className="p-3.5 rounded-2xl bg-white border border-forest-100 shadow-sm">
           <p className="text-[10px] font-bold text-slate-400 uppercase">Metabolic Target</p>
           <p className="text-lg font-black text-slate-800 mt-0.5">&le; 95 mg/dL</p>
           <span className="text-[10px] text-emerald-600 font-bold">Fasting glucose target</span>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-white border border-purple-100 shadow-sm">
+        <div className="p-3.5 rounded-2xl bg-white border border-forest-100 shadow-sm">
           <p className="text-[10px] font-bold text-slate-400 uppercase">First-Line Protocol</p>
           <p className="text-xs font-black text-slate-800 mt-1 text-aubergine-700">Myo-Inositol 2g + Low-GI diet</p>
           <span className="text-[10px] text-slate-400 font-bold">Improves ovulatory rate</span>
         </div>
       </div>
 
-      <div className="bg-white/90 rounded-2xl p-3 text-xs text-slate-600 border border-purple-100 flex items-center gap-2">
-        <i className="fas fa-sparkles text-purple-500"></i>
+      <div className="bg-white/90 rounded-2xl p-3 text-xs text-slate-600 border border-forest-100 flex items-center gap-2">
+        <i className="fas fa-sparkles text-forest-500"></i>
         <span><strong>Insulin Sensitivity Tip:</strong> Combining protein & healthy fats with carbohydrates reduces postprandial insulin surges.</span>
       </div>
     </div>
@@ -846,7 +846,7 @@ function TtcFertilityCard({ navigate }) {
   const lh = vitals.lh?.value;
 
   return (
-    <div className="glass-panel rounded-3xl p-6 lg:col-span-2 bg-gradient-to-br from-emerald-50/70 via-teal-50/50 to-white border border-emerald-200/80 shadow-md">
+    <div className="glass-panel rounded-3xl p-6 lg:col-span-2 bg-gradient-to-br from-emerald-50/70 via-sage-50/50 to-white border border-emerald-200/80 shadow-md">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-md shadow-emerald-300">
@@ -873,7 +873,7 @@ function TtcFertilityCard({ navigate }) {
         <div className="p-3.5 rounded-2xl bg-white border border-emerald-100 shadow-sm">
           <p className="text-[10px] font-bold text-slate-400 uppercase">LH Surge Strip</p>
           <p className="text-lg font-black text-slate-800 mt-0.5">{lh ? `T/C: ${lh}` : 'Log LH'}</p>
-          <span className="text-[10px] text-teal-600 font-bold">{lh && Number(lh) >= 1 ? 'Peak LH Surge!' : 'Pre-surge window'}</span>
+          <span className="text-[10px] text-sage-600 font-bold">{lh && Number(lh) >= 1 ? 'Peak LH Surge!' : 'Pre-surge window'}</span>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-white border border-emerald-100 shadow-sm">
@@ -896,45 +896,45 @@ function PerimenopauseCard({ navigate }) {
   const hotflashes = vitals.hotflashes?.value;
 
   return (
-    <div className="glass-panel rounded-3xl p-6 lg:col-span-2 bg-gradient-to-br from-purple-50/70 via-rose-50/50 to-white border border-purple-200/80 shadow-md">
+    <div className="glass-panel rounded-3xl p-6 lg:col-span-2 bg-gradient-to-br from-forest-50/70 via-rose-50/50 to-white border border-forest-200/80 shadow-md">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-purple-600 text-white flex items-center justify-center text-xl shadow-md shadow-purple-300">
+          <div className="w-11 h-11 rounded-2xl bg-forest-600 text-white flex items-center justify-center text-xl shadow-md shadow-forest-300">
             <i className="fas fa-fire-flame-curved"></i>
           </div>
           <div>
             <h3 className="font-black text-slate-800 text-base">Perimenopause & Menopause Navigator</h3>
-            <p className="text-xs text-purple-800 font-semibold">Vasomotor Symptoms, HRT Monitoring & Bone Health</p>
+            <p className="text-xs text-forest-800 font-semibold">Vasomotor Symptoms, HRT Monitoring & Bone Health</p>
           </div>
         </div>
         <button onClick={() => navigate('/patient-dashboard/tracking')}
-          className="text-[11px] font-black text-purple-700 bg-purple-100 hover:bg-purple-200 px-3 py-1.5 rounded-xl transition-all">
+          className="text-[11px] font-black text-forest-700 bg-forest-100 hover:bg-forest-200 px-3 py-1.5 rounded-xl transition-all">
           Log Symptoms
         </button>
       </div>
 
       <div className="grid sm:grid-cols-3 gap-3 my-4">
-        <div className="p-3.5 rounded-2xl bg-white border border-purple-100 shadow-sm">
+        <div className="p-3.5 rounded-2xl bg-white border border-forest-100 shadow-sm">
           <p className="text-[10px] font-bold text-slate-400 uppercase">Vasomotor Frequency</p>
           <p className="text-lg font-black text-slate-800 mt-0.5">{hotflashes ? `${hotflashes} episodes` : '0 logged today'}</p>
-          <span className="text-[10px] text-purple-600 font-bold">Hot flashes & night sweats</span>
+          <span className="text-[10px] text-forest-600 font-bold">Hot flashes & night sweats</span>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-white border border-purple-100 shadow-sm">
+        <div className="p-3.5 rounded-2xl bg-white border border-forest-100 shadow-sm">
           <p className="text-[10px] font-bold text-slate-400 uppercase">DEXA & Bone Density</p>
           <p className="text-xs font-black text-slate-800 mt-1 text-rose-700">T-Score Screening Due</p>
           <span className="text-[10px] text-slate-400 font-bold">Osteoporosis prevention</span>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-white border border-purple-100 shadow-sm">
+        <div className="p-3.5 rounded-2xl bg-white border border-forest-100 shadow-sm">
           <p className="text-[10px] font-bold text-slate-400 uppercase">Cardiovascular Health</p>
           <p className="text-xs font-black text-slate-800 mt-1 text-emerald-700">{vitals.bp?.value ? `BP: ${vitals.bp.value}` : 'Log BP reading'}</p>
           <span className="text-[10px] text-slate-400 font-bold">Heart health monitoring</span>
         </div>
       </div>
 
-      <div className="bg-white/90 rounded-2xl p-3 text-xs text-slate-600 border border-purple-100 flex items-center gap-2">
-        <i className="fas fa-shield-heart text-purple-500"></i>
+      <div className="bg-white/90 rounded-2xl p-3 text-xs text-slate-600 border border-forest-100 flex items-center gap-2">
+        <i className="fas fa-shield-heart text-forest-500"></i>
         <span><strong>Bone Health Tip:</strong> Adequate Vitamin D3 (2000 IU) + Calcium (1200 mg) supports bone mass during estrogen transition.</span>
       </div>
     </div>
@@ -1296,7 +1296,7 @@ function MindfulMovementWidget({ toast, discreet }) {
         {/* Progress Bar */}
         <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
           <div
-            className="bg-gradient-to-r from-emerald-500 to-teal-500 h-2.5 rounded-full transition-all duration-500"
+            className="bg-gradient-to-r from-emerald-500 to-sage-500 h-2.5 rounded-full transition-all duration-500"
             style={{ width: `${percent}%` }}
           ></div>
         </div>
@@ -1609,7 +1609,7 @@ function LifestylePlanWidget({ navigate, discreet }) {
             )}
 
             {plan.dietPlan && (
-              <div className="rounded-2xl bg-gradient-to-br from-emerald-50 to-green-50 border border-emerald-100 p-4">
+              <div className="rounded-2xl bg-gradient-to-br from-emerald-50 to-emerald-50 border border-emerald-100 p-4">
                 <div className="flex items-center gap-2 mb-1.5">
                   <span className="text-lg">🥗</span>
                   <span className="text-xs font-black text-emerald-800 uppercase tracking-wider">Personalized Nutrition Plan</span>
@@ -1619,7 +1619,7 @@ function LifestylePlanWidget({ navigate, discreet }) {
             )}
 
             {plan.exercisePlan && (
-              <div className="rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-100 p-4">
+              <div className="rounded-2xl bg-gradient-to-br from-amber-50 to-amber-50 border border-amber-100 p-4">
                 <div className="flex items-center gap-2 mb-1.5">
                   <span className="text-lg">🧘‍♀️</span>
                   <span className="text-xs font-black text-amber-800 uppercase tracking-wider">Yoga &amp; Mindful Movement Protocol</span>
@@ -1667,13 +1667,13 @@ function PatientAiDashboardCard({ navigate }) {
   return (
     <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div className="flex items-center gap-3.5">
-        <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-base shrink-0 border border-purple-100">
+        <div className="w-10 h-10 rounded-xl bg-forest-50 text-forest-600 flex items-center justify-center text-base shrink-0 border border-forest-100">
           <i className="fas fa-wand-magic-sparkles"></i>
         </div>
         <div>
           <div className="flex items-center gap-2">
             <h4 className="text-sm font-bold text-slate-800">AI Health Companion</h4>
-            <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
+            <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-forest-50 text-forest-700 border border-forest-200">
               {aiStatus?.isPremium ? 'AI Premium' : 'Included Free'}
             </span>
           </div>
@@ -1690,7 +1690,7 @@ function PatientAiDashboardCard({ navigate }) {
           </span>
           <div className="w-28 h-1.5 rounded-full bg-slate-100 overflow-hidden mt-1">
             <div
-              className={`h-full rounded-full transition-all ${remaining <= 3 ? 'bg-amber-500' : 'bg-purple-600'}`}
+              className={`h-full rounded-full transition-all ${remaining <= 3 ? 'bg-amber-500' : 'bg-forest-600'}`}
               style={{ width: `${percent}%` }}
             ></div>
           </div>
@@ -1699,7 +1699,7 @@ function PatientAiDashboardCard({ navigate }) {
 
         <button
           onClick={() => navigate('/patient-dashboard/ai')}
-          className="px-3.5 py-2 text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition-colors shadow-xs flex items-center gap-1.5 shrink-0"
+          className="px-3.5 py-2 text-xs font-bold text-white bg-forest-600 hover:bg-forest-700 rounded-xl transition-colors shadow-xs flex items-center gap-1.5 shrink-0"
         >
           Explore AI →
         </button>
@@ -1860,21 +1860,13 @@ function PatientDashboard() {
     <div className="space-y-5 animate-fade-in pb-16">
 
       {/* ═══ HERO GREETING HEADER ══════════════════════════════════════════ */}
-      <div className="relative rounded-3xl overflow-hidden"
-        style={{ background: 'linear-gradient(135deg, #2A1647 0%, #4B1D8E 40%, #6B46C1 70%, #9B7AEA 100%)' }}>
-        {/* Aurora glow orbs */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute -top-12 -right-12 w-64 h-64 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, #C084FC, transparent 70%)' }} />
-          <div className="absolute -bottom-8 -left-8 w-48 h-48 rounded-full opacity-15" style={{ background: 'radial-gradient(circle, #818CF8, transparent 70%)' }} />
-          <div className="absolute top-1/2 left-1/3 w-32 h-32 rounded-full opacity-10" style={{ background: 'radial-gradient(circle, #F9A8D4, transparent 70%)' }} />
-        </div>
-
+      <div className="relative rounded-2xl overflow-hidden bg-[#244C40] border border-[#1B3B31] shadow-card">
         <div className="relative z-10 px-6 py-6 sm:px-8 sm:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4 sm:gap-5">
             {/* User Profile Avatar Ring */}
             <div
               onClick={() => navigate('/patient-dashboard/profile')}
-              className="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-white/25 to-white/10 border-2 border-white/40 backdrop-blur-md flex items-center justify-center text-2xl shadow-xl cursor-pointer hover:scale-105 hover:border-white transition-all overflow-hidden relative group"
+              className="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/10 border border-white/25 flex items-center justify-center text-2xl cursor-pointer hover:border-white/50 transition-all overflow-hidden relative group"
               title="View & edit your health profile"
             >
               {userAvatarUrl ? (
@@ -1885,7 +1877,7 @@ function PatientDashboard() {
                   onError={() => setAvatarError(true)}
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-tr from-purple-600 to-pink-500 text-white font-black text-xl sm:text-2xl shadow-inner">
+                <div className="w-full h-full flex items-center justify-center bg-gradient-to-tr from-forest-600 to-blush-500 text-white font-black text-xl sm:text-2xl shadow-inner">
                   <span>{userInitials}</span>
                 </div>
               )}
@@ -1897,7 +1889,7 @@ function PatientDashboard() {
 
             <div>
               <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <span className="text-[10px] font-mono font-black tracking-widest text-purple-200/90 uppercase bg-white/10 px-2.5 py-0.5 rounded-full border border-white/15">
+                <span className="text-[10px] font-mono font-black tracking-widest text-forest-200/90 uppercase bg-white/10 px-2.5 py-0.5 rounded-full border border-white/15">
                   HealNari Portal
                 </span>
                 <span className="text-[10px] text-white/60 font-medium">• {todayLabel}</span>
@@ -1906,11 +1898,11 @@ function PatientDashboard() {
                 <span>{greeting}, {user?.name?.split(' ')[0] || own?.name?.split(' ')[0] || 'Priya'}</span>
                 <span className="inline-block">👋</span>
               </h1>
-              <p className="text-xs sm:text-sm text-purple-100/80 mt-0.5 font-medium flex items-center gap-2 flex-wrap">
+              <p className="text-xs sm:text-sm text-forest-100/80 mt-0.5 font-medium flex items-center gap-2 flex-wrap">
                 <span>Your personal health summary &amp; active care plan.</span>
                 <button
                   onClick={() => navigate('/patient-dashboard/profile')}
-                  className="text-purple-200 hover:text-white underline text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+                  className="text-forest-200 hover:text-white underline text-xs font-semibold inline-flex items-center gap-1 transition-colors"
                 >
                   <i className="fas fa-user-pen text-[10px]" /> Edit Profile
                 </button>
@@ -1924,14 +1916,14 @@ function PatientDashboard() {
               className="flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-white font-bold px-4 py-2.5 rounded-xl transition-all text-xs shadow-sm active:scale-95"
               title="View your Emergency Care Card & QR Pass"
             >
-              <i className="fas fa-id-card text-purple-200 text-xs" />
+              <i className="fas fa-id-card text-forest-200 text-xs" />
               <span>My Health Pass</span>
             </button>
             <button
               onClick={() => setShowQuickBook(true)}
-              className="flex items-center gap-2 bg-white text-purple-900 hover:bg-purple-50 font-black px-5 py-2.5 rounded-xl transition-all text-xs shadow-md active:scale-95"
+              className="flex items-center gap-2 bg-white text-forest-900 hover:bg-forest-50 font-black px-5 py-2.5 rounded-xl transition-all text-xs shadow-md active:scale-95"
             >
-              <i className="fas fa-calendar-plus text-purple-600 text-xs" />
+              <i className="fas fa-calendar-plus text-forest-600 text-xs" />
               <span>Book Consultation</span>
             </button>
           </div>
@@ -1941,9 +1933,9 @@ function PatientDashboard() {
       {/* ═══ NEXT APPOINTMENT HERO ══════════════════════════════════════════ */}
       <div className={`rounded-2xl border p-5 sm:p-6 shadow-sm transition-all ${
         isTodayVisit
-          ? 'bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200'
+          ? 'bg-gradient-to-r from-emerald-50 to-sage-50 border-emerald-200'
           : nextAppointment
-          ? 'bg-gradient-to-r from-aubergine-50/60 to-purple-50/40 border-aubergine-200/60'
+          ? 'bg-gradient-to-r from-aubergine-50/60 to-forest-50/40 border-aubergine-200/60'
           : 'bg-white border-slate-200'
       }`}>
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
@@ -2054,95 +2046,84 @@ function PatientDashboard() {
           <span className="text-[11px] text-slate-400 font-semibold bg-slate-100 px-2.5 py-1 rounded-full">Today's tasks</span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {/* Action 1 */}
           {pendingPaymentApt ? (
             <div onClick={() => navigate('/patient-dashboard/appointments?tab=action_required')}
-              className="group relative p-4 rounded-2xl border border-amber-200 cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-95 overflow-hidden"
-              style={{ background: 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)' }}>
-              <div className="absolute top-0 right-0 w-16 h-16 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, #F59E0B, transparent)', transform: 'translate(30%, -30%)' }} />
-              <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center mb-3">
-                <i className="fas fa-credit-card text-amber-600" />
+              className="group relative p-4 rounded-2xl bg-[#FBF5EA] border border-[#EAD5B0] cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-card-hover active:scale-[0.98]">
+              <div className="w-9 h-9 rounded-xl bg-white border border-[#EAD5B0] flex items-center justify-center mb-3">
+                <i className="fas fa-credit-card text-[#8F601C]" />
               </div>
-              <p className="text-xs font-black text-amber-900 leading-tight">Confirm Appointment</p>
-              <p className="text-[11px] text-amber-700 mt-1 leading-snug">Pay fee for Dr. {pendingPaymentApt.doctorName || 'Specialist'}</p>
-              <span className="absolute bottom-3 right-3 text-[10px] font-black text-amber-700 flex items-center gap-1">
+              <p className="text-xs font-bold text-[#26352F] leading-tight">Confirm Appointment</p>
+              <p className="text-[11px] text-[#58685F] mt-1 leading-snug">Pay fee for Dr. {pendingPaymentApt.doctorName || 'Specialist'}</p>
+              <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#8F601C]">
                 Pay Now <i className="fas fa-arrow-right text-[8px]" />
               </span>
             </div>
           ) : !onboardingDone ? (
             <div onClick={() => setShowOnboarding(true)}
-              className="group relative p-4 rounded-2xl border border-purple-200 cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-95 overflow-hidden"
-              style={{ background: 'linear-gradient(135deg, #faf5ff 0%, #ede9fe 100%)' }}>
-              <div className="absolute top-0 right-0 w-16 h-16 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, #9B7AEA, transparent)', transform: 'translate(30%, -30%)' }} />
-              <div className="w-9 h-9 rounded-xl bg-purple-100 border border-purple-200 flex items-center justify-center mb-3">
-                <i className="fas fa-user-check text-aubergine-700" />
+              className="group relative p-4 rounded-2xl bg-white border border-[#E5E9E3] cursor-pointer transition-all hover:-translate-y-0.5 hover:border-[#C8D9CE] hover:shadow-card-hover active:scale-[0.98]">
+              <div className="w-9 h-9 rounded-xl bg-[#EBF1EE] border border-[#C8D9CE] flex items-center justify-center mb-3">
+                <i className="fas fa-user-check text-[#244C40]" />
               </div>
-              <p className="text-xs font-black text-slate-900 leading-tight">Health Profile</p>
-              <p className="text-[11px] text-slate-500 mt-1 leading-snug">Complete medical background &amp; allergies.</p>
-              <span className="absolute bottom-3 right-3 text-[10px] font-black text-aubergine-700 flex items-center gap-1">
+              <p className="text-xs font-bold text-[#26352F] leading-tight">Health Profile</p>
+              <p className="text-[11px] text-[#58685F] mt-1 leading-snug">Complete medical background &amp; allergies.</p>
+              <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#244C40]">
                 Complete <i className="fas fa-arrow-right text-[8px]" />
               </span>
             </div>
           ) : (
-            <div className="relative p-4 rounded-2xl border border-emerald-200 overflow-hidden"
-              style={{ background: 'linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)' }}>
-              <div className="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center mb-3">
-                <i className="fas fa-check-circle text-emerald-600" />
+            <div className="relative p-4 rounded-2xl bg-[#EDF6F2] border border-[#C6E2D5]">
+              <div className="w-9 h-9 rounded-xl bg-white border border-[#C6E2D5] flex items-center justify-center mb-3">
+                <i className="fas fa-check-circle text-[#2E7D5B]" />
               </div>
-              <p className="text-xs font-black text-slate-900">Profile Verified ✓</p>
-              <p className="text-[11px] text-slate-500 mt-1">Medical records up to date.</p>
+              <p className="text-xs font-bold text-[#26352F]">Profile Verified</p>
+              <p className="text-[11px] text-[#58685F] mt-1">Medical records up to date.</p>
             </div>
           )}
 
           {/* Action 2: Medications */}
           <div onClick={() => navigate('/patient-dashboard/prescriptions')}
-            className="group relative p-4 rounded-2xl border border-blue-200 cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-95 overflow-hidden"
-            style={{ background: 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)' }}>
-            <div className="absolute top-0 right-0 w-16 h-16 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, #3B82F6, transparent)', transform: 'translate(30%, -30%)' }} />
-            <div className="w-9 h-9 rounded-xl bg-blue-100 border border-blue-200 flex items-center justify-center mb-3">
-              <i className="fas fa-pills text-blue-600" />
+            className="group relative p-4 rounded-2xl bg-white border border-[#E5E9E3] cursor-pointer transition-all hover:-translate-y-0.5 hover:border-[#C8D9CE] hover:shadow-card-hover active:scale-[0.98]">
+            <div className="w-9 h-9 rounded-xl bg-[#EBF1EE] border border-[#C8D9CE] flex items-center justify-center mb-3">
+              <i className="fas fa-pills text-[#244C40]" />
             </div>
-            <p className="text-xs font-black text-slate-900 leading-tight">Today's Medications</p>
-            <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+            <p className="text-xs font-bold text-[#26352F] leading-tight">Today's Medications</p>
+            <p className="text-[11px] text-[#58685F] mt-1 leading-snug">
               {own?.meds?.length ? `${own.meds.length} active prescriptions` : 'No medications today'}
             </p>
-            <span className="absolute bottom-3 right-3 text-[10px] font-black text-blue-700 flex items-center gap-1">
+            <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#244C40]">
               View <i className="fas fa-arrow-right text-[8px]" />
             </span>
           </div>
 
           {/* Action 3: Lab Reports */}
           <div onClick={() => setShowLabReports(true)}
-            className="group relative p-4 rounded-2xl border border-rose-200 cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-95 overflow-hidden"
-            style={{ background: 'linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%)' }}>
-            <div className="absolute top-0 right-0 w-16 h-16 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, #F43F5E, transparent)', transform: 'translate(30%, -30%)' }} />
-            <div className="w-9 h-9 rounded-xl bg-rose-100 border border-rose-200 flex items-center justify-center mb-3 relative">
-              <i className="fas fa-flask text-rose-600" />
+            className="group relative p-4 rounded-2xl bg-white border border-[#E5E9E3] cursor-pointer transition-all hover:-translate-y-0.5 hover:border-[#EED4D0] hover:shadow-card-hover active:scale-[0.98]">
+            <div className="w-9 h-9 rounded-xl bg-[#FBF2F1] border border-[#EED4D0] flex items-center justify-center mb-3 relative">
+              <i className="fas fa-flask text-[#824B45]" />
               {pendingReportCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center">{pendingReportCount}</span>
+                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-[#B94A48] text-white text-[9px] font-bold rounded-full flex items-center justify-center">{pendingReportCount}</span>
               )}
             </div>
-            <p className="text-xs font-black text-slate-900 leading-tight">Diagnostic Reports</p>
-            <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+            <p className="text-xs font-bold text-[#26352F] leading-tight">Diagnostic Reports</p>
+            <p className="text-[11px] text-[#58685F] mt-1 leading-snug">
               {pendingReportCount > 0 ? `${pendingReportCount} report(s) ready` : 'Upload or track results'}
             </p>
-            <span className="absolute bottom-3 right-3 text-[10px] font-black text-rose-700 flex items-center gap-1">
+            <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#824B45]">
               {pendingReportCount > 0 ? 'Review' : 'Manage'} <i className="fas fa-arrow-right text-[8px]" />
             </span>
           </div>
 
           {/* Action 4: Daily Log */}
           <div onClick={() => setShowSymptomChecker(true)}
-            className="group relative p-4 rounded-2xl border border-teal-200 cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-95 overflow-hidden"
-            style={{ background: 'linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%)' }}>
-            <div className="absolute top-0 right-0 w-16 h-16 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, #14B8A6, transparent)', transform: 'translate(30%, -30%)' }} />
-            <div className="w-9 h-9 rounded-xl bg-teal-100 border border-teal-200 flex items-center justify-center mb-3">
-              <i className="fas fa-clipboard-user text-teal-600" />
+            className="group relative p-4 rounded-2xl bg-white border border-[#E5E9E3] cursor-pointer transition-all hover:-translate-y-0.5 hover:border-[#C8D9CE] hover:shadow-card-hover active:scale-[0.98]">
+            <div className="w-9 h-9 rounded-xl bg-[#F0F4F1] border border-[#D0DFD5] flex items-center justify-center mb-3">
+              <i className="fas fa-clipboard-user text-[#496655]" />
             </div>
-            <p className="text-xs font-black text-slate-900 leading-tight">Daily Health Log</p>
-            <p className="text-[11px] text-slate-500 mt-1 leading-snug">Log symptoms, vitals, or energy.</p>
-            <span className="absolute bottom-3 right-3 text-[10px] font-black text-teal-700 flex items-center gap-1">
+            <p className="text-xs font-bold text-[#26352F] leading-tight">Daily Health Log</p>
+            <p className="text-[11px] text-[#58685F] mt-1 leading-snug">Log symptoms, vitals, or energy.</p>
+            <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#496655]">
               Log Today <i className="fas fa-arrow-right text-[8px]" />
             </span>
           </div>
@@ -2168,7 +2149,7 @@ function PatientDashboard() {
             </div>
 
             <div className="rounded-2xl border border-slate-100 p-4 mb-3"
-              style={{ background: 'linear-gradient(135deg, #faf5ff 0%, #f5f3ff 100%)' }}>
+              style={{ background: 'linear-gradient(135deg, #F6F4EC 0%, #F2F6F4 100%)' }}>
               <div className="flex justify-between items-start mb-3">
                 <div>
                   <h4 className="text-sm font-black text-slate-900">
@@ -2223,7 +2204,7 @@ function PatientDashboard() {
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-black text-slate-900 text-sm flex items-center gap-2">
-                <span className="w-7 h-7 rounded-lg bg-orange-400 text-white flex items-center justify-center text-xs">
+                <span className="w-7 h-7 rounded-lg bg-amber-400 text-white flex items-center justify-center text-xs">
                   <i className="fas fa-utensils" />
                 </span>
                 Today's Nutrition Plan
@@ -2273,7 +2254,7 @@ function PatientDashboard() {
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-black text-slate-900 text-sm flex items-center gap-2">
-                <span className="w-7 h-7 rounded-lg bg-blue-500 text-white flex items-center justify-center text-xs">
+                <span className="w-7 h-7 rounded-lg bg-forest-500 text-white flex items-center justify-center text-xs">
                   <i className="fas fa-prescription-bottle-medical" />
                 </span>
                 Active Medications
@@ -2288,10 +2269,10 @@ function PatientDashboard() {
               {own?.meds && own.meds.length > 0 ? (
                 own.meds.slice(0, 3).map((m) => (
                   <div key={m.id || m.name || m.medName}
-                    className="p-3.5 rounded-xl border border-slate-100 flex items-center justify-between gap-3 bg-gradient-to-r from-slate-50 to-blue-50/30 hover:shadow-xs transition-all">
+                    className="p-3.5 rounded-xl border border-slate-100 flex items-center justify-between gap-3 bg-gradient-to-r from-slate-50 to-forest-50/30 hover:shadow-xs transition-all">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-blue-100 border border-blue-200 flex items-center justify-center shrink-0">
-                        <i className="fas fa-capsules text-blue-600 text-xs" />
+                      <div className="w-8 h-8 rounded-lg bg-forest-100 border border-forest-200 flex items-center justify-center shrink-0">
+                        <i className="fas fa-capsules text-forest-600 text-xs" />
                       </div>
                       <div className="min-w-0">
                         <h4 className="font-black text-slate-900 text-xs truncate">{m.name || m.medName}</h4>
@@ -2342,7 +2323,7 @@ function PatientDashboard() {
 
             <div className={`p-4 rounded-2xl border flex items-center justify-between gap-4 ${
               pendingReportCount > 0
-                ? 'bg-gradient-to-r from-rose-50 to-pink-50 border-rose-200'
+                ? 'bg-gradient-to-r from-rose-50 to-blush-50 border-rose-200'
                 : 'bg-gradient-to-r from-slate-50 to-slate-100/50 border-slate-200'
             }`}>
               <div>
@@ -2382,17 +2363,16 @@ function PatientDashboard() {
       </div>
 
       {/* ═══ HEALTH PROGRESS & DAILY FOUNDATIONS ═══════════════════════════ */}
-      <div className="rounded-2xl border border-slate-800 p-5 sm:p-6 space-y-4"
-        style={{ background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)' }}>
+      <div className="rounded-2xl bg-[#162E27] border border-[#244C40] p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-black text-white flex items-center gap-2">
-              <i className="fas fa-chart-line text-purple-400" />
+            <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <i className="fas fa-chart-line text-[#9FBAA9]" />
               Health Progress &amp; Adherence
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">Self-monitoring and vital indicators.</p>
+            <p className="text-xs text-[#C8D9CE] mt-0.5">Self-monitoring and vital indicators.</p>
           </div>
-          <span className="text-xs font-bold text-purple-300 bg-purple-900/50 px-3 py-1 rounded-full border border-purple-700/50">
+          <span className="text-xs font-semibold text-[#EBF1EE] bg-white/10 px-3 py-1 rounded-full border border-white/15">
             Past 7 Days
           </span>
         </div>

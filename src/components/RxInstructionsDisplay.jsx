@@ -60,10 +60,10 @@ export function RxInstructionsDisplay({ instructions, className = '' }) {
 
         {parsed.exercisePlan && (
           <div className="pt-2 border-t border-amber-200/60">
-            <div className="font-bold text-purple-900 flex items-center gap-1.5 mb-1">
-              <i className="fas fa-person-walking text-purple-600"></i> Exercise & Yoga Plan:
+            <div className="font-bold text-forest-900 flex items-center gap-1.5 mb-1">
+              <i className="fas fa-person-walking text-forest-600"></i> Exercise & Yoga Plan:
             </div>
-            <div className="text-purple-950 pl-3 border-l-2 border-purple-400/80 whitespace-pre-line font-medium leading-relaxed">
+            <div className="text-forest-950 pl-3 border-l-2 border-forest-400/80 whitespace-pre-line font-medium leading-relaxed">
               {parsed.exercisePlan}
             </div>
           </div>
@@ -71,7 +71,7 @@ export function RxInstructionsDisplay({ instructions, className = '' }) {
 
         {parsed.followUpAdvice && (
           <div className="pt-2 border-t border-amber-200/60 flex items-start gap-2">
-            <i className="fas fa-calendar-check text-purple-600 mt-0.5"></i>
+            <i className="fas fa-calendar-check text-forest-600 mt-0.5"></i>
             <div>
               <span className="font-bold text-slate-800 mr-1.5">Follow-up:</span>
               <span className="text-slate-700 font-medium">{parsed.followUpAdvice}</span>

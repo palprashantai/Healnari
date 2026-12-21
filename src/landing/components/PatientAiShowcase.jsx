@@ -10,7 +10,7 @@ export default function PatientAiShowcase({ onStartConsult, onOpenChecker }) {
       label: 'Lab Report Translator',
       icon: 'fa-flask-vial',
       tag: 'Popular',
-      color: 'from-aubergine-600 to-indigo-600',
+      color: 'from-aubergine-600 to-forest-600',
     },
     {
       id: 'prep',
@@ -24,7 +24,7 @@ export default function PatientAiShowcase({ onStartConsult, onOpenChecker }) {
       label: '24/7 Companion',
       icon: 'fa-sparkles',
       tag: 'Always On',
-      color: 'from-violet-600 to-fuchsia-600',
+      color: 'from-forest-600 to-blush-600',
     },
   ];
 
@@ -48,7 +48,7 @@ export default function PatientAiShowcase({ onStartConsult, onOpenChecker }) {
       title: 'Private 24/7 Health Companion',
       desc: 'Ask questions anytime regarding cycle delays, supplement timings (Inositol, Vitamin D3), flare-ups, and dietary swaps.',
       badge: 'Instant Guidance',
-      color: 'text-violet-600 bg-violet-50 border-violet-200',
+      color: 'text-forest-600 bg-forest-50 border-forest-200',
     },
     {
       icon: 'fa-chart-pie',
@@ -62,11 +62,11 @@ export default function PatientAiShowcase({ onStartConsult, onOpenChecker }) {
   return (
     <section id="ai-features" className="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 md:px-8 relative scroll-mt-20">
       {/* Background Ambience */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-96 bg-gradient-to-r from-aubergine-200/20 via-pink-200/20 to-indigo-200/20 blur-3xl pointer-events-none -z-10 rounded-full"></div>
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-96 bg-gradient-to-r from-aubergine-200/20 via-blush-200/20 to-forest-200/20 blur-3xl pointer-events-none -z-10 rounded-full"></div>
 
       {/* Header */}
       <Reveal className="text-center max-w-3xl mx-auto mb-12 space-y-4">
-        <div className="inline-flex items-center gap-2 bg-gradient-to-r from-aubergine-50 via-magenta-50 to-indigo-50 border border-aubergine-200/80 px-4 py-1.5 rounded-full shadow-2xs">
+        <div className="inline-flex items-center gap-2 bg-gradient-to-r from-aubergine-50 via-magenta-50 to-forest-50 border border-aubergine-200/80 px-4 py-1.5 rounded-full shadow-2xs">
           <span className="w-2 h-2 rounded-full bg-magenta-500 animate-ping"></span>
           <span className="text-xs font-black uppercase tracking-wider text-aubergine-800">
             HealNari Health Assistant
@@ -78,7 +78,7 @@ export default function PatientAiShowcase({ onStartConsult, onOpenChecker }) {
 
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 font-display leading-[1.15]">
           Your Digital Companion to <br className="hidden sm:inline" />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-aubergine-600 via-magenta-600 to-indigo-600">
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-aubergine-600 via-magenta-600 to-forest-600">
             Explain, Prepare &amp; Guide You
           </span>
         </h2>
@@ -157,7 +157,7 @@ export default function PatientAiShowcase({ onStartConsult, onOpenChecker }) {
                     </div>
                     <div className="flex justify-between items-center bg-white p-2.5 rounded-xl border border-slate-200">
                       <span className="text-slate-600 font-medium">AMH (Anti-Müllerian)</span>
-                      <span className="font-mono font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">
+                      <span className="font-mono font-bold text-forest-600 bg-forest-50 px-2 py-0.5 rounded-md">
                         6.4 ng/mL (High follicular reserve)
                       </span>
                     </div>
@@ -176,7 +176,7 @@ export default function PatientAiShowcase({ onStartConsult, onOpenChecker }) {
 
                 {/* Right: AI Output Mock */}
                 <div className="lg:col-span-7 space-y-4">
-                  <div className="bg-gradient-to-r from-aubergine-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-xl relative overflow-hidden">
+                  <div className="bg-gradient-to-r from-aubergine-900 via-forest-950 to-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-xl relative overflow-hidden">
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <span className="inline-flex items-center gap-1.5 text-xs font-bold text-magenta-300 bg-white/10 px-3 py-1 rounded-full">
                         <i className="fas fa-wand-magic-sparkles"></i> AI Clinical Summary (Plain English)
@@ -281,7 +281,7 @@ export default function PatientAiShowcase({ onStartConsult, onOpenChecker }) {
                         </p>
                       </div>
 
-                      <div className="p-3 bg-slate-50 rounded-xl border-l-4 border-indigo-500">
+                      <div className="p-3 bg-slate-50 rounded-xl border-l-4 border-forest-500">
                         <p className="font-bold text-slate-900 mb-0.5">
                           3. Androgen Hair Loss Differential
                         </p>
@@ -322,7 +322,7 @@ export default function PatientAiShowcase({ onStartConsult, onOpenChecker }) {
 
                   {/* AI Companion Response */}
                   <div className="flex items-start gap-2.5">
-                    <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-magenta-500 to-indigo-500 text-white text-xs flex items-center justify-center shrink-0 shadow-sm">
+                    <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-magenta-500 to-forest-500 text-white text-xs flex items-center justify-center shrink-0 shadow-sm">
                       <i className="fas fa-sparkles text-[10px]"></i>
                     </div>
                     <div className="bg-white border border-sand-200 text-slate-700 text-xs sm:text-sm p-4 rounded-2xl rounded-tl-none max-w-lg shadow-sm space-y-2">

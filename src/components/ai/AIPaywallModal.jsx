@@ -143,7 +143,7 @@ export function AIPaywallModal({
         redirectTarget: '_modal',
         appearance: {
           theme: 'light',
-          color: '#6B46C1',
+          color: '#244C40',
           fontFamily: 'Inter, system-ui, sans-serif',
         },
       });
@@ -169,11 +169,11 @@ export function AIPaywallModal({
       <div className="relative -mt-4 pb-2">
         {/* Header Hero Gradient */}
         <div className="text-center pt-2 pb-5 px-4">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-magenta-500 text-white shadow-lg shadow-purple-500/30 mb-3 animate-bounce-short">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-forest-600 via-forest-600 to-magenta-500 text-white shadow-lg shadow-forest-500/30 mb-3 animate-bounce-short">
             <i className={`fas ${isDoctor ? 'fa-user-md' : 'fa-wand-magic-sparkles'} text-xl`}></i>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-purple-100/80 border border-purple-200 text-purple-800 text-[11px] font-black uppercase tracking-wider mb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-forest-100/80 border border-forest-200 text-forest-800 text-[11px] font-black uppercase tracking-wider mb-2">
             <span>{ISO_CURRENCIES[currentQuote.currency]?.flag || '🌍'}</span>
             <span>{currentQuote.countryName} Market Edition</span>
           </div>
@@ -191,10 +191,10 @@ export function AIPaywallModal({
         </div>
 
         {/* Pricing Card */}
-        <div className="bg-gradient-to-br from-purple-50 via-indigo-50/50 to-pink-50 border border-purple-200/80 rounded-2xl p-5 mx-4 shadow-sm relative overflow-hidden">
+        <div className="bg-gradient-to-br from-forest-50 via-forest-50/50 to-blush-50 border border-forest-200/80 rounded-2xl p-5 mx-4 shadow-sm relative overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <span className="text-xs font-extrabold text-purple-900 uppercase tracking-wider block">
+              <span className="text-xs font-extrabold text-forest-900 uppercase tracking-wider block">
                 {paywallData?.planName || (isDoctor ? 'Doctor Pro Plan' : 'Patient Pro Plan')}
               </span>
               <span className="text-xs text-slate-500 mt-0.5 block">
@@ -223,18 +223,18 @@ export function AIPaywallModal({
           </div>
 
           {/* Coupon Input Strip */}
-          <div className="mt-4 pt-3 border-t border-purple-200/60 flex items-center gap-2">
+          <div className="mt-4 pt-3 border-t border-forest-200/60 flex items-center gap-2">
             <input
               type="text"
               placeholder="Promo / Coupon Code (e.g. HEALNARI20)"
               value={couponCode}
               onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-              className="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-mono font-bold focus:outline-none focus:ring-1 focus:ring-purple-600"
+              className="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-mono font-bold focus:outline-none focus:ring-1 focus:ring-forest-600"
             />
             <button
               onClick={handleApplyCoupon}
               disabled={validatingCoupon || !couponCode.trim()}
-              className="px-3 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold text-xs transition-colors disabled:opacity-50"
+              className="px-3 py-1.5 rounded-xl bg-forest-100 hover:bg-forest-200 text-forest-900 font-bold text-xs transition-colors disabled:opacity-50"
             >
               {validatingCoupon ? 'Checking...' : 'Apply'}
             </button>
@@ -259,7 +259,7 @@ export function AIPaywallModal({
           <button
             onClick={handleUpgrade}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-purple-900 via-indigo-900 to-purple-900 hover:from-purple-950 hover:to-indigo-950 text-white font-black py-3.5 rounded-2xl text-sm shadow-md shadow-purple-900/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60"
+            className="w-full bg-gradient-to-r from-forest-900 via-forest-900 to-forest-900 hover:from-forest-950 hover:to-forest-950 text-white font-black py-3.5 rounded-2xl text-sm shadow-md shadow-forest-900/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60"
           >
             {loading ? (
               <>

@@ -287,7 +287,7 @@ function DoctorCard({ doc, patientCountry = 'IN', onBook, onFavorite, favorites,
                 <button
                   type="button"
                   onClick={() => onShare?.(doc)}
-                  className="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:bg-purple-100 hover:text-purple-700 flex items-center justify-center transition-all"
+                  className="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:bg-forest-100 hover:text-forest-700 flex items-center justify-center transition-all"
                   title="Share / Refer Doctor"
                 >
                   <i className="fas fa-share-nodes text-xs"></i>
@@ -426,10 +426,10 @@ function DoctorCard({ doc, patientCountry = 'IN', onBook, onFavorite, favorites,
         <button
           type="button"
           onClick={() => onShare?.(doc)}
-          className="border border-purple-200 hover:border-purple-300 bg-purple-50/50 hover:bg-purple-100/60 text-purple-700 font-bold py-2.5 px-3 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5"
+          className="border border-forest-200 hover:border-forest-300 bg-forest-50/50 hover:bg-forest-100/60 text-forest-700 font-bold py-2.5 px-3 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5"
           title="Refer this doctor to friends or family"
         >
-          <i className="fas fa-share-nodes text-purple-600"></i>
+          <i className="fas fa-share-nodes text-forest-600"></i>
           <span>Refer</span>
         </button>
 

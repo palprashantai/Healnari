@@ -218,9 +218,9 @@ function Testimonials({ reviews: customReviews }) {
           
           {/* ACOG Replica */}
           <div className="flex items-center gap-2 hover:scale-105 transition-transform cursor-default text-slate-800">
-            <i className="fas fa-notes-medical text-2xl text-blue-800"></i>
+            <i className="fas fa-notes-medical text-2xl text-forest-800"></i>
             <div className="flex flex-col leading-none">
-              <span className="font-bold text-lg md:text-xl tracking-tight text-blue-900">ACOG</span>
+              <span className="font-bold text-lg md:text-xl tracking-tight text-forest-900">ACOG</span>
               <span className="text-[8px] md:text-[9px] uppercase tracking-wider font-semibold text-slate-500 mt-0.5">Guidelines</span>
             </div>
           </div>
@@ -236,9 +236,9 @@ function Testimonials({ reviews: customReviews }) {
           
           {/* WHO Replica */}
           <div className="flex items-center gap-2 hover:scale-105 transition-transform cursor-default text-slate-800">
-            <i className="fas fa-globe text-2xl text-sky-600"></i>
+            <i className="fas fa-globe text-2xl text-sage-600"></i>
             <div className="flex flex-col leading-none">
-              <span className="font-bold text-lg md:text-xl tracking-tighter text-sky-700">WHO</span>
+              <span className="font-bold text-lg md:text-xl tracking-tighter text-sage-700">WHO</span>
               <span className="text-[8px] md:text-[9px] uppercase tracking-wider font-semibold text-slate-500 mt-0.5">Health Criteria</span>
             </div>
           </div>

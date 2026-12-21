@@ -41,7 +41,7 @@ function HolisticApproach() {
       case 'emerald': return 'bg-emerald-50 text-emerald-600 border-emerald-100 shadow-emerald-100/50';
       case 'amber': return 'bg-amber-50 text-amber-600 border-amber-100 shadow-amber-100/50';
       case 'aubergine': return 'bg-aubergine-50 text-aubergine-600 border-aubergine-100 shadow-aubergine-100/50';
-      case 'indigo': return 'bg-indigo-50 text-indigo-600 border-indigo-100 shadow-indigo-100/50';
+      case 'indigo': return 'bg-forest-50 text-forest-600 border-forest-100 shadow-forest-100/50';
       default: return 'bg-slate-50 text-slate-600 border-slate-100 shadow-slate-100/50';
     }
   };

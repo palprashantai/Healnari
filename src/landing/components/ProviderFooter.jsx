@@ -36,12 +36,12 @@ function ProviderFooter({ onApply, onOpenAuth }) {
 
   return (
     <footer 
-      className="mt-12 sm:mt-16 bg-[#160B28] text-white relative overflow-hidden border-t border-purple-900/40"
-      style={{ backgroundColor: '#160B28' }}
+      className="mt-12 sm:mt-16 bg-[#162E27] text-white relative overflow-hidden border-t border-forest-900/40"
+      style={{ backgroundColor: '#162E27' }}
     >
       {/* Subtle ambient lighting */}
-      <div className="absolute top-0 left-1/4 w-72 h-72 bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute bottom-0 right-1/4 w-60 h-60 bg-pink-600/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="absolute top-0 left-1/4 w-72 h-72 bg-forest-600/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="absolute bottom-0 right-1/4 w-60 h-60 bg-blush-600/10 rounded-full blur-3xl pointer-events-none"></div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 md:px-8 pt-10 pb-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 md:gap-8">
@@ -50,7 +50,7 @@ function ProviderFooter({ onApply, onOpenAuth }) {
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
               <HealNariLogo size="sm" variant="dark" />
-              <span className="text-[9px] font-black uppercase tracking-wider bg-purple-900/90 text-purple-200 border border-purple-500/40 px-2 py-0.5 rounded-full">
+              <span className="text-[9px] font-black uppercase tracking-wider bg-forest-900/90 text-forest-200 border border-forest-500/40 px-2 py-0.5 rounded-full">
                 Provider Network
               </span>
             </div>
@@ -66,7 +66,7 @@ function ProviderFooter({ onApply, onOpenAuth }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Follow @healnarii on Instagram"
-                className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white flex items-center justify-center shadow-xs hover:scale-105 transition-transform"
+                className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-500 via-blush-500 to-forest-600 text-white flex items-center justify-center shadow-xs hover:scale-105 transition-transform"
               >
                 <i className="fab fa-instagram text-sm"></i>
               </a>
@@ -74,7 +74,7 @@ function ProviderFooter({ onApply, onOpenAuth }) {
                 href="https://www.instagram.com/healnarii/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-bold text-pink-300 hover:text-pink-100 transition-colors"
+                className="text-xs font-bold text-blush-300 hover:text-blush-100 transition-colors"
               >
                 @healnarii
               </a>
@@ -100,13 +100,13 @@ function ProviderFooter({ onApply, onOpenAuth }) {
           {/* Provider Portal Links */}
           <div>
             <p className="text-xs font-black text-white uppercase tracking-widest mb-3 flex items-center gap-1.5">
-              <i className="fas fa-compass text-purple-400 text-[11px]"></i> Provider Portal
+              <i className="fas fa-compass text-forest-400 text-[11px]"></i> Provider Portal
             </p>
             <ul className="space-y-2 text-xs">
               {providerLinks.map((l) => (
                 <li key={l.label}>
                   <a href={l.href} className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5">
-                    <span className="text-purple-400 font-bold">›</span> {l.label}
+                    <span className="text-forest-400 font-bold">›</span> {l.label}
                   </a>
                 </li>
               ))}
@@ -121,7 +121,7 @@ function ProviderFooter({ onApply, onOpenAuth }) {
           {/* Clinical Governance & Legal */}
           <div>
             <p className="text-xs font-black text-white uppercase tracking-widest mb-3 flex items-center gap-1.5">
-              <i className="fas fa-scale-balanced text-indigo-400 text-[11px]"></i> Clinical Governance
+              <i className="fas fa-scale-balanced text-forest-400 text-[11px]"></i> Clinical Governance
             </p>
             <ul className="space-y-2 text-xs">
               {governanceLinks.map((l) => (
@@ -170,7 +170,7 @@ function ProviderFooter({ onApply, onOpenAuth }) {
               href="https://www.instagram.com/healnarii/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-pink-300 hover:text-pink-200 transition-colors flex items-center gap-1 font-bold"
+              className="text-blush-300 hover:text-blush-200 transition-colors flex items-center gap-1 font-bold"
             >
               <i className="fab fa-instagram text-xs"></i> @healnarii
             </a>

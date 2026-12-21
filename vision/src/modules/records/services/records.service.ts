@@ -122,6 +122,62 @@ export class RecordsService implements OnModuleInit {
     ];
   }
 
+  async verifyPrescriptionPublic(groupId: string, hash?: string) {
+    const { data: rows } = await this.supabase.admin
+      .from('prescriptions')
+      .select(
+        'status, version, signed_at, signature_hash, doctor_id, patient_id',
+      )
+      .is('deleted_at', null)
+      .eq('group_id', groupId);
+
+    if (!rows || rows.length === 0) {
+      return { valid: false, status: 'Not Found' };
+    }
+
+    const head = rows[0];
+    const hashMatches =
+      !hash ||
+      (typeof head.signature_hash === 'string' &&
+        head.signature_hash.toLowerCase().startsWith(hash.trim().toLowerCase()));
+
+    const [{ data: doctor }, { data: patient }] = await Promise.all([
+      head.doctor_id
+        ? this.supabase.admin
+            .from('profiles')
+            .select('full_name, registration_no, specialty')
+            .eq('id', head.doctor_id)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
+      this.supabase.admin
+        .from('profiles')
+        .select('full_name')
+        .eq('id', head.patient_id)
+        .maybeSingle(),
+    ]);
+
+    const patientInitials = (patient?.full_name || 'P')
+      .trim()
+      .split(/\s+/)
+      .map((part: string) => `${part.charAt(0).toUpperCase()}.`)
+      .join(' ');
+
+    return {
+      valid: head.status === 'Finalized' && hashMatches,
+      status: head.status,
+      version: head.version || 1,
+      signedAt: head.signed_at || null,
+      signatureHashPrefix: head.signature_hash
+        ? String(head.signature_hash).slice(0, 16)
+        : null,
+      doctorName: doctor?.full_name || null,
+      doctorRegNo: doctor?.registration_no || null,
+      doctorSpecialty: doctor?.specialty || null,
+      patientInitials,
+      medicineCount: rows.length,
+    };
+  }
+
   async getPrescriptions(user: AuthUser) {
     // NOTE: Supabase query builder is immutable — each filter method returns a
     // NEW instance. The previous pattern discarded the return value of .eq(),
@@ -215,15 +271,6 @@ export class RecordsService implements OnModuleInit {
     const rxStatus = body.isDraft ? 'Draft' : 'Finalized';
     const nowIso = new Date().toISOString();
     const signedAt = body.isDraft ? null : (body.signedAt || nowIso);
-    const signatureHash = body.isDraft
-      ? null
-      : this.computeServerSignatureHash(
-          groupId,
-          user.id,
-          body.patientId,
-          signedAt as string,
-          validMedicines,
-        );
     const attachmentUrl = body.attachmentUrl || body.handwrittenImage || null;
 
     // Filter out empty lines and deduplicate identical lines while preserving valid distinct doses or tapering schedules
@@ -236,6 +283,16 @@ export class RecordsService implements OnModuleInit {
         seenMeds.add(key);
         return true;
       });
+
+    const signatureHash = body.isDraft
+      ? null
+      : this.computeServerSignatureHash(
+          groupId,
+          user.id,
+          body.patientId,
+          signedAt as string,
+          validMedicines,
+        );
 
     let rows = validMedicines.map((m) => ({
       patient_id: body.patientId,
@@ -620,7 +677,17 @@ export class RecordsService implements OnModuleInit {
 
     const patch: any = { refill_requested: false };
     if (action === 'approve') {
-      patch.refills_left = rx.refills_left + 1;
+      const currentLeft =
+        rx.refills_left !== null && rx.refills_left !== undefined
+          ? Number(rx.refills_left)
+          : Number(rx.refills_authorized || 0);
+      if (currentLeft > 0) {
+        patch.refills_left = currentLeft - 1;
+      } else {
+        // Doctor explicitly granted an extra refill approval beyond original authorized count
+        patch.refills_left = 0;
+        patch.refills_authorized = Number(rx.refills_authorized || 0) + 1;
+      }
       const validTill = new Date();
       validTill.setDate(validTill.getDate() + 90);
       patch.valid_till = validTill.toISOString().slice(0, 10);

@@ -8,9 +8,9 @@ import { DashboardEmptyState } from '../../components/dashboard/DashboardEmptySt
 import { ChartTooltip } from '../../components/charts/ChartTooltip.jsx';
 import { standardCartesianGrid, standardXAxis, standardYAxis } from '../../components/charts/chartTheme.js';
 
-const CONSULT_TYPE_COLORS = { video: '#6B46C1', clinic: '#10B981' };
+const CONSULT_TYPE_COLORS = { video: '#244C40', clinic: '#10B981' };
 const CONSULT_TYPE_LABELS = { video: 'Video Consults (WebRTC)', clinic: 'Clinic Visits (In-Person)' };
-const APPT_STATUS_COLORS = { Completed: '#6B46C1', Scheduled: '#0284c7', Cancelled: '#EF4444', NoShow: '#94a3b8' };
+const APPT_STATUS_COLORS = { Completed: '#244C40', Scheduled: '#789985', Cancelled: '#EF4444', NoShow: '#94a3b8' };
 
 function DoctorAnalytics() {
   const { user } = useAuth();
@@ -46,7 +46,7 @@ function DoctorAnalytics() {
       .map(([key, value]) => ({ 
         name: CONSULT_TYPE_LABELS[key] || key, 
         value, 
-        color: CONSULT_TYPE_COLORS[key] || '#6B46C1' 
+        color: CONSULT_TYPE_COLORS[key] || '#244C40' 
       }));
   }, [data]);
     
@@ -57,7 +57,7 @@ function DoctorAnalytics() {
       .map(([key, value]) => ({ 
         name: key, 
         value, 
-        color: APPT_STATUS_COLORS[key] || '#6B46C1' 
+        color: APPT_STATUS_COLORS[key] || '#244C40' 
       }));
   }, [data]);
 
@@ -168,8 +168,8 @@ function DoctorAnalytics() {
               <ComposedChart data={monthlyTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorDoctorRevenue" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6B46C1" stopOpacity={0.35}/>
-                    <stop offset="95%" stopColor="#6B46C1" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#244C40" stopOpacity={0.35}/>
+                    <stop offset="95%" stopColor="#244C40" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="month" {...standardXAxis} />
@@ -179,7 +179,7 @@ function DoctorAnalytics() {
                 <Tooltip content={<ChartTooltip currency={userCurrency} />} />
                 <Legend wrapperStyle={{ fontSize: '11px', fontWeight: 'bold', paddingTop: '10px' }} />
                 <Bar yAxisId="right" dataKey="consultations" name="Consultations" fill="#10B981" radius={[4, 4, 0, 0]} maxBarSize={36} opacity={0.6} />
-                <Area yAxisId="left" type="monotone" dataKey="revenue" name="Net Revenue" stroke="#6B46C1" strokeWidth={3} fillOpacity={1} fill="url(#colorDoctorRevenue)" activeDot={{ r: 6 }} />
+                <Area yAxisId="left" type="monotone" dataKey="revenue" name="Net Revenue" stroke="#244C40" strokeWidth={3} fillOpacity={1} fill="url(#colorDoctorRevenue)" activeDot={{ r: 6 }} />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
@@ -335,7 +335,7 @@ function DoctorAnalytics() {
                   <XAxis dataKey="day" {...standardXAxis} />
                   <YAxis {...standardYAxis} allowDecimals={false} />
                   <Tooltip content={<ChartTooltip unit="Consults" />} />
-                  <Bar dataKey="consultations" name="Consultations" fill="#6B46C1" radius={[6, 6, 0, 0]} maxBarSize={30} />
+                  <Bar dataKey="consultations" name="Consultations" fill="#244C40" radius={[6, 6, 0, 0]} maxBarSize={30} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

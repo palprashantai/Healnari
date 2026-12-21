@@ -343,7 +343,7 @@ function WriteRxPage({ patient, onBack, onSaveRx }) {
       </div>
 
       {/* Patient Clinical Info Bar */}
-      <div className="bg-gradient-to-r from-aubergine-900 via-aubergine-800 to-indigo-950 text-white rounded-3xl p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-gradient-to-r from-aubergine-900 via-aubergine-800 to-forest-950 text-white rounded-3xl p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 text-white flex items-center justify-center font-black text-xl flex-shrink-0 shadow-inner">
             {patient.name.split(' ').map((n) => n[0]).join('')}
@@ -424,7 +424,7 @@ function WriteRxPage({ patient, onBack, onSaveRx }) {
           </div>
 
           {/* Section 2: Quick Medication Presets */}
-          <div className="bg-gradient-to-br from-aubergine-50/70 to-indigo-50/50 rounded-3xl border border-aubergine-100 p-5 shadow-xs space-y-2.5">
+          <div className="bg-gradient-to-br from-aubergine-50/70 to-forest-50/50 rounded-3xl border border-aubergine-100 p-5 shadow-xs space-y-2.5">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-black text-aubergine-900 uppercase tracking-wider flex items-center gap-2">
                 <i className="fas fa-bolt-lightning text-amber-500"></i> Quick Add Common Medications (1-Click)
@@ -741,10 +741,10 @@ function WriteRxPage({ patient, onBack, onSaveRx }) {
           </div>
 
           {/* Section 3d: Recommended Next Follow-Up */}
-          <div className="bg-white rounded-3xl p-6 border border-purple-200/80 shadow-sm space-y-3">
+          <div className="bg-white rounded-3xl p-6 border border-forest-200/80 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-black text-purple-800 uppercase tracking-wider flex items-center gap-2">
-                <i className="fas fa-calendar-check text-purple-600 text-sm"></i> Recommended Next Follow-Up
+              <label className="text-xs font-black text-forest-800 uppercase tracking-wider flex items-center gap-2">
+                <i className="fas fa-calendar-check text-forest-600 text-sm"></i> Recommended Next Follow-Up
               </label>
               <span className="text-[10px] text-slate-400 font-medium">Auto-populates to patient reminder</span>
             </div>
@@ -762,8 +762,8 @@ function WriteRxPage({ patient, onBack, onSaveRx }) {
                   onClick={() => setFollowUpAdvice(chip.text)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                     followUpAdvice === chip.text
-                      ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
-                      : 'bg-purple-50/70 hover:bg-purple-100 text-purple-800 border-purple-200'
+                      ? 'bg-forest-600 text-white border-forest-600 shadow-2xs'
+                      : 'bg-forest-50/70 hover:bg-forest-100 text-forest-800 border-forest-200'
                   }`}
                 >
                   {chip.label}
@@ -775,7 +775,7 @@ function WriteRxPage({ patient, onBack, onSaveRx }) {
               value={followUpAdvice}
               onChange={(e) => setFollowUpAdvice(e.target.value)}
               placeholder="Or specify custom follow-up timeframe..."
-              className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-300 bg-white"
+              className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-forest-300 bg-white"
             />
           </div>
 
@@ -988,8 +988,8 @@ function WriteRxPage({ patient, onBack, onSaveRx }) {
 
               {/* Follow-up Target Preview */}
               {followUpAdvice.trim() && (
-                <div className="bg-purple-50/90 border border-purple-200 rounded-xl p-2.5 text-[11px] text-purple-950 flex items-center gap-2">
-                  <i className="fas fa-calendar-check text-purple-600"></i>
+                <div className="bg-forest-50/90 border border-forest-200 rounded-xl p-2.5 text-[11px] text-forest-950 flex items-center gap-2">
+                  <i className="fas fa-calendar-check text-forest-600"></i>
                   <span><strong>Next Follow-up Review:</strong> {followUpAdvice}</span>
                 </div>
               )}
@@ -1260,13 +1260,13 @@ function RequestLabReportModal({ isOpen, onClose, patient, onRequest }) {
                   <button
                     type="button"
                     onClick={handleAddCustomLab}
-                    className="w-full text-left px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-bold text-purple-800 flex items-center justify-between transition-colors mt-1"
+                    className="w-full text-left px-2.5 py-2 rounded-xl bg-forest-50 hover:bg-forest-100 border border-forest-200 text-xs font-bold text-forest-800 flex items-center justify-between transition-colors mt-1"
                   >
                     <span className="flex items-center gap-1.5">
-                      <i className="fas fa-plus-circle text-purple-600"></i>
+                      <i className="fas fa-plus-circle text-forest-600"></i>
                       <span>Add &ldquo;{labSearchInput}&rdquo; to Catalog</span>
                     </span>
-                    <span className="text-[10px] font-mono text-purple-700 bg-white px-2 py-0.5 rounded border border-purple-200">Save Custom Test</span>
+                    <span className="text-[10px] font-mono text-forest-700 bg-white px-2 py-0.5 rounded border border-forest-200">Save Custom Test</span>
                   </button>
                 )}
               </div>
@@ -1930,12 +1930,12 @@ function DietYogaModal({ isOpen, onClose, patient, activePlan, onSavePlan }) {
 
             {/* Follow-up advice */}
             {activePlan.followUpAdvice && (
-              <div className="bg-purple-50/80 border border-purple-200 rounded-2xl p-3.5 flex items-center justify-between text-xs text-purple-900">
+              <div className="bg-forest-50/80 border border-forest-200 rounded-2xl p-3.5 flex items-center justify-between text-xs text-forest-900">
                 <div className="flex items-center gap-2">
-                  <i className="fas fa-calendar-check text-purple-600 text-sm"></i>
+                  <i className="fas fa-calendar-check text-forest-600 text-sm"></i>
                   <span><strong>Next Review:</strong> {activePlan.followUpAdvice}</span>
                 </div>
-                <span className="text-[10px] text-purple-700 font-semibold bg-purple-100 px-2 py-0.5 rounded-full">Follow-up Target</span>
+                <span className="text-[10px] text-forest-700 font-semibold bg-forest-100 px-2 py-0.5 rounded-full">Follow-up Target</span>
               </div>
             )}
 
@@ -2024,10 +2024,10 @@ function DietYogaModal({ isOpen, onClose, patient, activePlan, onSavePlan }) {
             </div>
 
             {/* Follow-up target */}
-            <div className="bg-purple-50/30 border border-purple-200 rounded-2xl p-4 space-y-2">
+            <div className="bg-forest-50/30 border border-forest-200 rounded-2xl p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-black text-purple-800 uppercase tracking-wide flex items-center gap-2">
-                  <i className="fas fa-calendar-check text-purple-600"></i> Recommended Next Follow-Up
+                <label className="text-xs font-black text-forest-800 uppercase tracking-wide flex items-center gap-2">
+                  <i className="fas fa-calendar-check text-forest-600"></i> Recommended Next Follow-Up
                 </label>
                 <span className="text-[10px] text-slate-400 font-medium">Auto-populates to patient reminder</span>
               </div>
@@ -2045,8 +2045,8 @@ function DietYogaModal({ isOpen, onClose, patient, activePlan, onSavePlan }) {
                     onClick={() => setFollowUpAdvice(chip.text)}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all ${
                       followUpAdvice === chip.text
-                        ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
-                        : 'bg-white hover:bg-purple-50 text-purple-800 border-purple-200'
+                        ? 'bg-forest-600 text-white border-forest-600 shadow-2xs'
+                        : 'bg-white hover:bg-forest-50 text-forest-800 border-forest-200'
                     }`}
                   >
                     {chip.label}
@@ -2058,7 +2058,7 @@ function DietYogaModal({ isOpen, onClose, patient, activePlan, onSavePlan }) {
                 value={followUpAdvice}
                 onChange={e => setFollowUpAdvice(e.target.value)}
                 placeholder="Or custom timeline..."
-                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-300 bg-white"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-forest-300 bg-white"
               />
             </div>
 
@@ -2642,7 +2642,7 @@ function PatientEMRFullPage({ patient, onBack, toast, onUpdatePatient }) {
                 className={`${
                   !capabilities.canPrescribeDrugs
                     ? 'bg-emerald-600 hover:bg-emerald-700 ring-2 ring-emerald-300'
-                    : 'bg-teal-600 hover:bg-teal-700'
+                    : 'bg-sage-600 hover:bg-sage-700'
                 } text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm hover:scale-[1.02] active:scale-[0.98]`}
                 title="Open Clinical Diet Chart &amp; Yoga Protocol Maker"
               >
@@ -2665,7 +2665,7 @@ function PatientEMRFullPage({ patient, onBack, toast, onUpdatePatient }) {
             </button>
             <button
               onClick={() => setShowRecordVitals(true)}
-              className="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
+              className="bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
               title="Record or Update Patient Vitals & Measurements"
             >
               <i className="fas fa-heart-pulse"></i> Vitals
@@ -3196,8 +3196,8 @@ function PatientEMRFullPage({ patient, onBack, toast, onUpdatePatient }) {
                           )}
 
                           {parsedNotes.followUpAdvice && (
-                            <div className="bg-purple-50 border border-purple-200 rounded-xl p-2.5 text-purple-900 flex items-center gap-2 text-xs">
-                              <i className="fas fa-calendar-check text-purple-600"></i>
+                            <div className="bg-forest-50 border border-forest-200 rounded-xl p-2.5 text-forest-900 flex items-center gap-2 text-xs">
+                              <i className="fas fa-calendar-check text-forest-600"></i>
                               <span><strong>Follow-Up Target:</strong> {parsedNotes.followUpAdvice}</span>
                             </div>
                           )}
@@ -3266,7 +3266,7 @@ function PatientEMRFullPage({ patient, onBack, toast, onUpdatePatient }) {
             {activeLifestylePlan ? (
               <div className="space-y-4">
                 {/* Active Protocol Header Card */}
-                <div className="bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white p-5 rounded-2xl shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div className="bg-gradient-to-r from-emerald-900 via-sage-900 to-slate-900 text-white p-5 rounded-2xl shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                   <div>
                     <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300">Active Regimen</span>
                     <h4 className="text-base font-black text-white mt-0.5">Issued by {activeLifestylePlan.prescribedBy}</h4>
@@ -3310,12 +3310,12 @@ function PatientEMRFullPage({ patient, onBack, toast, onUpdatePatient }) {
                 </div>
 
                 {activeLifestylePlan.followUpAdvice && (
-                  <div className="bg-purple-50/80 border border-purple-200 rounded-2xl p-4 flex items-center justify-between text-xs text-purple-900">
+                  <div className="bg-forest-50/80 border border-forest-200 rounded-2xl p-4 flex items-center justify-between text-xs text-forest-900">
                     <div className="flex items-center gap-2.5">
-                      <i className="fas fa-calendar-check text-purple-600 text-base"></i>
+                      <i className="fas fa-calendar-check text-forest-600 text-base"></i>
                       <div>
                         <span className="font-bold block">Recommended Next Follow-up Review</span>
-                        <span className="text-purple-700">{activeLifestylePlan.followUpAdvice}</span>
+                        <span className="text-forest-700">{activeLifestylePlan.followUpAdvice}</span>
                       </div>
                     </div>
                   </div>

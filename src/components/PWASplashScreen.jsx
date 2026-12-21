@@ -50,7 +50,7 @@ export default function PWASplashScreen() {
 
   return (
     <div 
-      className={`fixed inset-0 z-[99999] bg-gradient-to-b from-[#2A1647] via-[#1E1133] to-[#120721] flex flex-col items-center justify-between py-12 px-6 overflow-hidden select-none transition-all duration-500 ease-in-out ${
+      className={`fixed inset-0 z-[99999] bg-gradient-to-b from-[#162E27] via-[#1E1133] to-[#120721] flex flex-col items-center justify-between py-12 px-6 overflow-hidden select-none transition-all duration-500 ease-in-out ${
         closing ? 'opacity-0 scale-105 blur-sm pointer-events-none' : 'opacity-100 scale-100 blur-none'
       }`}
     >
@@ -62,7 +62,7 @@ export default function PWASplashScreen() {
         <div className={`absolute bottom-1/3 -right-20 w-96 h-96 rounded-full bg-aubergine-600/30 blur-[120px] transition-all duration-1000 delay-150 ${
           mounted && !closing ? 'opacity-80 scale-125' : 'opacity-0 scale-50'
         }`}></div>
-        <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-indigo-500/20 blur-[90px] transition-all duration-1000 delay-300 ${
+        <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-forest-500/20 blur-[90px] transition-all duration-1000 delay-300 ${
           mounted && !closing ? 'opacity-90 scale-150' : 'opacity-0 scale-50'
         }`}></div>
       </div>
@@ -80,7 +80,7 @@ export default function PWASplashScreen() {
       <div className="flex flex-col items-center relative z-10 my-auto">
         
         {/* Pulsing Backlight Halo */}
-        <div className={`absolute top-6 left-1/2 -translate-x-1/2 w-48 h-48 bg-gradient-to-tr from-magenta-500 via-aubergine-500 to-indigo-500 rounded-3xl blur-2xl transition-all duration-1000 ${
+        <div className={`absolute top-6 left-1/2 -translate-x-1/2 w-48 h-48 bg-gradient-to-tr from-magenta-500 via-aubergine-500 to-forest-500 rounded-3xl blur-2xl transition-all duration-1000 ${
           mounted && !closing ? 'opacity-60 scale-110 animate-pulse' : 'opacity-0 scale-50'
         }`}></div>
 
@@ -113,7 +113,7 @@ export default function PWASplashScreen() {
               transform: mounted && !closing ? 'translateY(0)' : 'translateY(12px)',
             }}
           >
-            Heal<span className="bg-gradient-to-r from-magenta-400 to-indigo-300 bg-clip-text text-transparent">Nari</span>
+            Heal<span className="bg-gradient-to-r from-magenta-400 to-forest-300 bg-clip-text text-transparent">Nari</span>
           </h1>
           
           <p 
@@ -133,7 +133,7 @@ export default function PWASplashScreen() {
           mounted && !closing ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
         }`}>
           <div 
-            className="h-full bg-gradient-to-r from-magenta-500 via-indigo-400 to-emerald-400 rounded-full transition-all duration-[1800ms] ease-out shadow-[0_0_12px_rgba(226,62,140,0.8)]"
+            className="h-full bg-gradient-to-r from-magenta-500 via-forest-400 to-emerald-400 rounded-full transition-all duration-[1800ms] ease-out shadow-[0_0_12px_rgba(226,62,140,0.8)]"
             style={{
               width: mounted ? '100%' : '0%',
             }}
@@ -148,7 +148,7 @@ export default function PWASplashScreen() {
         <div className="flex items-center gap-3 text-white/50 text-[11px] font-semibold">
           <span className="flex items-center gap-1"><i className="fas fa-lock text-emerald-400"></i> 256-bit HIPAA Ready</span>
           <span>•</span>
-          <span className="flex items-center gap-1"><i className="fas fa-user-doctor text-indigo-400"></i> Doctor-Led Care</span>
+          <span className="flex items-center gap-1"><i className="fas fa-user-doctor text-forest-400"></i> Doctor-Led Care</span>
         </div>
         <p className="text-[10px] font-bold text-white/30 tracking-widest uppercase">Version 2.0 • PWA Instant Engine</p>
       </div>

@@ -37,28 +37,28 @@ function RealQrGraphic({ size = 112 }) {
         <rect width="33" height="33" fill="#ffffff" />
         
         {/* Top-Left Finder Pattern */}
-        <rect x="2" y="2" width="7" height="7" fill="#4A154B" rx="1" />
+        <rect x="2" y="2" width="7" height="7" fill="#162E27" rx="1" />
         <rect x="3" y="3" width="5" height="5" fill="#ffffff" />
-        <rect x="4" y="4" width="3" height="3" fill="#4A154B" rx="0.5" />
+        <rect x="4" y="4" width="3" height="3" fill="#162E27" rx="0.5" />
         
         {/* Top-Right Finder Pattern */}
-        <rect x="24" y="2" width="7" height="7" fill="#4A154B" rx="1" />
+        <rect x="24" y="2" width="7" height="7" fill="#162E27" rx="1" />
         <rect x="25" y="3" width="5" height="5" fill="#ffffff" />
-        <rect x="26" y="4" width="3" height="3" fill="#4A154B" rx="0.5" />
+        <rect x="26" y="4" width="3" height="3" fill="#162E27" rx="0.5" />
         
         {/* Bottom-Left Finder Pattern */}
-        <rect x="2" y="24" width="7" height="7" fill="#4A154B" rx="1" />
+        <rect x="2" y="24" width="7" height="7" fill="#162E27" rx="1" />
         <rect x="3" y="25" width="5" height="5" fill="#ffffff" />
-        <rect x="4" y="26" width="3" height="3" fill="#4A154B" rx="0.5" />
+        <rect x="4" y="26" width="3" height="3" fill="#162E27" rx="0.5" />
 
         {/* Alignment Pattern Bottom-Right */}
-        <rect x="22" y="22" width="5" height="5" fill="#4A154B" rx="0.5" />
+        <rect x="22" y="22" width="5" height="5" fill="#162E27" rx="0.5" />
         <rect x="23" y="23" width="3" height="3" fill="#ffffff" />
-        <rect x="24" y="24" width="1" height="1" fill="#4A154B" />
+        <rect x="24" y="24" width="1" height="1" fill="#162E27" />
 
         {/* Timing Lines */}
-        {[10, 12, 14, 16, 18, 20, 22].map(x => <rect key={`th-${x}`} x={x} y="5" width="1" height="1" fill="#4A154B" />)}
-        {[10, 12, 14, 16, 18, 20, 22].map(y => <rect key={`tv-${y}`} x="5" y={y} width="1" height="1" fill="#4A154B" />)}
+        {[10, 12, 14, 16, 18, 20, 22].map(x => <rect key={`th-${x}`} x={x} y="5" width="1" height="1" fill="#162E27" />)}
+        {[10, 12, 14, 16, 18, 20, 22].map(y => <rect key={`tv-${y}`} x="5" y={y} width="1" height="1" fill="#162E27" />)}
 
         {/* Data Pattern Modules */}
         {[
@@ -90,7 +90,7 @@ function RealQrGraphic({ size = 112 }) {
           [11,29],[13,29],[15,29],[17,29],[19,29],[21,29],[27,29],[29,29],
           [10,30],[12,30],[14,30],[16,30],[18,30],[20,30],[28,30],[30,30]
         ].map(([x, y], idx) => (
-          <rect key={`d-${idx}`} x={x} y={y} width="1" height="1" fill="#4A154B" />
+          <rect key={`d-${idx}`} x={x} y={y} width="1" height="1" fill="#162E27" />
         ))}
       </svg>
 
@@ -108,8 +108,8 @@ function RealQrGraphic({ size = 112 }) {
       )}
 
       {/* Center Medical Stethoscope Badge */}
-      <div className="absolute w-7 h-7 rounded-full bg-white shadow-md border border-purple-200 flex items-center justify-center z-10 pointer-events-none">
-        <i className="fas fa-stethoscope text-purple-700 text-[10px]" />
+      <div className="absolute w-7 h-7 rounded-full bg-white shadow-md border border-forest-200 flex items-center justify-center z-10 pointer-events-none">
+        <i className="fas fa-stethoscope text-forest-700 text-[10px]" />
       </div>
     </div>
   );
@@ -121,9 +121,9 @@ function QRMockup() {
   return (
     <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden w-full max-w-xs mx-auto transition-all duration-300">
       {/* Header strip */}
-      <div className="bg-gradient-to-r from-aubergine-700 to-indigo-700 px-5 py-3 flex items-center justify-between">
+      <div className="bg-gradient-to-r from-aubergine-700 to-forest-700 px-5 py-3 flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <i className="fas fa-heart-pulse text-pink-300 text-xs" />
+          <i className="fas fa-heart-pulse text-blush-300 text-xs" />
           <span className="text-white font-black text-sm tracking-wide">HealNari</span>
         </div>
         <span className="text-[9px] text-emerald-300 font-bold border border-emerald-400/40 bg-emerald-950/50 px-2 py-0.5 rounded-full flex items-center gap-1">
@@ -147,7 +147,7 @@ function QRMockup() {
 
           {/* QR block */}
           <div className="px-5 py-4 flex flex-col items-center gap-2.5">
-            <div className="border-2 border-aubergine-300 rounded-2xl p-2 bg-gradient-to-br from-purple-50/50 to-indigo-50/50 shadow-inner">
+            <div className="border-2 border-aubergine-300 rounded-2xl p-2 bg-gradient-to-br from-forest-50/50 to-forest-50/50 shadow-inner">
               <RealQrGraphic size={112} />
             </div>
             <p className="text-[10px] font-semibold text-slate-600 text-center flex items-center gap-1">
@@ -160,13 +160,13 @@ function QRMockup() {
 
       {activeTemplate === 'wall' && (
         <div className="p-5 text-center space-y-3">
-          <span className="text-[9px] font-black uppercase tracking-wider text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full">
+          <span className="text-[9px] font-black uppercase tracking-wider text-forest-700 bg-forest-100 px-2.5 py-0.5 rounded-full">
             A4 Clinic Poster
           </span>
           <h4 className="text-sm font-black text-slate-900">{MOCK_DOCTOR.name}</h4>
           <p className="text-[10px] text-slate-500">{MOCK_DOCTOR.specialty}</p>
           <div className="flex justify-center my-2">
-            <div className="border-2 border-aubergine-300 rounded-2xl p-2 bg-purple-50 shadow-md">
+            <div className="border-2 border-aubergine-300 rounded-2xl p-2 bg-forest-50 shadow-md">
               <RealQrGraphic size={116} />
             </div>
           </div>
@@ -178,7 +178,7 @@ function QRMockup() {
 
       {activeTemplate === 'cards' && (
         <div className="p-5 text-center space-y-3">
-          <span className="text-[9px] font-black uppercase tracking-wider text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-full">
+          <span className="text-[9px] font-black uppercase tracking-wider text-forest-700 bg-forest-100 px-2.5 py-0.5 rounded-full">
             Pocket Care Cards (6-per-sheet)
           </span>
           <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center gap-3 text-left">
@@ -220,7 +220,7 @@ function QRMockup() {
           >
             <i className={`fas ${t.icon} text-xs ${activeTemplate === t.id ? 'text-white' : 'text-aubergine-600'}`} />
             <span className="text-[8px] font-bold leading-none">{t.label}</span>
-            <span className={`text-[7px] leading-none ${activeTemplate === t.id ? 'text-purple-200' : 'text-slate-400'}`}>{t.sub}</span>
+            <span className={`text-[7px] leading-none ${activeTemplate === t.id ? 'text-forest-200' : 'text-slate-400'}`}>{t.sub}</span>
           </button>
         ))}
       </div>
@@ -231,9 +231,9 @@ function QRMockup() {
 function DirectLinkMockup() {
   return (
     <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden w-full max-w-xs mx-auto">
-      <div className="bg-gradient-to-r from-indigo-600 to-aubergine-700 px-5 py-3">
+      <div className="bg-gradient-to-r from-forest-600 to-aubergine-700 px-5 py-3">
         <p className="text-white font-black text-sm">Your Booking Link</p>
-        <p className="text-indigo-200 text-[10px]">Share anywhere — WhatsApp, email, social media</p>
+        <p className="text-forest-200 text-[10px]">Share anywhere — WhatsApp, email, social media</p>
       </div>
       <div className="px-5 py-4 space-y-3">
         {/* URL bar */}
@@ -245,7 +245,7 @@ function DirectLinkMockup() {
 
         {/* Live profile preview thumbnail */}
         <div className="border border-slate-200 rounded-xl overflow-hidden">
-          <div className="h-16 bg-gradient-to-br from-aubergine-700 to-indigo-700 flex items-end px-3 pb-2">
+          <div className="h-16 bg-gradient-to-br from-aubergine-700 to-forest-700 flex items-end px-3 pb-2">
             <span className="text-[9px] text-white/70 font-mono">healnari.care/dr/{MOCK_DOCTOR.slug}</span>
           </div>
           <div className="px-3 py-3 flex items-center gap-3">
@@ -314,7 +314,7 @@ function WhatsAppMockup() {
 
 function EmbedMockup() {
   const snippetShort = `<a href="healnari.care/dr/${MOCK_DOCTOR.slug}"
-  style="background:#6B46C1;color:#fff;
+  style="background:#244C40;color:#fff;
   padding:12px 20px;border-radius:12px;
   font-weight:bold;">
   🩺 Book with ${MOCK_DOCTOR.name}
@@ -324,9 +324,9 @@ function EmbedMockup() {
     <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden w-full max-w-xs mx-auto">
       <div className="bg-slate-900 px-4 py-3 flex items-center gap-2">
         <div className="flex gap-1">
-          <div className="w-2.5 h-2.5 rounded-full bg-red-500" />
-          <div className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
-          <div className="w-2.5 h-2.5 rounded-full bg-green-400" />
+          <div className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+          <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+          <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
         </div>
         <span className="text-slate-400 text-[9px] font-mono ml-1">embed.html</span>
       </div>
@@ -361,7 +361,7 @@ const TAB_DETAILS = {
     sub: 'Patients scan — you get booked. No typing, no searching.',
     bullets: [
       { icon: 'fa-print', color: 'text-aubergine-600', text: '3 professional print templates — Desk Stand, Wall Poster & Business Cards' },
-      { icon: 'fa-qrcode', color: 'text-indigo-600', text: 'QR auto-links to your verified live profile for instant 1-click booking' },
+      { icon: 'fa-qrcode', color: 'text-forest-600', text: 'QR auto-links to your verified live profile for instant 1-click booking' },
       { icon: 'fa-camera', color: 'text-emerald-600', text: 'Works with any phone camera — no app required for patients to scan' },
       { icon: 'fa-palette', color: 'text-rose-600', text: 'Your photo, credentials & NMC badge auto-included on every template' },
     ],
@@ -372,7 +372,7 @@ const TAB_DETAILS = {
     headline: 'Your Personal Verified Booking URL',
     sub: 'One shareable link. Hundreds of patients. Zero middlemen.',
     bullets: [
-      { icon: 'fa-link', color: 'text-indigo-600', text: 'Unique URL: healnari.care/dr/your-name — yours forever, fully branded' },
+      { icon: 'fa-link', color: 'text-forest-600', text: 'Unique URL: healnari.care/dr/your-name — yours forever, fully branded' },
       { icon: 'fa-id-card-clip', color: 'text-aubergine-600', text: 'Auto-displays your photo, NMC badge, ratings, specialties & live slot availability' },
       { icon: 'fa-bolt', color: 'text-amber-500', text: '1-click booking directly from your link — patients pay & confirm instantly' },
       { icon: 'fa-share-nodes', color: 'text-emerald-600', text: 'Share on Instagram bio, email signatures, business cards or clinic website' },
@@ -384,9 +384,9 @@ const TAB_DETAILS = {
     headline: 'One-Tap WhatsApp Referral Messages',
     sub: 'Send a professional pre-filled booking message in seconds.',
     bullets: [
-      { icon: 'fa-message', color: 'text-green-600', text: 'Pre-written professional message with your name, specialty, fee & profile link' },
+      { icon: 'fa-message', color: 'text-emerald-600', text: 'Pre-written professional message with your name, specialty, fee & profile link' },
       { icon: 'fa-users', color: 'text-aubergine-600', text: 'Works for direct patient referrals — send to existing patients for follow-ups' },
-      { icon: 'fa-share', color: 'text-indigo-600', text: 'Also share via Email, Twitter, Instagram — all with a single button tap' },
+      { icon: 'fa-share', color: 'text-forest-600', text: 'Also share via Email, Twitter, Instagram — all with a single button tap' },
       { icon: 'fa-shield-halved', color: 'text-emerald-600', text: 'Message includes NMC Verified & HIPAA compliance badges automatically' },
     ],
     cta: 'Share on WhatsApp',
@@ -398,7 +398,7 @@ const TAB_DETAILS = {
     bullets: [
       { icon: 'fa-code', color: 'text-slate-600', text: 'Copy-paste one line of HTML — works on any website or WordPress blog' },
       { icon: 'fa-wand-magic-sparkles', color: 'text-aubergine-600', text: 'Button auto-styles with your branding — no design skills needed' },
-      { icon: 'fa-arrow-pointer', color: 'text-indigo-600', text: 'Patients click → land on your HealNari profile → book & pay instantly' },
+      { icon: 'fa-arrow-pointer', color: 'text-forest-600', text: 'Patients click → land on your HealNari profile → book & pay instantly' },
       { icon: 'fa-chart-line', color: 'text-emerald-600', text: 'Every booking tracked in your dashboard with source attribution' },
     ],
     cta: 'Copy Embed Code',
@@ -423,7 +423,7 @@ function DoctorShareShowcase({ onApply }) {
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 leading-tight font-display">
             Your Practice — Everywhere<br />
-            <span className="bg-gradient-to-r from-aubergine-600 to-indigo-600 bg-clip-text text-transparent">Your Patients Can Find You</span>
+            <span className="bg-gradient-to-r from-aubergine-600 to-forest-600 bg-clip-text text-transparent">Your Patients Can Find You</span>
           </h2>
           <p className="text-slate-600 text-base md:text-lg leading-relaxed font-normal">
             HealNari gives every verified doctor a complete <strong>Digital Marketing Toolkit</strong> — a scannable QR code, a shareable booking URL, a WhatsApp referral message, and a website embed button. No developer required.
@@ -456,7 +456,7 @@ function DoctorShareShowcase({ onApply }) {
             <div className="flex justify-center">
               <div className="relative">
                 {/* Glow behind card */}
-                <div className="absolute inset-0 -m-4 bg-gradient-to-br from-aubergine-200/50 to-indigo-200/50 rounded-[3rem] blur-2xl pointer-events-none" />
+                <div className="absolute inset-0 -m-4 bg-gradient-to-br from-aubergine-200/50 to-forest-200/50 rounded-[3rem] blur-2xl pointer-events-none" />
                 <div className="relative transition-all duration-300">
                   <MockupComponent />
                 </div>
@@ -482,11 +482,11 @@ function DoctorShareShowcase({ onApply }) {
                   <li key={i} className="flex items-start gap-3.5 group">
                     <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
                       b.color.includes('aubergine') ? 'bg-aubergine-50 border-aubergine-200' :
-                      b.color.includes('indigo')    ? 'bg-indigo-50 border-indigo-200' :
+                      b.color.includes('indigo')    ? 'bg-forest-50 border-forest-200' :
                       b.color.includes('emerald')   ? 'bg-emerald-50 border-emerald-200' :
                       b.color.includes('amber')     ? 'bg-amber-50 border-amber-200' :
                       b.color.includes('rose')      ? 'bg-rose-50 border-rose-200' :
-                      b.color.includes('green')     ? 'bg-green-50 border-green-200' :
+                      b.color.includes('green')     ? 'bg-emerald-50 border-emerald-200' :
                                                       'bg-slate-50 border-slate-200'
                     } group-hover:scale-105 transition-transform`}>
                       <i className={`fas ${b.icon} ${b.color} text-sm`} />
@@ -518,7 +518,7 @@ function DoctorShareShowcase({ onApply }) {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
               { icon: 'fa-qrcode',      color: 'text-aubergine-600 bg-aubergine-50 border-aubergine-200', stat: '3 Templates',    label: 'Print-Ready Clinic Materials' },
-              { icon: 'fa-link',        color: 'text-indigo-600 bg-indigo-50 border-indigo-200',          stat: '1 Click',        label: 'Patient Booking from Your Link' },
+              { icon: 'fa-link',        color: 'text-forest-600 bg-forest-50 border-forest-200',          stat: '1 Click',        label: 'Patient Booking from Your Link' },
               { icon: 'fa-share-nodes', color: 'text-emerald-600 bg-emerald-50 border-emerald-200',       stat: '4 Channels',     label: 'QR · Link · WhatsApp · Embed' },
               { icon: 'fa-code',        color: 'text-rose-600 bg-rose-50 border-rose-200',                stat: '30 Seconds',     label: 'Website Button Setup Time' },
             ].map((item, i) => (

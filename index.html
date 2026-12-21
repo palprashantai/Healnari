@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes" />
-    <meta name="theme-color" content="#2A1647" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1E1133" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#244C40" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#162E27" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -39,11 +39,11 @@
     <link rel="dns-prefetch" href="https://fonts.gstatic.com">
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
 
-    <!-- Google Fonts: Inter & Playfair Display -->
+    <!-- Google Fonts: Plus Jakarta Sans (Headings) & Inter (Body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&amp;display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&amp;display=swap"></noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap"></noscript>
     
     <!-- FontAwesome Icons -->
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -102,25 +102,25 @@
     }
     </script>
   </head>
-  <body style="background-color:#FDFBF7;color:#334155;margin:0;font-family:system-ui,-apple-system,sans-serif;">
-    <div id="lcp-shell" style="position:absolute;top:0;left:0;width:100%;min-height:100vh;background-color:#FDFBF7;z-index:9999;">
+  <body style="background-color:#F6F4EC;color:#26352F;margin:0;font-family:'Inter',system-ui,-apple-system,sans-serif;">
+    <div id="lcp-shell" style="position:absolute;top:0;left:0;width:100%;min-height:100vh;background-color:#F6F4EC;z-index:9999;">
       <!-- Pre-rendered shell: 100% inline styles — no Tailwind dependency, zero CLS -->
-      <header style="position:sticky;top:0;z-index:50;padding:14px 0;background-color:rgba(253,251,247,0.98);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(0,0,0,0.06);">
+      <header style="position:sticky;top:0;z-index:50;padding:14px 0;background-color:rgba(246,244,236,0.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #E5E9E3;">
         <div style="max-width:1280px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
           <a href="/" style="text-decoration:none;display:flex;align-items:center;gap:8px;flex-shrink:0;">
-            <span style="font-size:1.4rem;font-weight:900;color:#6B46C1;font-family:Georgia,serif;letter-spacing:-0.02em;">Heal<span style="color:#E23E8C;">Nari</span></span>
+            <span style="font-size:1.35rem;font-weight:800;color:#244C40;font-family:'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-0.03em;">Heal<span style="color:#789985;">Nari</span></span>
           </a>
-          <a href="#consult" style="background:linear-gradient(to right,#7C3AED,#DB2777,#4F46E5);color:#fff;font-weight:800;padding:8px 18px;border-radius:12px;font-size:0.75rem;text-decoration:none;box-shadow:0 4px 12px rgba(124,58,237,0.35);white-space:nowrap;">
+          <a href="#consult" style="background-color:#244C40;color:#FFFFFF;font-weight:600;padding:9px 20px;border-radius:10px;font-size:0.8rem;text-decoration:none;box-shadow:0 2px 8px rgba(36,76,64,0.18);white-space:nowrap;">
             Book Consult
           </a>
         </div>
       </header>
 
-      <section style="padding:24px 16px 60px;max-width:1024px;margin:0 auto;">
-        <div style="display:flex;flex-direction:column;align-items:center;gap:20px;">
+      <section style="padding:36px 16px 64px;max-width:1024px;margin:0 auto;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:24px;">
 
           <!-- Hero image (shown first on mobile for fast LCP) -->
-          <div style="width:180px;height:180px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 20px 48px rgba(0,0,0,0.14);flex-shrink:0;">
+          <div style="width:184px;height:184px;border-radius:50%;overflow:hidden;border:4px solid #FFFFFF;box-shadow:0 16px 40px rgba(38,53,47,0.12);flex-shrink:0;">
             <img
               src="/generated/hero.webp"
               alt="Woman consulting online gynaecologist for PCOS and hormonal health at HealNari"
@@ -134,23 +134,23 @@
           </div>
 
           <!-- Text content -->
-          <div style="text-align:center;max-width:600px;">
-            <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;">
-              <span style="background:#F5F3FF;border:1px solid #DDD6FE;color:#6D28D9;font-size:0.7rem;font-weight:700;padding:4px 10px;border-radius:999px;">100% Private</span>
-              <span style="background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;font-size:0.7rem;font-weight:700;padding:4px 10px;border-radius:999px;">Specialist Doctors</span>
-              <span style="background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;font-size:0.7rem;font-weight:700;padding:4px 10px;border-radius:999px;">Evidence-Based</span>
+          <div style="text-align:center;max-width:620px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:16px;">
+              <span style="background:#FFFFFF;border:1px solid #E5E9E3;color:#244C40;font-size:0.72rem;font-weight:600;padding:4px 12px;border-radius:999px;">100% Private</span>
+              <span style="background:#EBF1EE;border:1px solid #C8D9CE;color:#244C40;font-size:0.72rem;font-weight:600;padding:4px 12px;border-radius:999px;">Specialist Doctors</span>
+              <span style="background:#FBF2F1;border:1px solid #EBD0CC;color:#6E4540;font-size:0.72rem;font-weight:600;padding:4px 12px;border-radius:999px;">Evidence-Based</span>
             </div>
 
-            <h1 style="font-size:1.75rem;line-height:1.2;font-weight:800;letter-spacing:-0.02em;color:#0F172A;font-family:Georgia,serif;margin:0 0 12px;">
+            <h1 style="font-size:1.85rem;line-height:1.22;font-weight:800;letter-spacing:-0.025em;color:#26352F;font-family:'Plus Jakarta Sans',system-ui,sans-serif;margin:0 0 14px;">
               Multi-Specialty Online Healthcare —<br/>
-              <span style="color:#7C3AED;">Hormones, Skin, Hair, Nutrition &amp; Primary Care</span>
+              <span style="color:#244C40;">Hormones, Skin, Hair, Nutrition &amp; Primary Care</span>
             </h1>
 
-            <p style="color:#475569;font-size:0.95rem;line-height:1.7;margin:0 0 20px;">
-              Connect with qualified specialists across Gynaecology, PCOS, Menstrual Health, Endocrinology, Dermatology, Hair &amp; Scalp Health, Clinical Nutrition, and Yoga Therapy. At <strong>HealNari</strong>, we treat the root cause, not just the symptoms.
+            <p style="color:#718078;font-size:0.95rem;line-height:1.7;margin:0 0 24px;">
+              Connect with qualified specialists across Gynaecology, PCOS, Menstrual Health, Endocrinology, Dermatology, Hair &amp; Scalp Health, Clinical Nutrition, and Yoga Therapy. At <strong style="color:#26352F;">HealNari</strong>, we treat the root cause, not just the symptoms.
             </p>
 
-            <a href="#consult" style="display:inline-block;background:linear-gradient(to right,#7C3AED,#DB2777,#4F46E5);color:#fff;font-weight:800;padding:14px 32px;border-radius:12px;font-size:0.875rem;text-decoration:none;box-shadow:0 8px 24px rgba(124,58,237,0.35);">
+            <a href="#consult" style="display:inline-block;background-color:#244C40;color:#FFFFFF;font-weight:600;padding:13px 32px;border-radius:10px;font-size:0.9rem;text-decoration:none;box-shadow:0 4px 14px rgba(36,76,64,0.2);">
               Book My &#x20B9;799 Consult
             </a>
           </div>

@@ -77,7 +77,7 @@ function ReviewModal({ doctor, isOpen, onClose, onAction, loading }) {
 
           <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-purple-100 text-purple-700 border border-purple-200 flex items-center justify-center text-xl shrink-0">
+              <div className="w-12 h-12 rounded-xl bg-forest-100 text-forest-700 border border-forest-200 flex items-center justify-center text-xl shrink-0">
                 <i className={`fas ${docUrl && isImage ? 'fa-file-image' : 'fa-file-pdf'}`}></i>
               </div>
               <div>
@@ -172,7 +172,7 @@ function ReviewModal({ doctor, isOpen, onClose, onAction, loading }) {
           <div className="space-y-4">
             <div className="bg-slate-950 p-4 rounded-2xl flex items-center justify-between text-white text-xs">
               <div className="flex items-center gap-2">
-                <i className="fas fa-file-medical text-purple-400 text-base"></i>
+                <i className="fas fa-file-medical text-forest-400 text-base"></i>
                 <span className="font-bold">{activeDocName}</span>
               </div>
               {docUrl && (

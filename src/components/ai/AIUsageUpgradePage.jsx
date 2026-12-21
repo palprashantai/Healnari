@@ -350,7 +350,7 @@ export function AIUsageUpgradePage({ role = 'patient' }) {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-purple-700 transition-colors cursor-pointer px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50 border border-slate-200 shadow-2xs"
+          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-forest-700 transition-colors cursor-pointer px-3.5 py-2 rounded-xl bg-white hover:bg-forest-50 border border-slate-200 shadow-2xs"
         >
           <i className="fas fa-arrow-left"></i>
           Back to Billing
@@ -360,7 +360,7 @@ export function AIUsageUpgradePage({ role = 'patient' }) {
         <div className="relative pb-2 space-y-5">
           {/* Header Hero */}
         <div className="text-center pt-2 px-4">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-magenta-500 text-white shadow-md shadow-purple-500/20 mb-2.5">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-forest-600 via-forest-600 to-magenta-500 text-white shadow-md shadow-forest-500/20 mb-2.5">
             <i className={`fas ${isDoctor ? 'fa-user-md' : 'fa-wand-magic-sparkles'} text-lg`}></i>
           </div>
 
@@ -396,13 +396,13 @@ export function AIUsageUpgradePage({ role = 'patient' }) {
             onClick={() => setActiveModalTab('topup')}
             className={`flex-1 py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               activeModalTab === 'topup'
-                ? 'bg-white text-purple-950 shadow-xs ring-1 ring-slate-200'
+                ? 'bg-white text-forest-950 shadow-xs ring-1 ring-slate-200'
                 : 'text-slate-500 hover:text-slate-800'
             }`}
           >
             <i className="fas fa-bolt text-amber-500"></i>
             <span>Instant Top-Up</span>
-            <span className="text-[9px] bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded-full">
+            <span className="text-[9px] bg-forest-100 text-forest-800 px-1.5 py-0.5 rounded-full">
               {selectedCurrency === 'USD' ? '$3' : '₹200'}
             </span>
           </button>
@@ -415,7 +415,7 @@ export function AIUsageUpgradePage({ role = 'patient' }) {
                 : 'text-slate-500 hover:text-slate-800'
             }`}
           >
-            <i className="fas fa-crown text-purple-600"></i>
+            <i className="fas fa-crown text-forest-600"></i>
             <span>Upgrade Monthly Plan</span>
           </button>
         </div>
@@ -431,12 +431,12 @@ export function AIUsageUpgradePage({ role = 'patient' }) {
                     key={pack.id}
                     className={`rounded-2xl p-4 border transition-all flex flex-col justify-between relative ${
                       pack.popular
-                        ? 'bg-gradient-to-b from-purple-50/70 to-white border-purple-400 ring-2 ring-purple-100 shadow-xs'
-                        : 'bg-white border-slate-200 hover:border-purple-200'
+                        ? 'bg-gradient-to-b from-forest-50/70 to-white border-forest-400 ring-2 ring-forest-100 shadow-xs'
+                        : 'bg-white border-slate-200 hover:border-forest-200'
                     }`}
                   >
                     {pack.popular && (
-                      <span className="absolute -top-2.5 right-4 text-[9px] font-black uppercase tracking-wider bg-purple-600 text-white px-2 py-0.5 rounded-full shadow-xs">
+                      <span className="absolute -top-2.5 right-4 text-[9px] font-black uppercase tracking-wider bg-forest-600 text-white px-2 py-0.5 rounded-full shadow-xs">
                         Most Popular
                       </span>
                     )}
@@ -445,7 +445,7 @@ export function AIUsageUpgradePage({ role = 'patient' }) {
                         <span className="text-base font-black text-slate-900 font-mono">
                           {pack.credits} Credits
                         </span>
-                        <span className="text-base font-black text-purple-950 font-mono">
+                        <span className="text-base font-black text-forest-950 font-mono">
                           {pack.price}
                         </span>
                       </div>
@@ -461,7 +461,7 @@ export function AIUsageUpgradePage({ role = 'patient' }) {
                         disabled={Boolean(submittingTopUpId)}
                         className={`w-full py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs ${
                           pack.popular
-                            ? 'bg-purple-600 hover:bg-purple-700 text-white'
+                            ? 'bg-forest-600 hover:bg-forest-700 text-white'
                             : 'bg-slate-900 hover:bg-slate-800 text-white'
                         }`}
                       >
@@ -498,12 +498,12 @@ export function AIUsageUpgradePage({ role = 'patient' }) {
                 key={plan.id}
                 className={`rounded-3xl p-5 flex flex-col justify-between transition-all relative ${
                   plan.highlight
-                    ? 'bg-gradient-to-b from-purple-50/60 to-white border-2 border-purple-600 shadow-md ring-2 ring-purple-100'
-                    : 'bg-white border-2 border-slate-200 shadow-xs hover:border-purple-300'
+                    ? 'bg-gradient-to-b from-forest-50/60 to-white border-2 border-forest-600 shadow-md ring-2 ring-forest-100'
+                    : 'bg-white border-2 border-slate-200 shadow-xs hover:border-forest-300'
                 }`}
               >
                 {plan.highlight && (
-                  <span className="absolute -top-3 right-5 bg-purple-600 text-white text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-xs">
+                  <span className="absolute -top-3 right-5 bg-forest-600 text-white text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-xs">
                     {plan.badge}
                   </span>
                 )}
@@ -511,12 +511,12 @@ export function AIUsageUpgradePage({ role = 'patient' }) {
                 <div>
                   <div className="flex justify-between items-start">
                     <div>
-                      <span className="text-[10px] font-bold text-purple-700 uppercase tracking-wider">
+                      <span className="text-[10px] font-bold text-forest-700 uppercase tracking-wider">
                         Plan {plan.tier}
                       </span>
                       <h3 className="font-black text-lg text-slate-900 leading-tight mt-0.5">{plan.name}</h3>
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-forest-100 text-forest-800">
                       {plan.monthlyUses} uses/mo
                     </span>
                   </div>
@@ -531,7 +531,7 @@ export function AIUsageUpgradePage({ role = 'patient' }) {
                       <span className="text-2xl font-black text-slate-900">{price}</span>
                       <span className="text-xs text-slate-400 font-medium">/ month</span>
                     </div>
-                    <p className="text-[11px] text-purple-700 font-bold mt-0.5">
+                    <p className="text-[11px] text-forest-700 font-bold mt-0.5">
                       Includes {plan.monthlyUses} AI uses every month
                     </p>
                   </div>
@@ -561,7 +561,7 @@ export function AIUsageUpgradePage({ role = 'patient' }) {
                       isCurrent
                         ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-default'
                         : plan.highlight
-                        ? 'bg-purple-600 hover:bg-purple-700 text-white'
+                        ? 'bg-forest-600 hover:bg-forest-700 text-white'
                         : 'bg-slate-900 hover:bg-slate-800 text-white'
                     }`}
                   >

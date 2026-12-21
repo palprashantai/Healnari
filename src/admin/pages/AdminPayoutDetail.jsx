@@ -74,8 +74,8 @@ function AdminPayoutDetail() {
           {/* Main Value Card */}
           <div className="relative overflow-hidden rounded-[2.5rem] bg-slate-900 p-10 shadow-2xl group transition-transform hover:-translate-y-1 duration-500">
             {/* Animated Background Gradients */}
-            <div className="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 bg-gradient-to-br from-aubergine-500/30 to-fuchsia-500/10 rounded-full blur-3xl opacity-50 group-hover:opacity-80 transition-opacity duration-1000 group-hover:scale-110"></div>
-            <div className="absolute bottom-0 left-0 -mb-20 -ml-20 w-64 h-64 bg-gradient-to-tr from-brand-500/20 to-teal-500/10 rounded-full blur-3xl opacity-30 group-hover:opacity-60 transition-opacity duration-1000"></div>
+            <div className="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 bg-gradient-to-br from-aubergine-500/30 to-blush-500/10 rounded-full blur-3xl opacity-50 group-hover:opacity-80 transition-opacity duration-1000 group-hover:scale-110"></div>
+            <div className="absolute bottom-0 left-0 -mb-20 -ml-20 w-64 h-64 bg-gradient-to-tr from-brand-500/20 to-sage-500/10 rounded-full blur-3xl opacity-30 group-hover:opacity-60 transition-opacity duration-1000"></div>
             
             <div className="relative z-10 flex flex-col h-full justify-between min-h-[220px]">
               <div>
@@ -185,7 +185,7 @@ function AdminPayoutDetail() {
             <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-slate-50/50 pointer-events-none"></div>
             
             <div className="relative px-8 py-7 border-b border-slate-100/80 flex items-center gap-4 bg-white/50 backdrop-blur-sm">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-aubergine-50 to-fuchsia-50 border border-aubergine-100/50 text-aubergine-600 flex items-center justify-center shrink-0 shadow-inner">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-aubergine-50 to-blush-50 border border-aubergine-100/50 text-aubergine-600 flex items-center justify-center shrink-0 shadow-inner">
                 <i className="fas fa-building-columns text-xl"></i>
               </div>
               <div>

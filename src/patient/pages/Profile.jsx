@@ -184,8 +184,8 @@ function PatientProfile() {
   const FIELD_COLOR = {
     personal: 'from-aubergine-900 to-aubergine-700',
     health: 'from-rose-900 to-rose-700',
-    preferences: 'from-violet-950 via-aubergine-900 to-purple-800',
-    notifications: 'from-indigo-950 via-aubergine-900 to-purple-900',
+    preferences: 'from-forest-950 via-aubergine-900 to-forest-800',
+    notifications: 'from-forest-950 via-aubergine-900 to-forest-900',
     security: 'from-slate-900 to-slate-800',
   };
 

@@ -4,10 +4,28 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useNotifications, NOTIFICATION_STYLE, DEFAULT_NOTIFICATION_STYLE } from '../../context/NotificationsContext.jsx';
 import { useToast } from '../../components/Toast.jsx';
 import { PageTransition } from '../../components/PageTransition.jsx';
-import { NavHoverRail } from '../../components/NavHoverRail.jsx';
 import { ModuleAccentBar } from '../../components/ModuleAccentBar.jsx';
+import { AppSidebar } from '../../components/AppSidebar.jsx';
 import { AdminScopeProvider } from '../../context/AdminScopeContext.jsx';
 import { FacilityScopeSelector } from '../components/FacilityScopeSelector.jsx';
+import {
+  LayoutDashboard,
+  TrendingUp,
+  Sparkles,
+  Stethoscope,
+  UserCheck,
+  Users,
+  Wallet,
+  FileBarChart2,
+  Globe,
+  FileEdit,
+  Tag,
+  Megaphone,
+  FileCode2,
+  BookUser,
+  ShieldCheck,
+  Clock,
+} from 'lucide-react';
 
 import { triggerHaptic } from '../../lib/haptics.js';
 
@@ -22,7 +40,7 @@ function timeAgo(iso) {
   return `${days} day${days === 1 ? '' : 's'} ago`;
 }
 
-const DEFAULT_ACCENT = '#6B46C1';
+const DEFAULT_ACCENT = '#244C40';
 
 // Ergonomic 5 mobile bottom tabs for Admin
 const ADMIN_BOTTOM_TABS = [
@@ -33,48 +51,43 @@ const ADMIN_BOTTOM_TABS = [
   { name: 'Revenue',   icon: 'fa-money-bill-transfer',path:'/admin-dashboard/revenue', end: false },
 ];
 
-const NAV_CATEGORIES = [
+const ADMIN_NAV_CATEGORIES = [
   {
-    title: 'Core & Analytics',
+    title: 'Overview',
     items: [
-      { name: 'Dashboard',          icon: 'fa-chart-pie',         path: '/admin-dashboard',              end: true,  color: '#6B46C1' },
-      { name: 'AI Product Control', icon: 'fa-wand-magic-sparkles',path:'/admin-dashboard/ai',           end: false, color: '#6B46C1' },
-      { name: 'Analytics & Growth', icon: 'fa-chart-line',        path: '/admin-dashboard/analytics',    end: false, color: '#6B46C1' },
-      { name: 'Revenue & Payouts',  icon: 'fa-money-bill-transfer',path:'/admin-dashboard/revenue',      end: false, color: '#6B46C1' },
-      { name: 'Reports',            icon: 'fa-file-contract',     path: '/admin-dashboard/reports',      end: false, color: '#6B46C1' },
-    ]
+      { name: 'Dashboard',          icon: LayoutDashboard, path: '/admin-dashboard',           end: true },
+      { name: 'Analytics',          icon: TrendingUp,      path: '/admin-dashboard/analytics' },
+      { name: 'AI Product Control', icon: Sparkles,        path: '/admin-dashboard/ai',        badge: 'AI', badgeVariant: 'accent' },
+    ],
   },
   {
-    title: 'User Management',
+    title: 'Management',
     items: [
-      { name: 'Doctor Management',  icon: 'fa-user-doctor',       path: '/admin-dashboard/doctors',      end: false, color: '#6B46C1' },
-      { name: 'Doctor Verification',icon: 'fa-user-check',        path: '/admin-dashboard/verification', end: false, color: '#6B46C1' },
-      { name: 'Patient Management', icon: 'fa-users-gear',        path: '/admin-dashboard/users',        end: false, color: '#6B46C1' },
-    ]
+      { name: 'Doctors',             icon: Stethoscope, path: '/admin-dashboard/doctors' },
+      { name: 'Doctor Verification', icon: UserCheck,   path: '/admin-dashboard/verification' },
+      { name: 'Patients',            icon: Users,       path: '/admin-dashboard/users' },
+    ],
   },
   {
-    title: 'Platform Config',
+    title: 'Finance',
     items: [
-      { name: 'Landing Page',       icon: 'fa-globe',             path: '/admin-dashboard/landing',      end: false, color: '#6B46C1' },
-      { name: 'CMS & Content',      icon: 'fa-pen-to-square',     path: '/admin-dashboard/cms',          end: false, color: '#6B46C1' },
-      { name: 'Specialty Manager',  icon: 'fa-stethoscope',       path: '/admin-dashboard/specialties',  end: false, color: '#6B46C1' },
-    ]
+      { name: 'Revenue & Payouts', icon: Wallet,        path: '/admin-dashboard/revenue' },
+      { name: 'Reports',           icon: FileBarChart2, path: '/admin-dashboard/reports' },
+    ],
   },
   {
-    title: 'Marketing & Ops',
+    title: 'Platform',
     items: [
-      { name: 'Communication',      icon: 'fa-bullhorn',          path: '/admin-dashboard/communications',end:false, color: '#6B46C1' },
-      { name: 'Message Templates',  icon: 'fa-pager',             path: '/admin-dashboard/templates',    end: false, color: '#6B46C1' },
-      { name: 'Leads',              icon: 'fa-address-book',      path: '/admin-dashboard/leads',        end: false, color: '#6B46C1' },
-    ]
+      { name: 'Landing Page',       icon: Globe,       path: '/admin-dashboard/landing' },
+      { name: 'Content Management', icon: FileEdit,    path: '/admin-dashboard/cms' },
+      { name: 'Specialties',        icon: Tag,         path: '/admin-dashboard/specialties' },
+      { name: 'Notifications',      icon: Megaphone,   path: '/admin-dashboard/communications' },
+      { name: 'Message Templates',  icon: FileCode2,   path: '/admin-dashboard/templates' },
+      { name: 'Leads',              icon: BookUser,    path: '/admin-dashboard/leads' },
+      { name: 'Audit Logs',         icon: ShieldCheck, path: '/admin-dashboard/audit-logs' },
+      { name: 'Automations',        icon: Clock,       path: '/admin-dashboard/crons' },
+    ],
   },
-  {
-    title: 'System & Security',
-    items: [
-      { name: 'Audit Logs (HIPAA)', icon: 'fa-shield-halved',     path: '/admin-dashboard/audit-logs',   end: false, color: '#6B46C1' },
-      { name: 'Cron & Automations', icon: 'fa-clock-rotate-left', path: '/admin-dashboard/crons',        end: false, color: '#6B46C1' },
-    ]
-  }
 ];
 
 /* ─── Notification Panel ─────────────────────── */
@@ -132,104 +145,31 @@ function NotificationPanel({ isOpen, onClose, notifications, onMarkAllRead, onMa
 }
 
 /* ─── Sidebar Content ────────────────────────── */
-function SidebarContent({ user, onClose, onItemHover }) {
-  const { logout } = useAuth();
-  const navigate  = useNavigate();
-  const toast     = useToast();
-
-  const handleLogout = () => {
-    logout();
-    toast('Admin session ended.', 'info');
-    navigate('/');
-    onClose?.();
-  };
-
-  return (
-    <div className="flex flex-col h-full text-white">
-      {/* Logo */}
-      <div className="h-16 flex items-center px-6 border-b border-white/10 shrink-0">
-        <div className="w-8 h-8 rounded-lg overflow-hidden bg-white shadow-md border border-white/10">
-          <img src="/brand/logo-icon.jpg" alt="HealNari" className="w-full h-full object-cover" />
-        </div>
-        <span className="text-xl font-bold tracking-tight text-white font-display ml-2">
-          Heal<span className="text-slate-400">Nari</span>
-        </span>
-        <span className="ml-auto text-[9px] bg-rose-500 text-white px-2 py-0.5 rounded-full font-black uppercase shadow-sm">Admin</span>
-      </div>
-
-      {/* Admin Badge */}
-      <div className="mx-4 mt-4 mb-1 py-2.5 px-3 bg-white/5 rounded-xl border border-white/10 flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-full bg-slate-700 border border-slate-600 flex items-center justify-center text-white text-xs font-black shrink-0">
-          {user?.name?.charAt(0) || 'A'}
-        </div>
-        <div className="min-w-0">
-          <p className="text-white text-xs font-bold leading-tight truncate">{user?.name || 'System Admin'}</p>
-          <p className="text-slate-400 text-[10px] truncate">{user?.accessLevel || 'Super Admin'}</p>
-        </div>
-      </div>
-
-      {/* Nav */}
-      <nav className="px-3 pt-2 flex-1 overflow-y-auto hide-scrollbar">
-        <NavHoverRail indicatorClassName="bg-aubergine-800/40 rounded-xl">
-          {NAV_CATEGORIES.map((category, catIdx) => (
-            <details key={category.title} className={`group/nav-cat ${catIdx > 0 ? "mt-4" : ""}`} open>
-              <summary className="text-[10px] font-bold text-aubergine-300/60 uppercase tracking-widest mb-1.5 px-3 cursor-pointer list-none flex items-center justify-between hover:text-white transition-colors select-none">
-                {category.title}
-                <i className="fas fa-chevron-down text-[8px] transition-transform group-open/nav-cat:-rotate-180"></i>
-              </summary>
-              <div className="space-y-0.5">
-                {category.items.map(item => (
-                  <NavLink key={item.name} to={item.path} end={item.end} onClick={onClose}
-                    onMouseEnter={() => onItemHover?.(item.color)}
-                    onMouseLeave={() => onItemHover?.(null)}
-                    data-nav-item
-                    className={({ isActive }) =>
-                      `group flex items-center gap-3.5 px-4 py-2.5 rounded-xl font-medium text-[13.5px] tracking-wide transition-all duration-300 ${
-                        isActive
-                          ? 'bg-gradient-to-r from-aubergine-600/90 to-aubergine-700/50 text-white shadow-md shadow-aubergine-900/40 border border-aubergine-500/30'
-                          : 'text-aubergine-200/70 hover:text-white border border-transparent'
-                      }`
-                    }>
-                    {({ isActive }) => (
-                      <>
-                        <div className={`w-5 flex justify-center items-center transition-all duration-300 ${isActive ? 'text-white drop-shadow-md scale-110' : 'text-aubergine-300/70 group-hover:text-white group-hover:scale-110'}`}>
-                          <i className={`fas ${item.icon} text-[15px]`}></i>
-                        </div>
-                        <span className="flex-1 truncate">{item.name}</span>
-                      </>
-                    )}
-                  </NavLink>
-                ))}
-              </div>
-            </details>
-          ))}
-        </NavHoverRail>
-      </nav>
-
-      {/* Logout */}
-      <div className="p-4 border-t border-white/10 shrink-0">
-        <button onClick={handleLogout}
-          className="flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-slate-400 hover:bg-rose-900/30 hover:text-rose-400 transition-all w-full border border-transparent hover:border-rose-900">
-          <div className="w-5 text-center"><i className="fas fa-right-from-bracket"></i></div>
-          Sign Out
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/* ─── Main Layout ────────────────────────────── */
 function AdminLayoutInner() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const navigate  = useNavigate();
   const location  = useLocation();
   const toast     = useToast();
   const { notifications, unreadCount, markAllRead: markAllReadRemote, markRead, hasMore, loadMore } = useNotifications();
 
   const [drawerOpen, setDrawerOpen]       = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem('healnari_sidebar_collapsed') === 'true');
+  const toggleSidebarCollapse = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem('healnari_sidebar_collapsed', String(next));
+      return next;
+    });
+  };
   const [notifOpen, setNotifOpen]         = useState(false);
   const [hoveredColor, setHoveredColor]   = useState(null);
   const [dynamicCrumbs, setDynamicCrumbs] = useState({});
+
+  const handleLogout = () => {
+    logout();
+    toast('Admin session ended.', 'info');
+    navigate('/');
+  };
 
   React.useEffect(() => {
     const handler = (e) => setDynamicCrumbs(prev => ({...prev, [e.detail.id]: e.detail.label}));
@@ -246,32 +186,26 @@ function AdminLayoutInner() {
   const crumbs = ['Admin', ...location.pathname.split('/').filter(Boolean).slice(1)];
 
   return (
-    <div className="flex h-screen overflow-hidden font-sans bg-slate-50">
-      {/* Desktop Sidebar */}
-      <aside className="w-64 hidden md:flex flex-col flex-shrink-0 bg-aubergine-900">
-        <SidebarContent user={user} onItemHover={setHoveredColor} />
-      </aside>
-
-      {/* Mobile Drawer Overlay */}
-      {drawerOpen && (
-        <div className="fixed inset-0 z-[100] md:hidden">
-          <div className="absolute inset-0 bg-aubergine-900/60 backdrop-blur-sm" onClick={() => setDrawerOpen(false)}></div>
-          <aside className="absolute left-0 top-0 h-full w-72 flex flex-col shadow-2xl animate-slide-in bg-aubergine-900">
-            <div className="absolute top-4 right-4">
-              <button onClick={() => setDrawerOpen(false)} className="w-8 h-8 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition-colors">
-                <i className="fas fa-xmark"></i>
-              </button>
-            </div>
-            <SidebarContent user={user} onClose={() => setDrawerOpen(false)} />
-          </aside>
-        </div>
-      )}
+    <div className="flex h-screen overflow-hidden font-sans bg-[#F6F4EC]">
+      <AppSidebar
+        homePath="/admin-dashboard"
+        roleLabel="Admin Console"
+        categories={ADMIN_NAV_CATEGORIES}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={toggleSidebarCollapse}
+        mobileOpen={drawerOpen}
+        onCloseMobile={() => setDrawerOpen(false)}
+        user={{ name: user?.name || 'System Admin' }}
+        userSubtitle={user?.accessLevel || 'Super Admin'}
+        onLogout={handleLogout}
+        helpPath="/admin-dashboard/communications"
+      />
 
       {/* Main */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <ModuleAccentBar color={hoveredColor || DEFAULT_ACCENT} className="rounded-none" />
         {/* Topbar */}
-        <header className="h-16 border-b border-slate-200 flex items-center justify-between px-3 sm:px-4 md:px-6 shrink-0 bg-white">
+        <header className="h-16 border-b border-[#E5E9E3] flex items-center justify-between px-3 sm:px-4 md:px-6 shrink-0 bg-white/95 backdrop-blur-md">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button 
               onClick={() => setDrawerOpen(true)} 
@@ -357,10 +291,10 @@ function AdminLayoutInner() {
                 <>
                   {tab.isFab ? (
                     <div className="flex flex-col items-center group">
-                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-700 via-aubergine-700 to-magenta-600 text-white flex items-center justify-center text-lg shadow-lg shadow-purple-600/30 ring-4 ring-white transition-transform active:scale-90">
+                      <div className="w-12 h-12 rounded-2xl bg-[#244C40] hover:bg-[#1B3B31] text-white flex items-center justify-center text-lg shadow-lg shadow-[#244C40]/25 ring-4 ring-white transition-transform active:scale-90">
                         <i className={`fas ${tab.icon}`}></i>
                       </div>
-                      <span className="text-[10px] font-black text-aubergine-800 mt-1 tracking-tight whitespace-nowrap">
+                      <span className="text-[10px] font-bold text-[#244C40] mt-1 tracking-tight whitespace-nowrap">
                         {tab.name}
                       </span>
                     </div>

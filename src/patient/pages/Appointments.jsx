@@ -139,7 +139,7 @@ function AiConsultPrepModal({ isOpen, onClose, appointment }) {
 
           {loading ? (
             <div className="py-12 flex flex-col items-center justify-center space-y-3">
-              <div className="w-10 h-10 rounded-full border-3 border-purple-200 border-t-purple-600 animate-spin"></div>
+              <div className="w-10 h-10 rounded-full border-3 border-forest-200 border-t-forest-600 animate-spin"></div>
               <p className="text-xs font-bold text-slate-600">Synthesizing clinical preparation brief...</p>
               <p className="text-[11px] text-slate-400">Curating specialist questions with Gemini Medical AI</p>
             </div>
@@ -160,7 +160,7 @@ function AiConsultPrepModal({ isOpen, onClose, appointment }) {
 
               {/* Summary */}
               {prepData.summary && (
-                <div className="p-3 bg-purple-50/70 border border-purple-100 rounded-xl text-xs text-purple-950 font-medium">
+                <div className="p-3 bg-forest-50/70 border border-forest-100 rounded-xl text-xs text-forest-950 font-medium">
                   {prepData.summary}
                 </div>
               )}
@@ -173,8 +173,8 @@ function AiConsultPrepModal({ isOpen, onClose, appointment }) {
                   </h4>
                   <div className="space-y-2">
                     {prepData.questionsForDoctor.map((q, idx) => (
-                      <div key={idx} className="bg-white border border-slate-200 hover:border-purple-300 rounded-xl p-3 text-xs text-slate-700 font-medium flex items-start gap-2.5 shadow-2xs">
-                        <span className="w-5 h-5 rounded-full bg-purple-100 text-purple-700 font-black text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <div key={idx} className="bg-white border border-slate-200 hover:border-forest-300 rounded-xl p-3 text-xs text-slate-700 font-medium flex items-start gap-2.5 shadow-2xs">
+                        <span className="w-5 h-5 rounded-full bg-forest-100 text-forest-700 font-black text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5">
                           {idx + 1}
                         </span>
                         <span className="leading-relaxed flex-1 font-semibold">{q}</span>
@@ -480,8 +480,8 @@ function BookingModal({ isOpen, onClose, onBook, prefill = {}, doctors }) {
       {step === 1 && (
         <div className="space-y-4">
           {prefill.followUp && (
-            <div className="rounded-xl bg-purple-50 border border-purple-200 p-3 text-xs text-purple-900 flex items-center gap-2">
-              <i className="fas fa-calendar-check text-purple-600 text-sm"></i>
+            <div className="rounded-xl bg-forest-50 border border-forest-200 p-3 text-xs text-forest-900 flex items-center gap-2">
+              <i className="fas fa-calendar-check text-forest-600 text-sm"></i>
               <span><strong>Follow-up Consultation:</strong> Select a review date with your doctor to assess your treatment plan.</span>
             </div>
           )}
@@ -777,7 +777,7 @@ function VideoCallModal({ isOpen, onClose, doctor, appointmentId, toast, autoJoi
         )}
 
         {call.isAudioOnly && (
-          <div className="absolute top-4 left-4 bg-blue-600/80 backdrop-blur-xs text-white text-xs px-3 py-1.5 rounded-full border border-blue-400/30 flex items-center gap-1.5 z-20">
+          <div className="absolute top-4 left-4 bg-forest-600/80 backdrop-blur-xs text-white text-xs px-3 py-1.5 rounded-full border border-forest-400/30 flex items-center gap-1.5 z-20">
             <i className="fas fa-headphones"></i> Audio-Only Mode
           </div>
         )}
@@ -804,7 +804,7 @@ function VideoCallModal({ isOpen, onClose, doctor, appointmentId, toast, autoJoi
                   end();
                   navigate('/patient-dashboard/prescriptions');
                 }}
-                className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold px-6 py-3.5 rounded-xl text-sm transition-all shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2"
+                className="bg-gradient-to-r from-emerald-600 to-sage-600 hover:from-emerald-500 hover:to-sage-500 text-white font-bold px-6 py-3.5 rounded-xl text-sm transition-all shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2"
               >
                 <i className="fas fa-file-prescription text-base"></i>
                 <span>View & Download Prescription</span>
@@ -972,15 +972,15 @@ function DoctorHistoryModal({ doctor, allAppointments, onClose, onBook }) {
     <Modal isOpen={!!doctor} onClose={onClose} title="" size="xl" className="bg-transparent border-none shadow-none p-0">
       <div className="bg-white rounded-2xl overflow-hidden shadow-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-slate-900 via-purple-950 to-indigo-950 p-5 text-white relative overflow-hidden">
-          <div className="absolute -top-10 -right-10 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="bg-gradient-to-r from-slate-900 via-forest-950 to-forest-950 p-5 text-white relative overflow-hidden">
+          <div className="absolute -top-10 -right-10 w-48 h-48 bg-forest-500/10 rounded-full blur-3xl pointer-events-none" />
           <div className="flex items-center gap-4 relative z-10">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-400 to-indigo-600 flex items-center justify-center text-white font-black text-xl shadow-xl border-2 border-white/20 shrink-0">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-forest-400 to-forest-600 flex items-center justify-center text-white font-black text-xl shadow-xl border-2 border-white/20 shrink-0">
               {doctor.doctor?.replace(/^Dr\.?\s*/i, '').trim().charAt(0) || 'D'}
             </div>
             <div className="flex-1 min-w-0">
               <h2 className="text-lg font-black text-white truncate">{doctor.doctor}</h2>
-              <p className="text-purple-200 text-xs font-bold">{doctor.specialty}</p>
+              <p className="text-forest-200 text-xs font-bold">{doctor.specialty}</p>
               <div className="flex items-center gap-3 mt-1">
                 <span className="text-[10px] font-bold bg-white/10 text-white px-2 py-0.5 rounded-full border border-white/10">
                   {doctorApts.length} Consultations
@@ -1029,7 +1029,7 @@ function DoctorHistoryModal({ doctor, allAppointments, onClose, onBook }) {
           <div>
             <h3 className="text-xs font-black text-slate-500 uppercase tracking-wider mb-2">Prescriptions & Plans</h3>
             {loadingRx ? (
-              <div className="py-6 flex items-center justify-center"><i className="fas fa-spinner fa-spin text-purple-500 text-xl"></i></div>
+              <div className="py-6 flex items-center justify-center"><i className="fas fa-spinner fa-spin text-forest-500 text-xl"></i></div>
             ) : prescriptions.length === 0 ? (
               <p className="text-xs text-slate-400 italic">No prescriptions found for this doctor.</p>
             ) : (
@@ -1038,7 +1038,7 @@ function DoctorHistoryModal({ doctor, allAppointments, onClose, onBook }) {
                   <div key={rx.id} className={`rounded-xl border overflow-hidden ${rx.hasLifestyle ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-white'}`}>
                     <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-100">
                       <div className="flex items-center gap-2">
-                        <i className={`fas ${rx.hasLifestyle ? 'fa-leaf text-emerald-600' : 'fa-pills text-purple-600'} text-xs`}></i>
+                        <i className={`fas ${rx.hasLifestyle ? 'fa-leaf text-emerald-600' : 'fa-pills text-forest-600'} text-xs`}></i>
                         <span className="text-xs font-black text-slate-800">{rx.diagnosis}</span>
                       </div>
                       <div className="flex items-center gap-2">
@@ -1053,7 +1053,7 @@ function DoctorHistoryModal({ doctor, allAppointments, onClose, onBook }) {
                           <div className="space-y-1">
                             {rx.medicines.map((m, i) => (
                               <div key={i} className="flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0"></span>
+                                <span className="w-1.5 h-1.5 rounded-full bg-forest-500 shrink-0"></span>
                                 <span className="font-bold text-slate-700">{m.name}</span>
                                 {m.dosage && <span className="text-slate-400">• {m.dosage}</span>}
                                 {m.duration && <span className="text-slate-400">• {m.duration}</span>}
@@ -1075,9 +1075,9 @@ function DoctorHistoryModal({ doctor, allAppointments, onClose, onBook }) {
                         </div>
                       )}
                       {rx.exercisePlan && (
-                        <div className="p-2 bg-purple-50 border border-purple-100 rounded-lg">
-                          <p className="text-[10px] font-black text-purple-700 mb-0.5">🧘 Yoga & Movement Plan</p>
-                          <p className="text-purple-900 whitespace-pre-wrap leading-relaxed">{rx.exercisePlan}</p>
+                        <div className="p-2 bg-forest-50 border border-forest-100 rounded-lg">
+                          <p className="text-[10px] font-black text-forest-700 mb-0.5">🧘 Yoga & Movement Plan</p>
+                          <p className="text-forest-900 whitespace-pre-wrap leading-relaxed">{rx.exercisePlan}</p>
                         </div>
                       )}
                       {rx.followUp && (
@@ -1186,9 +1186,9 @@ function PatientAppointments() {
   const STATUS_BADGE = {
     'Pending Doctor Acceptance': 'bg-aubergine-50 text-aubergine-700 border border-aubergine-200',
     'Action Required: Pay to Confirm': 'bg-amber-50 text-amber-800 border border-amber-300 font-black',
-    'Slot Reserved': 'bg-purple-50 text-purple-700 border border-purple-200',
+    'Slot Reserved': 'bg-forest-50 text-forest-700 border border-forest-200',
     Confirmed: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
-    'In Waiting Room': 'bg-blue-50 text-blue-700 border border-blue-200',
+    'In Waiting Room': 'bg-forest-50 text-forest-700 border border-forest-200',
     'Consultation Live': 'bg-rose-50 text-rose-700 border border-rose-200 font-black',
     Completed: 'bg-slate-100 text-slate-600 border border-slate-200',
     Cancelled: 'bg-rose-50 text-rose-600 border border-rose-200',
@@ -1705,10 +1705,10 @@ function PatientAppointments() {
                   <div className="flex gap-2 flex-wrap">
                     <button
                       onClick={() => setDoctorHistory(apt)}
-                      className="crm-btn-secondary text-xs py-2 px-3 text-indigo-700 hover:text-indigo-950 hover:bg-indigo-50 border-indigo-200 flex items-center justify-center gap-1 font-bold"
+                      className="crm-btn-secondary text-xs py-2 px-3 text-forest-700 hover:text-forest-950 hover:bg-forest-50 border-forest-200 flex items-center justify-center gap-1 font-bold"
                       title="View full history with this doctor"
                     >
-                      <i className="fas fa-clock-rotate-left text-indigo-500"></i> History
+                      <i className="fas fa-clock-rotate-left text-forest-500"></i> History
                     </button>
                     <button
                       onClick={() => {
@@ -1862,10 +1862,10 @@ function PatientAppointments() {
                               avatar_url: apt.doctorAvatar,
                             });
                           }}
-                          className="crm-btn-secondary text-[11px] h-8 px-2.5 text-purple-700 hover:text-purple-950 hover:bg-purple-50 border-purple-200 font-bold flex items-center gap-1"
+                          className="crm-btn-secondary text-[11px] h-8 px-2.5 text-forest-700 hover:text-forest-950 hover:bg-forest-50 border-forest-200 font-bold flex items-center gap-1"
                           title={`Refer Dr. ${apt.doctor} to Friends & Family`}
                         >
-                          <i className="fas fa-share-nodes text-purple-600 text-xs sm:mr-1"></i>
+                          <i className="fas fa-share-nodes text-forest-600 text-xs sm:mr-1"></i>
                           <span className="hidden sm:inline">Refer</span>
                         </button>
                         <button onClick={() => { setBookPrefill({ doctorId: apt.doctorId, followUp: true }); setShowBook(true); }}

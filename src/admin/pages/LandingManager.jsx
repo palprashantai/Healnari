@@ -853,7 +853,7 @@ function AdminLandingManager() {
       {activeSubTab === 'seo' && (
         <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4 animate-fade-in max-w-3xl">
           <h2 className="font-bold text-slate-900 text-base flex items-center gap-2">
-            <i className="fas fa-globe text-indigo-600"></i>
+            <i className="fas fa-globe text-forest-600"></i>
             <span>Search Engine Optimization &amp; Social Tags ({activePortal === 'patient' ? 'Patient' : 'Provider'})</span>
           </h2>
           <div>

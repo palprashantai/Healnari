@@ -38,7 +38,7 @@ export function parseAIStatus(rawText) {
     return {
       status: {
         type: 'clinical', label: 'AI-generated clinical note — requires doctor review',
-        color: 'bg-blue-50 text-blue-800 border-blue-200', dot: 'bg-blue-500', icon: 'fa-file-medical',
+        color: 'bg-forest-50 text-forest-800 border-forest-200', dot: 'bg-forest-500', icon: 'fa-file-medical',
       },
       cleanText: rawText.replace(/\[STATUS:\s*CLINICAL_NOTE\]/g, '').trim(),
     };
@@ -65,7 +65,7 @@ export function AIMessageBubble({ message, variant = 'patient', actions = [], is
   if (isUser) {
     return (
       <div className="flex justify-end ai-bubble-in">
-        <div className="max-w-[80%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-gradient-to-br from-purple-700 to-indigo-700 text-white text-sm shadow-md shadow-purple-900/20">
+        <div className="max-w-[80%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-gradient-to-br from-forest-700 to-forest-700 text-white text-sm shadow-md shadow-forest-900/20">
           {message.content}
         </div>
       </div>
@@ -75,7 +75,7 @@ export function AIMessageBubble({ message, variant = 'patient', actions = [], is
   return (
     <div className="flex items-start gap-2.5 ai-bubble-in">
       {/* AI Avatar */}
-      <div className="w-7 h-7 rounded-full bg-gradient-to-br from-purple-600 to-indigo-600 flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+      <div className="w-7 h-7 rounded-full bg-gradient-to-br from-forest-600 to-forest-600 flex items-center justify-center shrink-0 shadow-sm mt-0.5">
         <i className="fas fa-wand-magic-sparkles text-white text-[10px]" />
       </div>
 
@@ -85,9 +85,9 @@ export function AIMessageBubble({ message, variant = 'patient', actions = [], is
           {isTyping ? (
             <div className="flex items-center gap-1.5 py-0.5">
               <span className="text-xs text-slate-400 font-medium mr-1">AI Thinking</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-purple-400 ai-typing-dot" />
-              <span className="w-1.5 h-1.5 rounded-full bg-purple-400 ai-typing-dot" />
-              <span className="w-1.5 h-1.5 rounded-full bg-purple-400 ai-typing-dot" />
+              <span className="w-1.5 h-1.5 rounded-full bg-forest-400 ai-typing-dot" />
+              <span className="w-1.5 h-1.5 rounded-full bg-forest-400 ai-typing-dot" />
+              <span className="w-1.5 h-1.5 rounded-full bg-forest-400 ai-typing-dot" />
             </div>
           ) : (
             <div className="whitespace-pre-wrap">{cleanText}</div>
@@ -149,7 +149,7 @@ function ActionChip({ action, approvalRequired }) {
   return (
     <button
       onClick={handleClick}
-      className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-white border border-purple-200 text-purple-700 hover:bg-purple-50 hover:border-purple-400 transition-all active:scale-95 shadow-xs"
+      className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-white border border-forest-200 text-forest-700 hover:bg-forest-50 hover:border-forest-400 transition-all active:scale-95 shadow-xs"
     >
       {action.icon && <i className={`fas ${action.icon} text-[10px]`} />}
       {action.label}

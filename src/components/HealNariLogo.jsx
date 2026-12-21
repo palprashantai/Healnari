@@ -46,14 +46,14 @@ export function HealNariLogo({ showTagline = false, size = "md", variant = "ligh
       <div className="flex items-center gap-2 group cursor-pointer select-none">
         <HealNariLogoMark className={sizeClasses.icon} />
         <div className="flex flex-col shrink-0">
-          <span className={`font-black tracking-tight font-serif whitespace-nowrap inline-flex items-baseline ${sizeClasses.text} ${isDark ? 'text-white' : 'text-[#2A1647]'}`}>
-            Heal<span className={isDark ? 'text-pink-400' : 'text-[#E23E8C]'}>Nar<span className="relative inline-block whitespace-nowrap">ı<span className="absolute -top-[0.25em] left-1/2 -translate-x-1/2 text-[0.45em] leading-none select-none pointer-events-none">♥</span></span></span>
+          <span className={`font-extrabold tracking-tight font-display whitespace-nowrap inline-flex items-baseline ${sizeClasses.text} ${isDark ? 'text-white' : 'text-[#244C40]'}`}>
+            Heal<span className={isDark ? 'text-[#9FBAA9]' : 'text-[#789985]'}>Nar<span className="relative inline-block whitespace-nowrap">ı<span className="absolute -top-[0.22em] left-1/2 -translate-x-1/2 text-[0.42em] leading-none text-[#D9A6A0] select-none pointer-events-none">♥</span></span></span>
           </span>
         </div>
       </div>
       {showTagline && (
-        <span className={`font-semibold tracking-wider italic mt-0.5 whitespace-nowrap ${sizeClasses.tagline} ${isDark ? 'text-aubergine-200' : 'text-aubergine-600'}`}>
-          — AI Care, Every Woman, Every Stage —
+        <span className={`font-medium tracking-wide mt-0.5 whitespace-nowrap ${sizeClasses.tagline} ${isDark ? 'text-[#C8D9CE]' : 'text-[#58685F]'}`}>
+          — Clinical Care, Every Woman, Every Stage —
         </span>
       )}
     </div>

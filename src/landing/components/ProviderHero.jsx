@@ -87,7 +87,7 @@ function ProviderHero({ onApply, onOpenLogin, title, subtitle }) {
     <section className="relative overflow-hidden pt-6 pb-12 sm:pt-8 sm:pb-16 md:pt-14 md:pb-24 bg-gradient-to-b from-aubergine-50/50 via-[#FDFBF7] to-white">
       {/* Decorative Warm Highlights */}
       <div className="absolute top-12 left-1/10 w-96 h-96 rounded-full bg-aubergine-200/30 blur-3xl -z-10"></div>
-      <div className="absolute top-24 right-1/10 w-96 h-96 rounded-full bg-pink-100/40 blur-3xl -z-10"></div>
+      <div className="absolute top-24 right-1/10 w-96 h-96 rounded-full bg-blush-100/40 blur-3xl -z-10"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
         
@@ -104,11 +104,11 @@ function ProviderHero({ onApply, onOpenLogin, title, subtitle }) {
 
             <a
               href="#ai-clinical-suite"
-              className="inline-flex items-center gap-1.5 bg-indigo-50/90 hover:bg-indigo-100 border border-indigo-200/90 shadow-xs text-indigo-900 text-[11px] sm:text-xs font-bold px-3 sm:px-4 py-1.5 rounded-full transition-all hover:scale-[1.02]"
+              className="inline-flex items-center gap-1.5 bg-forest-50/90 hover:bg-forest-100 border border-forest-200/90 shadow-xs text-forest-900 text-[11px] sm:text-xs font-bold px-3 sm:px-4 py-1.5 rounded-full transition-all hover:scale-[1.02]"
             >
-              <i className="fas fa-wand-magic-sparkles text-indigo-600 text-[10px] animate-pulse" aria-hidden="true" />
+              <i className="fas fa-wand-magic-sparkles text-forest-600 text-[10px] animate-pulse" aria-hidden="true" />
               <span>✨ <strong>AI Clinical Scribe:</strong> Automated SOAP Notes &amp; Smart Rx</span>
-              <i className="fas fa-arrow-down text-[9px] text-indigo-500 ml-0.5" aria-hidden="true" />
+              <i className="fas fa-arrow-down text-[9px] text-forest-500 ml-0.5" aria-hidden="true" />
             </a>
           </div>
 
@@ -118,7 +118,7 @@ function ProviderHero({ onApply, onOpenLogin, title, subtitle }) {
               {title || (
                 <>
                   Expand Your Clinical Practice with <br className="hidden sm:block" />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-aubergine-700 via-magenta-600 to-indigo-700 inline-block min-h-[1.15em]">
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-aubergine-700 via-magenta-600 to-forest-700 inline-block min-h-[1.15em]">
                     {displayedText}
                   </span>
                   <span className="inline-block w-[3px] sm:w-[3.5px] h-[0.85em] bg-magenta-600 align-middle ml-1 animate-pulse rounded-full shadow-xs"></span>
@@ -133,12 +133,12 @@ function ProviderHero({ onApply, onOpenLogin, title, subtitle }) {
           {/* Specialties Ribbon */}
           <div className="pt-1 pb-1 flex flex-wrap justify-center gap-1.5 sm:gap-2 max-w-4xl mx-auto">
             {[
-              { icon: 'fa-user-doctor', label: 'General Medicine', color: 'text-blue-700 bg-blue-50/80 border-blue-200' },
+              { icon: 'fa-user-doctor', label: 'General Medicine', color: 'text-forest-700 bg-forest-50/80 border-forest-200' },
               { icon: 'fa-wand-magic-sparkles', label: 'Dermatology & Skin', color: 'text-amber-700 bg-amber-50/80 border-amber-200' },
-              { icon: 'fa-dna', label: 'Endocrinology & Thyroid', color: 'text-indigo-700 bg-indigo-50/80 border-indigo-200' },
+              { icon: 'fa-dna', label: 'Endocrinology & Thyroid', color: 'text-forest-700 bg-forest-50/80 border-forest-200' },
               { icon: 'fa-venus', label: 'Gynaecology & PCOS', color: 'text-rose-700 bg-rose-50/80 border-rose-200' },
-              { icon: 'fa-apple-whole', label: 'Clinical Nutrition', color: 'text-teal-700 bg-teal-50/80 border-teal-200' },
-              { icon: 'fa-brain', label: 'Mental Health', color: 'text-purple-700 bg-purple-50/80 border-purple-200' },
+              { icon: 'fa-apple-whole', label: 'Clinical Nutrition', color: 'text-sage-700 bg-sage-50/80 border-sage-200' },
+              { icon: 'fa-brain', label: 'Mental Health', color: 'text-forest-700 bg-forest-50/80 border-forest-200' },
               { icon: 'fa-seedling', label: 'Trichology & Scalp', color: 'text-emerald-700 bg-emerald-50/80 border-emerald-200' },
             ].map(s => (
               <span key={s.label} className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold border shadow-2xs ${s.color}`}>
@@ -182,8 +182,8 @@ function ProviderHero({ onApply, onOpenLogin, title, subtitle }) {
 
           {/* Trust Guarantees */}
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap justify-center items-center gap-2.5 sm:gap-6 pt-1 text-[11px] sm:text-xs font-medium text-slate-500 text-left sm:text-center">
-            <span className="flex items-center gap-1.5"><i className="fas fa-wand-magic-sparkles text-indigo-600"></i> AI SOAP Scribe in 15s</span>
-            <span className="flex items-center gap-1.5"><i className="fas fa-prescription-bottle-medical text-teal-600"></i> Smart Rx Safety Checks</span>
+            <span className="flex items-center gap-1.5"><i className="fas fa-wand-magic-sparkles text-forest-600"></i> AI SOAP Scribe in 15s</span>
+            <span className="flex items-center gap-1.5"><i className="fas fa-prescription-bottle-medical text-sage-600"></i> Smart Rx Safety Checks</span>
             <span className="flex items-center gap-1.5"><i className="fas fa-circle-dollar-to-slot text-emerald-600"></i> Direct Weekly Payout</span>
             <span className="flex items-center gap-1.5"><i className="fas fa-lock text-emerald-600"></i> 100% Clinical Autonomy</span>
           </div>
@@ -200,8 +200,8 @@ function ProviderHero({ onApply, onOpenLogin, title, subtitle }) {
               </p>
             </div>
 
-            <div className="bg-white/95 border border-sand-300/90 rounded-2xl p-4 shadow-xs hover:border-indigo-300 hover:shadow-md transition-all group">
-              <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-black mb-2.5 group-hover:scale-105 transition-transform">
+            <div className="bg-white/95 border border-sand-300/90 rounded-2xl p-4 shadow-xs hover:border-forest-300 hover:shadow-md transition-all group">
+              <div className="w-9 h-9 rounded-xl bg-forest-50 text-forest-600 flex items-center justify-center text-sm font-black mb-2.5 group-hover:scale-105 transition-transform">
                 <i className="fas fa-file-waveform" />
               </div>
               <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">AI Scribe &amp; 1-Click Rx</h3>
@@ -267,13 +267,13 @@ function ProviderHero({ onApply, onOpenLogin, title, subtitle }) {
                       onClick={() => setActiveWorkflow('rx')}
                       className={`flex-1 sm:flex-initial px-2 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap text-center text-[11px] sm:text-xs ${activeWorkflow === 'rx' ? 'bg-white text-aubergine-800 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'}`}
                     >
-                      <i className="fas fa-prescription mr-1 text-teal-600"></i> Smart Rx &amp; Scribe
+                      <i className="fas fa-prescription mr-1 text-sage-600"></i> Smart Rx &amp; Scribe
                     </button>
                     <button
                       onClick={() => setActiveWorkflow('cdss')}
                       className={`flex-1 sm:flex-initial px-2 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap text-center text-[11px] sm:text-xs ${activeWorkflow === 'cdss' ? 'bg-white text-aubergine-800 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'}`}
                     >
-                      <i className="fas fa-wand-magic-sparkles mr-1 text-indigo-500"></i> AI Insights
+                      <i className="fas fa-wand-magic-sparkles mr-1 text-forest-500"></i> AI Insights
                     </button>
                     <button
                       onClick={() => setActiveWorkflow('earnings')}
@@ -393,21 +393,21 @@ function ProviderHero({ onApply, onOpenLogin, title, subtitle }) {
                 {/* Smart Rx & Scribe Tab */}
                 {activeWorkflow === 'rx' && (
                   <div className="space-y-3 animate-fade-in text-left">
-                    <div className="p-4 bg-teal-50/70 border border-teal-200/80 rounded-2xl space-y-3">
+                    <div className="p-4 bg-sage-50/70 border border-sage-200/80 rounded-2xl space-y-3">
                       <div className="flex flex-wrap justify-between items-center gap-2">
-                        <div className="flex items-center gap-2 text-teal-950 font-extrabold text-sm">
-                          <i className="fas fa-file-signature text-teal-600"></i> AI Clinical Scribe &amp; Digital Rx
+                        <div className="flex items-center gap-2 text-sage-950 font-extrabold text-sm">
+                          <i className="fas fa-file-signature text-sage-600"></i> AI Clinical Scribe &amp; Digital Rx
                         </div>
-                        <span className="text-[10px] font-black uppercase tracking-wider bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full border border-teal-200">
+                        <span className="text-[10px] font-black uppercase tracking-wider bg-sage-100 text-sage-800 px-2.5 py-0.5 rounded-full border border-sage-200">
                           SOAP Note Auto-Generated
                         </span>
                       </div>
 
                       <div className="grid sm:grid-cols-2 gap-3 text-xs">
                         {/* Auto-Drafted SOAP Note */}
-                        <div className="bg-white p-3.5 rounded-xl border border-teal-100 space-y-1.5 text-slate-700 leading-relaxed">
-                          <p className="font-extrabold text-teal-950 text-xs flex items-center gap-1">
-                            <i className="fas fa-notes-medical text-teal-600" /> Subjective &amp; Objective
+                        <div className="bg-white p-3.5 rounded-xl border border-sage-100 space-y-1.5 text-slate-700 leading-relaxed">
+                          <p className="font-extrabold text-sage-950 text-xs flex items-center gap-1">
+                            <i className="fas fa-notes-medical text-sage-600" /> Subjective &amp; Objective
                           </p>
                           <p className="text-[11px] text-slate-600">
                             <strong>S:</strong> 34M presenting with elevated BP (142/92), progressive fatigue &amp; family history of T2D. <br />
@@ -419,10 +419,10 @@ function ProviderHero({ onApply, onOpenLogin, title, subtitle }) {
                         </div>
 
                         {/* Prescribed Medications */}
-                        <div className="bg-white p-3.5 rounded-xl border border-teal-100 space-y-2">
+                        <div className="bg-white p-3.5 rounded-xl border border-sage-100 space-y-2">
                           <div className="flex justify-between items-center">
-                            <p className="font-extrabold text-teal-950 text-xs flex items-center gap-1">
-                              <i className="fas fa-capsules text-teal-600" /> Digital Prescription (Rx)
+                            <p className="font-extrabold text-sage-950 text-xs flex items-center gap-1">
+                              <i className="fas fa-capsules text-sage-600" /> Digital Prescription (Rx)
                             </p>
                             <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
                               ✓ Drug Interaction Verified
@@ -450,18 +450,18 @@ function ProviderHero({ onApply, onOpenLogin, title, subtitle }) {
 
                 {activeWorkflow === 'cdss' && (
                   <div className="space-y-3 animate-fade-in text-left">
-                    <div className="p-4 bg-indigo-50/90 border border-indigo-200/80 rounded-2xl space-y-3">
+                    <div className="p-4 bg-forest-50/90 border border-forest-200/80 rounded-2xl space-y-3">
                       <div className="flex flex-wrap justify-between items-center gap-2">
-                        <div className="flex items-center gap-2 text-indigo-950 font-extrabold text-sm">
-                          <i className="fas fa-wand-magic-sparkles text-indigo-600"></i> AI Clinical Decision Support System (CDSS)
+                        <div className="flex items-center gap-2 text-forest-950 font-extrabold text-sm">
+                          <i className="fas fa-wand-magic-sparkles text-forest-600"></i> AI Clinical Decision Support System (CDSS)
                         </div>
-                        <span className="text-[10px] font-black uppercase tracking-wider bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-full border border-indigo-200" title="Non-prescriptive diagnostic assistance">
+                        <span className="text-[10px] font-black uppercase tracking-wider bg-forest-100 text-forest-800 px-2.5 py-0.5 rounded-full border border-forest-200" title="Non-prescriptive diagnostic assistance">
                           Diagnostic Intelligence
                         </span>
                       </div>
-                      <div className="bg-white p-3.5 rounded-xl border border-indigo-100/80 space-y-2 text-xs text-slate-700 leading-relaxed">
-                        <p className="font-bold text-indigo-950 flex items-center gap-1.5">
-                          <i className="fas fa-clipboard-user text-indigo-500"></i> Patient: {activeSession.patient} ({activeSession.age}) • Token {activeSession.token}
+                      <div className="bg-white p-3.5 rounded-xl border border-forest-100/80 space-y-2 text-xs text-slate-700 leading-relaxed">
+                        <p className="font-bold text-forest-950 flex items-center gap-1.5">
+                          <i className="fas fa-clipboard-user text-forest-500"></i> Patient: {activeSession.patient} ({activeSession.age}) • Token {activeSession.token}
                         </p>
                         <p>
                           • <strong>Symptoms:</strong> Elevated office BP readings, chronic daytime fatigue, increased thirst. <br />
@@ -478,11 +478,11 @@ function ProviderHero({ onApply, onOpenLogin, title, subtitle }) {
                     <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/70 hover:border-aubergine-200 transition-all">
                       <p className="text-xs text-slate-500 font-extrabold uppercase">This Month (Net Payout)</p>
                       <p className="text-2xl sm:text-3xl font-black text-slate-900 mt-1 font-sans">₹1,48,500</p>
-                      <p className="text-[11px] text-indigo-600 font-bold mt-0.5">Incl. $1,420 from US/NRI Patients</p>
+                      <p className="text-[11px] text-forest-600 font-bold mt-0.5">Incl. $1,420 from US/NRI Patients</p>
                     </div>
-                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/70 hover:border-indigo-200 transition-all">
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/70 hover:border-forest-200 transition-all">
                       <p className="text-xs text-slate-500 font-extrabold uppercase">Completed Consults</p>
-                      <p className="text-2xl sm:text-3xl font-black text-indigo-950 mt-1 font-sans">124 Patients</p>
+                      <p className="text-2xl sm:text-3xl font-black text-forest-950 mt-1 font-sans">124 Patients</p>
                       <p className="text-[11px] text-slate-500 font-medium mt-0.5">Global Patients (INR • USD • AED)</p>
                     </div>
                     <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/70 hover:border-emerald-200 transition-all">
@@ -507,7 +507,7 @@ function ProviderHero({ onApply, onOpenLogin, title, subtitle }) {
           </div>
 
           <div className="p-3.5 rounded-2xl bg-white/80 border border-sand-200/80 shadow-2xs">
-            <p className="text-2xl sm:text-3xl font-black text-indigo-700 font-display">3 Mins</p>
+            <p className="text-2xl sm:text-3xl font-black text-forest-700 font-display">3 Mins</p>
             <p className="text-xs font-bold text-slate-700 mt-0.5">Paperless Onboarding</p>
             <p className="text-[10px] text-slate-400">Fast digital KYC check</p>
           </div>

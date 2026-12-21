@@ -64,11 +64,11 @@ export function PatientCarePassModal({ isOpen, onClose, patient, doctorName }) {
               max-width: 440px;
             }
             .care-card {
-              background: linear-gradient(135deg, #1E1035 0%, #2A1647 60%, #170B28 100%);
+              background: linear-gradient(135deg, #244C40 0%, #162E27 100%);
               color: #ffffff;
-              border-radius: 28px;
+              border-radius: 24px;
               padding: 28px;
-              box-shadow: 0 20px 40px rgba(42, 22, 71, 0.25);
+              box-shadow: 0 18px 36px rgba(22, 46, 39, 0.22);
               position: relative;
               overflow: hidden;
             }
@@ -106,7 +106,7 @@ export function PatientCarePassModal({ isOpen, onClose, patient, doctorName }) {
             .avatar {
               width: 56px;
               height: 56px;
-              background: #6B46C1;
+              background: #244C40;
               border-radius: 18px;
               display: flex;
               align-items: center;
@@ -265,10 +265,10 @@ export function PatientCarePassModal({ isOpen, onClose, patient, doctorName }) {
           <button
             onClick={() => setActiveTab('doctor')}
             className={`flex-1 py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
-              activeTab === 'doctor' ? 'bg-white text-purple-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
+              activeTab === 'doctor' ? 'bg-white text-forest-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <i className="fas fa-heart text-pink-500"></i> Recommend Doctor
+            <i className="fas fa-heart text-blush-500"></i> Recommend Doctor
           </button>
         </div>
 
@@ -277,7 +277,7 @@ export function PatientCarePassModal({ isOpen, onClose, patient, doctorName }) {
           <div className="space-y-5 animate-fade-in">
             
             {/* Visual Digital Health Card */}
-            <div className="bg-gradient-to-br from-[#1E1035] via-[#2A1647] to-[#160B28] text-white rounded-3xl p-6 shadow-xl border border-purple-500/20 relative overflow-hidden space-y-4">
+            <div className="bg-gradient-to-br from-[#142A23] via-[#162E27] to-[#162E27] text-white rounded-3xl p-6 shadow-xl border border-forest-500/20 relative overflow-hidden space-y-4">
               
               <div className="flex justify-between items-center border-b border-white/10 pb-3">
                 <div className="flex items-center gap-2">
@@ -286,7 +286,7 @@ export function PatientCarePassModal({ isOpen, onClose, patient, doctorName }) {
                     DIGITAL CARE PASS
                   </span>
                 </div>
-                <span className="text-xs font-mono text-purple-300 font-bold">{mrn}</span>
+                <span className="text-xs font-mono text-forest-300 font-bold">{mrn}</span>
               </div>
 
               <div className="flex items-center gap-4">
@@ -295,7 +295,7 @@ export function PatientCarePassModal({ isOpen, onClose, patient, doctorName }) {
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-lg font-black text-white truncate">{patientName}</h3>
-                  <p className="text-xs text-purple-200">{age} yrs • Female • Blood Group: <strong className="text-white">{bloodGroup}</strong></p>
+                  <p className="text-xs text-forest-200">{age} yrs • Female • Blood Group: <strong className="text-white">{bloodGroup}</strong></p>
                 </div>
               </div>
 
@@ -406,15 +406,15 @@ Verified on HealNari Women's Telehealth`}
         {/* TAB 3: Recommend Doctor to Friend */}
         {activeTab === 'doctor' && (
           <div className="space-y-4 animate-fade-in">
-            <div className="bg-gradient-to-r from-pink-50 via-purple-50 to-aubergine-50 border border-pink-200 rounded-2xl p-4">
+            <div className="bg-gradient-to-r from-blush-50 via-forest-50 to-aubergine-50 border border-blush-200 rounded-2xl p-4">
               <div className="flex items-center gap-2 text-xs font-bold text-aubergine-900 mb-2">
-                <i className="fas fa-heart text-pink-500 text-base"></i> Recommend Your Specialist to Friends &amp; Sisters
+                <i className="fas fa-heart text-blush-500 text-base"></i> Recommend Your Specialist to Friends &amp; Sisters
               </div>
               <p className="text-xs text-slate-600 mb-3">
                 Help a friend or family member get root-cause treatment for PCOS, irregular cycles, or hormonal health.
               </p>
 
-              <div className="bg-white border border-purple-100 rounded-xl p-3.5 text-xs text-slate-700 font-sans leading-relaxed whitespace-pre-line shadow-xs">
+              <div className="bg-white border border-forest-100 rounded-xl p-3.5 text-xs text-slate-700 font-sans leading-relaxed whitespace-pre-line shadow-xs">
                 {`Hi! I've been consulting with ${primaryDoctor} on HealNari for women's hormonal health and PCOS care, and had a wonderful experience.
 
 You can view her verified clinical profile and book an online consultation here:

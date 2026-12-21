@@ -330,7 +330,7 @@ function AdminCMS() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
           { label: 'Published Articles', value: loading ? '…' : published.length, icon: 'fa-globe', color: 'text-emerald-600 bg-emerald-50 border-emerald-100' },
-          { label: 'Symptom Guides', value: loading ? '…' : symCheckers.length, icon: 'fa-stethoscope', color: 'text-purple-600 bg-purple-50 border-purple-100' },
+          { label: 'Symptom Guides', value: loading ? '…' : symCheckers.length, icon: 'fa-stethoscope', color: 'text-forest-600 bg-forest-50 border-forest-100' },
           { label: 'Total Content Library', value: loading ? '…' : articles.length, icon: 'fa-book-medical', color: 'text-brand-600 bg-brand-50 border-brand-100' },
         ].map(s => (
           <Tilt3D key={s.label} max={4}>
@@ -905,11 +905,11 @@ function AdminCMS() {
       {/* ── AI Article Generator Modal ── */}
       <Modal isOpen={aiModalOpen} onClose={() => setAiModalOpen(false)} title="AI Health Guide &amp; Article Generator" size="lg">
         <div className="space-y-4">
-          <div className="p-3.5 bg-purple-50 border border-purple-200 rounded-xl text-xs text-purple-900 flex items-start gap-2.5">
-            <i className="fas fa-wand-magic-sparkles text-purple-600 text-sm mt-0.5 shrink-0"></i>
+          <div className="p-3.5 bg-forest-50 border border-forest-200 rounded-xl text-xs text-forest-900 flex items-start gap-2.5">
+            <i className="fas fa-wand-magic-sparkles text-forest-600 text-sm mt-0.5 shrink-0"></i>
             <div>
               <p className="font-bold">Powered by Gemini Medical Knowledge Base</p>
-              <p className="text-purple-700 mt-0.5">Generates evidence-based, medically structured health guides complete with symptoms, nutritional guidance, and clinical disclaimers.</p>
+              <p className="text-forest-700 mt-0.5">Generates evidence-based, medically structured health guides complete with symptoms, nutritional guidance, and clinical disclaimers.</p>
             </div>
           </div>
 
@@ -920,7 +920,7 @@ function AdminCMS() {
                 value={aiTopic}
                 onChange={e => setAiTopic(e.target.value)}
                 placeholder="e.g. Managing Insulin Resistance in PCOS"
-                className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-300"
+                className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-300"
               />
             </div>
             <div>
@@ -928,7 +928,7 @@ function AdminCMS() {
               <select 
                 value={aiCategory} 
                 onChange={e => setAiCategory(e.target.value)}
-                className="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-300"
+                className="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-forest-300"
               >
                 <option value="Health Guide">Health Guide</option>
                 <option value="Symptom Checker">Symptom Guide</option>
@@ -941,7 +941,7 @@ function AdminCMS() {
             type="button"
             onClick={handleGenerateArticle}
             disabled={aiGenerating || !aiTopic.trim()}
-            className="w-full bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-sm transition-colors shadow-sm flex items-center justify-center gap-2"
+            className="w-full bg-forest-600 hover:bg-forest-700 disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-sm transition-colors shadow-sm flex items-center justify-center gap-2"
           >
             <i className={`fas ${aiGenerating ? 'fa-spinner fa-spin' : 'fa-wand-magic-sparkles'}`}></i>
             <span>{aiGenerating ? 'Generating Evidence-Based Draft...' : 'Generate Full Article Draft'}</span>
@@ -950,7 +950,7 @@ function AdminCMS() {
           {aiGeneratedArticle && (
             <div className="mt-4 pt-4 border-t border-slate-200 space-y-4 animate-fade-in">
               <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-100 px-2 py-0.5 rounded">Generated Draft Preview</span>
+                <span className="text-[10px] font-black uppercase tracking-wider text-forest-700 bg-forest-100 px-2 py-0.5 rounded">Generated Draft Preview</span>
                 <h3 className="font-bold text-slate-800 text-base">{aiGeneratedArticle.title}</h3>
                 <p className="text-xs text-slate-600 italic">{aiGeneratedArticle.summary}</p>
                 <div 

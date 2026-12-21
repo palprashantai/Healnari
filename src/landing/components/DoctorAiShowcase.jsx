@@ -59,7 +59,7 @@ export default function DoctorAiShowcase({ onApply, onOpenLogin }) {
   return (
     <section id="ai-clinical-suite" className="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 md:px-8 relative scroll-mt-20">
       {/* Background Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-96 bg-gradient-to-r from-aubergine-100/40 via-purple-100/30 to-sand-200/50 blur-3xl pointer-events-none -z-10 rounded-full"></div>
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-96 bg-gradient-to-r from-aubergine-100/40 via-forest-100/30 to-sand-200/50 blur-3xl pointer-events-none -z-10 rounded-full"></div>
 
       {/* Header */}
       <Reveal className="text-center max-w-3xl mx-auto mb-12 space-y-4">
@@ -75,7 +75,7 @@ export default function DoctorAiShowcase({ onApply, onOpenLogin }) {
 
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 font-display leading-[1.15]">
           Practice at the Top of Your License. <br className="hidden sm:inline" />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-aubergine-700 via-magenta-600 to-indigo-700">
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-aubergine-700 via-magenta-600 to-forest-700">
             Let AI Handle the Paperwork.
           </span>
         </h2>
@@ -168,8 +168,8 @@ export default function DoctorAiShowcase({ onApply, onOpenLogin }) {
                         </p>
                       </div>
 
-                      <div className="bg-slate-50 p-2.5 rounded-xl border-l-3 border-indigo-600">
-                        <strong className="text-indigo-950 font-bold block mb-0.5">O (Objective)</strong>
+                      <div className="bg-slate-50 p-2.5 rounded-xl border-l-3 border-forest-600">
+                        <strong className="text-forest-950 font-bold block mb-0.5">O (Objective)</strong>
                         <p className="text-slate-600 leading-relaxed text-[11px]">
                           LH/FSH ratio 2.8:1 (LH 14.2 mIU/mL, FSH 5.1 mIU/mL), Fasting Insulin 18.2 µIU/mL (Elevated HOMA-IR), TSH 2.1 mIU/L (Euthyroid), Urine β-hCG: Negative.
                         </p>

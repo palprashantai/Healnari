@@ -493,7 +493,7 @@ function PracticePerformanceCard({ earnings, navigate, queue, userCurrency }) {
                   className="transition-all duration-1000" />
                 <defs>
                   <linearGradient id="perf-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#a78bfa" />
+                    <stop offset="0%" stopColor="#789985" />
                     <stop offset="100%" stopColor="#f472b6" />
                   </linearGradient>
                 </defs>
@@ -562,7 +562,7 @@ function AIInsightStrip({ queue, labs, refillRequests }) {
 
   const insight = insights[idx];
   return (
-    <div className="bg-gradient-to-r from-slate-50 to-teal-50/50 border border-teal-100 rounded-2xl px-5 py-3 flex items-center gap-3">
+    <div className="bg-gradient-to-r from-slate-50 to-sage-50/50 border border-sage-100 rounded-2xl px-5 py-3 flex items-center gap-3">
       <div className="w-7 h-7 rounded-lg bg-white shadow-sm flex items-center justify-center flex-shrink-0">
         <i className={`fas ${insight.icon} text-sm ${insight.color}`}></i>
       </div>
@@ -570,11 +570,11 @@ function AIInsightStrip({ queue, labs, refillRequests }) {
       {insights.length > 1 && (
         <div className="flex gap-1">
           {insights.map((_, i) => (
-            <div key={i} className={`w-1.5 h-1.5 rounded-full transition-colors ${i === idx ? 'bg-teal-600' : 'bg-teal-200'}`}></div>
+            <div key={i} className={`w-1.5 h-1.5 rounded-full transition-colors ${i === idx ? 'bg-sage-600' : 'bg-sage-200'}`}></div>
           ))}
         </div>
       )}
-      <span className="text-[10px] font-black text-teal-700 bg-teal-100 px-2 py-1 rounded-lg flex-shrink-0">
+      <span className="text-[10px] font-black text-sage-700 bg-sage-100 px-2 py-1 rounded-lg flex-shrink-0">
         <i className="fas fa-wand-magic-sparkles mr-1"></i>AI
       </span>
     </div>
@@ -596,15 +596,15 @@ function AiDashboardCard({ navigate }) {
   const percent = Math.max(0, Math.min(100, Math.round((remaining / Math.max(1, total)) * 100)));
 
   return (
-    <div className="bg-gradient-to-r from-purple-50/60 via-white to-indigo-50/40 border border-purple-200/80 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="bg-gradient-to-r from-forest-50/60 via-white to-forest-50/40 border border-forest-200/80 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div className="flex items-center gap-3.5">
-        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-600 text-white flex items-center justify-center text-lg shrink-0 shadow-md shadow-purple-500/20">
+        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-forest-600 to-forest-600 text-white flex items-center justify-center text-lg shrink-0 shadow-md shadow-forest-500/20">
           <i className="fas fa-robot"></i>
         </div>
         <div>
           <div className="flex items-center gap-2">
             <h4 className="text-sm font-black text-slate-900">Clinical AI Copilot</h4>
-            <span className="text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+            <span className="text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200">
               {aiStatus?.isPremium ? 'AI Pro' : 'Free Tier'}
             </span>
           </div>
@@ -619,9 +619,9 @@ function AiDashboardCard({ navigate }) {
           <span className="text-xs font-black text-slate-800 font-mono">
             {remaining.toLocaleString()} <span className="text-slate-400 font-normal">/ {total.toLocaleString()}</span>
           </span>
-          <div className="w-28 h-1.5 rounded-full bg-purple-100 overflow-hidden mt-1">
+          <div className="w-28 h-1.5 rounded-full bg-forest-100 overflow-hidden mt-1">
             <div
-              className={`h-full rounded-full transition-all ${remaining <= 5 ? 'bg-amber-500' : 'bg-gradient-to-r from-purple-600 to-indigo-600'}`}
+              className={`h-full rounded-full transition-all ${remaining <= 5 ? 'bg-amber-500' : 'bg-gradient-to-r from-forest-600 to-forest-600'}`}
               style={{ width: `${percent}%` }}
             ></div>
           </div>
@@ -630,7 +630,7 @@ function AiDashboardCard({ navigate }) {
 
         <button
           onClick={() => navigate('/doctor-dashboard/ai')}
-          className="px-4 py-2.5 text-xs font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 rounded-xl transition-all shadow-md shadow-purple-500/20 flex items-center gap-1.5 shrink-0 active:scale-95"
+          className="px-4 py-2.5 text-xs font-bold text-white bg-gradient-to-r from-forest-600 to-forest-600 hover:from-forest-700 hover:to-forest-700 rounded-xl transition-all shadow-md shadow-forest-500/20 flex items-center gap-1.5 shrink-0 active:scale-95"
         >
           <i className="fas fa-robot text-xs" />
           <span>Open Copilot →</span>
@@ -825,7 +825,7 @@ function DoctorDashboard() {
       value: queue.length, 
       sub: `${queue.filter(q => q.status !== 'Done' && q.status !== 'No Show').length} remaining`, 
       icon: 'fa-hospital-user', 
-      accent: 'text-indigo-600 bg-indigo-50 border-indigo-200/80', 
+      accent: 'text-forest-600 bg-forest-50 border-forest-200/80', 
       onClick: () => navigate('/doctor-dashboard/appointments') 
     },
     capabilities.canReviewLabs
@@ -836,14 +836,14 @@ function DoctorDashboard() {
     capabilities.canManageRefills
       ? { label: 'Refill Requests', value: refillRequests.length, sub: 'Awaiting approval', icon: 'fa-prescription-bottle-medical', accent: refillRequests.length > 0 ? 'text-amber-600 bg-amber-50 border-amber-200/80' : 'text-slate-600 bg-slate-50 border-slate-200/80', onClick: () => navigate('/doctor-dashboard/prescriptions') }
       : capabilities.canFormulateYoga
-      ? { label: 'Movement Protocols', value: 'Active', sub: 'Yoga & posture therapy', icon: 'fa-person-walking', accent: 'text-teal-600 bg-teal-50 border-teal-200/80', onClick: () => navigate('/doctor-dashboard/diet-yoga') }
+      ? { label: 'Movement Protocols', value: 'Active', sub: 'Yoga & posture therapy', icon: 'fa-person-walking', accent: 'text-sage-600 bg-sage-50 border-sage-200/80', onClick: () => navigate('/doctor-dashboard/diet-yoga') }
       : { label: 'Completed Today', value: queue.filter(q => q.status === 'Done').length, sub: 'Finished consultations', icon: 'fa-clipboard-check', accent: 'text-emerald-600 bg-emerald-50 border-emerald-200/80', onClick: () => navigate('/doctor-dashboard/appointments') },
     { 
       label: `Active ${capabilities.clientLabel}s`, 
       value: patients.filter(p => p.status === 'active').length, 
       sub: `${patients.length} total in roster`, 
       icon: 'fa-users', 
-      accent: 'text-purple-600 bg-purple-50 border-purple-200/80', 
+      accent: 'text-forest-600 bg-forest-50 border-forest-200/80', 
       onClick: () => navigate('/doctor-dashboard/patients') 
     },
   ];
@@ -851,24 +851,14 @@ function DoctorDashboard() {
   return (
     <div className="space-y-6 animate-fade-in pb-12">
 
-      {/* ═══ DOCTOR HERO AURORA HEADER ═══ */}
-      <div
-        className="relative rounded-3xl overflow-hidden shadow-sm"
-        style={{ background: 'linear-gradient(135deg, #1E1B4B 0%, #312E81 40%, #4338CA 75%, #6366F1 100%)' }}
-      >
-        {/* Glow orbs */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute -top-12 -right-12 w-64 h-64 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, #818CF8, transparent 70%)' }} />
-          <div className="absolute -bottom-8 -left-8 w-48 h-48 rounded-full opacity-15" style={{ background: 'radial-gradient(circle, #C084FC, transparent 70%)' }} />
-          <div className="absolute top-1/2 left-1/3 w-32 h-32 rounded-full opacity-10" style={{ background: 'radial-gradient(circle, #38BDF8, transparent 70%)' }} />
-        </div>
-
+      {/* ═══ DOCTOR HERO HEADER ═══ */}
+      <div className="relative rounded-2xl overflow-hidden bg-[#244C40] border border-[#1B3B31] shadow-card">
         <div className="relative z-10 px-6 py-6 sm:px-8 sm:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="flex items-center gap-4 sm:gap-5">
             {/* Doctor Avatar */}
             <div
               onClick={() => navigate('/doctor-dashboard/profile')}
-              className="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-white/20 to-white/10 border-2 border-white/30 backdrop-blur-md flex items-center justify-center text-xl sm:text-2xl shadow-xl cursor-pointer hover:scale-105 hover:border-white transition-all overflow-hidden relative group"
+              className="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-xl sm:text-2xl cursor-pointer hover:border-white/40 transition-all overflow-hidden relative group"
               title="View & Edit Doctor Profile"
             >
               {userAvatarUrl ? (
@@ -879,7 +869,7 @@ function DoctorDashboard() {
                   onError={() => setAvatarError(true)}
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-tr from-indigo-600 to-purple-500 text-white font-black">
+                <div className="w-full h-full flex items-center justify-center bg-gradient-to-tr from-forest-600 to-forest-500 text-white font-black">
                   <span>{doctorInitials}</span>
                 </div>
               )}
@@ -890,7 +880,7 @@ function DoctorDashboard() {
 
             <div>
               <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <span className="text-[10px] font-mono font-black tracking-widest text-indigo-200/90 uppercase bg-white/10 px-2.5 py-0.5 rounded-full border border-white/15">
+                <span className="text-[10px] font-mono font-black tracking-widest text-forest-200/90 uppercase bg-white/10 px-2.5 py-0.5 rounded-full border border-white/15">
                   {capabilities.specialtyLabel || 'Specialist Physician'}
                 </span>
                 <span className="text-[10px] text-white/60 font-medium">• {todayLabel}</span>
@@ -902,14 +892,14 @@ function DoctorDashboard() {
                 <span>{greeting}, {capabilities.displayName}</span>
                 <span className="inline-block">🩺</span>
               </h1>
-              <p className="text-xs sm:text-sm text-indigo-100/80 mt-0.5 font-medium flex items-center gap-2 flex-wrap">
+              <p className="text-xs sm:text-sm text-forest-100/80 mt-0.5 font-medium flex items-center gap-2 flex-wrap">
                 <span>
                   <strong className="text-white font-bold">{queue.filter(q => q.status !== 'Done' && q.status !== 'No Show').length}</strong> {capabilities.clientLabel.toLowerCase()}(s) scheduled for today
                 </span>
-                <span className="text-indigo-300/50 hidden sm:inline">•</span>
+                <span className="text-forest-300/50 hidden sm:inline">•</span>
                 <button
                   onClick={() => navigate('/doctor-dashboard/profile')}
-                  className="text-indigo-200 hover:text-white underline text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+                  className="text-forest-200 hover:text-white underline text-xs font-semibold inline-flex items-center gap-1 transition-colors"
                 >
                   <i className="fas fa-user-pen text-[10px]" /> Profile &amp; Settings
                 </button>
@@ -923,15 +913,15 @@ function DoctorDashboard() {
               className="flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-white font-bold px-4 py-2.5 rounded-xl transition-all text-xs shadow-sm active:scale-95"
               title="Share verified appointment booking link"
             >
-              <i className="fas fa-share-nodes text-indigo-200 text-xs" />
+              <i className="fas fa-share-nodes text-forest-200 text-xs" />
               <span>Share Booking Link</span>
             </button>
             <button
               onClick={callNext}
               disabled={!nextPatient && !currentPatient}
-              className="flex items-center gap-2 bg-white text-indigo-950 hover:bg-indigo-50 disabled:opacity-40 disabled:hover:bg-white font-black px-5 py-2.5 rounded-xl transition-all text-xs shadow-md active:scale-95"
+              className="flex items-center gap-2 bg-white text-forest-950 hover:bg-forest-50 disabled:opacity-40 disabled:hover:bg-white font-black px-5 py-2.5 rounded-xl transition-all text-xs shadow-md active:scale-95"
             >
-              <i className="fas fa-bullhorn text-indigo-600 text-xs" />
+              <i className="fas fa-bullhorn text-forest-600 text-xs" />
               <span>Call Next {nextPatient?.token ? `(${nextPatient.token})` : ''}</span>
             </button>
           </div>
@@ -988,9 +978,9 @@ function DoctorDashboard() {
             {doneWithoutRxCount > 0 && capabilities.canManageRefills && (
               <button
                 onClick={() => navigate('/doctor-dashboard/prescriptions')}
-                className="bg-indigo-100 hover:bg-indigo-200 text-indigo-900 border border-indigo-300 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-2xs"
+                className="bg-forest-100 hover:bg-forest-200 text-forest-900 border border-forest-300 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-2xs"
               >
-                <i className="fas fa-file-signature text-indigo-700"></i>
+                <i className="fas fa-file-signature text-forest-700"></i>
                 <span>{doneWithoutRxCount} Completed Visit{doneWithoutRxCount > 1 ? 's' : ''} Awaiting Rx</span>
               </button>
             )}
@@ -998,9 +988,9 @@ function DoctorDashboard() {
             {criticalPatientsWithAlerts > 0 && (
               <button
                 onClick={() => navigate('/doctor-dashboard/appointments')}
-                className="bg-red-100 hover:bg-red-200 text-red-800 border border-red-300 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-2xs"
+                className="bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-2xs"
               >
-                <i className="fas fa-heart-pulse text-red-600"></i>
+                <i className="fas fa-heart-pulse text-rose-600"></i>
                 <span>{criticalPatientsWithAlerts} Patient Alert{criticalPatientsWithAlerts > 1 ? 's' : ''}</span>
               </button>
             )}
@@ -1246,7 +1236,7 @@ function DoctorDashboard() {
 
       {/* KYC Banner */}
       {!kycVerified && !kycBannerDismissed && (
-        <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-gradient-to-r from-amber-50 to-amber-50 border border-amber-200 p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg flex-shrink-0">
               <i className={`fas ${kycSubmitted ? 'fa-hourglass-half' : 'fa-file-shield'}`}></i>
@@ -1281,7 +1271,7 @@ function DoctorDashboard() {
         <div className="lg:col-span-2 glass-panel rounded-3xl overflow-hidden">
           <div className="p-5 border-b border-slate-100 flex items-center justify-between">
             <h2 className="font-bold text-slate-800 flex items-center gap-2">
-              <i className="fas fa-hospital-user text-teal-600"></i> Today's Patient Queue
+              <i className="fas fa-hospital-user text-sage-600"></i> Today's Patient Queue
             </h2>
             <button onClick={callNext} disabled={!nextPatient}
               className="bg-emerald-500 disabled:opacity-40 hover:bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl text-xs transition-colors flex items-center gap-2 shadow-sm">
@@ -1316,7 +1306,7 @@ function DoctorDashboard() {
           
           {/* Patient Referral & Direct Booking Card */}
           <div className="bg-gradient-to-br from-aubergine-900 via-slate-900 to-aubergine-950 text-white rounded-3xl p-5 shadow-lg border border-aubergine-500/30 relative overflow-hidden space-y-4">
-            <div className="absolute top-0 right-0 -mr-6 -mt-6 w-24 h-24 bg-purple-500/20 rounded-full blur-2xl pointer-events-none"></div>
+            <div className="absolute top-0 right-0 -mr-6 -mt-6 w-24 h-24 bg-forest-500/20 rounded-full blur-2xl pointer-events-none"></div>
             
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">

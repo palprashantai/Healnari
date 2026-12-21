@@ -24,9 +24,9 @@ export function AIApprovalChip({
 
   const severityConfig = {
     low: {
-      idle: 'bg-purple-50 border-purple-200 text-purple-700 hover:bg-purple-100 hover:border-purple-400',
-      confirm: 'bg-purple-900/5 border-purple-300',
-      confirmBtn: 'bg-purple-700 hover:bg-purple-800 text-white',
+      idle: 'bg-forest-50 border-forest-200 text-forest-700 hover:bg-forest-100 hover:border-forest-400',
+      confirm: 'bg-forest-900/5 border-forest-300',
+      confirmBtn: 'bg-forest-700 hover:bg-forest-800 text-white',
     },
     medium: {
       idle: 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100 hover:border-amber-500',

@@ -312,7 +312,7 @@ function AuthModal({ onClose, initialEmail = '', initialRole = 'patient', initia
                   <button
                     type="button"
                     onClick={() => setIsProviderApplyOpen(true)}
-                    className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 active:scale-[0.98] text-white font-bold rounded-xl text-sm shadow-lg shadow-emerald-950/40 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-sage-600 hover:from-emerald-600 hover:to-sage-700 active:scale-[0.98] text-white font-bold rounded-xl text-sm shadow-lg shadow-emerald-950/40 transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <i className="fas fa-user-doctor text-base"></i>
                     <span>Apply to Join Provider Network (3 Steps) →</span>

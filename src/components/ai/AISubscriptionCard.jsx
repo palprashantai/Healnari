@@ -64,20 +64,20 @@ export function AISubscriptionCard({ userRole = 'patient', onRefresh }) {
   return (
     <div className={`relative overflow-hidden rounded-2xl border p-5 shadow-sm transition-all ${
       isPremium
-        ? 'bg-gradient-to-br from-purple-900 via-indigo-900 to-slate-900 text-white border-purple-500/30'
+        ? 'bg-gradient-to-br from-forest-900 via-forest-900 to-slate-900 text-white border-forest-500/30'
         : 'bg-white text-slate-800 border-slate-200'
     }`}>
       {/* Ambient Top Glow for Premium */}
       {isPremium && (
-        <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl pointer-events-none -mr-16 -mt-16"></div>
+        <div className="absolute top-0 right-0 w-64 h-64 bg-forest-500/20 rounded-full blur-3xl pointer-events-none -mr-16 -mt-16"></div>
       )}
 
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-sm ${
             isPremium
-              ? 'bg-gradient-to-tr from-purple-500 to-magenta-500 text-white'
-              : 'bg-purple-50 text-purple-600 border border-purple-100'
+              ? 'bg-gradient-to-tr from-forest-500 to-magenta-500 text-white'
+              : 'bg-forest-50 text-forest-600 border border-forest-100'
           }`}>
             <i className={`fas ${isPremium ? 'fa-crown' : 'fa-wand-magic-sparkles'} text-xl`}></i>
           </div>
@@ -94,7 +94,7 @@ export function AISubscriptionCard({ userRole = 'patient', onRefresh }) {
                 {currentPlanId.includes('3') ? 'Premium Tier' : currentPlanId.includes('2') || isPremium ? 'Pro Tier' : 'Starter Tier'}
               </span>
             </div>
-            <p className={`text-xs mt-0.5 ${isPremium ? 'text-purple-200/80' : 'text-slate-500'}`}>
+            <p className={`text-xs mt-0.5 ${isPremium ? 'text-forest-200/80' : 'text-slate-500'}`}>
               {isPremium
                 ? 'Clinical-grade AI intelligence enabled'
                 : `${creditsRemaining} AI uses remaining this month`}
@@ -115,7 +115,7 @@ export function AISubscriptionCard({ userRole = 'patient', onRefresh }) {
           <button
             type="button"
             onClick={handleUpgradeClick}
-            className="px-3 py-1.5 text-xs font-bold rounded-xl border border-purple-400/40 text-purple-200 hover:bg-purple-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 text-xs font-bold rounded-xl border border-forest-400/40 text-forest-200 hover:bg-forest-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <i className="fas fa-sliders text-[11px]"></i>
             Manage
@@ -126,10 +126,10 @@ export function AISubscriptionCard({ userRole = 'patient', onRefresh }) {
       {/* Usage Progress Bar */}
       <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/60">
         <div className="flex items-center justify-between text-xs mb-1.5 font-bold">
-          <span className={isPremium ? 'text-purple-200' : 'text-slate-500'}>
+          <span className={isPremium ? 'text-forest-200' : 'text-slate-500'}>
             Monthly AI Uses
           </span>
-          <span className={isPremium ? 'text-purple-300' : 'text-slate-700 font-mono'}>
+          <span className={isPremium ? 'text-forest-300' : 'text-slate-700 font-mono'}>
             {creditsRemaining} / {totalCredits} uses left
           </span>
         </div>
@@ -137,7 +137,7 @@ export function AISubscriptionCard({ userRole = 'patient', onRefresh }) {
           <div
             className={`h-full rounded-full transition-all duration-500 ${
               isPremium
-                ? 'bg-gradient-to-r from-purple-400 via-indigo-400 to-magenta-400'
+                ? 'bg-gradient-to-r from-forest-400 via-forest-400 to-magenta-400'
                 : 'bg-aubergine-600'
             }`}
             style={{ width: `${Math.max(5, 100 - percentUsed)}%` }}
@@ -149,15 +149,15 @@ export function AISubscriptionCard({ userRole = 'patient', onRefresh }) {
       <div className="mt-3 flex flex-wrap gap-2 pt-2 text-[11px] font-medium">
         {isPremium ? (
           <>
-            <span className="inline-flex items-center gap-1 text-purple-200">
+            <span className="inline-flex items-center gap-1 text-forest-200">
               <i className="fas fa-check-circle text-emerald-400"></i>
               {isDoctor ? 'SOAP Notes Enabled' : 'Lab Report AI Explainer'}
             </span>
-            <span className="inline-flex items-center gap-1 text-purple-200">
+            <span className="inline-flex items-center gap-1 text-forest-200">
               <i className="fas fa-check-circle text-emerald-400"></i>
               {isDoctor ? 'Pre-Consult Briefs' : 'Consult Preparation Briefs'}
             </span>
-            <span className="inline-flex items-center gap-1 text-purple-200">
+            <span className="inline-flex items-center gap-1 text-forest-200">
               <i className="fas fa-check-circle text-emerald-400"></i>
               Priority Processing
             </span>

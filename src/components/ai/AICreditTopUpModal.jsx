@@ -105,7 +105,7 @@ export function AICreditTopUpModal({ isOpen, onClose, onTopUpSuccess, currentCre
     <Modal isOpen={isOpen} onClose={onClose} title="Top-Up AI Credits" maxWidth="max-w-lg">
       <div className="space-y-5 p-1">
         {/* Header Banner */}
-        <div className="bg-gradient-to-r from-purple-50 via-indigo-50 to-pink-50 p-4 rounded-2xl border border-purple-100 flex items-center justify-between gap-3">
+        <div className="bg-gradient-to-r from-forest-50 via-forest-50 to-blush-50 p-4 rounded-2xl border border-forest-100 flex items-center justify-between gap-3">
           <div>
             <h4 className="text-sm font-bold text-slate-900">Instant AI Credits</h4>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -129,12 +129,12 @@ export function AICreditTopUpModal({ isOpen, onClose, onTopUpSuccess, currentCre
                 onClick={() => setSelectedPackId(pack.id)}
                 className={`p-3.5 rounded-2xl border text-left transition-all relative flex flex-col justify-between cursor-pointer ${
                   isSelected
-                    ? 'bg-purple-50/70 border-purple-500 ring-2 ring-purple-100 shadow-sm'
-                    : 'bg-white border-slate-200 hover:border-purple-200 hover:bg-slate-50/50'
+                    ? 'bg-forest-50/70 border-forest-500 ring-2 ring-forest-100 shadow-sm'
+                    : 'bg-white border-slate-200 hover:border-forest-200 hover:bg-slate-50/50'
                 }`}
               >
                 {pack.popular && (
-                  <span className="absolute -top-2 right-3 text-[9px] font-black uppercase tracking-wider bg-purple-600 text-white px-2 py-0.5 rounded-full shadow-xs">
+                  <span className="absolute -top-2 right-3 text-[9px] font-black uppercase tracking-wider bg-forest-600 text-white px-2 py-0.5 rounded-full shadow-xs">
                     Popular
                   </span>
                 )}
@@ -147,11 +147,11 @@ export function AICreditTopUpModal({ isOpen, onClose, onTopUpSuccess, currentCre
                   </span>
                 </div>
                 <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between">
-                  <span className="text-sm font-black text-purple-950 font-mono">
+                  <span className="text-sm font-black text-forest-950 font-mono">
                     {pack.priceFormatted}
                   </span>
                   <span className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                    isSelected ? 'border-purple-600 bg-purple-600 text-white' : 'border-slate-300'
+                    isSelected ? 'border-forest-600 bg-forest-600 text-white' : 'border-slate-300'
                   }`}>
                     {isSelected && <i className="fas fa-check text-[9px]"></i>}
                   </span>
@@ -185,7 +185,7 @@ export function AICreditTopUpModal({ isOpen, onClose, onTopUpSuccess, currentCre
             type="button"
             onClick={handleCheckout}
             disabled={loading}
-            className="w-2/3 py-2.5 px-4 text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 active:bg-purple-800 rounded-xl transition-colors shadow-xs flex items-center justify-center gap-2"
+            className="w-2/3 py-2.5 px-4 text-xs font-bold text-white bg-forest-600 hover:bg-forest-700 active:bg-forest-800 rounded-xl transition-colors shadow-xs flex items-center justify-center gap-2"
           >
             {loading ? (
               <>

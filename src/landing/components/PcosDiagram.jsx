@@ -17,7 +17,7 @@ function PcosDiagram() {
         </p>
       </div>
 
-      <div className="bg-white rounded-3xl shadow-xl shadow-indigo-100/40 border border-slate-100 overflow-hidden">
+      <div className="bg-white rounded-3xl shadow-xl shadow-forest-100/40 border border-slate-100 overflow-hidden">
         {/* Controls */}
         <div className="flex justify-center p-4 sm:p-6 bg-slate-50 border-b border-slate-100">
           <div className="flex bg-slate-200/60 p-1 sm:p-1.5 rounded-2xl gap-0.5 sm:gap-1">
@@ -140,35 +140,35 @@ function PcosDiagram() {
                     
                     {/* Multiple Cysts arranged peripherally */}
                     {/* Top edge */}
-                    <circle cx="85" cy="55" r="7" fill="#e8e8e4" stroke="#d8e2dc" strokeWidth="1.5" />
-                    <circle cx="105" cy="50" r="8" fill="#e8e8e4" stroke="#d8e2dc" strokeWidth="1.5" />
-                    <circle cx="125" cy="52" r="9" fill="#e8e8e4" stroke="#d8e2dc" strokeWidth="1.5" />
-                    <circle cx="145" cy="62" r="8" fill="#e8e8e4" stroke="#d8e2dc" strokeWidth="1.5" />
+                    <circle cx="85" cy="55" r="7" fill="#E5E9E3" stroke="#C8D9CE" strokeWidth="1.5" />
+                    <circle cx="105" cy="50" r="8" fill="#E5E9E3" stroke="#C8D9CE" strokeWidth="1.5" />
+                    <circle cx="125" cy="52" r="9" fill="#E5E9E3" stroke="#C8D9CE" strokeWidth="1.5" />
+                    <circle cx="145" cy="62" r="8" fill="#E5E9E3" stroke="#C8D9CE" strokeWidth="1.5" />
                     
                     {/* Right edge */}
-                    <circle cx="160" cy="78" r="9" fill="#e8e8e4" stroke="#d8e2dc" strokeWidth="1.5" />
-                    <circle cx="170" cy="100" r="8" fill="#e8e8e4" stroke="#d8e2dc" strokeWidth="1.5" />
-                    <circle cx="165" cy="122" r="10" fill="#e8e8e4" stroke="#d8e2dc" strokeWidth="1.5" />
-                    <circle cx="152" cy="142" r="9" fill="#e8e8e4" stroke="#d8e2dc" strokeWidth="1.5" />
+                    <circle cx="160" cy="78" r="9" fill="#E5E9E3" stroke="#C8D9CE" strokeWidth="1.5" />
+                    <circle cx="170" cy="100" r="8" fill="#E5E9E3" stroke="#C8D9CE" strokeWidth="1.5" />
+                    <circle cx="165" cy="122" r="10" fill="#E5E9E3" stroke="#C8D9CE" strokeWidth="1.5" />
+                    <circle cx="152" cy="142" r="9" fill="#E5E9E3" stroke="#C8D9CE" strokeWidth="1.5" />
                     
                     {/* Bottom edge */}
-                    <circle cx="132" cy="158" r="8" fill="#e8e8e4" stroke="#d8e2dc" strokeWidth="1.5" />
-                    <circle cx="110" cy="165" r="9" fill="#e8e8e4" stroke="#d8e2dc" strokeWidth="1.5" />
-                    <circle cx="88" cy="162" r="7" fill="#e8e8e4" stroke="#d8e2dc" strokeWidth="1.5" />
-                    <circle cx="68" cy="150" r="8" fill="#e8e8e4" stroke="#d8e2dc" strokeWidth="1.5" />
+                    <circle cx="132" cy="158" r="8" fill="#E5E9E3" stroke="#C8D9CE" strokeWidth="1.5" />
+                    <circle cx="110" cy="165" r="9" fill="#E5E9E3" stroke="#C8D9CE" strokeWidth="1.5" />
+                    <circle cx="88" cy="162" r="7" fill="#E5E9E3" stroke="#C8D9CE" strokeWidth="1.5" />
+                    <circle cx="68" cy="150" r="8" fill="#E5E9E3" stroke="#C8D9CE" strokeWidth="1.5" />
                     
                     {/* Left edge */}
-                    <circle cx="55" cy="130" r="7" fill="#e8e8e4" stroke="#d8e2dc" strokeWidth="1.5" />
+                    <circle cx="55" cy="130" r="7" fill="#E5E9E3" stroke="#C8D9CE" strokeWidth="1.5" />
                     
                     {/* Stroma texture - denser */}
-                    <circle cx="100" cy="100" r="1.5" fill="#c9ada7" opacity="0.6" />
-                    <circle cx="115" cy="110" r="2" fill="#c9ada7" opacity="0.6" />
-                    <circle cx="95" cy="125" r="1.5" fill="#c9ada7" opacity="0.6" />
-                    <circle cx="130" cy="95" r="2" fill="#c9ada7" opacity="0.6" />
-                    <circle cx="120" cy="130" r="1.5" fill="#c9ada7" opacity="0.6" />
-                    <circle cx="80" cy="115" r="2" fill="#c9ada7" opacity="0.6" />
-                    <circle cx="105" cy="140" r="1.5" fill="#c9ada7" opacity="0.6" />
-                    <circle cx="140" cy="115" r="2" fill="#c9ada7" opacity="0.6" />
+                    <circle cx="100" cy="100" r="1.5" fill="#D9A6A0" opacity="0.6" />
+                    <circle cx="115" cy="110" r="2" fill="#D9A6A0" opacity="0.6" />
+                    <circle cx="95" cy="125" r="1.5" fill="#D9A6A0" opacity="0.6" />
+                    <circle cx="130" cy="95" r="2" fill="#D9A6A0" opacity="0.6" />
+                    <circle cx="120" cy="130" r="1.5" fill="#D9A6A0" opacity="0.6" />
+                    <circle cx="80" cy="115" r="2" fill="#D9A6A0" opacity="0.6" />
+                    <circle cx="105" cy="140" r="1.5" fill="#D9A6A0" opacity="0.6" />
+                    <circle cx="140" cy="115" r="2" fill="#D9A6A0" opacity="0.6" />
                     
                     <defs>
                       <radialGradient id="pcosOvaryGrad" cx="40%" cy="40%" r="70%">

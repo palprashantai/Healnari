@@ -302,7 +302,7 @@ export default function CronManager() {
             disabled={loading}
             className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 transition-all shadow-sm hover:shadow"
           >
-            <i className={`fas fa-rotate ${loading ? 'fa-spin text-purple-600' : 'text-slate-400'}`}></i>
+            <i className={`fas fa-rotate ${loading ? 'fa-spin text-forest-600' : 'text-slate-400'}`}></i>
             <span>Refresh Status</span>
           </button>
         </div>
@@ -311,7 +311,7 @@ export default function CronManager() {
       {/* KPI Stats Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-base">
+          <div className="w-10 h-10 rounded-xl bg-forest-50 text-forest-600 flex items-center justify-center font-bold text-base">
             <i className="fas fa-cubes-stacked"></i>
           </div>
           <div>
@@ -372,7 +372,7 @@ export default function CronManager() {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search automation jobs..."
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-400/50"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-forest-400/50"
           />
         </div>
       </div>
@@ -420,7 +420,7 @@ export default function CronManager() {
                               setSelectedCategory('All');
                               setSearchQuery('');
                             }}
-                            className="mt-2 text-xs font-bold text-purple-600 hover:text-purple-700 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-lg transition-colors"
+                            className="mt-2 text-xs font-bold text-forest-600 hover:text-forest-700 bg-forest-50 hover:bg-forest-100 px-3 py-1.5 rounded-lg transition-colors"
                           >
                             Clear Filters
                           </button>
@@ -446,7 +446,7 @@ export default function CronManager() {
                               title={cron.running ? 'Active & Scheduled' : 'Paused'}
                             ></span>
                             <div>
-                              <p className="font-bold text-slate-800 text-sm group-hover:text-purple-900 transition-colors">
+                              <p className="font-bold text-slate-800 text-sm group-hover:text-forest-900 transition-colors">
                                 {cron.displayName}
                               </p>
                               <span className="text-[10px] font-mono text-slate-400 block mt-0.5">
@@ -469,7 +469,7 @@ export default function CronManager() {
                         {/* Schedule Expression & Humanized Label */}
                         <td className="px-4 py-4 align-top pt-4 whitespace-nowrap">
                           <div className="space-y-1">
-                            <span className="font-mono text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-100 inline-block">
+                            <span className="font-mono text-xs font-bold text-forest-700 bg-forest-50 px-2.5 py-1 rounded-lg border border-forest-100 inline-block">
                               {cron.expression}
                             </span>
                             <span className="text-[11px] font-medium text-slate-500 block">
@@ -552,7 +552,7 @@ export default function CronManager() {
                               className="text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 px-3 py-1.5 rounded-xl transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50"
                               title="Execute immediately on-demand"
                             >
-                              <i className={`fas ${isRunning ? 'fa-rotate fa-spin text-purple-400' : 'fa-bolt text-amber-400'}`}></i>
+                              <i className={`fas ${isRunning ? 'fa-rotate fa-spin text-forest-400' : 'fa-bolt text-amber-400'}`}></i>
                               <span>{isRunning ? 'Running' : 'Run Now'}</span>
                             </button>
                           </div>
@@ -603,7 +603,7 @@ export default function CronManager() {
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-400 font-medium">Cron Schedule:</span>
                       <div className="text-right">
-                        <span className="font-mono font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-100 inline-block">
+                        <span className="font-mono font-bold text-forest-700 bg-forest-50 px-2 py-0.5 rounded-md border border-forest-100 inline-block">
                           {cron.expression}
                         </span>
                         <span className="text-[10px] text-slate-400 block mt-0.5">{humanizeSchedule(cron.expression)}</span>
@@ -695,7 +695,7 @@ export default function CronManager() {
                   <button
                     key={p.expr}
                     onClick={() => setCustomExpr(p.expr)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all border ${customExpr === p.expr ? 'bg-purple-600 text-white border-purple-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}`}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all border ${customExpr === p.expr ? 'bg-forest-600 text-white border-forest-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}`}
                   >
                     {p.label}
                   </button>
@@ -711,7 +711,7 @@ export default function CronManager() {
                 value={customExpr}
                 onChange={e => setCustomExpr(e.target.value)}
                 placeholder="e.g. 0 9 * * *"
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-mono font-bold text-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-400/50"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-mono font-bold text-forest-800 focus:outline-none focus:ring-2 focus:ring-forest-400/50"
               />
               <p className="text-[10px] text-slate-400 mt-1">Format: [minute] [hour] [day-of-month] [month] [day-of-week]</p>
             </div>
@@ -726,7 +726,7 @@ export default function CronManager() {
               <button
                 onClick={handleSaveSchedule}
                 disabled={!customExpr.trim()}
-                className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 shadow-sm transition-all disabled:opacity-50"
+                className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-forest-600 hover:bg-forest-700 shadow-sm transition-all disabled:opacity-50"
               >
                 Save Schedule
               </button>
@@ -751,7 +751,7 @@ export default function CronManager() {
               <button
                 onClick={() => loadLogs(selectedJobLogs)}
                 disabled={loadingLogs}
-                className="text-xs font-bold text-purple-600 hover:text-purple-700 bg-purple-50 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1.5"
+                className="text-xs font-bold text-forest-600 hover:text-forest-700 bg-forest-50 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1.5"
               >
                 <i className={`fas fa-rotate ${loadingLogs ? 'fa-spin' : ''}`}></i>
                 <span>Refresh Logs</span>
@@ -802,7 +802,7 @@ export default function CronManager() {
                           )}
                         </td>
                         <td className="px-4 py-2.5 whitespace-nowrap">
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${log.triggered_by === 'MANUAL_ADMIN' ? 'bg-purple-50 text-purple-700' : 'bg-slate-100 text-slate-600'}`}>
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${log.triggered_by === 'MANUAL_ADMIN' ? 'bg-forest-50 text-forest-700' : 'bg-slate-100 text-slate-600'}`}>
                             {log.triggered_by === 'MANUAL_ADMIN' ? 'Admin Run' : 'Schedule'}
                           </span>
                         </td>

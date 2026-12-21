@@ -223,7 +223,7 @@ const CLINICAL_PROTOCOLS = [
 function StylusHandwritingCanvas({ strokes = [], setStrokes, onExport, className = '' }) {
   const canvasRef = useRef(null);
   const [isDrawing, setIsDrawing] = useState(false);
-  const [inkColor, setInkColor] = useState('#1D4ED8'); // Classic Doctor Blue
+  const [inkColor, setInkColor] = useState('#244C40'); // Classic Doctor Blue
   const [strokeWidth, setStrokeWidth] = useState(3);
   const [isEraser, setIsEraser] = useState(false);
   const [showGuidelines, setShowGuidelines] = useState(true);
@@ -245,14 +245,14 @@ function StylusHandwritingCanvas({ strokes = [], setStrokes, onExport, className
     allStrokes.forEach(stroke => {
       if (!stroke.points || stroke.points.length === 0) return;
       ctx.beginPath();
-      ctx.strokeStyle = stroke.isEraser ? '#FAF8F5' : stroke.color;
+      ctx.strokeStyle = stroke.isEraser ? '#FCFBF8' : stroke.color;
       ctx.lineWidth = stroke.isEraser ? stroke.width * 5 : stroke.width;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
       if (stroke.points.length === 1) {
         ctx.arc(stroke.points[0].x, stroke.points[0].y, ctx.lineWidth / 2, 0, Math.PI * 2);
-        ctx.fillStyle = stroke.isEraser ? '#FAF8F5' : stroke.color;
+        ctx.fillStyle = stroke.isEraser ? '#FCFBF8' : stroke.color;
         ctx.fill();
       } else {
         ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
@@ -375,19 +375,19 @@ function StylusHandwritingCanvas({ strokes = [], setStrokes, onExport, className
   };
 
   return (
-    <div className={`flex flex-col bg-[#FAF8F5] rounded-3xl border border-[#E6E1D8] shadow-2xl overflow-hidden ${className}`}>
+    <div className={`flex flex-col bg-[#FCFBF8] rounded-3xl border border-[#E6E1D8] shadow-2xl overflow-hidden ${className}`}>
       {/* Canvas Controls Header */}
       <div className="bg-[#F1ECE4] px-4 py-2.5 border-b border-[#E0D8CC] flex items-center justify-between gap-3 flex-wrap text-xs">
         {/* Ink Colors & Stylus Pen */}
         <div className="flex items-center gap-2">
           <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider flex items-center gap-1">
-            <i className="fas fa-pen-fancy text-[#1D4ED8]"></i> Ink:
+            <i className="fas fa-pen-fancy text-[#244C40]"></i> Ink:
           </span>
-          <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-[#D5CBBF]">
+          <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-[#E5E9E3]">
             {[
-              { color: '#1D4ED8', label: 'Doctor Blue' },
+              { color: '#244C40', label: 'Doctor Blue' },
               { color: '#0F172A', label: 'Deep Black' },
-              { color: '#6B46C1', label: 'Royal Purple' },
+              { color: '#244C40', label: 'Royal Purple' },
               { color: '#DC2626', label: 'Alert Red' },
             ].map(ink => (
               <button
@@ -410,7 +410,7 @@ function StylusHandwritingCanvas({ strokes = [], setStrokes, onExport, className
         {/* Stroke Thickness */}
         <div className="flex items-center gap-1.5">
           <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Nib:</span>
-          <div className="flex items-center bg-white p-0.5 rounded-xl border border-[#D5CBBF]">
+          <div className="flex items-center bg-white p-0.5 rounded-xl border border-[#E5E9E3]">
             {[
               { w: 2, label: 'Fine' },
               { w: 3.5, label: 'Medium' },
@@ -423,7 +423,7 @@ function StylusHandwritingCanvas({ strokes = [], setStrokes, onExport, className
                   setStrokeWidth(n.w);
                   setIsEraser(false);
                 }}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all ${!isEraser && strokeWidth === n.w ? 'bg-[#1D4ED8] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all ${!isEraser && strokeWidth === n.w ? 'bg-[#244C40] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
               >
                 {n.label}
               </button>
@@ -437,7 +437,7 @@ function StylusHandwritingCanvas({ strokes = [], setStrokes, onExport, className
             type="button"
             onClick={() => setIsEraser(!isEraser)}
             title="Eraser"
-            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all flex items-center gap-1.5 ${isEraser ? 'bg-amber-500 text-white border-amber-600 shadow-sm' : 'bg-white text-slate-700 border-[#D5CBBF] hover:bg-slate-50'}`}
+            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all flex items-center gap-1.5 ${isEraser ? 'bg-amber-500 text-white border-amber-600 shadow-sm' : 'bg-white text-slate-700 border-[#E5E9E3] hover:bg-slate-50'}`}
           >
             <i className="fas fa-eraser"></i> Eraser
           </button>
@@ -447,7 +447,7 @@ function StylusHandwritingCanvas({ strokes = [], setStrokes, onExport, className
             onClick={handleUndo}
             disabled={strokes.length === 0}
             title="Undo last stroke"
-            className="w-8 h-8 rounded-xl bg-white disabled:opacity-40 text-slate-700 border border-[#D5CBBF] hover:bg-slate-50 flex items-center justify-center transition-colors shadow-xs"
+            className="w-8 h-8 rounded-xl bg-white disabled:opacity-40 text-slate-700 border border-[#E5E9E3] hover:bg-slate-50 flex items-center justify-center transition-colors shadow-xs"
           >
             <i className="fas fa-rotate-left text-xs"></i>
           </button>
@@ -466,7 +466,7 @@ function StylusHandwritingCanvas({ strokes = [], setStrokes, onExport, className
             type="button"
             onClick={() => setShowGuidelines(!showGuidelines)}
             title="Toggle Ruled Prescription Lines"
-            className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-colors shadow-xs ${showGuidelines ? 'bg-[#1D4ED8]/10 text-[#1D4ED8] border-[#1D4ED8]/30' : 'bg-white text-slate-500 border-[#D5CBBF]'}`}
+            className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-colors shadow-xs ${showGuidelines ? 'bg-[#244C40]/10 text-[#244C40] border-[#244C40]/30' : 'bg-white text-slate-500 border-[#E5E9E3]'}`}
           >
             <i className="fas fa-bars text-xs"></i>
           </button>
@@ -475,7 +475,7 @@ function StylusHandwritingCanvas({ strokes = [], setStrokes, onExport, className
 
       {/* Writing Canvas Area with Stylus Touch-Action */}
       <div
-        className="relative flex-1 w-full min-h-[380px] bg-[#FAF8F5] cursor-crosshair overflow-hidden select-none"
+        className="relative flex-1 w-full min-h-[380px] bg-[#FCFBF8] cursor-crosshair overflow-hidden select-none"
         style={{ touchAction: 'none' }}
       >
         {/* Ruled Hospital Lines Background */}
@@ -498,7 +498,7 @@ function StylusHandwritingCanvas({ strokes = [], setStrokes, onExport, className
         {/* Empty state prompt for stylus */}
         {strokes.length === 0 && !isDrawing && (
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-slate-400/80 text-center p-6">
-            <i className="fas fa-pen-nib text-4xl mb-2.5 text-[#1D4ED8]/40 animate-bounce"></i>
+            <i className="fas fa-pen-nib text-4xl mb-2.5 text-[#244C40]/40 animate-bounce"></i>
             <p className="font-serif font-bold text-sm text-slate-600">Write your prescription here with tablet stylus or finger</p>
             <p className="text-[11px] text-slate-400 mt-0.5">Write medicine name, dosage, schedule & lab advice in your handwriting</p>
           </div>
@@ -1317,16 +1317,16 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
   if (!joined) {
     return (
       <div className="min-h-[80vh] flex items-center justify-center p-4">
-        <div className="bg-white rounded-[2.5rem] p-8 md:p-10 shadow-2xl border border-[#EDE7FF] max-w-lg w-full text-center relative overflow-hidden animate-fade-in">
-          <div className="absolute -top-24 -right-24 w-60 h-60 bg-gradient-to-br from-[#6B46C1]/10 to-[#E23E8C]/15 rounded-full blur-3xl pointer-events-none"></div>
-          <div className="absolute -bottom-24 -left-24 w-60 h-60 bg-gradient-to-tr from-[#A78BFA]/15 to-[#EDE7FF] rounded-full blur-3xl pointer-events-none"></div>
+        <div className="bg-white rounded-[2.5rem] p-8 md:p-10 shadow-2xl border border-[#EBF1EE] max-w-lg w-full text-center relative overflow-hidden animate-fade-in">
+          <div className="absolute -top-24 -right-24 w-60 h-60 bg-gradient-to-br from-[#244C40]/10 to-[#C2827B]/15 rounded-full blur-3xl pointer-events-none"></div>
+          <div className="absolute -bottom-24 -left-24 w-60 h-60 bg-gradient-to-tr from-[#789985]/15 to-[#EBF1EE] rounded-full blur-3xl pointer-events-none"></div>
 
           <div className="relative z-10">
-            <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-[#6B46C1] to-[#E23E8C] text-white flex items-center justify-center text-3xl font-black mx-auto mb-5 shadow-xl shadow-[#6B46C1]/25 ring-4 ring-white">
+            <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-[#244C40] to-[#C2827B] text-white flex items-center justify-center text-3xl font-black mx-auto mb-5 shadow-xl shadow-[#244C40]/25 ring-4 ring-white">
               {session.patient.split(' ').map(n => n[0]).join('')}
             </div>
 
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-[#EDE7FF] text-[#6B46C1] mb-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-[#EBF1EE] text-[#244C40] mb-2">
               <i className="fas fa-video text-[10px]"></i> Ready to Connect
             </span>
 
@@ -1344,7 +1344,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                 <span>Mic Verified</span>
               </div>
               <div className="h-4 w-px bg-slate-200"></div>
-              <div className="flex items-center gap-2 text-[#6B46C1]">
+              <div className="flex items-center gap-2 text-[#244C40]">
                 <i className="fas fa-shield-halved"></i>
                 <span>Encrypted</span>
               </div>
@@ -1359,7 +1359,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
               </button>
               <button
                 onClick={() => setJoined(true)}
-                className="flex-[2] bg-gradient-to-r from-[#6B46C1] to-[#E23E8C] hover:from-[#522F9E] hover:to-[#C72E75] text-white font-black py-4 rounded-2xl transition-all text-sm shadow-xl shadow-[#6B46C1]/25 hover:shadow-2xl hover:-translate-y-0.5 flex items-center justify-center gap-2.5"
+                className="flex-[2] bg-gradient-to-r from-[#244C40] to-[#C2827B] hover:from-[#1B3B31] hover:to-[#C72E75] text-white font-black py-4 rounded-2xl transition-all text-sm shadow-xl shadow-[#244C40]/25 hover:shadow-2xl hover:-translate-y-0.5 flex items-center justify-center gap-2.5"
               >
                 <i className="fas fa-video"></i> Start Consultation
               </button>
@@ -1379,7 +1379,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
           <div className="flex items-center justify-between gap-2 sm:gap-4">
             {/* Patient Details & Live Call Status */}
             <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#6B46C1] to-[#E23E8C] text-white flex items-center justify-center font-black text-xs sm:text-sm shadow-md shrink-0 ring-2 ring-white/10">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#244C40] to-[#C2827B] text-white flex items-center justify-center font-black text-xs sm:text-sm shadow-md shrink-0 ring-2 ring-white/10">
                 {session.patient.split(' ').map(n => n[0]).join('')}
               </div>
               <div className="min-w-0 flex-1">
@@ -1414,8 +1414,8 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                 title="Open Quick EMR Drawer"
                 className={`p-2 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all border shrink-0 ${
                   showEmrDrawer
-                    ? 'bg-[#6B46C1] text-white border-[#6B46C1] shadow-md shadow-purple-500/30'
-                    : 'bg-slate-800/80 text-slate-300 border-slate-700 hover:border-purple-500/50 hover:text-white'
+                    ? 'bg-[#244C40] text-white border-[#244C40] shadow-md shadow-forest-500/30'
+                    : 'bg-slate-800/80 text-slate-300 border-slate-700 hover:border-forest-500/50 hover:text-white'
                 }`}
               >
                 <i className="fas fa-notes-medical"></i>
@@ -1427,21 +1427,21 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                 <button
                   onClick={() => setViewLayout('split')}
                   title="Split Studio View"
-                  className={`px-4 py-1.5 rounded-full font-bold transition-all duration-300 text-[11px] uppercase tracking-wider flex items-center gap-1.5 ${viewLayout === 'split' ? 'bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-md' : 'text-slate-400 hover:text-white'}`}
+                  className={`px-4 py-1.5 rounded-full font-bold transition-all duration-300 text-[11px] uppercase tracking-wider flex items-center gap-1.5 ${viewLayout === 'split' ? 'bg-gradient-to-r from-forest-500 to-forest-500 text-white shadow-md' : 'text-slate-400 hover:text-white'}`}
                 >
                   <i className="fas fa-columns"></i> Split
                 </button>
                 <button
                   onClick={() => setViewLayout('video-focus')}
                   title="Focus on Patient Video"
-                  className={`px-4 py-1.5 rounded-full font-bold transition-all duration-300 text-[11px] uppercase tracking-wider flex items-center gap-1.5 ${viewLayout === 'video-focus' ? 'bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-md' : 'text-slate-400 hover:text-white'}`}
+                  className={`px-4 py-1.5 rounded-full font-bold transition-all duration-300 text-[11px] uppercase tracking-wider flex items-center gap-1.5 ${viewLayout === 'video-focus' ? 'bg-gradient-to-r from-forest-500 to-forest-500 text-white shadow-md' : 'text-slate-400 hover:text-white'}`}
                 >
                   <i className="fas fa-video"></i> Video
                 </button>
                 <button
                   onClick={() => setViewLayout('pad-focus')}
                   title="Focus on Prescription Pad"
-                  className={`px-4 py-1.5 rounded-full font-bold transition-all duration-300 text-[11px] uppercase tracking-wider flex items-center gap-1.5 ${viewLayout === 'pad-focus' ? 'bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-md' : 'text-slate-400 hover:text-white'}`}
+                  className={`px-4 py-1.5 rounded-full font-bold transition-all duration-300 text-[11px] uppercase tracking-wider flex items-center gap-1.5 ${viewLayout === 'pad-focus' ? 'bg-gradient-to-r from-forest-500 to-forest-500 text-white shadow-md' : 'text-slate-400 hover:text-white'}`}
                 >
                   <i className="fas fa-file-prescription"></i> Pad
                 </button>
@@ -1463,7 +1463,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
               </span>
             )}
 
-            <span className="text-[9px] sm:text-[10px] font-black text-[#F98BD2] bg-[#E23E8C]/15 px-2 py-0.5 rounded-full border border-[#E23E8C]/30 flex items-center gap-1 truncate max-w-[160px] sm:max-w-none">
+            <span className="text-[9px] sm:text-[10px] font-black text-[#EED4D0] bg-[#C2827B]/15 px-2 py-0.5 rounded-full border border-[#C2827B]/30 flex items-center gap-1 truncate max-w-[160px] sm:max-w-none">
               <i className="fas fa-notes-medical text-[8px]"></i> {diagnosis}
             </span>
           </div>
@@ -1479,7 +1479,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
               <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-800 shrink-0">
                 <div>
                   <h3 className="text-sm font-black text-white flex items-center gap-2">
-                    <i className="fas fa-notes-medical text-[#A78BFA]"></i> Quick EMR
+                    <i className="fas fa-notes-medical text-[#789985]"></i> Quick EMR
                   </h3>
                   <p className="text-[11px] text-slate-400 font-medium mt-0.5">{session.patient}</p>
                 </div>
@@ -1515,14 +1515,14 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                 {/* Vitals */}
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 flex items-center gap-1.5">
-                    <i className="fas fa-heart-pulse text-pink-400"></i> Latest Vitals
+                    <i className="fas fa-heart-pulse text-blush-400"></i> Latest Vitals
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     {[
-                      { label: 'BP', value: patientRecord?.bp || '—', icon: 'fa-gauge', color: 'text-blue-400' },
-                      { label: 'BMI', value: patientRecord?.bmi || '—', icon: 'fa-weight-scale', color: 'text-purple-400' },
+                      { label: 'BP', value: patientRecord?.bp || '—', icon: 'fa-gauge', color: 'text-forest-400' },
+                      { label: 'BMI', value: patientRecord?.bmi || '—', icon: 'fa-weight-scale', color: 'text-forest-400' },
                       { label: 'Blood Sugar', value: patientRecord?.bloodSugar || '—', icon: 'fa-droplet', color: 'text-amber-400' },
-                      { label: 'Weight', value: patientRecord?.weight || '—', icon: 'fa-person', color: 'text-teal-400' },
+                      { label: 'Weight', value: patientRecord?.weight || '—', icon: 'fa-person', color: 'text-sage-400' },
                     ].map(v => (
                       <div key={v.label} className="bg-slate-800/60 rounded-xl p-2.5 border border-slate-700/50">
                         <p className={`text-[9px] font-bold uppercase tracking-wide ${v.color} flex items-center gap-1 mb-0.5`}>
@@ -1538,7 +1538,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                 {patientRecord?.reports?.length > 0 && (
                   <div>
                     <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 flex items-center gap-1.5">
-                      <i className="fas fa-flask text-teal-400"></i> Recent Lab Results
+                      <i className="fas fa-flask text-sage-400"></i> Recent Lab Results
                     </p>
                     <div className="space-y-2">
                       {patientRecord.reports.map((r, i) => (
@@ -1559,7 +1559,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                 {patientRecord?.meds?.length > 0 && (
                   <div>
                     <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 flex items-center gap-1.5">
-                      <i className="fas fa-pills text-[#E23E8C]"></i> Active Medications
+                      <i className="fas fa-pills text-[#C2827B]"></i> Active Medications
                     </p>
                     <div className="space-y-1.5">
                       {patientRecord.meds.map((m, i) => (
@@ -1601,7 +1601,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                   <h3 className="font-serif-brand font-black text-xl text-white tracking-tight">{session.patient}</h3>
                   <p className="text-slate-400 text-xs mt-2 flex items-center gap-2">
                     {call.connectionState !== 'failed' && call.connectionState !== 'peer-left' && call.connectionState !== 'ended' && (
-                      <i className="fas fa-circle-notch fa-spin text-[#A78BFA]"></i>
+                      <i className="fas fa-circle-notch fa-spin text-[#789985]"></i>
                     )}
                     {STATUS_COPY[call.connectionState] || 'Connecting Encrypted Stream...'}
                   </p>
@@ -1674,7 +1674,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                   title={mobileDrawerOpen ? 'Minimize Prescription Drawer' : 'Open Mobile Prescription Drawer'}
                   className={`lg:hidden w-12 h-12 rounded-full flex items-center justify-center text-lg transition-all ${
                     mobileDrawerOpen
-                      ? 'bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-lg ring-2 ring-white/30'
+                      ? 'bg-gradient-to-r from-forest-500 to-forest-500 text-white shadow-lg ring-2 ring-white/30'
                       : 'bg-white/10 text-white hover:bg-white/20'
                   }`}
                 >
@@ -1727,7 +1727,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
             
             {/* 1-Click Smart Protocols Ribbon */}
             <div className="p-3 bg-slate-900/90 border-b border-slate-800 flex items-center gap-2 overflow-x-auto hide-scrollbar shrink-0">
-              <span className="text-[10px] font-black uppercase tracking-widest text-[#A78BFA] flex items-center gap-1.5 shrink-0 pl-1">
+              <span className="text-[10px] font-black uppercase tracking-widest text-[#789985] flex items-center gap-1.5 shrink-0 pl-1">
                 <i className="fas fa-bolt text-amber-400"></i> {isNutritionOrYogaProvider ? 'Lifestyle Packs:' : 'Smart Packs:'}
               </span>
               {isNutritionOrYogaProvider ? (
@@ -1758,7 +1758,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                       key={proto.id}
                       onClick={() => handleApplyProtocol(proto)}
                       title={proto.desc}
-                      className="bg-slate-800 hover:bg-[#6B46C1]/30 hover:border-[#A78BFA]/50 border border-slate-700 text-slate-200 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 shadow-sm"
+                      className="bg-slate-800 hover:bg-[#244C40]/30 hover:border-[#789985]/50 border border-slate-700 text-slate-200 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 shadow-sm"
                     >
                       <span>{proto.name}</span>
                     </button>
@@ -1794,19 +1794,19 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
               {caps.canPrescribeDrugs && (
                 <button
                   onClick={() => setActiveTab('smart_rx')}
-                  className={`pb-2.5 px-3 font-bold text-xs flex items-center gap-2 border-b-2 transition-all shrink-0 ${activeTab === 'smart_rx' ? 'border-[#E23E8C] text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                  className={`pb-2.5 px-3 font-bold text-xs flex items-center gap-2 border-b-2 transition-all shrink-0 ${activeTab === 'smart_rx' ? 'border-[#C2827B] text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
                 >
-                  <i className="fas fa-pills text-[#E23E8C]"></i>
+                  <i className="fas fa-pills text-[#C2827B]"></i>
                   <span>Smart Rx</span>
-                  {draftMeds.length > 0 && <span className="bg-[#E23E8C]/20 text-[#F98BD2] text-[10px] px-1.5 py-0.5 rounded-full font-black">{draftMeds.length}</span>}
+                  {draftMeds.length > 0 && <span className="bg-[#C2827B]/20 text-[#EED4D0] text-[10px] px-1.5 py-0.5 rounded-full font-black">{draftMeds.length}</span>}
                 </button>
               )}
 
               <button
                 onClick={() => setActiveTab('pen_pad')}
-                className={`pb-2.5 px-3 font-bold text-xs flex items-center gap-2 border-b-2 transition-all shrink-0 ${activeTab === 'pen_pad' ? 'border-[#A78BFA] text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                className={`pb-2.5 px-3 font-bold text-xs flex items-center gap-2 border-b-2 transition-all shrink-0 ${activeTab === 'pen_pad' ? 'border-[#789985] text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
               >
-                <i className="fas fa-pen-nib text-[#A78BFA]"></i>
+                <i className="fas fa-pen-nib text-[#789985]"></i>
                 <span>Pen & Pad</span>
                 {freehandRx && <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>}
               </button>
@@ -1814,9 +1814,9 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
               {caps.canOrderLabs && (
                 <button
                   onClick={() => setActiveTab('labs')}
-                  className={`pb-2.5 px-3 font-bold text-xs flex items-center gap-2 border-b-2 transition-all shrink-0 ${activeTab === 'labs' ? 'border-[#A78BFA] text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                  className={`pb-2.5 px-3 font-bold text-xs flex items-center gap-2 border-b-2 transition-all shrink-0 ${activeTab === 'labs' ? 'border-[#789985] text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
                 >
-                  <i className="fas fa-flask text-[#A78BFA]"></i>
+                  <i className="fas fa-flask text-[#789985]"></i>
                   <span>Lab Requests</span>
                   {draftLabs.length > 0 && <span className="bg-aubergine-500/30 text-aubergine-200 text-[10px] px-1.5 py-0.5 rounded-full font-black">{draftLabs.length}</span>}
                 </button>
@@ -2200,11 +2200,11 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                       {/* Pranayama & Breathwork */}
                       <div className="bg-slate-950/80 rounded-xl border border-slate-800 overflow-hidden">
                         <div className="flex items-center justify-between px-3 py-2 border-b border-slate-800 bg-slate-900/60">
-                          <span className="text-[10px] font-black text-purple-400 uppercase tracking-wider flex items-center gap-1.5">
+                          <span className="text-[10px] font-black text-forest-400 uppercase tracking-wider flex items-center gap-1.5">
                             <i className="fas fa-wind"></i> Pranayama & Breathwork
                           </span>
                           <button type="button" onClick={syPranAdd}
-                            className="text-[10px] font-bold text-purple-400 bg-purple-950/60 hover:bg-purple-900/60 border border-purple-800/60 px-2 py-1 rounded-lg flex items-center gap-1 transition-all">
+                            className="text-[10px] font-bold text-forest-400 bg-forest-950/60 hover:bg-forest-900/60 border border-forest-800/60 px-2 py-1 rounded-lg flex items-center gap-1 transition-all">
                             <i className="fas fa-plus text-[8px]"></i> Add
                           </button>
                         </div>
@@ -2219,7 +2219,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                             ].map((p, idx) => (
                               <button key={idx} type="button"
                                 onClick={() => setStructuredYoga(y => ({ ...y, pranayama: [...y.pranayama, p] }))}
-                                className="text-[10px] bg-slate-900 hover:bg-purple-950/60 border border-slate-700 text-slate-300 hover:text-purple-200 px-2 py-0.5 rounded-lg font-bold transition-colors">
+                                className="text-[10px] bg-slate-900 hover:bg-forest-950/60 border border-slate-700 text-slate-300 hover:text-forest-200 px-2 py-0.5 rounded-lg font-bold transition-colors">
                                 + {p.name}
                               </button>
                             ))}
@@ -2231,12 +2231,12 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                                 <input type="text" value={p.name}
                                   onChange={e => syPranUpdate(idx, 'name', e.target.value)}
                                   placeholder="Pranayama name"
-                                  className="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-[10px] text-purple-200 placeholder:text-slate-600 focus:outline-none focus:border-purple-500/50 w-full"
+                                  className="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-[10px] text-forest-200 placeholder:text-slate-600 focus:outline-none focus:border-forest-500/50 w-full"
                                 />
                                 <input type="text" value={p.duration}
                                   onChange={e => syPranUpdate(idx, 'duration', e.target.value)}
                                   placeholder="5 mins"
-                                  className="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-[10px] text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-purple-500/50"
+                                  className="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-[10px] text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-forest-500/50"
                                 />
                                 <button type="button" onClick={() => syPranRemove(idx)}
                                   className="w-5 h-5 rounded-md bg-rose-950/60 hover:bg-rose-900/80 text-rose-400 flex items-center justify-center text-[9px] transition-colors">
@@ -2246,7 +2246,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                             ))}
                             <div className="px-3 py-1.5">
                               <button type="button" onClick={syPranAdd}
-                                className="text-[10px] text-purple-400 font-bold flex items-center gap-1 transition-colors">
+                                className="text-[10px] text-forest-400 font-bold flex items-center gap-1 transition-colors">
                                 <i className="fas fa-plus text-[8px]"></i> Add pranayama
                               </button>
                             </div>
@@ -2257,13 +2257,13 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                       {/* Cardio & Precautions */}
                       <div className="grid grid-cols-2 gap-2">
                         <div className="bg-slate-950/80 rounded-xl p-2.5 border border-slate-800 space-y-1.5">
-                          <div className="text-[9px] font-black text-blue-400 uppercase tracking-wider flex items-center gap-1">
+                          <div className="text-[9px] font-black text-forest-400 uppercase tracking-wider flex items-center gap-1">
                             <i className="fas fa-person-running"></i> Daily Cardio & Steps
                           </div>
                           <textarea rows={2} value={structuredYoga.cardio}
                             onChange={e => setStructuredYoga(y => ({ ...y, cardio: e.target.value }))}
                             placeholder="e.g. Daily 8,500 – 10,000 steps. Mandatory 15-min gentle stroll after lunch & dinner..."
-                            className="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-[10px] text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-blue-500/50 resize-none leading-relaxed"
+                            className="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-[10px] text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-forest-500/50 resize-none leading-relaxed"
                           />
                         </div>
                         <div className="bg-slate-950/80 rounded-xl p-2.5 border border-amber-900/30 space-y-1.5">
@@ -2306,7 +2306,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                   <div className="bg-slate-950/80 rounded-2xl p-4 border border-slate-800 shadow-inner space-y-3.5">
                     <div className="flex items-center justify-between">
                       <label className="text-[11px] font-black text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                        <i className="fas fa-magnifying-glass text-[#A78BFA]"></i> Search / Enter Medicine
+                        <i className="fas fa-magnifying-glass text-[#789985]"></i> Search / Enter Medicine
                       </label>
                       <button
                         type="button"
@@ -2314,7 +2314,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                           setNewMedForm(prev => ({ ...prev, name: medSearch }));
                           setShowAddMedModal(true);
                         }}
-                        className="text-[10px] font-bold text-[#A78BFA] hover:text-[#C4B5FD] flex items-center gap-1 bg-[#6B46C1]/20 hover:bg-[#6B46C1]/30 border border-[#6B46C1]/40 px-2 py-1 rounded-lg transition-colors"
+                        className="text-[10px] font-bold text-[#789985] hover:text-[#9FBAA9] flex items-center gap-1 bg-[#244C40]/20 hover:bg-[#244C40]/30 border border-[#244C40]/40 px-2 py-1 rounded-lg transition-colors"
                       >
                         <i className="fas fa-plus text-[9px]"></i> Add to Catalog
                       </button>
@@ -2331,7 +2331,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                         }}
                         onFocus={() => setIsMedDropdownOpen(true)}
                         placeholder="e.g. Metformin, Myo-Inositol, Norethisterone..."
-                        className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white font-semibold placeholder:text-slate-500 focus:outline-none focus:border-[#6B46C1] focus:ring-2 focus:ring-[#6B46C1]/30 transition-all"
+                        className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white font-semibold placeholder:text-slate-500 focus:outline-none focus:border-[#244C40] focus:ring-2 focus:ring-[#244C40]/30 transition-all"
                       />
                       {medSearch && (
                         <button onClick={() => setMedSearch('')} className="absolute right-3 top-3 text-slate-400 hover:text-white">
@@ -2344,7 +2344,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                         <div className="absolute left-0 right-0 top-full mt-1.5 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl max-h-64 overflow-y-auto custom-scrollbar z-50 p-1.5 space-y-0.5">
                           <div className="flex items-center justify-between px-3 py-1 text-[10px] font-black text-slate-400 uppercase tracking-wider border-b border-slate-800 mb-1">
                             <span>Matches ({filterAndRankCatalog(medCatalog, medSearch).length})</span>
-                            <span className="text-[9px] text-[#A78BFA] font-bold">Prefix &amp; Keyword Match</span>
+                            <span className="text-[9px] text-[#789985] font-bold">Prefix &amp; Keyword Match</span>
                           </div>
                           {filterAndRankCatalog(medCatalog, medSearch).slice(0, 30).map((item) => (
                             <button
@@ -2354,11 +2354,11 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                               className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-xs font-bold text-slate-200 hover:text-white flex items-center justify-between transition-colors group"
                             >
                               <span className="flex items-center gap-1.5 flex-1 min-w-0 pr-2">
-                                {item.isCustom && <span className="text-[9px] bg-purple-900/60 text-purple-300 border border-purple-700/60 px-1.5 py-0.2 rounded font-black shrink-0">Custom</span>}
+                                {item.isCustom && <span className="text-[9px] bg-forest-900/60 text-forest-300 border border-forest-700/60 px-1.5 py-0.2 rounded font-black shrink-0">Custom</span>}
                                 <span className="truncate">
                                   {medSearch && item.name.toLowerCase().startsWith(medSearch.trim().toLowerCase()) ? (
                                     <>
-                                      <span className="text-[#F98BD2] bg-[#E23E8C]/20 px-0.5 rounded font-black">{item.name.slice(0, medSearch.trim().length)}</span>
+                                      <span className="text-[#EED4D0] bg-[#C2827B]/20 px-0.5 rounded font-black">{item.name.slice(0, medSearch.trim().length)}</span>
                                       <span>{item.name.slice(medSearch.trim().length)}</span>
                                     </>
                                   ) : (
@@ -2372,7 +2372,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                                     {item.category}
                                   </span>
                                 )}
-                                <span className="text-[10px] font-mono text-[#A78BFA] bg-[#6B46C1]/20 px-2 py-0.5 rounded-md">
+                                <span className="text-[10px] font-mono text-[#789985] bg-[#244C40]/20 px-2 py-0.5 rounded-md">
                                   {item.defaultDose} • {item.defaultFreq}
                                 </span>
                               </div>
@@ -2386,13 +2386,13 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                                 setShowAddMedModal(true);
                                 setIsMedDropdownOpen(false);
                               }}
-                              className="w-full text-left px-3 py-2.5 rounded-xl bg-purple-950/60 hover:bg-purple-900/80 border border-purple-700/50 text-xs font-bold text-purple-200 hover:text-white flex items-center justify-between transition-colors mt-1 shadow-xs"
+                              className="w-full text-left px-3 py-2.5 rounded-xl bg-forest-950/60 hover:bg-forest-900/80 border border-forest-700/50 text-xs font-bold text-forest-200 hover:text-white flex items-center justify-between transition-colors mt-1 shadow-xs"
                             >
                               <span className="flex items-center gap-1.5">
-                                <i className="fas fa-plus-circle text-purple-400"></i>
+                                <i className="fas fa-plus-circle text-forest-400"></i>
                                 <span>Add &ldquo;{medSearch}&rdquo; to Catalog</span>
                               </span>
-                              <span className="text-[10px] font-mono text-purple-300 font-bold bg-slate-900 px-2 py-0.5 rounded border border-purple-800">Save Preset</span>
+                              <span className="text-[10px] font-mono text-forest-300 font-bold bg-slate-900 px-2 py-0.5 rounded border border-forest-800">Save Preset</span>
                             </button>
                           )}
                         </div>
@@ -2408,7 +2408,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                           value={medDosage}
                           onChange={(e) => setMedDosage(e.target.value)}
                           placeholder="e.g. 500mg"
-                          className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-[#6B46C1]"
+                          className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-[#244C40]"
                         />
                       </div>
 
@@ -2417,7 +2417,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                         <select
                           value={medFrequency}
                           onChange={(e) => setMedFrequency(e.target.value)}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-[#6B46C1]"
+                          className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-[#244C40]"
                         >
                           <option value="1-0-1">1-0-1 (Morning & Night)</option>
                           <option value="1-0-0">1-0-0 (Morning Only)</option>
@@ -2433,7 +2433,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                         <select
                           value={medTiming}
                           onChange={(e) => setMedTiming(e.target.value)}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-[#6B46C1]"
+                          className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-[#244C40]"
                         >
                           <option value="After Food">After Food</option>
                           <option value="Before Food">Before Food</option>
@@ -2449,7 +2449,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                           value={medDuration}
                           onChange={(e) => setMedDuration(e.target.value)}
                           placeholder="30 Days"
-                          className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-[#6B46C1]"
+                          className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-[#244C40]"
                         />
                       </div>
                     </div>
@@ -2457,7 +2457,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                     <button
                       type="button"
                       onClick={handleAddMed}
-                      className="w-full bg-[#6B46C1] hover:bg-[#522F9E] text-white font-black py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all hover:shadow-lg"
+                      className="w-full bg-[#244C40] hover:bg-[#1B3B31] text-white font-black py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all hover:shadow-lg"
                     >
                       <i className="fas fa-plus"></i> Add to Prescription
                     </button>
@@ -2507,7 +2507,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="font-serif-brand font-black text-slate-200 text-sm tracking-tight">{med.name}</span>
                                 {med.dosage && (
-                                  <span className="text-[10px] font-black text-[#F98BD2] bg-[#E23E8C]/15 px-2 py-0.5 rounded-md border border-[#E23E8C]/30">
+                                  <span className="text-[10px] font-black text-[#EED4D0] bg-[#C2827B]/15 px-2 py-0.5 rounded-md border border-[#C2827B]/30">
                                     {med.dosage}
                                   </span>
                                 )}
@@ -2540,7 +2540,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div>
                       <h4 className="font-serif-brand font-black text-white text-sm tracking-tight flex items-center gap-2">
-                        <i className="fas fa-pen-fancy text-[#A78BFA]"></i> Tablet Stylus & Prescription Pad
+                        <i className="fas fa-pen-fancy text-[#789985]"></i> Tablet Stylus & Prescription Pad
                       </h4>
                       <p className="text-[11px] text-slate-400 font-medium">Write directly with tablet pen — your handwriting will be captured on the official prescription.</p>
                     </div>
@@ -2550,14 +2550,14 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                       <button
                         type="button"
                         onClick={() => setPadInputMode('stylus')}
-                        className={`px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1.5 ${padInputMode === 'stylus' ? 'bg-[#1D4ED8] text-white shadow-xs' : 'text-slate-400 hover:text-white'}`}
+                        className={`px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1.5 ${padInputMode === 'stylus' ? 'bg-[#244C40] text-white shadow-xs' : 'text-slate-400 hover:text-white'}`}
                       >
                         <i className="fas fa-pen-nib"></i> Stylus Ink
                       </button>
                       <button
                         type="button"
                         onClick={() => setPadInputMode('typed')}
-                        className={`px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1.5 ${padInputMode === 'typed' ? 'bg-[#6B46C1] text-white shadow-xs' : 'text-slate-400 hover:text-white'}`}
+                        className={`px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1.5 ${padInputMode === 'typed' ? 'bg-[#244C40] text-white shadow-xs' : 'text-slate-400 hover:text-white'}`}
                       >
                         <i className="fas fa-keyboard"></i> Keyboard
                       </button>
@@ -2574,7 +2574,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                       }}
                     />
                   ) : (
-                    <div className="bg-[#FAF8F5] text-slate-900 rounded-3xl p-5 border border-[#E6E1D8] shadow-2xl relative overflow-hidden">
+                    <div className="bg-[#FCFBF8] text-slate-900 rounded-3xl p-5 border border-[#E6E1D8] shadow-2xl relative overflow-hidden">
                       <div className="flex items-center gap-1.5 flex-wrap mb-3 text-[10px] font-bold">
                         <span className="text-slate-500 uppercase">Quick Stamps:</span>
                         <button
@@ -2712,7 +2712,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                               handleAddCustomLab(e);
                               setIsLabDropdownOpen(false);
                             }}
-                            className="w-full text-left px-3 py-2.5 rounded-xl bg-[#2A1647]/80 hover:bg-[#3A1C78] border border-[#6B46C1]/50 text-xs font-bold text-aubergine-200 hover:text-white flex items-center justify-between transition-colors mt-1 shadow-xs"
+                            className="w-full text-left px-3 py-2.5 rounded-xl bg-[#162E27]/80 hover:bg-[#1B3B31] border border-[#244C40]/50 text-xs font-bold text-aubergine-200 hover:text-white flex items-center justify-between transition-colors mt-1 shadow-xs"
                           >
                             <span className="flex items-center gap-1.5">
                               <i className="fas fa-plus-circle text-aubergine-400"></i>
@@ -2758,7 +2758,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                         {draftLabs.map(lab => (
                           <span
                             key={lab}
-                            className="inline-flex items-center gap-2 bg-[#2A1647]/70 text-aubergine-200 border border-[#6B46C1]/50 px-3 py-1 rounded-xl text-xs font-bold"
+                            className="inline-flex items-center gap-2 bg-[#162E27]/70 text-aubergine-200 border border-[#244C40]/50 px-3 py-1 rounded-xl text-xs font-bold"
                           >
                             <span>{lab}</span>
                             <button onClick={() => toggleLab(lab)} className="hover:text-rose-400">
@@ -2935,8 +2935,8 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                     </div>
 
                     {chartSummary && (
-                      <div className="mb-3 p-3 bg-purple-950/40 border border-purple-800/80 rounded-xl text-xs text-purple-200 leading-relaxed space-y-1">
-                        <span className="text-[10px] font-black text-purple-300 uppercase tracking-wider block">✨ AI Longitudinal Chart Synthesis:</span>
+                      <div className="mb-3 p-3 bg-forest-950/40 border border-forest-800/80 rounded-xl text-xs text-forest-200 leading-relaxed space-y-1">
+                        <span className="text-[10px] font-black text-forest-300 uppercase tracking-wider block">✨ AI Longitudinal Chart Synthesis:</span>
                         <div className="whitespace-pre-line text-[11px] text-slate-200">{chartSummary}</div>
                       </div>
                     )}
@@ -2962,7 +2962,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
 
                   {/* 🩺 Complete Medical, Gynecological & Family History */}
                   <div className="bg-slate-950/90 rounded-2xl p-4 border border-slate-800 space-y-3">
-                    <h5 className="text-[11px] font-black text-[#A78BFA] uppercase tracking-wider flex items-center gap-2">
+                    <h5 className="text-[11px] font-black text-[#789985] uppercase tracking-wider flex items-center gap-2">
                       <i className="fas fa-file-waveform"></i> Medical & Gynecological History
                     </h5>
                     
@@ -2972,7 +2972,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block mb-1">Chronic Conditions / Diagnosis</span>
                         <div className="flex flex-wrap gap-1.5 mt-1">
                           {(patientRecord?.medicalHistory?.chronicConditions?.length ? patientRecord.medicalHistory.chronicConditions : ['PCOS Phenotype B (Oligo-ovulatory)', 'Mild Insulin Resistance']).map((cond, i) => (
-                            <span key={i} className="bg-purple-950/60 text-purple-200 border border-purple-800/80 px-2.5 py-0.5 rounded-lg text-[11px] font-bold">
+                            <span key={i} className="bg-forest-950/60 text-forest-200 border border-forest-800/80 px-2.5 py-0.5 rounded-lg text-[11px] font-bold">
                               {cond}
                             </span>
                           ))}
@@ -3008,7 +3008,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                   {/* 💊 Past Prescriptions & Old Rx (With 1-Click Repeat/Import) */}
                   <div className="bg-slate-950/90 rounded-2xl p-4 border border-slate-800 space-y-3">
                     <div className="flex items-center justify-between">
-                      <h5 className="text-[11px] font-black text-purple-400 uppercase tracking-wider flex items-center gap-2">
+                      <h5 className="text-[11px] font-black text-forest-400 uppercase tracking-wider flex items-center gap-2">
                         <i className="fas fa-prescription-bottle-medical"></i> Past Prescriptions & Old Rx History
                       </h5>
                       <span className="text-[10px] text-slate-500 font-bold">1-Click Import into current consult</span>
@@ -3046,7 +3046,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                             <div>
                               <div className="flex items-center gap-2">
                                 <span className="font-serif-brand font-black text-white text-sm">{oldRx.diagnosis}</span>
-                                <span className="text-[10px] font-mono text-[#A78BFA] bg-[#6B46C1]/20 px-2 py-0.5 rounded-md">{oldRx.date}</span>
+                                <span className="text-[10px] font-mono text-[#789985] bg-[#244C40]/20 px-2 py-0.5 rounded-md">{oldRx.date}</span>
                               </div>
                               <p className="text-[11px] text-slate-400 mt-0.5">Prescribed by {oldRx.doctor}</p>
                             </div>
@@ -3064,7 +3064,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                                 ]);
                                 toast(`Imported ${oldRx.meds.length} medicines from ${oldRx.date}!`, 'success');
                               }}
-                              className="bg-purple-600 hover:bg-purple-500 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-md shrink-0"
+                              className="bg-forest-600 hover:bg-forest-500 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-md shrink-0"
                             >
                               <i className="fas fa-arrows-rotate text-[10px]"></i> Repeat / Import Rx
                             </button>
@@ -3076,7 +3076,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                               <div key={idx} className="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
                                 <div>
                                   <span className="font-bold text-slate-200">{m.name}</span>
-                                  <span className="text-[10px] text-[#F98BD2] ml-1.5 font-mono">{m.dosage}</span>
+                                  <span className="text-[10px] text-[#EED4D0] ml-1.5 font-mono">{m.dosage}</span>
                                   <p className="text-[10px] text-slate-400 mt-0.5">{m.frequency} • {m.timing} ({m.duration})</p>
                                 </div>
                               </div>
@@ -3161,11 +3161,11 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
       {showAddMedModal && (
         <Modal isOpen={showAddMedModal} onClose={() => setShowAddMedModal(false)} title="Add Medication to Catalog" size="md">
           <form onSubmit={handleSaveNewMed} className="space-y-4 p-2">
-            <div className="bg-purple-50/80 border border-purple-200/80 text-purple-900 rounded-2xl p-3.5 text-xs">
+            <div className="bg-forest-50/80 border border-forest-200/80 text-forest-900 rounded-2xl p-3.5 text-xs">
               <div className="font-bold flex items-center gap-1.5 mb-0.5">
-                <i className="fas fa-pills text-purple-600"></i> Smart Preset Customization
+                <i className="fas fa-pills text-forest-600"></i> Smart Preset Customization
               </div>
-              <p className="text-purple-700">Add your commonly prescribed medications here with default dosage and schedules for 1-click prescribing.</p>
+              <p className="text-forest-700">Add your commonly prescribed medications here with default dosage and schedules for 1-click prescribing.</p>
             </div>
 
             <div>
@@ -3176,7 +3176,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                 placeholder="e.g. Dydrogesterone, Letrozole, Inositol Complex..."
                 value={newMedForm.name}
                 onChange={(e) => setNewMedForm(p => ({ ...p, name: e.target.value }))}
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-forest-500 bg-white"
               />
             </div>
 
@@ -3186,7 +3186,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                 <select
                   value={newMedForm.category}
                   onChange={(e) => setNewMedForm(p => ({ ...p, category: e.target.value }))}
-                  className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                  className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-forest-500 bg-white"
                 >
                   <option value="Hormones">Hormones</option>
                   <option value="Supplements">Supplements &amp; Vitamins</option>
@@ -3206,7 +3206,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                   placeholder="e.g. 10mg, 500mg, 1 Tab"
                   value={newMedForm.defaultDose}
                   onChange={(e) => setNewMedForm(p => ({ ...p, defaultDose: e.target.value }))}
-                  className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                  className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-forest-500 bg-white"
                 />
               </div>
             </div>
@@ -3217,7 +3217,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                 <select
                   value={newMedForm.defaultFreq}
                   onChange={(e) => setNewMedForm(p => ({ ...p, defaultFreq: e.target.value }))}
-                  className="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                  className="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-forest-500 bg-white"
                 >
                   <option value="1-0-1">1-0-1 (BD)</option>
                   <option value="1-0-0">1-0-0 (OD Morning)</option>
@@ -3233,7 +3233,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                 <select
                   value={newMedForm.defaultTiming}
                   onChange={(e) => setNewMedForm(p => ({ ...p, defaultTiming: e.target.value }))}
-                  className="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                  className="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-forest-500 bg-white"
                 >
                   <option value="After Food">After Food</option>
                   <option value="Before Food">Before Food</option>
@@ -3250,7 +3250,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                   placeholder="e.g. 30 Days"
                   value={newMedForm.defaultDuration}
                   onChange={(e) => setNewMedForm(p => ({ ...p, defaultDuration: e.target.value }))}
-                  className="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                  className="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-forest-500 bg-white"
                 />
               </div>
             </div>
@@ -3261,7 +3261,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                   type="checkbox"
                   checked={newMedForm.isGlobal}
                   onChange={(e) => setNewMedForm(p => ({ ...p, isGlobal: e.target.checked }))}
-                  className="rounded text-purple-600 focus:ring-purple-500 w-4 h-4"
+                  className="rounded text-forest-600 focus:ring-forest-500 w-4 h-4"
                 />
                 <span>Set as Global Medicine (Available for all doctors platform-wide)</span>
               </label>
@@ -3278,7 +3278,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
               <button
                 type="submit"
                 disabled={savingCustomMed || !newMedForm.name.trim()}
-                className="flex-1 bg-[#6B46C1] hover:bg-[#522F9E] disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-xs transition-colors shadow-md flex items-center justify-center gap-1.5"
+                className="flex-1 bg-[#244C40] hover:bg-[#1B3B31] disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-xs transition-colors shadow-md flex items-center justify-center gap-1.5"
               >
                 {savingCustomMed ? (
                   <>
@@ -3302,7 +3302,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
           {/* Modal Header */}
           <div className="bg-slate-900 text-white p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative z-10 border-b border-slate-800 shrink-0">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#6B46C1] to-[#E23E8C] flex items-center justify-center text-xl text-white shadow-lg ring-2 ring-white/10">
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#244C40] to-[#C2827B] flex items-center justify-center text-xl text-white shadow-lg ring-2 ring-white/10">
                 <i className="fas fa-file-signature"></i>
               </div>
               <div>
@@ -3321,7 +3321,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
             <div className="border-b-2 border-slate-200 pb-5 flex flex-col sm:flex-row justify-between items-start gap-4">
               <div>
                 <h2 className="font-serif font-black text-3xl text-slate-900 tracking-tight">
-                  Healnari<span className="text-[#E23E8C]">.</span>
+                  Healnari<span className="text-[#C2827B]">.</span>
                 </h2>
                 <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-0.5">Women's Specialized Telehealth Clinic</p>
               </div>
@@ -3344,7 +3344,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
               </div>
               <div>
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Consultation Type</span>
-                <span className="font-bold text-[#6B46C1]">{diagnosis}</span>
+                <span className="font-bold text-[#244C40]">{diagnosis}</span>
               </div>
               <div>
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Ref ID</span>
@@ -3355,7 +3355,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
             {/* Medications & Handwriting Section ℞ */}
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <span className="text-2xl font-serif font-black text-[#6B46C1]">℞</span>
+                <span className="text-2xl font-serif font-black text-[#244C40]">℞</span>
                 <h4 className="font-serif font-bold text-sm text-slate-900 uppercase tracking-wider">
                   {freehandRx && freehandRx.startsWith('data:image') ? "Doctor's Handwritten Prescription" : "Prescribed Medications"}
                 </h4>
@@ -3363,9 +3363,9 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
 
               {/* Check if Doctor drew with Stylus on Handwriting Pad */}
               {freehandRx && freehandRx.startsWith('data:image') ? (
-                <div className="bg-[#FAF8F5] border-2 border-slate-300 rounded-3xl p-4 shadow-sm relative overflow-hidden">
+                <div className="bg-[#FCFBF8] border-2 border-slate-300 rounded-3xl p-4 shadow-sm relative overflow-hidden">
                   <div className="flex items-center justify-between border-b border-slate-200 pb-2 mb-3 text-[10px] font-bold text-slate-500">
-                    <span className="flex items-center gap-1.5 text-[#1D4ED8]">
+                    <span className="flex items-center gap-1.5 text-[#244C40]">
                       <i className="fas fa-pen-nib"></i> Authentic Doctor Stylus Handwriting
                     </span>
                     <span>Date: {new Date().toLocaleDateString()}</span>
@@ -3400,7 +3400,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                           <td className="p-3 font-mono font-bold text-slate-400">{i + 1}</td>
                           <td className="p-3">
                             <span className="font-black text-slate-800">{m.name}</span>
-                            {m.dosage && <span className="ml-2 font-bold text-[#6B46C1] bg-[#EDE7FF] px-2 py-0.5 rounded">{m.dosage}</span>}
+                            {m.dosage && <span className="ml-2 font-bold text-[#244C40] bg-[#EBF1EE] px-2 py-0.5 rounded">{m.dosage}</span>}
                           </td>
                           <td className="p-3 font-mono font-bold text-emerald-700">{m.frequency || '1-0-1'}</td>
                           <td className="p-3 text-slate-600">{m.timing || 'After Food'}</td>
@@ -3488,10 +3488,10 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
               </div>
 
               <div className="text-right">
-                <div className="font-serif text-3xl font-bold text-[#2A1647] tracking-tight italic select-none">
+                <div className="font-serif text-3xl font-bold text-[#162E27] tracking-tight italic select-none">
                   {user?.name || (isNutritionOrYogaProvider ? 'Clinical Specialist' : 'Dr. Consultant')}
                 </div>
-                <div className="h-0.5 w-36 bg-[#6B46C1]/40 ml-auto my-1"></div>
+                <div className="h-0.5 w-36 bg-[#244C40]/40 ml-auto my-1"></div>
                 <p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest flex items-center justify-end gap-1">
                   <i className="fas fa-badge-check"></i> Digitally Verified & Issued
                 </p>
@@ -3532,7 +3532,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
             <button
               disabled={isFinalizing}
               onClick={finalizeConsult}
-              className={`flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black py-3.5 px-6 rounded-2xl transition-all shadow-xl shadow-emerald-500/25 hover:shadow-2xl hover:-translate-y-0.5 flex items-center justify-center gap-2 text-sm ml-auto ${isFinalizing ? 'opacity-70 cursor-wait' : ''}`}
+              className={`flex-1 bg-gradient-to-r from-emerald-500 to-sage-600 hover:from-emerald-400 hover:to-sage-500 text-white font-black py-3.5 px-6 rounded-2xl transition-all shadow-xl shadow-emerald-500/25 hover:shadow-2xl hover:-translate-y-0.5 flex items-center justify-center gap-2 text-sm ml-auto ${isFinalizing ? 'opacity-70 cursor-wait' : ''}`}
             >
               {isFinalizing ? (
                 <>
@@ -3579,7 +3579,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                 ))}
               </div>
               <div className="pt-2 border-t border-slate-200/80">
-                <span className="text-[10px] font-black text-purple-700 uppercase tracking-wider block">Pharmacology & Synergy Note:</span>
+                <span className="text-[10px] font-black text-forest-700 uppercase tracking-wider block">Pharmacology & Synergy Note:</span>
                 <p className="text-slate-600 mt-0.5">{safetyModal.interactions}</p>
               </div>
             </div>
@@ -4244,7 +4244,7 @@ function DoctorTelemedicine() {
             >
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">Upcoming Consults</span>
-                <i className="fas fa-calendar-days text-indigo-500 text-xs"></i>
+                <i className="fas fa-calendar-days text-forest-500 text-xs"></i>
               </div>
               <div className="text-2xl font-black text-slate-800 mt-1">{upcomingSessions.length}</div>
               <p className="text-[11px] text-slate-500 mt-0.5">Future booked slots</p>
@@ -4560,7 +4560,7 @@ function DoctorTelemedicine() {
                                       </span>
                                     )}
                                     {parsed.followUpAdvice && (
-                                      <span className="bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 rounded-md border border-indigo-100 flex items-center gap-1">
+                                      <span className="bg-forest-50 text-forest-700 font-bold px-2 py-0.5 rounded-md border border-forest-100 flex items-center gap-1">
                                         <i className="fas fa-calendar-check text-[9px]"></i> Follow-up: {parsed.followUpAdvice}
                                       </span>
                                     )}
@@ -4637,14 +4637,14 @@ function DoctorTelemedicine() {
                 <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between bg-slate-50/50 gap-2">
                   <div>
                     <h2 className="font-black text-slate-800 tracking-tight text-base flex items-center gap-2">
-                      <i className="fas fa-calendar-days text-indigo-600"></i>
+                      <i className="fas fa-calendar-days text-forest-600"></i>
                       Upcoming Scheduled Telemedicine Consultations
                     </h2>
                     <p className="text-xs text-slate-500 mt-0.5">
                       Appointments scheduled for future dates. These will appear in Today's Queue on their appointment date.
                     </p>
                   </div>
-                  <span className="text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-xl">
+                  <span className="text-xs font-bold text-forest-700 bg-forest-50 border border-forest-200 px-3 py-1 rounded-xl">
                     {upcomingSessions.length} Scheduled
                   </span>
                 </div>
@@ -4653,10 +4653,10 @@ function DoctorTelemedicine() {
                   {upcomingSessions.map(s => (
                     <div
                       key={s.id}
-                      className="p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center gap-4 bg-white border border-slate-100 transition-all duration-300 shadow-sm hover:shadow-md hover:border-indigo-200"
+                      className="p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center gap-4 bg-white border border-slate-100 transition-all duration-300 shadow-sm hover:shadow-md hover:border-forest-200"
                     >
                       <div className="flex items-center gap-4 flex-1">
-                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-100 to-indigo-200 text-indigo-700 font-bold flex items-center justify-center shadow-inner text-sm flex-shrink-0">
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-forest-100 to-forest-200 text-forest-700 font-bold flex items-center justify-center shadow-inner text-sm flex-shrink-0">
                           {s.patient.split(' ').map(n => n[0]).join('')}
                         </div>
                         <div>
@@ -4672,7 +4672,7 @@ function DoctorTelemedicine() {
                             )}
                           </div>
                           <p className="text-[11px] text-slate-500 font-medium">{s.type}</p>
-                          <p className="text-[11px] text-indigo-700 font-bold mt-1 bg-indigo-50 px-2.5 py-0.5 rounded-md inline-block border border-indigo-100">
+                          <p className="text-[11px] text-forest-700 font-bold mt-1 bg-forest-50 px-2.5 py-0.5 rounded-md inline-block border border-forest-100">
                             <i className="fas fa-calendar-day mr-1"></i> {s.date} — {s.time}
                           </p>
                         </div>
@@ -4680,7 +4680,7 @@ function DoctorTelemedicine() {
 
                       <div className="flex gap-2 w-full sm:w-auto mt-2 sm:mt-0 justify-end items-center">
                         <a href={`tel:${s.phone}`}
-                          className="w-10 h-10 rounded-full bg-white text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center transition-colors border border-slate-200 shadow-sm" title="Call Patient">
+                          className="w-10 h-10 rounded-full bg-white text-slate-500 hover:text-forest-600 hover:bg-forest-50 flex items-center justify-center transition-colors border border-slate-200 shadow-sm" title="Call Patient">
                           <i className="fas fa-phone"></i>
                         </a>
                         <button onClick={() => { setNoteTarget(s); setNoteDraft(''); setShowNotes(true); }}
@@ -4688,7 +4688,7 @@ function DoctorTelemedicine() {
                           <i className="fas fa-file-lines"></i> Pre-call Notes
                         </button>
                         <button onClick={() => joinCall(s)}
-                          className="font-bold px-5 py-2.5 rounded-xl text-[11px] transition-all flex items-center gap-2 shadow-sm bg-gradient-to-r from-indigo-600 to-indigo-700 text-white shadow-indigo-600/20 hover:-translate-y-0.5">
+                          className="font-bold px-5 py-2.5 rounded-xl text-[11px] transition-all flex items-center gap-2 shadow-sm bg-gradient-to-r from-forest-600 to-forest-700 text-white shadow-forest-600/20 hover:-translate-y-0.5">
                           <i className="fas fa-video"></i> Start Early
                         </button>
                       </div>
@@ -4715,8 +4715,8 @@ function DoctorTelemedicine() {
           <div className="grid sm:grid-cols-3 gap-4">
             {[
               { icon: 'fa-shield-halved', title: 'Private Sessions', sub: 'Doctor-only access, no session recording.', gradient: 'from-aubergine-600 to-magenta-600' },
-              { icon: 'fa-file-lines', title: 'Auto-SOAP Notes', sub: 'AI transcription & note generation.', gradient: 'from-fuchsia-500 to-purple-500' },
-              { icon: 'fa-hospital', title: 'NMC Compliant', sub: 'Telemedicine practice guidelines met.', gradient: 'from-emerald-500 to-teal-500' },
+              { icon: 'fa-file-lines', title: 'Auto-SOAP Notes', sub: 'AI transcription & note generation.', gradient: 'from-blush-500 to-forest-500' },
+              { icon: 'fa-hospital', title: 'NMC Compliant', sub: 'Telemedicine practice guidelines met.', gradient: 'from-emerald-500 to-sage-500' },
             ].map(tip => (
               <div key={tip.title} className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all hover:-translate-y-1 flex gap-4 group">
                 <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${tip.gradient} text-white flex items-center justify-center flex-shrink-0 shadow-lg shadow-slate-200 group-hover:scale-110 transition-transform`}>
@@ -4872,8 +4872,8 @@ function DoctorTelemedicine() {
 
             {/* Follow-Up Advice */}
             {parsedNotes.followUpAdvice && (
-              <div className="bg-indigo-50/60 border border-indigo-200 rounded-xl p-3 flex items-center gap-2 text-xs font-bold text-indigo-900">
-                <i className="fas fa-calendar-check text-indigo-600"></i>
+              <div className="bg-forest-50/60 border border-forest-200 rounded-xl p-3 flex items-center gap-2 text-xs font-bold text-forest-900">
+                <i className="fas fa-calendar-check text-forest-600"></i>
                 <span>Next Follow-up Review: {parsedNotes.followUpAdvice}</span>
               </div>
             )}
@@ -4882,7 +4882,7 @@ function DoctorTelemedicine() {
             {selectedHistoryItem.meds && selectedHistoryItem.meds.length > 0 && (
               <div className="space-y-2">
                 <h4 className="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                  <i className="fas fa-pills text-purple-600"></i> Prescribed Medications ({selectedHistoryItem.meds.length})
+                  <i className="fas fa-pills text-forest-600"></i> Prescribed Medications ({selectedHistoryItem.meds.length})
                 </h4>
                 <div className="grid sm:grid-cols-2 gap-2.5">
                   {selectedHistoryItem.meds.map((med, idx) => (

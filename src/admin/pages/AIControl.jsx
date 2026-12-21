@@ -666,10 +666,10 @@ export function AIControl() {
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6 animate-fade-in text-slate-800">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 rounded-3xl p-6 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-gradient-to-r from-slate-900 via-forest-950 to-slate-900 rounded-3xl p-6 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-300 text-xs font-bold mb-2">
-            <i className="fas fa-sliders text-purple-300"></i>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest-500/20 border border-forest-400/30 text-forest-300 text-xs font-bold mb-2">
+            <i className="fas fa-sliders text-forest-300"></i>
             <span>AI Product Control &amp; Entitlements</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight">AI Product Control</h1>
@@ -689,7 +689,7 @@ export function AIControl() {
           </button>
           <button
             onClick={handleOpenAddFeature}
-            className="flex items-center gap-2 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs px-4 py-2.5 rounded-2xl shadow-md transition-all shadow-purple-900/30"
+            className="flex items-center gap-2 bg-forest-600 hover:bg-forest-500 text-white font-bold text-xs px-4 py-2.5 rounded-2xl shadow-md transition-all shadow-forest-900/30"
           >
             <i className="fas fa-plus"></i>
             <span>Add AI Feature</span>
@@ -712,16 +712,16 @@ export function AIControl() {
             onClick={() => setActiveTab(tab.id)}
             className={`flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all shrink-0 ${
               activeTab === tab.id
-                ? 'bg-purple-900 text-white shadow-md shadow-purple-950/20'
+                ? 'bg-forest-900 text-white shadow-md shadow-forest-950/20'
                 : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
             }`}
           >
-            <i className={`fas ${tab.icon} ${activeTab === tab.id ? 'text-purple-300' : 'text-slate-400'}`}></i>
+            <i className={`fas ${tab.icon} ${activeTab === tab.id ? 'text-forest-300' : 'text-slate-400'}`}></i>
             <span>{tab.label}</span>
             {tab.badge !== undefined && (
               <span
                 className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                  activeTab === tab.id ? 'bg-purple-800 text-purple-200' : 'bg-slate-100 text-slate-600'
+                  activeTab === tab.id ? 'bg-forest-800 text-forest-200' : 'bg-slate-100 text-slate-600'
                 }`}
               >
                 {tab.badge}
@@ -754,7 +754,7 @@ export function AIControl() {
                 value={featureSearch}
                 onChange={(e) => setFeatureSearch(e.target.value)}
                 placeholder="Search AI features or keys..."
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-purple-600 bg-slate-50"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-forest-600 bg-slate-50"
               />
             </div>
 
@@ -766,7 +766,7 @@ export function AIControl() {
                   onClick={() => setRoleFilter(role)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-all ${
                     roleFilter === role
-                      ? 'bg-purple-100 text-purple-900 border border-purple-300'
+                      ? 'bg-forest-100 text-forest-900 border border-forest-300'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200'
                   }`}
                 >
@@ -821,7 +821,7 @@ export function AIControl() {
                         </td>
 
                         <td className="p-3.5">
-                          <span className="font-mono text-[11px] px-2 py-0.5 rounded-md bg-purple-50 text-purple-800 border border-purple-200 font-bold">
+                          <span className="font-mono text-[11px] px-2 py-0.5 rounded-md bg-forest-50 text-forest-800 border border-forest-200 font-bold">
                             {f.feature_key}
                           </span>
                           {f.is_system && (
@@ -833,7 +833,7 @@ export function AIControl() {
 
                         <td className="p-3.5 font-bold text-slate-700 capitalize">
                           <div className="flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-purple-500"></span>
+                            <span className="w-2 h-2 rounded-full bg-forest-500"></span>
                             <span>{f.usage_type || 'Messages'}</span>
                             <span className="text-slate-400 text-[10px]">({f.unit || 'units'})</span>
                           </div>
@@ -895,7 +895,7 @@ export function AIControl() {
 
                             <button
                               onClick={() => handleOpenEditFeature(f)}
-                              className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 text-purple-800 hover:bg-purple-100 border border-purple-200 transition-all"
+                              className="px-2.5 py-1 rounded-lg text-xs font-bold bg-forest-50 text-forest-800 hover:bg-forest-100 border border-forest-200 transition-all"
                             >
                               Edit
                             </button>
@@ -934,7 +934,7 @@ export function AIControl() {
               </h2>
               <button
                 onClick={() => setCreatePlanModalOpen(true)}
-                className="text-xs font-bold text-purple-700 hover:text-purple-900 flex items-center gap-1"
+                className="text-xs font-bold text-forest-700 hover:text-forest-900 flex items-center gap-1"
               >
                 <i className="fas fa-plus"></i>
                 <span>Add Plan</span>
@@ -952,8 +952,8 @@ export function AIControl() {
                     onClick={() => selectPlan(p)}
                     className={`p-4 rounded-2xl border cursor-pointer transition-all ${
                       isSelected
-                        ? 'bg-purple-900 text-white border-purple-950 shadow-md'
-                        : 'bg-white text-slate-800 border-slate-200 hover:border-purple-300'
+                        ? 'bg-forest-900 text-white border-forest-950 shadow-md'
+                        : 'bg-white text-slate-800 border-slate-200 hover:border-forest-300'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -961,8 +961,8 @@ export function AIControl() {
                       <span
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
                           isSelected
-                            ? 'bg-purple-800 text-purple-200'
-                            : 'bg-purple-50 text-purple-800 border border-purple-200'
+                            ? 'bg-forest-800 text-forest-200'
+                            : 'bg-forest-50 text-forest-800 border border-forest-200'
                         }`}
                       >
                         {p.billingCycle}
@@ -970,14 +970,14 @@ export function AIControl() {
                     </div>
                     <div
                       className={`text-xs mt-1 line-clamp-1 ${
-                        isSelected ? 'text-purple-200' : 'text-slate-400'
+                        isSelected ? 'text-forest-200' : 'text-slate-400'
                       }`}
                     >
                       {p.description || 'No description provided'}
                     </div>
 
                     <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs">
-                      <span className={isSelected ? 'text-purple-300' : 'text-slate-500'}>
+                      <span className={isSelected ? 'text-forest-300' : 'text-slate-500'}>
                         {p.features?.length || 0} Features Included
                       </span>
                       <span className="font-black">
@@ -999,7 +999,7 @@ export function AIControl() {
                 <div>
                   <div className="flex items-center gap-2">
                     <h2 className="text-xl font-black text-slate-900">{planForm.name}</h2>
-                    <span className="font-mono text-xs text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
+                    <span className="font-mono text-xs text-forest-700 bg-forest-50 px-2 py-0.5 rounded border border-forest-200">
                       {planForm.id}
                     </span>
                   </div>
@@ -1012,7 +1012,7 @@ export function AIControl() {
                       type="checkbox"
                       checked={planForm.is_active}
                       onChange={(e) => setPlanForm({ ...planForm, is_active: e.target.checked })}
-                      className="rounded text-purple-600 focus:ring-purple-500 w-4 h-4 cursor-pointer"
+                      className="rounded text-forest-600 focus:ring-forest-500 w-4 h-4 cursor-pointer"
                     />
                     <span>Active Plan</span>
                   </label>
@@ -1020,7 +1020,7 @@ export function AIControl() {
                   <button
                     onClick={handleSavePlan}
                     disabled={savingPlan}
-                    className="flex items-center gap-1.5 bg-purple-900 hover:bg-purple-800 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-md transition-all disabled:opacity-50"
+                    className="flex items-center gap-1.5 bg-forest-900 hover:bg-forest-800 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-md transition-all disabled:opacity-50"
                   >
                     <i className={`fas ${savingPlan ? 'fa-spinner fa-spin' : 'fa-check'}`}></i>
                     <span>{savingPlan ? 'Saving...' : 'Save Configuration'}</span>
@@ -1052,7 +1052,7 @@ export function AIControl() {
                       value={planForm.name}
                       onChange={(e) => setPlanForm({ ...planForm, name: e.target.value })}
                       placeholder="e.g. HealNari AI Premium"
-                      className="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-600 shadow-2xs"
+                      className="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-forest-200 focus:border-forest-600 shadow-2xs"
                     />
                   </div>
 
@@ -1065,7 +1065,7 @@ export function AIControl() {
                       value={planForm.description}
                       onChange={(e) => setPlanForm({ ...planForm, description: e.target.value })}
                       placeholder="Brief customer-facing summary..."
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-600 shadow-2xs"
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-forest-200 focus:border-forest-600 shadow-2xs"
                     />
                   </div>
                 </div>
@@ -1079,7 +1079,7 @@ export function AIControl() {
                     <select
                       value={planForm.billing_cycle || 'monthly'}
                       onChange={(e) => setPlanForm({ ...planForm, billing_cycle: e.target.value })}
-                      className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-600"
+                      className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-forest-200 focus:border-forest-600"
                     >
                       <option value="monthly">Monthly Subscription</option>
                       <option value="yearly">Yearly Subscription</option>
@@ -1096,7 +1096,7 @@ export function AIControl() {
                     <select
                       value={planForm.product_id || 'prod_patient_ai'}
                       onChange={(e) => setPlanForm({ ...planForm, product_id: e.target.value })}
-                      className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-600"
+                      className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-forest-200 focus:border-forest-600"
                     >
                       <option value="prod_patient_ai">Patient AI Suite</option>
                       <option value="prod_doctor_ai">Doctor Clinical AI</option>
@@ -1112,7 +1112,7 @@ export function AIControl() {
                         type="checkbox"
                         checked={planForm.is_public ?? true}
                         onChange={(e) => setPlanForm({ ...planForm, is_public: e.target.checked })}
-                        className="rounded text-purple-600 focus:ring-purple-500 w-4 h-4 cursor-pointer"
+                        className="rounded text-forest-600 focus:ring-forest-500 w-4 h-4 cursor-pointer"
                       />
                       <span>Publicly Listed</span>
                     </label>
@@ -1127,7 +1127,7 @@ export function AIControl() {
                         type="checkbox"
                         checked={planForm.rollover_unused_credits ?? false}
                         onChange={(e) => setPlanForm({ ...planForm, rollover_unused_credits: e.target.checked })}
-                        className="rounded text-purple-600 focus:ring-purple-500 w-4 h-4 cursor-pointer"
+                        className="rounded text-forest-600 focus:ring-forest-500 w-4 h-4 cursor-pointer"
                       />
                       <span>Rollover Unused</span>
                     </label>
@@ -1137,7 +1137,7 @@ export function AIControl() {
                 {/* Pricing & AI Quotas Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-200">
                   {/* Price INR */}
-                  <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs hover:border-purple-300 transition-all space-y-1.5">
+                  <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs hover:border-forest-300 transition-all space-y-1.5">
                     <div className="flex items-center justify-between">
                       <label className="text-[11px] font-bold text-slate-700">
                         Price in India (₹ INR)
@@ -1146,7 +1146,7 @@ export function AIControl() {
                         Cashfree / UPI
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 focus-within:border-purple-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-purple-100 transition-all">
+                    <div className="flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 focus-within:border-forest-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-forest-100 transition-all">
                       <span className="text-sm font-black text-slate-600">₹</span>
                       <input
                         type="number"
@@ -1169,16 +1169,16 @@ export function AIControl() {
                   </div>
 
                   {/* Price USD */}
-                  <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs hover:border-purple-300 transition-all space-y-1.5">
+                  <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs hover:border-forest-300 transition-all space-y-1.5">
                     <div className="flex items-center justify-between">
                       <label className="text-[11px] font-bold text-slate-700">
                         International ($ USD)
                       </label>
-                      <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">
+                      <span className="text-[10px] font-bold text-forest-700 bg-forest-50 px-1.5 py-0.5 rounded">
                         Stripe Global
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 focus-within:border-purple-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-purple-100 transition-all">
+                    <div className="flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 focus-within:border-forest-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-forest-100 transition-all">
                       <span className="text-sm font-black text-slate-600">$</span>
                       <input
                         type="number"
@@ -1201,16 +1201,16 @@ export function AIControl() {
                   </div>
 
                   {/* Monthly AI Credit Pool */}
-                  <div className="bg-purple-50/60 p-3.5 rounded-2xl border border-purple-200 shadow-2xs space-y-1.5">
+                  <div className="bg-forest-50/60 p-3.5 rounded-2xl border border-forest-200 shadow-2xs space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <label className="text-[11px] font-bold text-purple-900">
+                      <label className="text-[11px] font-bold text-forest-900">
                         Monthly Base Credits
                       </label>
-                      <span className="text-[10px] font-bold text-purple-800 bg-purple-100 px-1.5 py-0.5 rounded">
+                      <span className="text-[10px] font-bold text-forest-800 bg-forest-100 px-1.5 py-0.5 rounded">
                         Per Cycle
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 bg-white border border-purple-300 rounded-xl px-2.5 py-1.5 focus-within:border-purple-600 focus-within:ring-2 focus-within:ring-purple-100 transition-all">
+                    <div className="flex items-center gap-2 bg-white border border-forest-300 rounded-xl px-2.5 py-1.5 focus-within:border-forest-600 focus-within:ring-2 focus-within:ring-forest-100 transition-all">
                       <input
                         type="number"
                         min="0"
@@ -1223,11 +1223,11 @@ export function AIControl() {
                             included_monthly_credits: e.target.value,
                           })
                         }
-                        className="w-full text-sm font-black text-purple-950 bg-transparent focus:outline-none"
+                        className="w-full text-sm font-black text-forest-950 bg-transparent focus:outline-none"
                       />
-                      <span className="text-[11px] font-bold text-purple-700 shrink-0">Credits</span>
+                      <span className="text-[11px] font-bold text-forest-700 shrink-0">Credits</span>
                     </div>
-                    <span className="text-[10px] text-purple-600 block">
+                    <span className="text-[10px] text-forest-600 block">
                       Monthly credits quota
                     </span>
                   </div>
@@ -1311,7 +1311,7 @@ export function AIControl() {
                             key={f.feature_key}
                             className={`p-4 rounded-2xl border transition-all ${
                               isIncluded
-                                ? 'bg-white border-purple-200 shadow-xs'
+                                ? 'bg-white border-forest-200 shadow-xs'
                                 : 'bg-slate-50/60 border-slate-200/70 opacity-60'
                             }`}
                           >
@@ -1322,12 +1322,12 @@ export function AIControl() {
                                   type="checkbox"
                                   checked={isIncluded}
                                   onChange={() => handleToggleFeatureInPlan(f.feature_key)}
-                                  className="mt-1 rounded text-purple-600 focus:ring-purple-500 w-4 h-4 cursor-pointer"
+                                  className="mt-1 rounded text-forest-600 focus:ring-forest-500 w-4 h-4 cursor-pointer"
                                 />
                                 <div>
                                   <div className="flex items-center gap-2">
                                     <span className="font-bold text-slate-900 text-sm">{f.name}</span>
-                                    <span className="text-[10px] font-mono text-purple-800 bg-purple-50 px-1.5 py-0.5 rounded">
+                                    <span className="text-[10px] font-mono text-forest-800 bg-forest-50 px-1.5 py-0.5 rounded">
                                       {f.feature_key}
                                     </span>
                                   </div>
@@ -1353,7 +1353,7 @@ export function AIControl() {
                                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                                     isIncluded
                                       ? 'bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-600 border border-slate-200'
-                                      : 'bg-purple-600 text-white hover:bg-purple-700 shadow-xs'
+                                      : 'bg-forest-600 text-white hover:bg-forest-700 shadow-xs'
                                   }`}
                                 >
                                   {isIncluded ? 'Remove' : 'Include'}
@@ -1393,7 +1393,7 @@ export function AIControl() {
 
             <button
               onClick={() => handleOpenPackModal(null)}
-              className="px-4 py-2.5 rounded-xl bg-purple-900 hover:bg-purple-800 text-white text-xs font-bold shadow-md flex items-center gap-2 shrink-0"
+              className="px-4 py-2.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-white text-xs font-bold shadow-md flex items-center gap-2 shrink-0"
             >
               <i className="fas fa-plus"></i>
               <span>Create Top-Up Pack</span>
@@ -1412,7 +1412,7 @@ export function AIControl() {
                 <div
                   key={pack.id}
                   className={`bg-white border rounded-2xl p-5 shadow-sm flex flex-col justify-between transition-all ${
-                    pack.is_active ? 'border-slate-200 hover:border-purple-300' : 'border-slate-200 bg-slate-50/60 opacity-75'
+                    pack.is_active ? 'border-slate-200 hover:border-forest-300' : 'border-slate-200 bg-slate-50/60 opacity-75'
                   }`}
                 >
                   <div className="space-y-3">
@@ -1436,13 +1436,13 @@ export function AIControl() {
                       </p>
                     </div>
 
-                    <div className="bg-purple-50/60 rounded-xl p-3 border border-purple-100">
-                      <div className="text-xs text-purple-700 font-bold uppercase tracking-wider text-[10px]">
+                    <div className="bg-forest-50/60 rounded-xl p-3 border border-forest-100">
+                      <div className="text-xs text-forest-700 font-bold uppercase tracking-wider text-[10px]">
                         Included AI Credits
                       </div>
-                      <div className="text-2xl font-black text-purple-950 mt-0.5 flex items-baseline gap-1">
+                      <div className="text-2xl font-black text-forest-950 mt-0.5 flex items-baseline gap-1">
                         <span>{pack.credits}</span>
-                        <span className="text-xs font-semibold text-purple-600">credits</span>
+                        <span className="text-xs font-semibold text-forest-600">credits</span>
                       </div>
                     </div>
 
@@ -1461,7 +1461,7 @@ export function AIControl() {
                   <div className="flex items-center gap-2 pt-4 mt-4 border-t border-slate-100">
                     <button
                       onClick={() => handleOpenPackModal(pack)}
-                      className="flex-1 py-2 rounded-xl text-xs font-bold bg-purple-50 text-purple-800 hover:bg-purple-100 border border-purple-200 transition-all flex items-center justify-center gap-1.5"
+                      className="flex-1 py-2 rounded-xl text-xs font-bold bg-forest-50 text-forest-800 hover:bg-forest-100 border border-forest-200 transition-all flex items-center justify-center gap-1.5"
                     >
                       <i className="fas fa-edit"></i>
                       <span>Edit Pack</span>
@@ -1499,13 +1499,13 @@ export function AIControl() {
                   placeholder="Search coupon code..."
                   value={couponSearch}
                   onChange={(e) => setCouponSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-purple-500 focus:outline-none"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-forest-500 focus:outline-none"
                 />
               </div>
               <select
                 value={couponScopeFilter}
                 onChange={(e) => setCouponScopeFilter(e.target.value)}
-                className="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:border-purple-500"
+                className="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:border-forest-500"
               >
                 <option value="all">All Scopes</option>
                 <option value="global">Global</option>
@@ -1515,7 +1515,7 @@ export function AIControl() {
             </div>
             <button
               onClick={() => setCouponModalOpen(true)}
-              className="flex items-center justify-center gap-2 bg-purple-900 hover:bg-purple-800 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-sm transition-colors"
+              className="flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-sm transition-colors"
             >
               <i className="fas fa-plus"></i>
               <span>Create Coupon</span>
@@ -1548,7 +1548,7 @@ export function AIControl() {
                     })
                     .map((coupon) => (
                       <tr key={coupon.code} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="px-4 py-3 font-mono font-black text-purple-900">{coupon.code}</td>
+                        <td className="px-4 py-3 font-mono font-black text-forest-900">{coupon.code}</td>
                         <td className="px-4 py-3 font-bold text-slate-800">
                           {coupon.discount_type === 'percentage'
                             ? `${coupon.discount_value}% off`
@@ -1646,7 +1646,7 @@ export function AIControl() {
                         {log.created_at ? new Date(log.created_at).toLocaleString() : 'Recent'}
                       </td>
                       <td className="p-3 font-bold text-slate-900 flex items-center gap-1.5">
-                        <i className="fas fa-user-shield text-purple-600"></i>
+                        <i className="fas fa-user-shield text-forest-600"></i>
                         <span>{log.admin_name || 'System Admin'}</span>
                       </td>
                       <td className="p-3">
@@ -1654,7 +1654,7 @@ export function AIControl() {
                           {log.action}
                         </span>
                       </td>
-                      <td className="p-3 font-mono text-purple-900 font-bold">
+                      <td className="p-3 font-mono text-forest-900 font-bold">
                         {log.entity_id || log.entity_type}
                       </td>
                       <td className="p-3 text-slate-700">
@@ -1715,14 +1715,14 @@ export function AIControl() {
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-purple-900 to-indigo-950 text-white rounded-2xl p-4 shadow-md">
-                <span className="text-[11px] font-bold text-purple-300 uppercase tracking-wider block">
+              <div className="bg-gradient-to-br from-forest-900 to-forest-950 text-white rounded-2xl p-4 shadow-md">
+                <span className="text-[11px] font-bold text-forest-300 uppercase tracking-wider block">
                   Reporting Currency
                 </span>
                 <select
                   value={reportingCurrency}
                   onChange={(e) => setReportingCurrency(e.target.value)}
-                  className="mt-2 bg-purple-800 text-white font-bold text-xs rounded-xl px-2.5 py-1.5 border border-purple-400/40 focus:outline-none w-full"
+                  className="mt-2 bg-forest-800 text-white font-bold text-xs rounded-xl px-2.5 py-1.5 border border-forest-400/40 focus:outline-none w-full"
                 >
                   {SUPPORTED_REPORTING_CURRENCIES.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -1781,7 +1781,7 @@ export function AIControl() {
             </div>
 
             {simResult && (
-              <div className="p-4 bg-purple-50 border border-purple-100 rounded-xl text-xs flex flex-wrap gap-6 font-bold text-purple-950">
+              <div className="p-4 bg-forest-50 border border-forest-100 rounded-xl text-xs flex flex-wrap gap-6 font-bold text-forest-950">
                 <div>Revenue: ₹{simResult.monthlyRevenue?.toLocaleString()}</div>
                 <div>Token Cost: ₹{simResult.tokenCostTotal?.toLocaleString()}</div>
                 <div className="text-emerald-700">Gross Margin: {simResult.grossMarginPercent}%</div>
@@ -1802,8 +1802,8 @@ export function AIControl() {
         >
           <form onSubmit={handleSaveFeature} className="space-y-4 text-xs">
             {/* Developer vs Config Notice */}
-            <div className="p-3 bg-purple-50 border border-purple-200 rounded-xl text-purple-900 text-[11px] leading-relaxed">
-              <i className="fas fa-circle-info mr-1 text-purple-700"></i>
+            <div className="p-3 bg-forest-50 border border-forest-200 rounded-xl text-forest-900 text-[11px] leading-relaxed">
+              <i className="fas fa-circle-info mr-1 text-forest-700"></i>
               <strong>Feature Configuration vs Development:</strong> Adding a feature registers it in
               the catalog and plan matrix. Backend LLM logic and prompts execute via the AI gateway.
             </div>
@@ -1816,7 +1816,7 @@ export function AIControl() {
                 value={featureForm.name}
                 onChange={(e) => setFeatureForm({ ...featureForm, name: e.target.value })}
                 placeholder="e.g. AI Document Analysis"
-                className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-purple-600"
+                className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-forest-600"
               />
             </div>
 
@@ -1833,7 +1833,7 @@ export function AIControl() {
                   })
                 }
                 placeholder="Auto-generated from name if left empty"
-                className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-purple-600 font-mono disabled:bg-slate-100"
+                className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-forest-600 font-mono disabled:bg-slate-100"
               />
               <span className="text-[10px] text-slate-400 mt-0.5 block">
                 {editingFeature
@@ -1849,7 +1849,7 @@ export function AIControl() {
                 value={featureForm.description}
                 onChange={(e) => setFeatureForm({ ...featureForm, description: e.target.value })}
                 placeholder="Plain-language summary for non-technical users..."
-                className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-purple-600"
+                className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-forest-600"
               />
             </div>
 
@@ -1859,7 +1859,7 @@ export function AIControl() {
                 <select
                   value={featureForm.usage_type}
                   onChange={(e) => setFeatureForm({ ...featureForm, usage_type: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-purple-600"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-forest-600"
                 >
                   <option value="messages">Messages (Chat)</option>
                   <option value="documents">Documents (PDFs/Labs)</option>
@@ -1876,7 +1876,7 @@ export function AIControl() {
                   value={featureForm.unit}
                   onChange={(e) => setFeatureForm({ ...featureForm, unit: e.target.value })}
                   placeholder="e.g. messages, documents, checks"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-purple-600"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-forest-600"
                 />
               </div>
             </div>
@@ -1895,7 +1895,7 @@ export function AIControl() {
                           : featureForm.applicable_roles.filter((r) => r !== role);
                         setFeatureForm({ ...featureForm, applicable_roles: next });
                       }}
-                      className="rounded text-purple-600 focus:ring-purple-500"
+                      className="rounded text-forest-600 focus:ring-forest-500"
                     />
                     <span className="capitalize font-medium">{role}s</span>
                   </label>
@@ -1913,7 +1913,7 @@ export function AIControl() {
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-purple-900 hover:bg-purple-800 text-white font-bold shadow-md"
+                className="px-5 py-2 rounded-xl bg-forest-900 hover:bg-forest-800 text-white font-bold shadow-md"
               >
                 {editingFeature ? 'Save Changes' : 'Create Feature'}
               </button>
@@ -2001,7 +2001,7 @@ export function AIControl() {
                 value={newPlanForm.name}
                 onChange={(e) => setNewPlanForm({ ...newPlanForm, name: e.target.value })}
                 placeholder="e.g. Care Plus AI Tier"
-                className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-600 font-bold"
+                className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-forest-200 focus:border-forest-600 font-bold"
               />
             </div>
 
@@ -2012,7 +2012,7 @@ export function AIControl() {
                 value={newPlanForm.description}
                 onChange={(e) => setNewPlanForm({ ...newPlanForm, description: e.target.value })}
                 placeholder="Plan description for customers..."
-                className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-600"
+                className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-forest-200 focus:border-forest-600"
               />
             </div>
 
@@ -2022,7 +2022,7 @@ export function AIControl() {
                 <select
                   value={newPlanForm.product_id}
                   onChange={(e) => setNewPlanForm({ ...newPlanForm, product_id: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-purple-600 font-semibold"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-forest-600 font-semibold"
                 >
                   <option value="prod_patient_ai">Patient AI Suite</option>
                   <option value="prod_doctor_ai">Doctor Clinical AI</option>
@@ -2034,7 +2034,7 @@ export function AIControl() {
                 <select
                   value={newPlanForm.billing_cycle}
                   onChange={(e) => setNewPlanForm({ ...newPlanForm, billing_cycle: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-purple-600 font-semibold"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-forest-600 font-semibold"
                 >
                   <option value="monthly">Monthly</option>
                   <option value="yearly">Yearly</option>
@@ -2048,7 +2048,7 @@ export function AIControl() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="font-bold text-slate-700 block mb-1">Price India (₹ INR)</label>
-                <div className="flex items-center gap-1.5 border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus-within:bg-white focus-within:border-purple-600">
+                <div className="flex items-center gap-1.5 border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus-within:bg-white focus-within:border-forest-600">
                   <span className="font-black text-slate-600">₹</span>
                   <input
                     type="number"
@@ -2064,7 +2064,7 @@ export function AIControl() {
 
               <div>
                 <label className="font-bold text-slate-700 block mb-1">International ($ USD)</label>
-                <div className="flex items-center gap-1.5 border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus-within:bg-white focus-within:border-purple-600">
+                <div className="flex items-center gap-1.5 border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus-within:bg-white focus-within:border-forest-600">
                   <span className="font-black text-slate-600">$</span>
                   <input
                     type="number"
@@ -2092,7 +2092,7 @@ export function AIControl() {
                       included_monthly_credits: e.target.value,
                     })
                   }
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-purple-600 text-right font-bold"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-forest-600 text-right font-bold"
                 />
               </div>
 
@@ -2108,7 +2108,7 @@ export function AIControl() {
                       bonus_credits: e.target.value,
                     })
                   }
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-purple-600 text-right font-bold"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-forest-600 text-right font-bold"
                 />
               </div>
             </div>
@@ -2123,7 +2123,7 @@ export function AIControl() {
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-purple-900 hover:bg-purple-800 text-white font-bold shadow-md"
+                className="px-5 py-2 rounded-xl bg-forest-900 hover:bg-forest-800 text-white font-bold shadow-md"
               >
                 Create Plan
               </button>
@@ -2152,7 +2152,7 @@ export function AIControl() {
                   value={packForm.id}
                   onChange={(e) => setPackForm({ ...packForm, id: e.target.value })}
                   placeholder="e.g. pack_100"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-purple-600 font-mono text-xs disabled:bg-slate-100 disabled:text-slate-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-forest-600 font-mono text-xs disabled:bg-slate-100 disabled:text-slate-500"
                 />
               </div>
 
@@ -2165,7 +2165,7 @@ export function AIControl() {
                   value={packForm.credits}
                   onChange={(e) => setPackForm({ ...packForm, credits: e.target.value })}
                   placeholder="100"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-purple-600 font-black text-purple-950 text-right"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-forest-600 font-black text-forest-950 text-right"
                 />
               </div>
             </div>
@@ -2178,7 +2178,7 @@ export function AIControl() {
                 value={packForm.name}
                 onChange={(e) => setPackForm({ ...packForm, name: e.target.value })}
                 placeholder="e.g. 100 AI Credits Top-Up"
-                className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-600 font-bold"
+                className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-forest-200 focus:border-forest-600 font-bold"
               />
             </div>
 
@@ -2189,14 +2189,14 @@ export function AIControl() {
                 value={packForm.description}
                 onChange={(e) => setPackForm({ ...packForm, description: e.target.value })}
                 placeholder="Instant boost of AI credits for extra inquiries..."
-                className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-600"
+                className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-forest-200 focus:border-forest-600"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="font-bold text-slate-700 block mb-1">Price India (₹ INR) *</label>
-                <div className="flex items-center gap-1.5 border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus-within:bg-white focus-within:border-purple-600">
+                <div className="flex items-center gap-1.5 border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus-within:bg-white focus-within:border-forest-600">
                   <span className="font-black text-slate-600">₹</span>
                   <input
                     type="number"
@@ -2213,7 +2213,7 @@ export function AIControl() {
 
               <div>
                 <label className="font-bold text-slate-700 block mb-1">International ($ USD) *</label>
-                <div className="flex items-center gap-1.5 border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus-within:bg-white focus-within:border-purple-600">
+                <div className="flex items-center gap-1.5 border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus-within:bg-white focus-within:border-forest-600">
                   <span className="font-black text-slate-600">$</span>
                   <input
                     type="number"
@@ -2235,7 +2235,7 @@ export function AIControl() {
                 id="pack_active"
                 checked={packForm.is_active}
                 onChange={(e) => setPackForm({ ...packForm, is_active: e.target.checked })}
-                className="rounded text-purple-600 focus:ring-purple-500 w-4 h-4 cursor-pointer"
+                className="rounded text-forest-600 focus:ring-forest-500 w-4 h-4 cursor-pointer"
               />
               <label htmlFor="pack_active" className="text-xs font-bold text-slate-700 select-none cursor-pointer">
                 Active & available for purchase by users
@@ -2253,7 +2253,7 @@ export function AIControl() {
               <button
                 type="submit"
                 disabled={savingPack}
-                className="px-5 py-2 rounded-xl bg-purple-900 hover:bg-purple-800 text-white font-bold shadow-md disabled:opacity-50"
+                className="px-5 py-2 rounded-xl bg-forest-900 hover:bg-forest-800 text-white font-bold shadow-md disabled:opacity-50"
               >
                 {savingPack ? 'Saving...' : editingPack ? 'Update Pack' : 'Create Pack'}
               </button>
@@ -2274,7 +2274,7 @@ export function AIControl() {
                 placeholder="e.g. HEALNARI20"
                 value={couponForm.code}
                 onChange={(e) => setCouponForm({ ...couponForm, code: e.target.value.toUpperCase() })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-purple-600 focus:outline-none font-mono font-bold uppercase"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-forest-600 focus:outline-none font-mono font-bold uppercase"
               />
             </div>
 
@@ -2284,7 +2284,7 @@ export function AIControl() {
                 <select
                   value={couponForm.discount_type}
                   onChange={(e) => setCouponForm({ ...couponForm, discount_type: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-purple-600 focus:outline-none font-semibold"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-forest-600 focus:outline-none font-semibold"
                 >
                   <option value="percentage">Percentage (%)</option>
                   <option value="fixed_amount">Fixed Amount</option>
@@ -2298,7 +2298,7 @@ export function AIControl() {
                   required
                   value={couponForm.discount_value}
                   onChange={(e) => setCouponForm({ ...couponForm, discount_value: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-purple-600 focus:outline-none font-bold"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-forest-600 focus:outline-none font-bold"
                 />
               </div>
             </div>
@@ -2309,7 +2309,7 @@ export function AIControl() {
                 <select
                   value={couponForm.allowed_country}
                   onChange={(e) => setCouponForm({ ...couponForm, allowed_country: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-purple-600 focus:outline-none font-semibold"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-forest-600 focus:outline-none font-semibold"
                 >
                   <option value="">Global (All Countries)</option>
                   <option value="IN">India (INR)</option>
@@ -2323,7 +2323,7 @@ export function AIControl() {
                   min="1"
                   value={couponForm.max_uses}
                   onChange={(e) => setCouponForm({ ...couponForm, max_uses: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-purple-600 focus:outline-none font-bold"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-forest-600 focus:outline-none font-bold"
                 />
               </div>
             </div>
@@ -2334,7 +2334,7 @@ export function AIControl() {
                 type="date"
                 value={couponForm.valid_until}
                 onChange={(e) => setCouponForm({ ...couponForm, valid_until: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-purple-600 focus:outline-none"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-forest-600 focus:outline-none"
               />
             </div>
 
@@ -2349,7 +2349,7 @@ export function AIControl() {
               <button
                 type="submit"
                 disabled={savingCoupon}
-                className="px-5 py-2 rounded-xl bg-purple-900 hover:bg-purple-800 text-white font-bold shadow-md disabled:opacity-50"
+                className="px-5 py-2 rounded-xl bg-forest-900 hover:bg-forest-800 text-white font-bold shadow-md disabled:opacity-50"
               >
                 {savingCoupon ? 'Creating...' : 'Create Coupon'}
               </button>

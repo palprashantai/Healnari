@@ -51,10 +51,10 @@ export function ToastProvider({ children }) {
   }, [addToast]);
 
   const TYPE_CONFIG = {
-    success: { bg: 'bg-emerald-600', icon: 'fa-circle-check', border: 'border-emerald-500' },
-    error:   { bg: 'bg-rose-600',    icon: 'fa-circle-xmark', border: 'border-rose-500' },
-    info:    { bg: 'bg-sky-600',     icon: 'fa-circle-info',  border: 'border-sky-500' },
-    warning: { bg: 'bg-amber-500',   icon: 'fa-triangle-exclamation', border: 'border-amber-400' },
+    success: { bg: 'bg-[#2E7D5B]', icon: 'fa-circle-check', border: 'border-[#246649]' },
+    error:   { bg: 'bg-[#B94A48]', icon: 'fa-circle-xmark', border: 'border-[#9E3A38]' },
+    info:    { bg: 'bg-[#244C40]', icon: 'fa-circle-info',  border: 'border-[#1B3B31]' },
+    warning: { bg: 'bg-[#B57B27]', icon: 'fa-triangle-exclamation', border: 'border-[#8F601C]' },
   };
 
   return (

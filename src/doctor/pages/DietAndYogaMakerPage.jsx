@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../components/Toast.jsx';
+import { apiFetch } from '../../lib/apiClient.js';
 import { openLifestylePlanPrintWindow } from '../../lib/prescriptionPrint.js';
 
 // Pre-built evidence-based clinical templates
@@ -403,12 +404,47 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
     });
   };
 
-  // Save to Patient Record
+  // Save as an independent Lifestyle & Wellness Plan document (decoupled from Medical Rx)
   const handleSaveProtocol = async () => {
     setSubmitting(true);
     try {
       const dietText = generateFormattedDietText();
       const yogaText = generateFormattedYogaText();
+
+      let savedIndependently = false;
+      if (patient?.id) {
+        try {
+          const created = await apiFetch('/lifestyle-plans', {
+            method: 'POST',
+            body: {
+              patientId: patient.id,
+              appointmentId: patient.appointmentId || undefined,
+              title: (patient.diagnosis && patient.diagnosis !== 'Pending')
+                ? `${patient.diagnosis} — Lifestyle & Wellness Plan`
+                : 'Personalized Lifestyle & Wellness Plan',
+              conditionTemplate: selectedTemplate || undefined,
+              dietType,
+              nutritionPlan: { dietText, meals, macroTargets: macros, dos, donts },
+              activityPlan: { yogaText, phase: yogaPhase, frequency: yogaFrequency, asanas },
+              followUpNotes: followUpAdvice.trim() || undefined,
+              doctorNotes: clinicalNotes.trim() || undefined,
+            },
+          });
+          const planId = created?.id || created?.data?.id;
+          if (planId) {
+            await apiFetch(`/lifestyle-plans/${planId}/publish`, { method: 'POST' });
+            savedIndependently = true;
+          }
+        } catch {
+          // Migration 0091 may not be applied yet — fallback cleanly to legacy callback below
+        }
+      }
+
+      if (savedIndependently) {
+        toast('Separate Lifestyle & Wellness Plan published to Patient Portal!', 'success');
+        onBack();
+        return;
+      }
 
       const protocolPayload = {
         diagnosis: patient.diagnosis && patient.diagnosis !== 'Pending' ? patient.diagnosis : 'Clinical Lifestyle & Nutrition Protocol',
@@ -506,7 +542,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
 
       <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-6 space-y-6">
         {/* Template Quick Loader Bar */}
-        <div className="bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-md relative overflow-hidden">
+        <div className="bg-gradient-to-r from-emerald-900 via-sage-900 to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-md relative overflow-hidden">
           <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
           <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="space-y-1">
@@ -676,7 +712,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
                           <button
                             type="button"
                             onClick={() => handleRemoveMeal(m.id)}
-                            className="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 text-xs transition-colors"
+                            className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 text-xs transition-colors"
                             title="Remove meal slot"
                           >
                             <i className="fas fa-trash-can"></i>
@@ -756,7 +792,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
                       <button
                         type="button"
                         onClick={() => handleRemoveDo(idx)}
-                        className="text-slate-400 hover:text-red-500 text-xs"
+                        className="text-slate-400 hover:text-rose-500 text-xs"
                       >
                         <i className="fas fa-times"></i>
                       </button>
@@ -803,7 +839,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
                       <button
                         type="button"
                         onClick={() => handleRemoveDont(idx)}
-                        className="text-slate-400 hover:text-red-500 text-xs"
+                        className="text-slate-400 hover:text-rose-500 text-xs"
                       >
                         <i className="fas fa-times"></i>
                       </button>
@@ -941,7 +977,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
                           <button
                             type="button"
                             onClick={() => handleRemoveAsana(a.id)}
-                            className="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 text-xs transition-colors"
+                            className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 text-xs transition-colors"
                             title="Remove Asana"
                           >
                             <i className="fas fa-trash-can"></i>
@@ -986,7 +1022,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
                   <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
-                    <i className="fas fa-wind text-teal-600"></i> Pranayama &amp; Breathwork Regimen
+                    <i className="fas fa-wind text-sage-600"></i> Pranayama &amp; Breathwork Regimen
                   </h3>
                   <p className="text-[11px] text-slate-500 font-medium">Vagal nerve regulation, cortisol downregulation, and autonomic balance</p>
                 </div>
@@ -994,10 +1030,10 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {pranayama.map((p, idx) => (
-                  <div key={idx} className="bg-teal-50/40 border border-teal-200/80 rounded-2xl p-4 space-y-2">
+                  <div key={idx} className="bg-sage-50/40 border border-sage-200/80 rounded-2xl p-4 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-black text-teal-900">{p.name}</span>
-                      <span className="text-[10px] font-bold text-teal-700 bg-teal-100/60 px-2 py-0.5 rounded-md">
+                      <span className="text-xs font-black text-sage-900">{p.name}</span>
+                      <span className="text-[10px] font-bold text-sage-700 bg-sage-100/60 px-2 py-0.5 rounded-md">
                         {p.duration}
                       </span>
                     </div>
@@ -1028,7 +1064,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
           <div className="space-y-6">
             <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
               <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
-                <i className="fas fa-moon text-purple-600"></i> Sleep Hygiene &amp; Circadian Rhythm Targets
+                <i className="fas fa-moon text-forest-600"></i> Sleep Hygiene &amp; Circadian Rhythm Targets
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
@@ -1037,7 +1073,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
                     type="text"
                     value={waterIntake}
                     onChange={e => setWaterIntake(e.target.value)}
-                    className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-300"
+                    className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-forest-300"
                   />
                 </div>
                 <div className="space-y-1">
@@ -1046,22 +1082,22 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
                     type="text"
                     value={sleepTarget}
                     onChange={e => setSleepTarget(e.target.value)}
-                    className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-300"
+                    className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-forest-300"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-3xl border border-purple-200 p-6 shadow-xs space-y-3">
-              <label className="text-xs font-black text-purple-900 uppercase tracking-wide flex items-center gap-2">
-                <i className="fas fa-calendar-check text-purple-600"></i> Follow-Up Consultation Target
+            <div className="bg-white rounded-3xl border border-forest-200 p-6 shadow-xs space-y-3">
+              <label className="text-xs font-black text-forest-900 uppercase tracking-wide flex items-center gap-2">
+                <i className="fas fa-calendar-check text-forest-600"></i> Follow-Up Consultation Target
               </label>
               <input
                 type="text"
                 value={followUpAdvice}
                 onChange={e => setFollowUpAdvice(e.target.value)}
                 placeholder="e.g. Review in 4 weeks with repeat fasting insulin and cycle log..."
-                className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-300 bg-purple-50/20"
+                className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-forest-300 bg-forest-50/20"
               />
             </div>
 

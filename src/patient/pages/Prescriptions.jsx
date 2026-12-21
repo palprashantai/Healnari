@@ -58,7 +58,7 @@ function AiDrugSafetyModal({ rx, onClose }) {
 
         {loading ? (
           <div className="p-8 text-center space-y-3">
-            <i className="fas fa-spinner fa-spin text-3xl text-purple-600"></i>
+            <i className="fas fa-spinner fa-spin text-3xl text-forest-600"></i>
             <p className="text-xs text-slate-500 font-bold">Consulting clinical pharmacology protocols…</p>
           </div>
         ) : errorMsg ? (
@@ -111,7 +111,7 @@ function AiDrugSafetyModal({ rx, onClose }) {
             {safetyData.foodGuidelines?.length > 0 && (
               <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
                 <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wide mb-2 flex items-center gap-2">
-                  <i className="fas fa-utensils text-purple-600"></i> Meal &amp; Absorption Guidelines
+                  <i className="fas fa-utensils text-forest-600"></i> Meal &amp; Absorption Guidelines
                 </h4>
                 <ul className="space-y-1.5 text-xs text-slate-700">
                   {safetyData.foodGuidelines.map((guide, i) => (
@@ -287,7 +287,7 @@ function PrescriptionModal({ rx, labRequests, onClose, onBookFollowUp }) {
         {rx.handwrittenImage && (
           <div>
             <h4 className="font-bold text-slate-700 text-sm mb-2">Handwritten Doctor Prescription</h4>
-            <div className="border border-slate-200 rounded-2xl overflow-hidden bg-[#faf8f5] p-2">
+            <div className="border border-slate-200 rounded-2xl overflow-hidden bg-[#FCFBF8] p-2">
               <img src={rx.handwrittenImage} alt="Doctor's Handwritten Prescription" className="w-full rounded-xl shadow-xs" />
             </div>
           </div>
@@ -295,12 +295,12 @@ function PrescriptionModal({ rx, labRequests, onClose, onBookFollowUp }) {
 
         {/* Version & Amendment notice */}
         {rx.version > 1 && (
-          <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-xs text-indigo-950 flex items-start gap-2.5">
-            <i className="fas fa-code-commit text-indigo-600 mt-0.5"></i>
+          <div className="bg-forest-50 border border-forest-200 rounded-xl p-3 text-xs text-forest-950 flex items-start gap-2.5">
+            <i className="fas fa-code-commit text-forest-600 mt-0.5"></i>
             <div>
-              <p className="font-black text-indigo-900">Clinical Revision • Version {rx.version}</p>
+              <p className="font-black text-forest-900">Clinical Revision • Version {rx.version}</p>
               {rx.amendmentReason && (
-                <p className="text-[11px] text-indigo-800 font-medium mt-0.5">Reason: {rx.amendmentReason}</p>
+                <p className="text-[11px] text-forest-800 font-medium mt-0.5">Reason: {rx.amendmentReason}</p>
               )}
             </div>
           </div>
@@ -390,10 +390,10 @@ function PrescriptionModal({ rx, labRequests, onClose, onBookFollowUp }) {
 
         {/* Recommended Next Follow-Up */}
         {rx.followUpAdvice && (
-          <div className="bg-purple-50/90 border border-purple-200 rounded-xl p-4 space-y-2">
+          <div className="bg-forest-50/90 border border-forest-200 rounded-xl p-4 space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-black text-purple-900 uppercase tracking-wide flex items-center gap-1.5">
-                <i className="fas fa-calendar-check text-purple-600"></i> Recommended Next Follow-Up
+              <p className="text-xs font-black text-forest-900 uppercase tracking-wide flex items-center gap-1.5">
+                <i className="fas fa-calendar-check text-forest-600"></i> Recommended Next Follow-Up
               </p>
               {onBookFollowUp && (
                 <button
@@ -401,17 +401,17 @@ function PrescriptionModal({ rx, labRequests, onClose, onBookFollowUp }) {
                     onClose();
                     onBookFollowUp(rx.doctorId, rx.doctor);
                   }}
-                  className="text-xs font-bold bg-purple-700 hover:bg-purple-800 text-white px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 shadow-xs"
+                  className="text-xs font-bold bg-forest-700 hover:bg-forest-800 text-white px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 shadow-xs"
                 >
                   <i className="fas fa-calendar-plus"></i> Book Follow-Up
                 </button>
               )}
             </div>
-            <div className="text-sm font-bold text-purple-950 flex items-center gap-2">
+            <div className="text-sm font-bold text-forest-950 flex items-center gap-2">
               <span className="text-base">📅</span>
               <span>Review: {rx.followUpAdvice}</span>
             </div>
-            <p className="text-[11px] text-purple-700 leading-relaxed">
+            <p className="text-[11px] text-forest-700 leading-relaxed">
               Schedule your follow-up review consultation with Dr. {rx.doctor} around this timeframe to evaluate treatment progress, review diagnostic reports, or titrate medications.
             </p>
           </div>
@@ -613,7 +613,7 @@ function PatientPrescriptions() {
       </div>
 
       {/* Quick Banner to Diet & Yoga Plan */}
-      <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
+      <div className="bg-gradient-to-r from-emerald-50 via-sage-50 to-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shadow-xs">
             <i className="fas fa-seedling"></i>
@@ -661,7 +661,7 @@ function PatientPrescriptions() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-black text-slate-800">{rx.diagnosis}</h3>
                         {rx.version > 1 && (
-                          <span className="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-md">
+                          <span className="text-[10px] font-bold bg-forest-50 text-forest-700 border border-forest-200 px-2 py-0.5 rounded-md">
                             v{rx.version} (Amended)
                           </span>
                         )}
@@ -724,17 +724,17 @@ function PatientPrescriptions() {
 
                   {/* Recommended Follow-Up — shown prominently on card if doctor set a follow-up */}
                   {rx.followUpAdvice && (
-                    <div className="mb-5 rounded-2xl bg-purple-50/90 border border-purple-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                    <div className="mb-5 rounded-2xl bg-forest-50/90 border border-forest-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
                       <div className="flex items-start sm:items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-forest-100 text-forest-700 flex items-center justify-center shrink-0">
                           <i className="fas fa-calendar-check text-lg"></i>
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-black uppercase tracking-wider text-purple-700">Recommended Next Review</span>
-                            <span className="bg-purple-200/70 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded-full">Follow-up</span>
+                            <span className="text-[10px] font-black uppercase tracking-wider text-forest-700">Recommended Next Review</span>
+                            <span className="bg-forest-200/70 text-forest-800 text-[10px] font-bold px-2 py-0.5 rounded-full">Follow-up</span>
                           </div>
-                          <div className="text-xs font-black text-purple-950 mt-0.5">{rx.followUpAdvice}</div>
+                          <div className="text-xs font-black text-forest-950 mt-0.5">{rx.followUpAdvice}</div>
                         </div>
                       </div>
                       <button
@@ -743,7 +743,7 @@ function PatientPrescriptions() {
                             state: { doctorId: rx.doctorId, doctorName: rx.doctor, followUp: true }
                           });
                         }}
-                        className="self-start sm:self-center text-xs font-bold bg-purple-700 hover:bg-purple-800 text-white px-3.5 py-2 rounded-xl transition-all shadow-xs flex items-center gap-1.5 shrink-0"
+                        className="self-start sm:self-center text-xs font-bold bg-forest-700 hover:bg-forest-800 text-white px-3.5 py-2 rounded-xl transition-all shadow-xs flex items-center gap-1.5 shrink-0"
                       >
                         <i className="fas fa-calendar-plus"></i> Book Follow-up
                       </button>
@@ -918,7 +918,7 @@ function PatientPrescriptions() {
           )}
 
           {/* Holistic Care Reminder */}
-          <div className="bg-gradient-to-br from-emerald-900 to-teal-900 rounded-2xl shadow-sm border border-emerald-800 p-6 text-white">
+          <div className="bg-gradient-to-br from-emerald-900 to-sage-900 rounded-2xl shadow-sm border border-emerald-800 p-6 text-white">
             <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-xl mb-4">
               <i className="fas fa-spa"></i>
             </div>

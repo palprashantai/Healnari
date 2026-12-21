@@ -7,13 +7,13 @@ import { trackEvent, AnalyticsEvents } from '../../lib/analytics.js';
 // Patient-First Symptoms Ribbon (Problem-first triage navigation)
 const TOP_PATIENT_PROBLEMS = [
   { id: 'irregular_periods', label: 'Irregular Periods', icon: 'fa-calendar-days', iconColor: 'text-rose-500' },
-  { id: 'hair_fall', label: 'Hair Fall', icon: 'fa-wind', iconColor: 'text-teal-500' },
+  { id: 'hair_fall', label: 'Hair Fall', icon: 'fa-wind', iconColor: 'text-sage-500' },
   { id: 'acne', label: 'Acne & Breakouts', icon: 'fa-wand-magic-sparkles', iconColor: 'text-amber-500' },
   { id: 'painful_periods', label: 'Period Pain', icon: 'fa-bolt-lightning', iconColor: 'text-rose-500' },
-  { id: 'vaginal_itching', label: 'Vaginal Health', icon: 'fa-shield-heart', iconColor: 'text-pink-500' },
+  { id: 'vaginal_itching', label: 'Vaginal Health', icon: 'fa-shield-heart', iconColor: 'text-blush-500' },
   { id: 'weight_gain', label: 'Weight Changes', icon: 'fa-weight-scale', iconColor: 'text-emerald-500' },
-  { id: 'fatigue', label: 'Constant Fatigue', icon: 'fa-battery-half', iconColor: 'text-indigo-500' },
-  { id: 'pcos_concerns', label: 'PCOS Concerns', icon: 'fa-dna', iconColor: 'text-purple-500' },
+  { id: 'fatigue', label: 'Constant Fatigue', icon: 'fa-battery-half', iconColor: 'text-forest-500' },
+  { id: 'pcos_concerns', label: 'PCOS Concerns', icon: 'fa-dna', iconColor: 'text-forest-500' },
   { id: 'something_else', label: 'Something Else', icon: 'fa-stethoscope', iconColor: 'text-aubergine-500' },
 ];
 
@@ -78,7 +78,7 @@ function Hero({ onStartConsult, onOpenChecker, title, subtitle }) {
       />
       <div 
         aria-hidden="true" 
-        className="absolute top-1/3 right-1/10 w-96 h-96 rounded-full bg-violet-200/25 blur-3xl -z-10 pointer-events-none"
+        className="absolute top-1/3 right-1/10 w-96 h-96 rounded-full bg-forest-200/25 blur-3xl -z-10 pointer-events-none"
       />
 
       <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
@@ -97,7 +97,7 @@ function Hero({ onStartConsult, onOpenChecker, title, subtitle }) {
 
             <a
               href="#ai-features"
-              className="inline-flex items-center gap-1.5 bg-gradient-to-r from-magenta-50 via-purple-50 to-indigo-50 hover:from-magenta-100 hover:via-purple-100 hover:to-indigo-100 border border-magenta-200/90 px-3.5 py-1.5 rounded-full shadow-2xs text-xs font-bold text-magenta-900 transition-all hover:scale-[1.02]"
+              className="inline-flex items-center gap-1.5 bg-gradient-to-r from-magenta-50 via-forest-50 to-forest-50 hover:from-magenta-100 hover:via-forest-100 hover:to-forest-100 border border-magenta-200/90 px-3.5 py-1.5 rounded-full shadow-2xs text-xs font-bold text-magenta-900 transition-all hover:scale-[1.02]"
             >
               <i className="fas fa-wand-magic-sparkles text-magenta-600 text-[11px] animate-pulse" aria-hidden="true" />
               <span>✨ <strong>AI Health Suite:</strong> Lab Analyzer &amp; 24/7 Triage</span>
@@ -219,11 +219,11 @@ function Hero({ onStartConsult, onOpenChecker, title, subtitle }) {
               <span>45-min video visits</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <i className="fas fa-comment-medical text-indigo-500 text-xs" />
+              <i className="fas fa-comment-medical text-forest-500 text-xs" />
               <span>14-day free chat follow-up</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <i className="fas fa-shield-halved text-purple-500 text-xs" />
+              <i className="fas fa-shield-halved text-forest-500 text-xs" />
               <span>100% Confidential</span>
             </span>
           </div>
@@ -255,7 +255,7 @@ function Hero({ onStartConsult, onOpenChecker, title, subtitle }) {
             </div>
 
             <div className="flex items-start gap-2">
-              <i className="fas fa-clock-rotate-left text-indigo-600 text-sm mt-0.5 shrink-0" aria-hidden="true" />
+              <i className="fas fa-clock-rotate-left text-forest-600 text-sm mt-0.5 shrink-0" aria-hidden="true" />
               <div>
                 <p className="text-xs font-bold text-slate-800">From ₹799</p>
                 <p className="text-[11px] text-slate-500 font-medium">45-min consult + 14-d chat</p>
@@ -273,7 +273,7 @@ function Hero({ onStartConsult, onOpenChecker, title, subtitle }) {
             {/* Ambient Radial Gradient Glow */}
             <div 
               aria-hidden="true"
-              className="absolute inset-0 rounded-full bg-gradient-to-tr from-aubergine-600 via-magenta-400 to-indigo-300 opacity-25 blur-2xl animate-pulse-subtle"
+              className="absolute inset-0 rounded-full bg-gradient-to-tr from-aubergine-600 via-magenta-400 to-forest-300 opacity-25 blur-2xl animate-pulse-subtle"
             />
             
             {/* Circular Doctor Portrait */}

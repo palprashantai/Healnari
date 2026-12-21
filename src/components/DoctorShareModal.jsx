@@ -114,7 +114,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
     }
   };
 
-  const embedCode = `<a href="${publicProfileUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;background:#6B46C1;color:#ffffff;padding:12px 20px;border-radius:12px;text-decoration:none;font-family:sans-serif;font-weight:bold;font-size:14px;box-shadow:0 4px 14px rgba(107,70,193,0.3);">
+  const embedCode = `<a href="${publicProfileUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;background:#244C40;color:#ffffff;padding:12px 20px;border-radius:12px;text-decoration:none;font-family:sans-serif;font-weight:bold;font-size:14px;box-shadow:0 4px 14px rgba(107,70,193,0.3);">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
   Book Consultation with ${docName}
 </a>`;
@@ -163,7 +163,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
                 <img src="${qrImageUrl}" class="qr-code" alt="Scan to book appointment" />
               </div>
               <p class="scan-instruction">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B46C1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#244C40" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 Scan with Phone Camera to Book
               </p>
               <p class="sub-text">Instant HD video consultation • Digital prescription</p>
@@ -329,8 +329,8 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
               font-family: 'Plus Jakarta Sans', sans-serif;
               margin: 0;
               padding: 24px;
-              background: #FAF7FC;
-              color: #1E1035;
+              background: #F6F4EC;
+              color: #142A23;
               display: flex;
               justify-content: center;
               align-items: center;
@@ -341,7 +341,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
             .desk-container { width: 100%; max-width: 450px; }
             .desk-card {
               background: #ffffff;
-              border: 3px solid #6B46C1;
+              border: 3px solid #244C40;
               border-radius: 36px;
               padding: 34px 30px;
               text-align: center;
@@ -352,7 +352,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
               display: flex;
               justify-content: space-between;
               align-items: center;
-              border-bottom: 2px solid #FAF7FC;
+              border-bottom: 2px solid #F6F4EC;
               padding-bottom: 14px;
               margin-bottom: 18px;
             }
@@ -397,8 +397,8 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
               height: 88px;
               margin: 0 auto 12px;
               border-radius: 30px;
-              background: #FAF7FC;
-              border: 3px solid #6B46C1;
+              background: #F6F4EC;
+              border: 3px solid #244C40;
               box-shadow: 0 10px 20px rgba(107, 70, 193, 0.15);
             }
             .avatar-img {
@@ -429,7 +429,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
               font-size: 22px;
               font-weight: 900;
               margin: 0 0 3px 0;
-              color: #1E1035;
+              color: #142A23;
             }
             .doc-qual {
               font-size: 11px;
@@ -439,8 +439,8 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
             }
             .doc-spec-badge {
               display: inline-block;
-              background: #FAF5FF;
-              color: #6B46C1;
+              background: #F6F4EC;
+              color: #244C40;
               border: 1px solid #E9D5FF;
               padding: 4px 14px;
               border-radius: 999px;
@@ -454,7 +454,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
               margin: 0 0 16px 0;
             }
             .qr-wrapper {
-              background: #FAF7FC;
+              background: #F6F4EC;
               border: 2px solid #E9D5FF;
               border-radius: 28px;
               padding: 20px 18px;
@@ -471,7 +471,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
             .scan-instruction {
               font-size: 13px;
               font-weight: 800;
-              color: #1E1035;
+              color: #142A23;
               margin: 12px 0 2px 0;
             }
             .sub-text { font-size: 11px; color: #64748b; margin: 0; }
@@ -479,12 +479,12 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
               display: grid;
               grid-template-columns: repeat(3, 1fr);
               gap: 8px;
-              border-top: 1px solid #FAF7FC;
+              border-top: 1px solid #F6F4EC;
               padding-top: 14px;
               margin-bottom: 14px;
               text-align: center;
             }
-            .trust-item strong { display: block; font-size: 10px; color: #1E1035; font-weight: 800; }
+            .trust-item strong { display: block; font-size: 10px; color: #142A23; font-weight: 800; }
             .trust-item span { font-size: 9px; color: #94a3b8; }
             .footer-url {
               font-size: 11px;
@@ -494,7 +494,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
               display: flex;
               justify-content: space-between;
             }
-            .footer-url strong { color: #6B46C1; }
+            .footer-url strong { color: #244C40; }
 
             /* ─── TEMPLATE 2: WAITING ROOM WALL POSTER (A4) ─── */
             .wall-container { width: 100%; max-width: 680px; }
@@ -509,7 +509,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
               display: flex;
               justify-content: space-between;
               align-items: center;
-              border-bottom: 2px solid #FAF7FC;
+              border-bottom: 2px solid #F6F4EC;
               padding-bottom: 14px;
             }
             .wall-tag {
@@ -531,7 +531,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
             }
             .wall-sub { font-size: 13px; color: #64748b; margin: 0; }
             .wall-doctor-banner {
-              background: #FAF7FC;
+              background: #F6F4EC;
               border: 2px solid #E9D5FF;
               border-radius: 20px;
               padding: 16px 20px;
@@ -545,7 +545,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
               width: 58px;
               height: 58px;
               border-radius: 20px;
-              border: 2px solid #6B46C1;
+              border: 2px solid #244C40;
               flex-shrink: 0;
             }
             .tick-badge-sm {
@@ -564,8 +564,8 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
               align-items: center;
               justify-content: center;
             }
-            .wall-doc-info h3 { margin: 0 0 2px 0; font-size: 18px; font-weight: 800; color: #1E1035; }
-            .wall-doc-info .spec { font-size: 12px; font-weight: 700; color: #6B46C1; margin: 0 0 2px 0; }
+            .wall-doc-info h3 { margin: 0 0 2px 0; font-size: 18px; font-weight: 800; color: #142A23; }
+            .wall-doc-info .spec { font-size: 12px; font-weight: 700; color: #244C40; margin: 0 0 2px 0; }
             .wall-doc-info .creds { font-size: 10px; color: #64748b; margin: 0; }
             .fee-badge {
               text-align: right;
@@ -583,7 +583,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
               align-items: center;
               margin-bottom: 24px;
             }
-            .steps-column h4 { font-size: 14px; font-weight: 800; margin: 0 0 14px 0; color: #1E1035; }
+            .steps-column h4 { font-size: 14px; font-weight: 800; margin: 0 0 14px 0; color: #142A23; }
             .step-card {
               display: flex;
               gap: 12px;
@@ -593,7 +593,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
             .step-num {
               width: 26px;
               height: 26px;
-              background: #6B46C1;
+              background: #244C40;
               color: #ffffff;
               border-radius: 999px;
               font-weight: 800;
@@ -608,7 +608,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
             .qr-column { text-align: center; }
             .wall-qr-box {
               background: #ffffff;
-              border: 3px solid #6B46C1;
+              border: 3px solid #244C40;
               padding: 14px;
               border-radius: 20px;
               display: inline-block;
@@ -619,11 +619,11 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
               font-size: 11px;
               font-weight: 900;
               letter-spacing: 1px;
-              color: #6B46C1;
+              color: #244C40;
               margin: 8px 0 0 0;
             }
             .wall-footer {
-              border-top: 2px solid #FAF7FC;
+              border-top: 2px solid #F6F4EC;
               padding-top: 14px;
               display: flex;
               justify-content: space-between;
@@ -632,7 +632,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
             }
             .wall-footer strong { color: #0f172a; display: block; }
             .wall-footer p { color: #94a3b8; margin: 2px 0 0 0; }
-            .wall-url { font-weight: 800; color: #6B46C1; }
+            .wall-url { font-weight: 800; color: #244C40; }
 
             /* ─── TEMPLATE 3: 4-PER-PAGE CARDS ─── */
             .cards-sheet { width: 100%; max-width: 680px; }
@@ -668,7 +668,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
               object-fit: contain;
               display: block;
             }
-            .mini-badge { font-size: 8px; font-weight: 800; text-transform: uppercase; background: #f3e8ff; color: #6B46C1; padding: 2px 6px; border-radius: 6px; }
+            .mini-badge { font-size: 8px; font-weight: 800; text-transform: uppercase; background: #f3e8ff; color: #244C40; padding: 2px 6px; border-radius: 6px; }
             .mini-doc-row {
               display: flex;
               align-items: center;
@@ -676,12 +676,12 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
               text-align: left;
               margin-bottom: 8px;
             }
-            .mini-avatar { width: 38px; height: 38px; border-radius: 12px; object-fit: cover; border: 1.5px solid #6B46C1; }
+            .mini-avatar { width: 38px; height: 38px; border-radius: 12px; object-fit: cover; border: 1.5px solid #244C40; }
             .mini-doc h4 { font-size: 12px; font-weight: 800; margin: 0; color: #0f172a; }
-            .mini-spec { font-size: 10px; font-weight: 700; color: #6B46C1; margin: 0; }
+            .mini-spec { font-size: 10px; font-weight: 700; color: #244C40; margin: 0; }
             .mini-reg { font-size: 8.5px; color: #94a3b8; margin: 0; }
             .mini-qr-box {
-              background: #FAF7FC;
+              background: #F6F4EC;
               border: 1px solid #E9D5FF;
               border-radius: 12px;
               padding: 6px;
@@ -689,9 +689,9 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
               margin-bottom: 4px;
             }
             .mini-qr { width: 90px; height: 90px; display: block; }
-            .mini-cta { font-size: 9.5px; font-weight: 800; color: #1E1035; margin: 0 0 6px 0; }
+            .mini-cta { font-size: 9.5px; font-weight: 800; color: #142A23; margin: 0 0 6px 0; }
             .mini-footer {
-              border-top: 1px solid #FAF7FC;
+              border-top: 1px solid #F6F4EC;
               padding-top: 4px;
               display: flex;
               justify-content: space-between;
@@ -781,7 +781,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
                   activeTab === 'refer' ? 'bg-white text-aubergine-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
-                <i className="fas fa-share-nodes text-purple-600"></i> Share &amp; Refer
+                <i className="fas fa-share-nodes text-forest-600"></i> Share &amp; Refer
               </button>
               <button
                 onClick={() => setActiveTab('whatsapp')}
@@ -850,13 +850,13 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
         {activeTab === 'refer' && (
           <div className="space-y-4 animate-fade-in">
             {/* Referral Info Card */}
-            <div className="p-4 bg-purple-50/70 border border-purple-200/80 rounded-2xl flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-base shrink-0">
+            <div className="p-4 bg-forest-50/70 border border-forest-200/80 rounded-2xl flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-forest-100 text-forest-700 flex items-center justify-center text-base shrink-0">
                 <i className="fas fa-user-plus"></i>
               </div>
               <div>
-                <h5 className="font-extrabold text-sm text-purple-950">Refer {docName} to Friends &amp; Family</h5>
-                <p className="text-xs text-purple-800/80 mt-0.5 leading-relaxed">
+                <h5 className="font-extrabold text-sm text-forest-950">Refer {docName} to Friends &amp; Family</h5>
+                <p className="text-xs text-forest-800/80 mt-0.5 leading-relaxed">
                   Help someone you know receive verified healthcare from {docName}. They can view credentials, transparent pricing, and book a consultation instantly.
                 </p>
               </div>
@@ -877,7 +877,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
               <button
                 type="button"
                 onClick={handleNativeShare}
-                className="w-full bg-purple-700 hover:bg-purple-800 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm shadow-md shadow-purple-700/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95 cursor-pointer"
+                className="w-full bg-forest-700 hover:bg-forest-800 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm shadow-md shadow-forest-700/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95 cursor-pointer"
               >
                 <i className="fas fa-share-nodes text-base"></i>
                 <span>Share to Other Apps</span>
@@ -899,7 +899,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
                 <button
                   type="button"
                   onClick={() => copyToClipboard(publicProfileUrl, 'link')}
-                  className="bg-purple-700 hover:bg-purple-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
+                  className="bg-forest-700 hover:bg-forest-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
                 >
                   <i className={`fas ${copiedLink ? 'fa-check text-emerald-400' : 'fa-copy'}`}></i>
                   <span>{copiedLink ? 'Copied!' : 'Copy Link'}</span>
@@ -1035,7 +1035,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
             </div>
 
             {/* Live Template Preview Container (Matching Real Print Output in HealNari Theme) */}
-            <div className="bg-[#FAF7FC] border border-purple-200 rounded-3xl p-4 sm:p-6 text-center flex flex-col items-center">
+            <div className="bg-[#F6F4EC] border border-forest-200 rounded-3xl p-4 sm:p-6 text-center flex flex-col items-center">
               
               <div className="bg-white border-2 border-aubergine-300 rounded-3xl p-6 shadow-md max-w-sm w-full space-y-4 text-center relative overflow-hidden">
                 
@@ -1068,7 +1068,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
                   <div>
                     <h5 className="font-black text-slate-900 text-base">{docName}</h5>
                     <p className="text-[11px] text-slate-500 font-semibold">{docQual}</p>
-                    <div className="inline-block bg-purple-50 text-aubergine-700 border border-purple-200 px-3 py-0.5 rounded-full text-[10.5px] font-bold mt-1">
+                    <div className="inline-block bg-forest-50 text-aubergine-700 border border-forest-200 px-3 py-0.5 rounded-full text-[10.5px] font-bold mt-1">
                       {docSpecialty}
                     </div>
                     <p className="text-[9.5px] text-slate-400 mt-1">{docReg}</p>
@@ -1076,7 +1076,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
                 </div>
 
                 {/* QR Box in HealNari Frame */}
-                <div className="p-3.5 bg-[#FAF7FC] border-2 border-purple-200 rounded-2xl inline-block shadow-2xs">
+                <div className="p-3.5 bg-[#F6F4EC] border-2 border-forest-200 rounded-2xl inline-block shadow-2xs">
                   <div className="bg-white p-2 rounded-xl shadow-2xs">
                     <img
                       src={qrImageUrl}

@@ -44,6 +44,7 @@ import { SUCCESS_MESSAGES } from '@/core/constants/messages.constant';
 import { ERROR_MESSAGES } from '@/core/constants/errors.constant';
 import { CurrentUser } from '@/core/decorators/current-user.decorator';
 import type { AuthUser } from '@/core/decorators/current-user.decorator';
+import { Public } from '@/core/decorators/public.decorator';
 
 export class MedicineLineDto {
   @ApiProperty({ example: 'Metformin 500mg' })
@@ -589,12 +590,22 @@ export class CreateProtocolDto {
 export class RecordsController {
   constructor(private readonly recordsService: RecordsService) {}
 
-  @ApiOperation({
-    summary: 'List prescriptions (patient: own; doctor: written by them)',
-  })
+  @ApiOperation({ summary: 'List prescriptions (patient: own; doctor: written by them)' })
   @Get('prescriptions')
   async getPrescriptions(@CurrentUser() user: AuthUser) {
     const data = await this.recordsService.getPrescriptions(user);
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
+  }
+
+  @Public()
+  @ApiOperation({ summary: 'Public non-PHI prescription authenticity check' })
+  @ApiParam({ name: 'groupId', description: 'Group ID of the prescription' })
+  @Get('prescriptions/:groupId/verify')
+  async verifyPrescription(
+    @Param('groupId', ParseUUIDPipe) groupId: string,
+    @Query('hash') hash?: string,
+  ) {
+    const data = await this.recordsService.verifyPrescriptionPublic(groupId, hash);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 

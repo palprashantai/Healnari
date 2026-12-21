@@ -67,9 +67,9 @@ export const SAMPLE_REPORTS = [
 
 const THEMES = {
   landing: {
-    primary: '#6B46C1',
-    primaryDeep: '#2A1647',
-    tint: '#EDE7FF',
+    primary: '#244C40',
+    primaryDeep: '#162E27',
+    tint: '#EBF1EE',
     ring: 'rgba(107,70,193,0.28)',
     label: 'HealNari Care Assistant',
     greeting: "Hi! I'm HealNari AI — ask me about specialists, conditions, PCOS, hormone health, or how the platform works.",
@@ -82,16 +82,16 @@ const THEMES = {
     ],
   },
   patient: {
-    primary: '#6B46C1',
-    primaryDeep: '#2A1647',
-    tint: '#EDE7FF',
+    primary: '#244C40',
+    primaryDeep: '#162E27',
+    tint: '#EBF1EE',
     ring: 'rgba(107,70,193,0.28)',
     label: 'Your Care Companion',
   },
   doctor: {
     primary: '#1e293b',       /* slate-800 — clinical dark */
     primaryDeep: '#0f172a',   /* slate-900 */
-    tint: '#EDE7FF',
+    tint: '#EBF1EE',
     ring: 'rgba(107,70,193,0.28)',
     label: 'AI Copilot',
     greeting: "Hello, Doctor. I can summarize charts, draft notes, check interactions, or query clinical guidelines.",
@@ -726,7 +726,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                       : 'bg-white/20 border-white/30 backdrop-blur-md'
                   }`}>
                     <i className={`fas fa-robot text-[18px] ${
-                      isDoctor ? 'text-purple-300' : 'text-white'
+                      isDoctor ? 'text-forest-300' : 'text-white'
                     }`} />
                   </div>
                   <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 border-2 border-white rounded-full" />
@@ -785,7 +785,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
           {isDoctor && (
             <div className="px-4 py-2 bg-slate-50 border-b border-slate-200 shrink-0 flex flex-wrap items-center gap-x-3 gap-y-1">
               <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-                <i className={`fas ${pageCtx?.icon} text-purple-500 text-[10px]`} />
+                <i className={`fas ${pageCtx?.icon} text-forest-500 text-[10px]`} />
                 <span className="font-bold text-slate-700">{pageCtx?.label}</span>
               </div>
               {hasPatient && (
@@ -836,7 +836,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                       msg.role === 'user'
                         ? 'bg-gradient-to-r from-aubergine-600 to-magenta-600 text-white rounded-br-xs font-medium shadow-md shadow-aubergine-500/10'
                         : isDoctor
-                          ? 'bg-gradient-to-br from-blue-50 to-indigo-50/60 border border-blue-100 text-slate-800 rounded-bl-xs font-normal'
+                          ? 'bg-gradient-to-br from-forest-50 to-forest-50/60 border border-forest-100 text-slate-800 rounded-bl-xs font-normal'
                           : 'bg-white border border-slate-200 text-slate-800 rounded-bl-xs font-normal'
                     }`}
                   >
@@ -858,9 +858,9 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                     {msg.role === 'assistant' && (
                       <div className="space-y-1.5 mb-2">
                         <div className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider ${
-                          isDoctor ? 'text-indigo-700' : 'text-aubergine-700'
+                          isDoctor ? 'text-forest-700' : 'text-aubergine-700'
                         }`}>
-                          <i className={`fas ${isDoctor ? 'fa-wand-magic-sparkles text-purple-500' : 'fa-stethoscope text-aubergine-500'}`} />
+                          <i className={`fas ${isDoctor ? 'fa-wand-magic-sparkles text-forest-500' : 'fa-stethoscope text-aubergine-500'}`} />
                           {isDoctor ? 'AI Copilot' : 'HealNari Care Intelligence'}
                         </div>
 
@@ -894,7 +894,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                         </div>
                       ) : (
                         <button onClick={() => setSaveConfirm(msgIdx)}
-                          className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 hover:text-indigo-700 bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 px-2.5 py-0.5 rounded-full transition-all">
+                          className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 hover:text-forest-700 bg-white hover:bg-forest-50 border border-slate-200 hover:border-forest-300 px-2.5 py-0.5 rounded-full transition-all">
                           <i className="fas fa-file-medical text-[9px]" /> Save to Note
                         </button>
                       )
@@ -908,7 +908,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                           setCopiedMsgId(msg.id);
                           setTimeout(() => setCopiedMsgId(null), 2000);
                         }}
-                        className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-400 hover:text-purple-700 bg-white border border-slate-200 hover:border-purple-300 px-2 py-0.5 rounded-full transition-all"
+                        className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-400 hover:text-forest-700 bg-white border border-slate-200 hover:border-forest-300 px-2 py-0.5 rounded-full transition-all"
                         title="Copy response"
                       >
                         {copiedMsgId === msg.id ? (
@@ -934,8 +934,8 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
             {/* Active Tool Execution Pill */}
             {activeToolActivity && (
               <div className="flex flex-col items-start animate-fade-in">
-                <div className="bg-gradient-to-r from-purple-50 via-indigo-50 to-purple-50 border border-purple-200 rounded-2xl p-3 shadow-sm flex items-center gap-2.5 text-xs text-purple-950 font-bold">
-                  <div className="w-5 h-5 rounded-lg bg-purple-600 text-white flex items-center justify-center text-[10px] animate-spin">
+                <div className="bg-gradient-to-r from-forest-50 via-forest-50 to-forest-50 border border-forest-200 rounded-2xl p-3 shadow-sm flex items-center gap-2.5 text-xs text-forest-950 font-bold">
+                  <div className="w-5 h-5 rounded-lg bg-forest-600 text-white flex items-center justify-center text-[10px] animate-spin">
                     <i className="fas fa-gear"></i>
                   </div>
                   <span>{activeToolActivity}</span>
@@ -975,7 +975,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                         sendQuery(chip);
                       }
                     }}
-                    className="bg-white hover:bg-purple-50 border border-purple-200 hover:border-purple-400 text-slate-700 hover:text-purple-800 text-[11px] font-bold px-3 py-1.5 rounded-full transition-colors shadow-2xs active:scale-95 flex items-center gap-1.5"
+                    className="bg-white hover:bg-forest-50 border border-forest-200 hover:border-forest-400 text-slate-700 hover:text-forest-800 text-[11px] font-bold px-3 py-1.5 rounded-full transition-colors shadow-2xs active:scale-95 flex items-center gap-1.5"
                   >
                     <span>{chip}</span>
                   </button>
@@ -988,7 +988,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
           {isDoctor && messages.length <= 1 && (
             <div className="px-3.5 pt-2 pb-3 border-b border-slate-100 bg-slate-50/50 shrink-0">
               <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2">
-                <i className={`fas ${pageCtx?.icon} text-purple-400 mr-1 text-[9px]`} />
+                <i className={`fas ${pageCtx?.icon} text-forest-400 mr-1 text-[9px]`} />
                 {pageCtx?.label} — Quick Actions
               </p>
               <div className="grid grid-cols-2 gap-1.5">
@@ -1004,9 +1004,9 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                       }
                     }}
                     style={{ animationDelay: `${i * 50}ms` }}
-                    className="ai-intent-card text-left p-2.5 rounded-xl border border-slate-200 hover:border-purple-300 hover:bg-purple-50/60 transition-all active:scale-95 group bg-white"
+                    className="ai-intent-card text-left p-2.5 rounded-xl border border-slate-200 hover:border-forest-300 hover:bg-forest-50/60 transition-all active:scale-95 group bg-white"
                   >
-                    <i className={`fas ${action.icon} text-purple-500 text-[10px] mb-1 block group-hover:text-purple-700`} />
+                    <i className={`fas ${action.icon} text-forest-500 text-[10px] mb-1 block group-hover:text-forest-700`} />
                     <p className="text-[11px] font-bold text-slate-700 group-hover:text-slate-900 leading-tight">{action.label}</p>
                   </button>
                 ))}
@@ -1045,12 +1045,12 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
           )}
           {/* In-Chat Quota Exhausted Plan Upgrade Banner */}
           {isQuotaExhausted && (
-            <div className="mx-4 mb-2 p-3.5 bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-2xl shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 text-xs">
+            <div className="mx-4 mb-2 p-3.5 bg-gradient-to-r from-forest-50 to-blush-50 border border-forest-200 rounded-2xl shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 text-xs">
               <div>
-                <h4 className="font-bold text-purple-950 flex items-center gap-1.5">
-                  <i className="fas fa-lock text-purple-600"></i> Monthly AI Allowance Reached
+                <h4 className="font-bold text-forest-950 flex items-center gap-1.5">
+                  <i className="fas fa-lock text-forest-600"></i> Monthly AI Allowance Reached
                 </h4>
-                <p className="text-[11px] text-purple-800 mt-0.5">
+                <p className="text-[11px] text-forest-800 mt-0.5">
                   You have used all queries in <strong>{currentPlanName}</strong>. Upgrade to unlock more monthly uses.
                 </p>
               </div>
@@ -1068,7 +1068,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                     });
                     setPaywallModalOpen(true);
                   }}
-                  className="px-3.5 py-1.5 bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold rounded-xl transition-all shadow-xs shrink-0"
+                  className="px-3.5 py-1.5 bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold rounded-xl transition-all shadow-xs shrink-0"
                 >
                   Upgrade Plan →
                 </button>
@@ -1083,11 +1083,11 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
               <button
                 type="button"
                 onClick={() => { triggerHaptic('light'); setReportModalOpen(true); }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-gradient-to-r from-purple-50 to-indigo-50 hover:from-purple-100 hover:to-indigo-100 text-purple-800 border border-purple-200 transition-all shrink-0 active:scale-95 shadow-2xs group"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-gradient-to-r from-forest-50 to-forest-50 hover:from-forest-100 hover:to-forest-100 text-forest-800 border border-forest-200 transition-all shrink-0 active:scale-95 shadow-2xs group"
               >
-                <FileText size={12} className="text-purple-600 group-hover:scale-110 transition-transform" />
+                <FileText size={12} className="text-forest-600 group-hover:scale-110 transition-transform" />
                 <span>Upload Report &amp; Next Steps</span>
-                <span className="text-[8.5px] bg-purple-200 text-purple-900 px-1 py-0.2 rounded font-black tracking-wider">TOOL</span>
+                <span className="text-[8.5px] bg-forest-200 text-forest-900 px-1 py-0.2 rounded font-black tracking-wider">TOOL</span>
               </button>
             </div>
 
@@ -1100,7 +1100,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                 onClick={() => { triggerHaptic('light'); setReportModalOpen(true); }}
                 title="Upload &amp; Analyze Lab Report"
                 aria-label="Upload and analyze lab report"
-                className="w-7 h-7 rounded-full flex items-center justify-center text-purple-600 hover:text-purple-800 hover:bg-purple-100/60 transition-all active:scale-95 shrink-0"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-forest-600 hover:text-forest-800 hover:bg-forest-100/60 transition-all active:scale-95 shrink-0"
               >
                 <FileUp size={15} />
               </button>
@@ -1137,9 +1137,9 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
             {/* Landing: sign-in boundary */}
             {context === 'landing' && (
               <div className="mt-2 flex items-center justify-center gap-1.5 text-[10.5px] text-slate-500">
-                <i className="fas fa-lock text-purple-400 text-[9px]" />
+                <i className="fas fa-lock text-forest-400 text-[9px]" />
                 <span>Sign in for your personal health assistant —</span>
-                <a href="/" className="text-purple-700 font-black hover:underline">Get started free</a>
+                <a href="/" className="text-forest-700 font-black hover:underline">Get started free</a>
               </div>
             )}
           </div>
@@ -1148,7 +1148,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
           {reportModalOpen && (
             <div className="absolute inset-0 z-30 bg-white flex flex-col rounded-[2rem] overflow-hidden animate-fade-in shadow-2xl">
               {/* Header */}
-              <div className="px-4 py-3 bg-gradient-to-r from-purple-700 via-aubergine-700 to-indigo-800 text-white shrink-0 flex items-center justify-between shadow-md">
+              <div className="px-4 py-3 bg-gradient-to-r from-forest-700 via-aubergine-700 to-forest-800 text-white shrink-0 flex items-center justify-between shadow-md">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center border border-white/30 backdrop-blur-xs">
                     <FileText size={16} className="text-white" />
@@ -1158,7 +1158,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                       <h4 className="font-bold text-[13px] tracking-tight text-white leading-none">Report Action Analyzer</h4>
                       <span className="text-[9px] bg-emerald-400/30 text-emerald-100 border border-emerald-300/40 px-1.5 py-0.2 rounded-full font-bold">AI Tool</span>
                     </div>
-                    <p className="text-[10.5px] text-purple-200 mt-0.5">Biomarker Decoder &amp; "Kya Karein" Action Guide</p>
+                    <p className="text-[10.5px] text-forest-200 mt-0.5">Biomarker Decoder &amp; "Kya Karein" Action Guide</p>
                   </div>
                 </div>
                 <button
@@ -1174,11 +1174,11 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
               {/* Scrollable Content */}
               <div className="flex-1 p-3.5 overflow-y-auto space-y-3 bg-slate-50/60 text-xs">
                 {/* Introduction banner */}
-                <div className="p-2.5 rounded-xl bg-purple-50/80 border border-purple-200/80 text-purple-950 text-[11px] leading-relaxed flex items-start gap-2">
-                  <Sparkles size={14} className="text-purple-600 shrink-0 mt-0.5" />
+                <div className="p-2.5 rounded-xl bg-forest-50/80 border border-forest-200/80 text-forest-950 text-[11px] leading-relaxed flex items-start gap-2">
+                  <Sparkles size={14} className="text-forest-600 shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold">Discover what your report means and what to do next:</span>
-                    <p className="text-purple-800 text-[10.5px] mt-0.5">
+                    <p className="text-forest-800 text-[10.5px] mt-0.5">
                       Get personalized diet modifications, daily lifestyle habits, recommended specialist, follow-up tests, and questions for your doctor.
                     </p>
                   </div>
@@ -1190,7 +1190,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                     <span className="text-[10.5px] font-black uppercase tracking-wider text-slate-500">
                       Quick Sample Reports:
                     </span>
-                    <span className="text-[9.5px] text-purple-600 font-bold">1-click test</span>
+                    <span className="text-[9.5px] text-forest-600 font-bold">1-click test</span>
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
                     {SAMPLE_REPORTS.map(preset => (
@@ -1205,9 +1205,9 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                           setReportFile(null);
                           setFileError(null);
                         }}
-                        className="text-left p-2 rounded-xl bg-white border border-slate-200 hover:border-purple-300 hover:bg-purple-50/40 transition-all text-[11px] font-bold text-slate-700 active:scale-95 shadow-2xs group"
+                        className="text-left p-2 rounded-xl bg-white border border-slate-200 hover:border-forest-300 hover:bg-forest-50/40 transition-all text-[11px] font-bold text-slate-700 active:scale-95 shadow-2xs group"
                       >
-                        <span className="block truncate group-hover:text-purple-800">{preset.label}</span>
+                        <span className="block truncate group-hover:text-forest-800">{preset.label}</span>
                       </button>
                     ))}
                   </div>
@@ -1229,19 +1229,19 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                   {!reportFile ? (
                     <div
                       onClick={() => fileInputRef.current?.click()}
-                      className="border-2 border-dashed border-purple-200 hover:border-purple-400 bg-white hover:bg-purple-50/40 rounded-xl p-3 text-center cursor-pointer transition-all group"
+                      className="border-2 border-dashed border-forest-200 hover:border-forest-400 bg-white hover:bg-forest-50/40 rounded-xl p-3 text-center cursor-pointer transition-all group"
                     >
-                      <Upload size={18} className="mx-auto text-purple-500 group-hover:scale-110 transition-transform mb-1" />
+                      <Upload size={18} className="mx-auto text-forest-500 group-hover:scale-110 transition-transform mb-1" />
                       <p className="text-[11px] font-bold text-slate-700">Click to upload or drag &amp; drop</p>
                       <p className="text-[9.5px] text-slate-400 mt-0.5">PDF, PNG, JPG, or TXT (Max 10MB)</p>
                     </div>
                   ) : (
-                    <div className="bg-white border border-purple-200 rounded-xl p-2.5 flex items-center justify-between gap-2 shadow-2xs">
+                    <div className="bg-white border border-forest-200 rounded-xl p-2.5 flex items-center justify-between gap-2 shadow-2xs">
                       <div className="flex items-center gap-2 min-w-0">
                         {reportFile.previewUrl ? (
                           <img src={reportFile.previewUrl} alt="Report preview" className="w-10 h-10 object-cover rounded-lg border border-slate-200" />
                         ) : (
-                          <div className="w-9 h-9 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-lg bg-forest-100 text-forest-700 flex items-center justify-center shrink-0">
                             <FileText size={16} />
                           </div>
                         )}
@@ -1271,8 +1271,8 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                   )}
 
                   {isReadingFile && (
-                    <p className="text-[10px] text-purple-600 font-bold mt-1 flex items-center gap-1 animate-pulse">
-                      <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-ping" /> Reading report content...
+                    <p className="text-[10px] text-forest-600 font-bold mt-1 flex items-center gap-1 animate-pulse">
+                      <span className="w-1.5 h-1.5 rounded-full bg-forest-600 animate-ping" /> Reading report content...
                     </p>
                   )}
                   {fileError && (
@@ -1292,7 +1292,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                     value={reportName}
                     onChange={(e) => setReportName(e.target.value)}
                     placeholder="e.g., Complete Blood Count, Thyroid Panel, Ultrasound Pelvis..."
-                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-[12px] text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-600"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-[12px] text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-forest-500/20 focus:border-forest-600"
                   />
                 </div>
 
@@ -1304,7 +1304,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                   <select
                     value={reportCyclePhase}
                     onChange={(e) => setReportCyclePhase(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-[12px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-600"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-[12px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-forest-500/20 focus:border-forest-600"
                   >
                     <option value="general">Standard / General Adult Range</option>
                     <option value="follicular">Follicular Phase (Days 1–14)</option>
@@ -1328,7 +1328,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                     value={reportText}
                     onChange={(e) => setReportText(e.target.value)}
                     placeholder="Paste report text or enter biomarker readings here...&#10;e.g., TSH: 6.8 µIU/mL, HbA1c: 6.2%, Fasting Glucose: 115 mg/dL, Vitamin D: 14 ng/mL"
-                    className="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-[11.5px] font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-600 leading-relaxed"
+                    className="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-[11.5px] font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-forest-500/20 focus:border-forest-600 leading-relaxed"
                   />
                 </div>
               </div>
@@ -1346,7 +1346,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                   type="button"
                   disabled={(!reportText.trim() && !reportFile) || isReadingFile}
                   onClick={handleAnalyzeReportSubmit}
-                  className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-800 hover:to-indigo-800 text-white font-bold text-xs shadow-md shadow-purple-600/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all active:scale-98"
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-forest-700 to-forest-700 hover:from-forest-800 hover:to-forest-800 text-white font-bold text-xs shadow-md shadow-forest-600/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all active:scale-98"
                 >
                   <Sparkles size={14} />
                   <span>Analyze Report &amp; Next Steps</span>
@@ -1386,8 +1386,8 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
             aria-label="Open AI Copilot"
             className="hn-toggle relative flex items-center gap-2 pl-3.5 pr-4 h-12 sm:h-14 rounded-full text-white shadow-[0_10px_30px_rgba(15,23,42,0.45)] transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none"
           >
-            <div className="w-7 h-7 rounded-xl bg-purple-500/25 flex items-center justify-center border border-purple-400/30 shrink-0">
-              <i className={`fas fa-robot text-purple-200 text-[13px] ${isHovering ? 'scale-110' : 'scale-100'} transition-transform`} />
+            <div className="w-7 h-7 rounded-xl bg-forest-500/25 flex items-center justify-center border border-forest-400/30 shrink-0">
+              <i className={`fas fa-robot text-forest-200 text-[13px] ${isHovering ? 'scale-110' : 'scale-100'} transition-transform`} />
             </div>
             <span className="text-[13px] font-black tracking-tight whitespace-nowrap">Copilot</span>
             <span className="absolute -top-0.5 -right-0.5 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-emerald-400 border-2 border-white rounded-full shadow-xs" />

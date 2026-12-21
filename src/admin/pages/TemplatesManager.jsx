@@ -231,7 +231,7 @@ function AdminTemplates() {
         {/* Header & Breadcrumb */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-6">
           <div>
-            <button onClick={() => setView('list')} className="text-sm font-bold text-slate-400 hover:text-purple-600 transition-colors flex items-center gap-2 mb-2">
+            <button onClick={() => setView('list')} className="text-sm font-bold text-slate-400 hover:text-forest-600 transition-colors flex items-center gap-2 mb-2">
               <i className="fas fa-arrow-left"></i> Back to Templates
             </button>
             <div className="flex items-center gap-3">
@@ -239,7 +239,7 @@ function AdminTemplates() {
                 {view === 'create' ? 'Create New Template' : `Edit Template: ${formData.name || selectedTemplate?.name}`}
               </h1>
               {selectedTemplate?.is_system && (
-                <span className="bg-purple-100 text-purple-700 text-xs font-extrabold px-2.5 py-0.5 rounded-full border border-purple-200 flex items-center gap-1">
+                <span className="bg-forest-100 text-forest-700 text-xs font-extrabold px-2.5 py-0.5 rounded-full border border-forest-200 flex items-center gap-1">
                   <i className="fas fa-shield-halved text-[10px]"></i> System Automation
                 </span>
               )}
@@ -255,7 +255,7 @@ function AdminTemplates() {
             <button 
               onClick={handleSave} 
               disabled={saving}
-              className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-sm flex items-center gap-2 disabled:opacity-50"
+              className="bg-forest-600 hover:bg-forest-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-sm flex items-center gap-2 disabled:opacity-50"
             >
               <i className={`fas ${saving ? 'fa-spinner fa-spin' : 'fa-save'}`}></i>
               <span>{view === 'create' ? 'Save New Template' : 'Save Changes'}</span>
@@ -298,7 +298,7 @@ function AdminTemplates() {
                   <select 
                     value={formData.audience} 
                     onChange={e => setFormData({...formData, audience: e.target.value})}
-                    className="w-full bg-slate-50 border border-slate-200 text-slate-700 text-sm font-bold px-4 py-3 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-purple-100 transition-all cursor-pointer"
+                    className="w-full bg-slate-50 border border-slate-200 text-slate-700 text-sm font-bold px-4 py-3 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-forest-100 transition-all cursor-pointer"
                   >
                     <option value="General">All Users (General)</option>
                     <option value="Patient">Patients Only</option>
@@ -313,7 +313,7 @@ function AdminTemplates() {
                     value={formData.slug}
                     onChange={e => setFormData({...formData, slug: e.target.value})}
                     disabled={selectedTemplate?.is_system}
-                    className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs font-mono font-bold px-3.5 py-2.5 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-purple-100 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs font-mono font-bold px-3.5 py-2.5 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-forest-100 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                     placeholder="e.g. custom_follow_up_email"
                   />
                   {selectedTemplate?.is_system && (
@@ -331,7 +331,7 @@ function AdminTemplates() {
                         key={v.key}
                         type="button"
                         onClick={() => insertVariable(v.key)}
-                        className="text-[11px] font-mono font-bold bg-slate-100 hover:bg-purple-100 hover:text-purple-700 text-slate-700 px-2 py-1 rounded-lg border border-slate-200 transition-colors shadow-2xs"
+                        className="text-[11px] font-mono font-bold bg-slate-100 hover:bg-forest-100 hover:text-forest-700 text-slate-700 px-2 py-1 rounded-lg border border-slate-200 transition-colors shadow-2xs"
                         title={`Sample: ${v.sample}`}
                       >
                         {`{{${v.key}}}`}
@@ -395,7 +395,7 @@ function AdminTemplates() {
                     type="text"
                     value={formData.name}
                     onChange={e => setFormData({...formData, name: e.target.value})}
-                    className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-bold px-4 py-3 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-purple-100 transition-all"
+                    className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-bold px-4 py-3 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-forest-100 transition-all"
                     placeholder="e.g. Patient Appointment Confirmation"
                   />
                 </div>
@@ -408,7 +408,7 @@ function AdminTemplates() {
                       type="text"
                       value={formData.subject}
                       onChange={e => setFormData({...formData, subject: e.target.value})}
-                      className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-bold px-4 py-3 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-purple-100 transition-all font-mono"
+                      className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-bold px-4 py-3 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-forest-100 transition-all font-mono"
                       placeholder="e.g. ✅ Confirmed: Consultation with Dr. {{doctorName}} on {{when}}"
                     />
                     <p className="text-[10px] text-slate-400 mt-1">Supports variable tokens (e.g. {`{{doctorName}}`}, {`{{when}}`}).</p>
@@ -419,7 +419,7 @@ function AdminTemplates() {
                 {editorTab === 'code' ? (
                   <div>
                     <label className="text-[10px] font-bold text-slate-400 mb-1.5 block uppercase tracking-widest">Message Content / HTML Body</label>
-                    <div className="border border-slate-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-purple-100 transition-all">
+                    <div className="border border-slate-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-forest-100 transition-all">
                       <textarea 
                         value={formData.content}
                         onChange={e => setFormData({...formData, content: e.target.value})}
@@ -451,7 +451,7 @@ function AdminTemplates() {
                         {/* Master Email Mockup Container */}
                         <div className="max-w-[580px] mx-auto bg-white rounded-2xl overflow-hidden shadow-lg border border-slate-200">
                           {/* Top Accent Gradient Bar */}
-                          <div className="h-1.5 bg-gradient-to-r from-[#2A1647] via-[#6B46C1] to-[#EC4899]"></div>
+                          <div className="h-1.5 bg-gradient-to-r from-[#162E27] via-[#244C40] to-[#C2827B]"></div>
                           
                           {/* Master Header */}
                           <div className="p-5 text-center border-b border-slate-100 flex items-center justify-center gap-3.5">
@@ -461,8 +461,8 @@ function AdminTemplates() {
                               className="w-12 h-12 rounded-full object-contain shrink-0" 
                             />
                             <div className="text-left">
-                              <span className="text-2xl font-black text-[#2A1647] font-serif tracking-tight leading-none block">
-                                Heal<span className="text-[#E23E8C]">Nari</span>
+                              <span className="text-2xl font-black text-[#162E27] font-serif tracking-tight leading-none block">
+                                Heal<span className="text-[#C2827B]">Nari</span>
                               </span>
                               <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1 font-sans">
                                 Women's Specialized Telemedicine & Care
@@ -479,7 +479,7 @@ function AdminTemplates() {
                           <div className="px-6 sm:px-8 pb-5">
                             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-center">
                               <p className="text-xs text-slate-500 m-0">
-                                Need assistance? Contact our care concierge at <span className="text-[#6B46C1] font-bold underline">support@healnari.app</span>
+                                Need assistance? Contact our care concierge at <span className="text-[#244C40] font-bold underline">support@healnari.app</span>
                               </p>
                             </div>
                           </div>
@@ -515,7 +515,7 @@ function AdminTemplates() {
           <h1 className="text-2xl font-black text-slate-800">Communication & Email Templates</h1>
           <p className="text-sm text-slate-500">Manage all automated system emails, push notifications, and broadcast layouts from the database.</p>
         </div>
-        <button onClick={openCreate} className="bg-purple-600 hover:bg-purple-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition-all shadow-sm">
+        <button onClick={openCreate} className="bg-forest-600 hover:bg-forest-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition-all shadow-sm">
           <i className="fas fa-plus"></i> New Template
         </button>
       </div>
@@ -529,14 +529,14 @@ function AdminTemplates() {
               value={search} 
               onChange={e => setSearch(e.target.value)} 
               placeholder="Search by name, subject, or slug..."
-              className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100" 
+              className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-forest-400 focus:ring-2 focus:ring-forest-100" 
             />
           </div>
           <div className="flex flex-wrap gap-3">
             <select 
               value={filterType} 
               onChange={e => setFilterType(e.target.value)} 
-              className="bg-white border border-slate-200 text-slate-600 text-xs font-bold px-3 py-2 rounded-xl outline-none focus:ring-2 focus:ring-purple-100"
+              className="bg-white border border-slate-200 text-slate-600 text-xs font-bold px-3 py-2 rounded-xl outline-none focus:ring-2 focus:ring-forest-100"
             >
               <option value="All">All Channels</option>
               <option value="email">Email Only</option>
@@ -547,7 +547,7 @@ function AdminTemplates() {
             <select 
               value={filterAudience} 
               onChange={e => setFilterAudience(e.target.value)} 
-              className="bg-white border border-slate-200 text-slate-600 text-xs font-bold px-3 py-2 rounded-xl outline-none focus:ring-2 focus:ring-purple-100"
+              className="bg-white border border-slate-200 text-slate-600 text-xs font-bold px-3 py-2 rounded-xl outline-none focus:ring-2 focus:ring-forest-100"
             >
               <option value="All">All Audiences</option>
               <option value="General">General / Admin</option>
@@ -585,7 +585,7 @@ function AdminTemplates() {
                       <div className="flex items-center gap-2">
                         <p className="font-bold text-slate-800 text-sm">{t.name}</p>
                         {t.is_system && (
-                          <span className="bg-purple-50 text-purple-700 text-[10px] font-black px-2 py-0.5 rounded border border-purple-200">
+                          <span className="bg-forest-50 text-forest-700 text-[10px] font-black px-2 py-0.5 rounded border border-forest-200">
                             SYSTEM
                           </span>
                         )}
@@ -616,7 +616,7 @@ function AdminTemplates() {
                       <div className="flex items-center justify-end gap-2">
                         <button 
                           onClick={() => openEdit(t)} 
-                          className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-purple-100 hover:text-purple-700 font-bold text-xs flex items-center gap-1.5 transition-colors shadow-2xs" 
+                          className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-forest-100 hover:text-forest-700 font-bold text-xs flex items-center gap-1.5 transition-colors shadow-2xs" 
                           title="Edit Template & Subject"
                         >
                           <i className="fas fa-pen text-xs"></i>

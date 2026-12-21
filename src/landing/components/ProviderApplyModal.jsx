@@ -337,7 +337,7 @@ function ProviderApplyModal({ isOpen, onClose, onOpenLogin }) {
             </div>
             <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
               <div
-                className="bg-gradient-to-r from-aubergine-600 to-indigo-600 h-full transition-all duration-300 rounded-full"
+                className="bg-gradient-to-r from-aubergine-600 to-forest-600 h-full transition-all duration-300 rounded-full"
                 style={{ width: `${(step / 3) * 100}%` }}
               ></div>
             </div>
@@ -355,9 +355,9 @@ function ProviderApplyModal({ isOpen, onClose, onOpenLogin }) {
               <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed font-normal">
                 Thank you, <strong className="text-slate-800">{formData.fullName || 'Doctor'}</strong>. We have received your credentials in <span className="font-semibold text-slate-800">{currentCountry.flag} {currentCountry.name}</span> for <span className="font-semibold text-aubergine-700">{formData.specialty}</span> (Reg No: {formData.regNo || 'N/A'}).
               </p>
-              <div className="p-4 bg-indigo-50 border border-indigo-100 rounded-2xl text-left text-xs space-y-2 text-indigo-900 max-w-md mx-auto">
+              <div className="p-4 bg-forest-50 border border-forest-100 rounded-2xl text-left text-xs space-y-2 text-forest-900 max-w-md mx-auto">
                 <div className="font-bold flex items-center gap-1.5">
-                  <i className="fas fa-clock text-indigo-600"></i> What happens next?
+                  <i className="fas fa-clock text-forest-600"></i> What happens next?
                 </div>
                 <p>1. Our credentialing committee verifies your registration number with {formData.medicalCouncil}.</p>
                 <p>2. You will receive an SMS &amp; Email with your secure EMR portal access credentials.</p>

@@ -91,7 +91,7 @@ export function PaymentModal({
         redirectTarget: '_modal',
         appearance: {
           theme: 'light',
-          color: '#6B46C1', // HealNari Purple
+          color: '#244C40', // HealNari Purple
           fontFamily: 'Inter, system-ui, sans-serif',
         },
       });
@@ -185,10 +185,10 @@ export function PaymentModal({
         phase === 'verifying') && (
         <div className="space-y-4">
           {/* Itemized summary */}
-          <div className="bg-gradient-to-br from-purple-50/80 to-indigo-50/50 border border-purple-200/70 rounded-2xl p-4 text-left space-y-3 shadow-2xs">
+          <div className="bg-gradient-to-br from-forest-50/80 to-forest-50/50 border border-forest-200/70 rounded-2xl p-4 text-left space-y-3 shadow-2xs">
             <div className="flex justify-between items-start">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-100/70 px-2 py-0.5 rounded border border-purple-200">
+                <span className="text-[10px] font-black uppercase tracking-wider text-forest-700 bg-forest-100/70 px-2 py-0.5 rounded border border-forest-200">
                   {currency === 'INR' ? '🇮🇳 Domestic Consult' : '🌐 International Consult'}
                 </span>
                 <p className="text-xs font-bold text-slate-900 mt-1.5 line-clamp-1">
@@ -200,7 +200,7 @@ export function PaymentModal({
               </span>
             </div>
 
-            <div className="space-y-1.5 pt-2 border-t border-purple-100 text-xs">
+            <div className="space-y-1.5 pt-2 border-t border-forest-100 text-xs">
               <div className="flex justify-between text-slate-600">
                 <span>Specialist Consultation Fee</span>
                 <span className="font-semibold text-slate-800">{formatCurrency(displayAmount, currency)}</span>
@@ -209,9 +209,9 @@ export function PaymentModal({
                 <span>Platform Governance &amp; Follow-up</span>
                 <span className="font-bold text-emerald-600">Included Free</span>
               </div>
-              <div className="flex justify-between text-slate-900 font-extrabold text-sm pt-2 border-t border-purple-200">
+              <div className="flex justify-between text-slate-900 font-extrabold text-sm pt-2 border-t border-forest-200">
                 <span>Total Payable Amount</span>
-                <span className="text-base text-purple-900">{formatCurrency(displayAmount, currency)}</span>
+                <span className="text-base text-forest-900">{formatCurrency(displayAmount, currency)}</span>
               </div>
             </div>
           </div>
@@ -297,7 +297,7 @@ export function PaymentModal({
                 disabled={downloadingInvoice}
                 className="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition-colors shadow-2xs"
               >
-                <i className={`fas ${downloadingInvoice ? 'fa-spinner fa-spin' : 'fa-file-invoice text-purple-600'}`} />
+                <i className={`fas ${downloadingInvoice ? 'fa-spinner fa-spin' : 'fa-file-invoice text-forest-600'}`} />
                 <span>{downloadingInvoice ? 'Generating PDF…' : 'Download Official Invoice PDF'}</span>
               </button>
             )}

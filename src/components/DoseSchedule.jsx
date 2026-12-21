@@ -86,15 +86,15 @@ export function formatScheduleFriendly(schedule = '', form = 'tablet') {
 
 const SLOTS_3 = [
   { key: 'morning', label: 'Morning', icon: 'fa-sun', style: 'bg-amber-50 text-amber-800 border-amber-300' },
-  { key: 'afternoon', label: 'Noon', icon: 'fa-cloud-sun', style: 'bg-sky-50 text-sky-800 border-sky-300' },
-  { key: 'night', label: 'Night', icon: 'fa-moon', style: 'bg-indigo-50 text-indigo-800 border-indigo-300' },
+  { key: 'afternoon', label: 'Noon', icon: 'fa-cloud-sun', style: 'bg-sage-50 text-sage-800 border-sage-300' },
+  { key: 'night', label: 'Night', icon: 'fa-moon', style: 'bg-forest-50 text-forest-800 border-forest-300' },
 ];
 
 const SLOTS_4 = [
   { key: 'morning', label: 'Morning', icon: 'fa-sun', style: 'bg-amber-50 text-amber-800 border-amber-300' },
-  { key: 'afternoon', label: 'Noon', icon: 'fa-cloud-sun', style: 'bg-sky-50 text-sky-800 border-sky-300' },
-  { key: 'evening', label: 'Eve', icon: 'fa-mug-hot', style: 'bg-purple-50 text-purple-800 border-purple-300' },
-  { key: 'night', label: 'Night', icon: 'fa-moon', style: 'bg-indigo-50 text-indigo-800 border-indigo-300' },
+  { key: 'afternoon', label: 'Noon', icon: 'fa-cloud-sun', style: 'bg-sage-50 text-sage-800 border-sage-300' },
+  { key: 'evening', label: 'Eve', icon: 'fa-mug-hot', style: 'bg-forest-50 text-forest-800 border-forest-300' },
+  { key: 'night', label: 'Night', icon: 'fa-moon', style: 'bg-forest-50 text-forest-800 border-forest-300' },
 ];
 
 const INACTIVE_STYLE = 'bg-slate-50 text-slate-400 border-slate-200';

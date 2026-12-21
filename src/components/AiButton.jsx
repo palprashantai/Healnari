@@ -45,39 +45,39 @@ export function AIButton({
   const variantStyles = {
     gradient: {
       button: `
-        bg-gradient-to-r from-purple-700 via-indigo-600 to-magenta-600
-        hover:from-purple-600 hover:via-indigo-500 hover:to-magenta-500
+        bg-gradient-to-r from-forest-700 via-forest-600 to-magenta-600
+        hover:from-forest-600 hover:via-forest-500 hover:to-magenta-500
         text-white border border-white/25
-        shadow-lg shadow-purple-900/30 hover:shadow-purple-600/40
+        shadow-lg shadow-forest-900/30 hover:shadow-forest-600/40
       `,
-      halo: 'bg-gradient-to-r from-purple-600 to-magenta-600 opacity-40 blur-md',
+      halo: 'bg-gradient-to-r from-forest-600 to-magenta-600 opacity-40 blur-md',
       dot: 'bg-emerald-400',
     },
     glass: {
       button: `
         bg-slate-900/90 hover:bg-slate-800/95
-        text-purple-100 hover:text-white
-        border border-purple-500/40 hover:border-purple-400
-        shadow-lg shadow-purple-950/40 hover:shadow-purple-900/50
+        text-forest-100 hover:text-white
+        border border-forest-500/40 hover:border-forest-400
+        shadow-lg shadow-forest-950/40 hover:shadow-forest-900/50
         backdrop-blur-md
       `,
-      halo: 'bg-purple-600/30 opacity-30 blur-md',
-      dot: 'bg-purple-400',
+      halo: 'bg-forest-600/30 opacity-30 blur-md',
+      dot: 'bg-forest-400',
     },
     luxury: {
       button: `
-        bg-white hover:bg-purple-50/50
-        text-purple-900 hover:text-purple-950
-        border-2 border-purple-200/80 hover:border-purple-400
-        shadow-md shadow-purple-950/5 hover:shadow-purple-900/15
+        bg-white hover:bg-forest-50/50
+        text-forest-900 hover:text-forest-950
+        border-2 border-forest-200/80 hover:border-forest-400
+        shadow-md shadow-forest-950/5 hover:shadow-forest-900/15
       `,
-      halo: 'bg-purple-300/30 opacity-20 blur-md',
-      dot: 'bg-purple-600',
+      halo: 'bg-forest-300/30 opacity-20 blur-md',
+      dot: 'bg-forest-600',
     },
     safety: {
       button: `
-        bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-600/20
-        hover:from-amber-500/25 hover:to-orange-500/20
+        bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-amber-600/20
+        hover:from-amber-500/25 hover:to-amber-500/20
         text-amber-950 hover:text-amber-900
         border-2 border-amber-400/80 hover:border-amber-500
         shadow-md shadow-amber-900/10 hover:shadow-amber-500/20
@@ -87,8 +87,8 @@ export function AIButton({
     },
     voice: {
       button: `
-        bg-gradient-to-r from-rose-600 via-magenta-600 to-purple-600
-        hover:from-rose-500 hover:via-magenta-500 hover:to-purple-500
+        bg-gradient-to-r from-rose-600 via-magenta-600 to-forest-600
+        hover:from-rose-500 hover:via-magenta-500 hover:to-forest-500
         text-white border border-rose-300/30
         shadow-lg shadow-rose-900/30 hover:shadow-rose-600/40
       `,
@@ -97,12 +97,12 @@ export function AIButton({
     },
     compact: {
       button: `
-        bg-gradient-to-r from-purple-600 to-indigo-600
-        hover:from-purple-500 hover:to-indigo-500
+        bg-gradient-to-r from-forest-600 to-forest-600
+        hover:from-forest-500 hover:to-forest-500
         text-white border border-white/20
-        shadow-sm shadow-purple-900/20 hover:shadow-purple-600/30
+        shadow-sm shadow-forest-900/20 hover:shadow-forest-600/30
       `,
-      halo: 'bg-purple-500/30 opacity-20 blur-sm',
+      halo: 'bg-forest-500/30 opacity-20 blur-sm',
       dot: 'bg-emerald-300',
     },
   }[variant] || variantStyles.gradient;
@@ -130,7 +130,7 @@ export function AIButton({
           relative overflow-hidden inline-flex items-center justify-center select-none
           transition-all duration-200 ease-out cursor-pointer tracking-wide
           hover:-translate-y-0.5 active:translate-y-0 active:scale-97
-          focus:outline-none focus:ring-2 focus:ring-purple-400/60 focus:ring-offset-1
+          focus:outline-none focus:ring-2 focus:ring-forest-400/60 focus:ring-offset-1
           disabled:opacity-50 disabled:pointer-events-none disabled:transform-none
           ${sizeClasses}
           ${variantStyles.button}

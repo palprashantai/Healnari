@@ -646,7 +646,7 @@ function DoctorAppointments() {
 
       {/* ── Active Consultation Hero Card (Live Encounter) ── */}
       {activeConsultation && (
-        <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white rounded-2xl p-5 shadow-lg shadow-emerald-700/20 border border-emerald-500/40 relative overflow-hidden animate-fade-in">
+        <div className="bg-gradient-to-r from-emerald-600 via-sage-600 to-emerald-700 text-white rounded-2xl p-5 shadow-lg shadow-emerald-700/20 border border-emerald-500/40 relative overflow-hidden animate-fade-in">
           <div className="absolute right-0 top-0 translate-x-8 -translate-y-8 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
           <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div className="flex items-start sm:items-center gap-4">
@@ -1242,7 +1242,7 @@ function DoctorAppointments() {
                   </td>
                   <td className="px-4 py-3 align-middle">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-rose-50 to-orange-50 flex items-center justify-center text-rose-500 font-bold text-sm shadow-inner shrink-0">
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-rose-50 to-amber-50 flex items-center justify-center text-rose-500 font-bold text-sm shadow-inner shrink-0">
                         {r.name.charAt(0)}
                       </div>
                       <div>

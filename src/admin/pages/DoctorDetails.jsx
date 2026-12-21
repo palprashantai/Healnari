@@ -270,7 +270,7 @@ function AdminDoctorDetails() {
                 aiSubscription?.planId === 'doctor_plan_3'
                   ? 'bg-amber-50 text-amber-800 border-amber-200'
                   : aiSubscription?.planId === 'doctor_plan_2'
-                  ? 'bg-purple-50 text-purple-700 border-purple-200'
+                  ? 'bg-forest-50 text-forest-700 border-forest-200'
                   : 'bg-slate-100 text-slate-700 border-slate-200'
               }`}>
                 <i className="fas fa-robot text-[9px]"></i> {aiSubscription?.planName || 'Doctor Starter'}
@@ -530,7 +530,7 @@ function AdminDoctorDetails() {
                   aiSubscription?.planId === 'doctor_plan_3'
                     ? 'bg-amber-50 text-amber-800 border-amber-200'
                     : aiSubscription?.planId === 'doctor_plan_2'
-                    ? 'bg-purple-50 text-purple-700 border-purple-200'
+                    ? 'bg-forest-50 text-forest-700 border-forest-200'
                     : 'bg-slate-100 text-slate-700 border-slate-200'
                 }`}>
                   {aiSubscription?.planName || 'Doctor Starter'}

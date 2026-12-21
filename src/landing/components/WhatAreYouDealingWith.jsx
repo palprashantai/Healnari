@@ -30,7 +30,7 @@ const ALL_PROBLEMS = [
     category: 'periods',
     domainLabel: 'Cycle Health',
     icon: 'fa-droplet',
-    iconColor: 'text-red-600 bg-red-50/90 border-red-200/80',
+    iconColor: 'text-rose-600 bg-rose-50/90 border-rose-200/80',
     question: 'Soaking through protection rapidly, passing clots, or bleeding over 7 days.',
   },
   {
@@ -39,7 +39,7 @@ const ALL_PROBLEMS = [
     category: 'hair',
     domainLabel: 'Hair & Scalp',
     icon: 'fa-wind',
-    iconColor: 'text-teal-600 bg-teal-50/90 border-teal-200/80',
+    iconColor: 'text-sage-600 bg-sage-50/90 border-sage-200/80',
     question: 'Excessive hair strands on pillow, while washing, brushing, or sudden shedding.',
   },
   {
@@ -57,7 +57,7 @@ const ALL_PROBLEMS = [
     category: 'skin',
     domainLabel: 'Dermatology',
     icon: 'fa-wand-magic-sparkles',
-    iconColor: 'text-orange-600 bg-orange-50/90 border-orange-200/80',
+    iconColor: 'text-amber-600 bg-amber-50/90 border-amber-200/80',
     question: 'Stubborn, cystic, or hormonal pimples along the jawline, chin, or cheeks.',
   },
   {
@@ -66,7 +66,7 @@ const ALL_PROBLEMS = [
     category: 'vaginal',
     domainLabel: 'Intimate Care',
     icon: 'fa-shield-heart',
-    iconColor: 'text-pink-600 bg-pink-50/90 border-pink-200/80',
+    iconColor: 'text-blush-600 bg-blush-50/90 border-blush-200/80',
     question: 'Persistent itching, soreness, redness, or burning in intimate areas.',
   },
   {
@@ -75,7 +75,7 @@ const ALL_PROBLEMS = [
     category: 'vaginal',
     domainLabel: 'Intimate Care',
     icon: 'fa-water',
-    iconColor: 'text-sky-600 bg-sky-50/90 border-sky-200/80',
+    iconColor: 'text-sage-600 bg-sage-50/90 border-sage-200/80',
     question: 'Noticeable shift in discharge color, consistency, thickness, or odor.',
   },
   {
@@ -102,7 +102,7 @@ const ALL_PROBLEMS = [
     category: 'weight',
     domainLabel: 'Energy & Health',
     icon: 'fa-battery-half',
-    iconColor: 'text-indigo-600 bg-indigo-50/90 border-indigo-200/80',
+    iconColor: 'text-forest-600 bg-forest-50/90 border-forest-200/80',
     question: 'Persistent low energy, sluggishness, morning fatigue, or mental brain fog.',
   },
   {
@@ -111,7 +111,7 @@ const ALL_PROBLEMS = [
     category: 'periods',
     domainLabel: 'Hormone Care',
     icon: 'fa-dna',
-    iconColor: 'text-purple-600 bg-purple-50/90 border-purple-200/80',
+    iconColor: 'text-forest-600 bg-forest-50/90 border-forest-200/80',
     question: 'Irregular cycles paired with acne, facial hair, weight resistance, or cysts.',
   },
   {
@@ -120,7 +120,7 @@ const ALL_PROBLEMS = [
     category: 'periods',
     domainLabel: 'Endocrinology',
     icon: 'fa-repeat',
-    iconColor: 'text-fuchsia-600 bg-fuchsia-50/90 border-fuchsia-200/80',
+    iconColor: 'text-blush-600 bg-blush-50/90 border-blush-200/80',
     question: 'Shifts in skin, sudden hot flashes, irregular cycle timing, or mood swings.',
   },
   {
@@ -129,7 +129,7 @@ const ALL_PROBLEMS = [
     category: 'mind',
     domainLabel: 'Mental Wellbeing',
     icon: 'fa-heart-pulse',
-    iconColor: 'text-blue-600 bg-blue-50/90 border-blue-200/80',
+    iconColor: 'text-forest-600 bg-forest-50/90 border-forest-200/80',
     question: 'Emotional lows, heightened anxiety, premenstrual irritability, or mood shifts.',
   },
   {
@@ -138,7 +138,7 @@ const ALL_PROBLEMS = [
     category: 'mind',
     domainLabel: 'Mental Wellbeing',
     icon: 'fa-brain',
-    iconColor: 'text-violet-600 bg-violet-50/90 border-violet-200/80',
+    iconColor: 'text-forest-600 bg-forest-50/90 border-forest-200/80',
     question: 'Overwhelming mental pressure, physical tension, restlessness, or exhaustion.',
   },
   {
@@ -227,7 +227,7 @@ export default function WhatAreYouDealingWith() {
       {/* Soft, premium ambient illumination */}
       <div 
         aria-hidden="true" 
-        className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[600px] lg:w-[700px] h-[300px] sm:h-[350px] bg-gradient-to-r from-aubergine-100/30 via-magenta-50/20 to-indigo-50/30 blur-3xl rounded-full pointer-events-none -z-10" 
+        className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[600px] lg:w-[700px] h-[300px] sm:h-[350px] bg-gradient-to-r from-aubergine-100/30 via-magenta-50/20 to-forest-50/30 blur-3xl rounded-full pointer-events-none -z-10" 
       />
 
       <Reveal>
@@ -361,7 +361,7 @@ export default function WhatAreYouDealingWith() {
         )}
 
         {/* 4-Step Clinical Care Roadmap Banner — Responsive Grid on Mobile */}
-        <div className="mt-10 sm:mt-12 bg-gradient-to-b from-slate-50/90 to-purple-50/40 border border-slate-200/80 rounded-2xl p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto shadow-2xs">
+        <div className="mt-10 sm:mt-12 bg-gradient-to-b from-slate-50/90 to-forest-50/40 border border-slate-200/80 rounded-2xl p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto shadow-2xs">
           <div className="text-[10px] sm:text-[11px] font-bold text-aubergine-700 tracking-wider uppercase mb-1">
             The HealNari Mental Model
           </div>
@@ -389,9 +389,9 @@ export default function WhatAreYouDealingWith() {
             </div>
 
             <div className="bg-aubergine-600 text-white p-3 sm:p-4 rounded-xl shadow-xs">
-              <div className="text-[9px] sm:text-[10px] font-extrabold text-purple-200 uppercase tracking-wider mb-0.5 sm:mb-1">STEP 04</div>
+              <div className="text-[9px] sm:text-[10px] font-extrabold text-forest-200 uppercase tracking-wider mb-0.5 sm:mb-1">STEP 04</div>
               <div className="text-xs sm:text-sm font-bold text-white">Who Can Help</div>
-              <p className="text-[11px] sm:text-xs text-purple-100 mt-0.5 sm:mt-1 leading-relaxed">Direct connection to verified specialists.</p>
+              <p className="text-[11px] sm:text-xs text-forest-100 mt-0.5 sm:mt-1 leading-relaxed">Direct connection to verified specialists.</p>
             </div>
           </div>
         </div>
@@ -401,7 +401,7 @@ export default function WhatAreYouDealingWith() {
           <button
             type="button"
             onClick={handleGeneralCheckClick}
-            className="w-full sm:w-auto bg-gradient-to-r from-aubergine-700 via-healnari-purple to-magenta-600 hover:from-aubergine-800 hover:to-magenta-700 text-white font-bold text-sm sm:text-base px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl shadow-lg shadow-purple-500/20 transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2.5 touch-manipulation"
+            className="w-full sm:w-auto bg-gradient-to-r from-aubergine-700 via-healnari-purple to-magenta-600 hover:from-aubergine-800 hover:to-magenta-700 text-white font-bold text-sm sm:text-base px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl shadow-lg shadow-forest-500/20 transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2.5 touch-manipulation"
           >
             <i className="fas fa-stethoscope text-sm" />
             <span>Check My Symptoms — Free 2-Min Triage</span>

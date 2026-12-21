@@ -198,7 +198,7 @@ function GuidePage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] font-sans selection:bg-aubergine-100 selection:text-aubergine-900">
+    <div className="min-h-screen flex flex-col bg-[#FCFBF8] font-sans selection:bg-aubergine-100 selection:text-aubergine-900">
       <ScrollProgressBar />
 
       <Header
@@ -243,18 +243,18 @@ function GuidePage() {
       </div>
 
       {/* ── Premium Hero Article Header ── */}
-      <div className="bg-gradient-to-br from-[#1E1035] via-[#2A1647] to-[#3A1C78] text-white py-12 sm:py-16 px-4 sm:px-8 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-[#142A23] via-[#162E27] to-[#1B3B31] text-white py-12 sm:py-16 px-4 sm:px-8 relative overflow-hidden">
         {/* Subtle background ambient mesh */}
         <div className="absolute top-0 right-10 w-96 h-96 bg-magenta-500/15 rounded-full blur-3xl pointer-events-none"></div>
         <div className="absolute -bottom-10 left-10 w-80 h-80 bg-aubergine-400/20 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="max-w-6xl mx-auto relative z-10 space-y-5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider bg-white/10 text-pink-200 border border-white/20 backdrop-blur-sm flex items-center gap-1.5">
-              <i className="fas fa-shield-heart text-pink-300"></i> {guide.tag || 'Clinical Guide'}
+            <span className="text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider bg-white/10 text-blush-200 border border-white/20 backdrop-blur-sm flex items-center gap-1.5">
+              <i className="fas fa-shield-heart text-blush-300"></i> {guide.tag || 'Clinical Guide'}
             </span>
             <span className="text-xs font-semibold text-slate-300 flex items-center gap-1.5 bg-white/5 px-2.5 py-1 rounded-full border border-white/10">
-              <i className="fas fa-clock text-pink-300"></i> {guide.readTime || '5 min read'}
+              <i className="fas fa-clock text-blush-300"></i> {guide.readTime || '5 min read'}
             </span>
             <span className="text-xs font-semibold text-emerald-300 flex items-center gap-1.5 bg-emerald-950/60 px-2.5 py-1 rounded-full border border-emerald-500/30">
               <i className="fas fa-certificate text-emerald-400"></i> Evidence-Based Standard
@@ -280,7 +280,7 @@ function GuidePage() {
                   {guide.author?.name || 'Dr. Sarah Mitchell'}
                   <i className="fas fa-circle-check text-emerald-400 text-xs" title="Verified Medical Doctor"></i>
                 </p>
-                <p className="text-[11px] text-pink-200/80 font-medium line-clamp-1">
+                <p className="text-[11px] text-blush-200/80 font-medium line-clamp-1">
                   {guide.author?.role || 'Lead Endocrinologist & Medical Advisory Board'}
                 </p>
               </div>
@@ -288,10 +288,10 @@ function GuidePage() {
 
             <div className="hidden sm:flex items-center gap-4 text-xs text-slate-300 ml-auto font-medium">
               <span className="flex items-center gap-1.5">
-                <i className="fas fa-calendar text-pink-300"></i> Reviewed: <strong>{guide.lastReviewed || 'January 2026'}</strong>
+                <i className="fas fa-calendar text-blush-300"></i> Reviewed: <strong>{guide.lastReviewed || 'January 2026'}</strong>
               </span>
               <span className="flex items-center gap-1.5">
-                <i className="fas fa-building-columns text-pink-300"></i> HealNari Clinical Board
+                <i className="fas fa-building-columns text-blush-300"></i> HealNari Clinical Board
               </span>
             </div>
           </div>
@@ -417,7 +417,7 @@ function GuidePage() {
             )}
 
             {/* High-Converting Consultation CTA Banner */}
-            <div className="bg-gradient-to-br from-[#1E1035] via-[#2A1647] to-[#3A1C78] text-white rounded-3xl p-8 sm:p-10 shadow-2xl mt-10 flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
+            <div className="bg-gradient-to-br from-[#142A23] via-[#162E27] to-[#1B3B31] text-white rounded-3xl p-8 sm:p-10 shadow-2xl mt-10 flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
               <div className="absolute -top-10 -right-10 w-40 h-40 bg-magenta-500/20 rounded-full blur-2xl pointer-events-none"></div>
               <div className="space-y-2 text-center sm:text-left relative z-10 max-w-md">
                 <span className="text-[10px] font-black uppercase tracking-wider text-emerald-300 bg-white/10 px-2.5 py-0.5 rounded-full border border-white/20 inline-block">
@@ -479,7 +479,7 @@ function GuidePage() {
 
             {/* Specialist Telemedicine Booking Card */}
             <div className="bg-white rounded-3xl p-6 shadow-card border border-sand-200/90 relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-aubergine-500 via-magenta-500 to-indigo-600"></div>
+              <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-aubergine-500 via-magenta-500 to-forest-600"></div>
 
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 rounded-2xl bg-aubergine-100 text-aubergine-700 flex items-center justify-center text-xl font-bold shadow-soft">

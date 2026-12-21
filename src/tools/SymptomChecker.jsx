@@ -338,7 +338,7 @@ function SymptomChecker({ onClose, onBook, onOpenBooking }) {
                   onClose?.();
                   window.location.href = '/check-symptoms';
                 }}
-                className="bg-gradient-to-r from-aubergine-50 via-magenta-50/60 to-indigo-50 border border-aubergine-200/90 rounded-2xl p-3.5 flex items-center justify-between text-xs font-bold text-aubergine-900 hover:border-aubergine-400 transition-all shadow-2xs group"
+                className="bg-gradient-to-r from-aubergine-50 via-magenta-50/60 to-forest-50 border border-aubergine-200/90 rounded-2xl p-3.5 flex items-center justify-between text-xs font-bold text-aubergine-900 hover:border-aubergine-400 transition-all shadow-2xs group"
               >
                 <div className="flex items-center gap-2.5">
                   <span className="w-6 h-6 rounded-lg bg-aubergine-600 text-white flex items-center justify-center text-[11px] shrink-0">

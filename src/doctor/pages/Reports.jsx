@@ -430,13 +430,13 @@ function RequestReportModal({ isOpen, onClose, patients, onRequest }) {
                   <button
                     type="button"
                     onClick={handleAddCustomLab}
-                    className="w-full text-left px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-xs font-bold text-purple-800 flex items-center justify-between transition-colors mt-1"
+                    className="w-full text-left px-2.5 py-2 rounded-xl bg-forest-50 hover:bg-forest-100 border border-forest-200 text-xs font-bold text-forest-800 flex items-center justify-between transition-colors mt-1"
                   >
                     <span className="flex items-center gap-1.5">
-                      <i className="fas fa-plus-circle text-purple-600"></i>
+                      <i className="fas fa-plus-circle text-forest-600"></i>
                       <span>Add &ldquo;{labSearchInput}&rdquo; to Catalog</span>
                     </span>
-                    <span className="text-[10px] font-mono text-purple-700 bg-white px-2 py-0.5 rounded border border-purple-200">Save Custom Test</span>
+                    <span className="text-[10px] font-mono text-forest-700 bg-white px-2 py-0.5 rounded border border-forest-200">Save Custom Test</span>
                   </button>
                 )}
               </div>

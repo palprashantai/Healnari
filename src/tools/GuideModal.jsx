@@ -15,8 +15,8 @@ function GuideModal({ isOpen, onClose, guide, onBookConsult }) {
   if (!isOpen || !guide) return null;
 
   const theme = {
-    gradient: 'from-[#2A1647] via-[#3A1C78] to-[#2A1647]',
-    badge: 'bg-[#EDE7FF] text-[#6B46C1] border-[#D6C7FF]',
+    gradient: 'from-[#162E27] via-[#1B3B31] to-[#162E27]',
+    badge: 'bg-[#EBF1EE] text-[#244C40] border-[#C8D9CE]',
     accentText: 'text-aubergine-600',
     accentBg: 'bg-aubergine-50 border-aubergine-100',
     tipBorder: 'border-aubergine-500',

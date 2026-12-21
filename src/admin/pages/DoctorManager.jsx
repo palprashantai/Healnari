@@ -317,7 +317,7 @@ function AdminDoctorManager() {
         </div>
 
         <div className="bg-white p-4.5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 text-lg shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-forest-50 border border-forest-100 flex items-center justify-center text-forest-600 text-lg shrink-0">
             <i className="fas fa-badge-check"></i>
           </div>
           <div className="min-w-0">
@@ -499,7 +499,7 @@ function AdminDoctorManager() {
                             d.aiPlan?.id === 'doctor_plan_3'
                               ? 'bg-amber-50 text-amber-800 border-amber-200'
                               : d.aiPlan?.id === 'doctor_plan_2'
-                              ? 'bg-purple-50 text-purple-700 border-purple-200'
+                              ? 'bg-forest-50 text-forest-700 border-forest-200'
                               : 'bg-slate-100 text-slate-700 border-slate-200'
                           }`}>
                             {d.aiPlan?.name || 'Doctor Starter'}

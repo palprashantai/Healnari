@@ -75,8 +75,8 @@ export class ErrorBoundary extends React.Component {
 
       return (
         <div className="min-h-[400px] flex items-center justify-center p-6 text-center animate-fade-in font-sans">
-          <div className="bg-white rounded-3xl border border-purple-100 p-8 sm:p-10 shadow-lg max-w-md w-full">
-            <div className="w-16 h-16 bg-purple-50 text-aubergine-700 rounded-2xl flex items-center justify-center mx-auto mb-5 text-2xl shadow-xs">
+          <div className="bg-white rounded-3xl border border-forest-100 p-8 sm:p-10 shadow-lg max-w-md w-full">
+            <div className="w-16 h-16 bg-forest-50 text-aubergine-700 rounded-2xl flex items-center justify-center mx-auto mb-5 text-2xl shadow-xs">
               <i className={`fas ${isChunkError ? 'fa-cloud-arrow-down' : 'fa-stethoscope'}`}></i>
             </div>
             

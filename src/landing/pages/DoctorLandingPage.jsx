@@ -331,7 +331,7 @@ function DoctorLandingPage() {
                         <span>256-Bit TLS & AES Encryption</span>
                       </div>
                       <div className="p-4 bg-white/5 border border-white/10 rounded-2xl">
-                        <i className="fas fa-certificate text-indigo-400 text-xl mb-2 block"></i>
+                        <i className="fas fa-certificate text-forest-400 text-xl mb-2 block"></i>
                         <span>NMC, GMC &amp; Board Verified</span>
                       </div>
                       <div className="p-4 bg-white/5 border border-white/10 rounded-2xl">
@@ -394,7 +394,7 @@ function DoctorLandingPage() {
           {/* Final Call to Action Card */}
           <section className="max-w-5xl mx-auto px-5 md:px-8 py-12 md:py-20 text-center">
             <Reveal>
-              <div className="bg-gradient-to-r from-aubergine-700 via-magenta-700 to-indigo-800 rounded-[2rem] sm:rounded-[2.5rem] p-7 sm:p-10 md:p-16 text-white shadow-2xl relative overflow-hidden">
+              <div className="bg-gradient-to-r from-aubergine-700 via-magenta-700 to-forest-800 rounded-[2rem] sm:rounded-[2.5rem] p-7 sm:p-10 md:p-16 text-white shadow-2xl relative overflow-hidden">
                 <div className="absolute top-0 right-0 -mt-10 -mr-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
                 <div className="relative z-10 space-y-6 max-w-2xl mx-auto">
                   <span className="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-xs font-semibold px-4 py-1.5 rounded-full uppercase tracking-wider">
@@ -403,7 +403,7 @@ function DoctorLandingPage() {
                   <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold font-display leading-tight text-white">
                     Start Your Digital Clinic Today
                   </h2>
-                  <p className="text-pink-100 text-base md:text-lg leading-relaxed font-normal">
+                  <p className="text-blush-100 text-base md:text-lg leading-relaxed font-normal">
                     No upfront fees. No monthly subscriptions. Apply in 3 minutes, get verified in 48 hours, and start seeing pre-screened patients from Day 1. Keep your consultation earnings — paid weekly.
                   </p>
                   <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
@@ -431,7 +431,7 @@ function DoctorLandingPage() {
       {/* Floating Bottom Sticky Bar on Mobile (Natural Thumb Zone) */}
       {showMobileBar && (
         <div className="md:hidden fixed bottom-4 inset-x-4 z-40 animate-slide-up">
-          <div className="bg-slate-950/90 backdrop-blur-lg border border-purple-500/40 rounded-2xl p-3 shadow-2xl flex items-center justify-between gap-3 text-white">
+          <div className="bg-slate-950/90 backdrop-blur-lg border border-forest-500/40 rounded-2xl p-3 shadow-2xl flex items-center justify-between gap-3 text-white">
             <div className="min-w-0 pl-1">
               <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 block">Direct Net Payout</span>
               <p className="text-xs font-bold text-slate-200 truncate">Zero Clinic Rent</p>
@@ -446,7 +446,7 @@ function DoctorLandingPage() {
         </div>
       )}
 
-      <Suspense fallback={<div className="h-32 bg-[#160B28]"></div>}>
+      <Suspense fallback={<div className="h-32 bg-[#162E27]"></div>}>
         <ProviderFooter 
           onApply={() => setIsApplyOpen(true)} 
           onOpenAuth={() => setIsAuthOpen(true)}

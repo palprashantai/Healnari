@@ -864,7 +864,7 @@ function PatientRecords() {
       >
         {aiLabLoading ? (
           <div className="py-16 text-center space-y-3">
-            <div className="w-12 h-12 rounded-full border-4 border-purple-200 border-t-purple-600 animate-spin mx-auto"></div>
+            <div className="w-12 h-12 rounded-full border-4 border-forest-200 border-t-forest-600 animate-spin mx-auto"></div>
             <p className="text-sm font-bold text-slate-700">Analyzing diagnostic biomarkers with Gemini Medical AI...</p>
             <p className="text-xs text-slate-400">Translating reference ranges into plain English</p>
           </div>
@@ -884,13 +884,13 @@ function PatientRecords() {
             )}
 
             {/* Reassuring Summary Banner */}
-            <div className="p-4 bg-purple-50/60 border border-purple-200 rounded-2xl flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0 text-sm shadow-xs">
+            <div className="p-4 bg-forest-50/60 border border-forest-200 rounded-2xl flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-forest-600 text-white flex items-center justify-center shrink-0 text-sm shadow-xs">
                 <i className="fas fa-sparkles"></i>
               </div>
               <div className="space-y-1">
-                <h4 className="font-black text-purple-950 text-sm">Clinical Overview</h4>
-                <p className="text-xs text-purple-900 leading-relaxed">{aiLabData.summary}</p>
+                <h4 className="font-black text-forest-950 text-sm">Clinical Overview</h4>
+                <p className="text-xs text-forest-900 leading-relaxed">{aiLabData.summary}</p>
               </div>
             </div>
 

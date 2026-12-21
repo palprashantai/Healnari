@@ -44,28 +44,28 @@ export function KPITrendCard({
 
   const SCHEME_STYLES = {
     purple: {
-      iconBg: 'bg-aubergine-50 text-aubergine-700 border-aubergine-100',
-      accentGlow: 'bg-aubergine-500/10',
+      iconBg: 'bg-[#EBF1EE] text-[#244C40] border-[#C8D9CE]',
+      accentGlow: 'bg-[#789985]/10',
     },
     magenta: {
-      iconBg: 'bg-magenta-50 text-magenta-600 border-magenta-100',
-      accentGlow: 'bg-magenta-500/10',
+      iconBg: 'bg-[#FBF2F1] text-[#824B45] border-[#EED4D0]',
+      accentGlow: 'bg-[#D9A6A0]/15',
     },
     emerald: {
-      iconBg: 'bg-emerald-50 text-emerald-700 border-emerald-100',
-      accentGlow: 'bg-emerald-500/10',
+      iconBg: 'bg-[#EDF6F2] text-[#246649] border-[#C6E2D5]',
+      accentGlow: 'bg-[#2E7D5B]/10',
     },
     amber: {
-      iconBg: 'bg-amber-50 text-amber-700 border-amber-100',
-      accentGlow: 'bg-amber-500/10',
+      iconBg: 'bg-[#FBF5EA] text-[#8F601C] border-[#EAD5B0]',
+      accentGlow: 'bg-[#B57B27]/10',
     },
     rose: {
-      iconBg: 'bg-rose-50 text-rose-700 border-rose-100',
-      accentGlow: 'bg-rose-500/10',
+      iconBg: 'bg-[#FBF0F0] text-[#9E3A38] border-[#ECCACA]',
+      accentGlow: 'bg-[#B94A48]/10',
     },
     dark: {
-      iconBg: 'bg-white/10 text-white border-white/10',
-      accentGlow: 'bg-aubergine-500/20',
+      iconBg: 'bg-white/10 text-white border-white/15',
+      accentGlow: 'bg-[#789985]/20',
     },
   };
 
@@ -86,10 +86,10 @@ export function KPITrendCard({
   return (
     <Tilt3D max={5}>
       <div
-        className={`rounded-2xl border p-5 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden flex flex-col justify-between h-full group ${
+        className={`rounded-2xl border p-5 shadow-card hover:shadow-card-hover transition-all duration-200 relative overflow-hidden flex flex-col justify-between h-full group ${
           isDark
-            ? 'bg-slate-900 border-slate-800 text-white'
-            : 'bg-white border-slate-200/90 text-slate-900'
+            ? 'bg-[#162E27] border-[#244C40] text-white'
+            : 'bg-white border-[#E5E9E3] text-[#26352F]'
         } ${className}`}
       >
         {/* Glow backdrop */}

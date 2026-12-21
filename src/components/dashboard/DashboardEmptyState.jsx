@@ -14,19 +14,19 @@ export function DashboardEmptyState({
 }) {
   return (
     <div className={`flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-2xl border border-dashed ${
-      isError ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-slate-50/50'
+      isError ? 'border-[#ECCACA] bg-[#FBF0F0]/60' : 'border-[#E5E9E3] bg-[#FCFBF8]'
     } ${className}`}>
-      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-xl mb-3 shadow-xs ${
-        isError ? 'bg-rose-100 text-rose-600' : 'bg-white text-slate-400 border border-slate-200'
+      <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-lg mb-3 ${
+        isError ? 'bg-[#F6E0E0] text-[#9E3A38]' : 'bg-[#EBF1EE] text-[#244C40] border border-[#C8D9CE]'
       }`}>
         <i className={`fas ${icon}`}></i>
       </div>
 
-      <h3 className={`text-base font-black mb-1 ${isError ? 'text-rose-900' : 'text-slate-800'}`}>
+      <h3 className={`text-base font-bold mb-1 ${isError ? 'text-[#7D2C2B]' : 'text-[#26352F]'}`}>
         {title}
       </h3>
 
-      <p className="text-xs text-slate-500 max-w-sm leading-relaxed mb-4">
+      <p className="text-xs text-[#58685F] max-w-sm leading-relaxed mb-4">
         {description}
       </p>
 

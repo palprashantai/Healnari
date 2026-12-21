@@ -112,9 +112,9 @@ const policies = {
             <p className="text-sm">We strictly enforce the "Minimum Necessary" rule. Doctors are cryptographically prevented from querying your Patient Health Information (PHI) unless a verified care relationship (appointment) exists. All data accesses are logged in an immutable PHI audit ledger.</p>
           </div>
 
-          <div className="bg-blue-50 border border-blue-100 rounded-2xl p-6">
+          <div className="bg-forest-50 border border-forest-100 rounded-2xl p-6">
             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-3">
-              <i className="fas fa-user-lock text-blue-600 text-xl"></i> GDPR Ready (UK & EU)
+              <i className="fas fa-user-lock text-forest-600 text-xl"></i> GDPR Ready (UK & EU)
             </h3>
             <p className="text-sm">We implement comprehensive Row-Level Security (RLS) to ensure absolute data isolation. You maintain full control over your data, including the right to erasure (soft-deletes) and the ability to selectively grant or revoke access via Care Connections.</p>
           </div>
@@ -126,9 +126,9 @@ const policies = {
             <p className="text-sm">Aligned with the Dubai Health Authority (DHA) and GCC standards for telemedicine. Authentication is hardened against brute-force attacks, and auto-generated patient passwords utilize Cryptographically Secure Pseudo-Random Number Generators (CSPRNG).</p>
           </div>
 
-          <div className="bg-purple-50 border border-purple-100 rounded-2xl p-6">
+          <div className="bg-forest-50 border border-forest-100 rounded-2xl p-6">
             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-3">
-              <i className="fas fa-lock text-purple-600 text-xl"></i> 256-Bit Encrypted Video
+              <i className="fas fa-lock text-forest-600 text-xl"></i> 256-Bit Encrypted Video
             </h3>
             <p className="text-sm">Your live telemedicine consultations are fiercely protected. We leverage WebRTC with mandatory DTLS (Datagram Transport Layer Security) and SRTP (Secure Real-time Transport Protocol) to guarantee end-to-end 256-bit encryption for all audio and video streams.</p>
           </div>

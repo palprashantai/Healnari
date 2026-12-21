@@ -9,48 +9,87 @@ import { DoctorShareModal } from '../../components/DoctorShareModal.jsx';
 import { HealNariLogo } from '../../components/HealNariLogo.jsx';
 import { PageTransition } from '../../components/PageTransition.jsx';
 import { DataErrorBanner } from '../../components/DataErrorBanner.jsx';
-import { NavHoverRail } from '../../components/NavHoverRail.jsx';
 import { ModuleAccentBar } from '../../components/ModuleAccentBar.jsx';
+import { AppSidebar } from '../../components/AppSidebar.jsx';
 import AiChatWidget from '../../tools/AiChatWidget.jsx';
 import { getProviderCapabilities } from '../../lib/providerCapabilities.js';
+import {
+  LayoutDashboard,
+  Sparkles,
+  TrendingUp,
+  CalendarCheck,
+  Clock,
+  UserPlus,
+  Users,
+  FileText,
+  Leaf,
+  Video,
+  FlaskConical,
+  Megaphone,
+  Wallet,
+  UserCog,
+  UserCircle,
+  Brain,
+  HeartHandshake,
+} from 'lucide-react';
 
 import { triggerHaptic } from '../../lib/haptics.js';
 
-const DEFAULT_ACCENT = '#6B46C1';
+const DEFAULT_ACCENT = '#244C40';
+
+const DOCTOR_ICON_MAP = {
+  'fa-chart-pie': LayoutDashboard,
+  'fa-wand-magic-sparkles': Sparkles,
+  'fa-chart-line': TrendingUp,
+  'fa-calendar-check': CalendarCheck,
+  'fa-clock': Clock,
+  'fa-user-plus': UserPlus,
+  'fa-users': Users,
+  'fa-file-prescription': FileText,
+  'fa-seedling': Leaf,
+  'fa-om': HeartHandshake,
+  'fa-brain': Brain,
+  'fa-video': Video,
+  'fa-flask': FlaskConical,
+  'fa-bullhorn': Megaphone,
+  'fa-file-invoice-dollar': Wallet,
+  'fa-user-nurse': UserCog,
+  'fa-circle-user': UserCircle,
+};
 
 const NAV_CATEGORIES = [
   {
     title: 'Core',
     items: [
-      { name: 'Dashboard',        icon: 'fa-chart-pie',           path: '/doctor-dashboard',              end: true,  color: '#6B46C1' },
-      { name: 'AI Clinical Tools',icon: 'fa-wand-magic-sparkles', path: '/doctor-dashboard/ai',          end: false, color: '#6B46C1', badge: 'AI' },
-      { name: 'Analytics & Growth',icon: 'fa-chart-line',         path: '/doctor-dashboard/analytics',    end: false, color: '#6B46C1' },
+      { name: 'Dashboard',        icon: 'fa-chart-pie',           path: '/doctor-dashboard',              end: true,  color: '#244C40' },
+      { name: 'AI Clinical Tools',icon: 'fa-wand-magic-sparkles', path: '/doctor-dashboard/ai',          end: false, color: '#244C40', badge: 'AI' },
+      { name: 'Analytics & Growth',icon: 'fa-chart-line',         path: '/doctor-dashboard/analytics',    end: false, color: '#244C40' },
     ]
   },
   {
     title: 'Scheduling',
     items: [
-      { name: 'Appointments',     icon: 'fa-calendar-check',      path: '/doctor-dashboard/appointments', end: false, color: '#6B46C1' },
-      { name: 'My Schedule',      icon: 'fa-clock',               path: '/doctor-dashboard/schedule',     end: false, color: '#6B46C1' },
-      { name: 'Patient Requests', icon: 'fa-user-plus',           path: '/doctor-dashboard/requests',     end: false, color: '#6B46C1' },
+      { name: 'Appointments',     icon: 'fa-calendar-check',      path: '/doctor-dashboard/appointments', end: false, color: '#244C40' },
+      { name: 'My Schedule',      icon: 'fa-clock',               path: '/doctor-dashboard/schedule',     end: false, color: '#244C40' },
+      { name: 'Patient Requests', icon: 'fa-user-plus',           path: '/doctor-dashboard/requests',     end: false, color: '#244C40' },
     ]
   },
   {
     title: 'Clinical',
     items: [
-      { name: 'Patients & EMR',   icon: 'fa-users',               path: '/doctor-dashboard/patients',     end: false, color: '#6B46C1' },
-      { name: 'Prescriptions',    icon: 'fa-file-prescription',   path: '/doctor-dashboard/prescriptions',end: false, color: '#6B46C1' },
-      { name: 'Telemedicine',     icon: 'fa-video',               path: '/doctor-dashboard/telemedicine', end: false, color: '#6B46C1' },
-      { name: 'Lab & Reports',    icon: 'fa-flask',               path: '/doctor-dashboard/reports',      end: false, color: '#6B46C1' },
+      { name: 'Patients & EMR',   icon: 'fa-users',               path: '/doctor-dashboard/patients',     end: false, color: '#244C40' },
+      { name: 'Prescriptions',    icon: 'fa-file-prescription',   path: '/doctor-dashboard/prescriptions',end: false, color: '#244C40' },
+      { name: 'Telemedicine',     icon: 'fa-video',               path: '/doctor-dashboard/telemedicine', end: false, color: '#244C40' },
+      { name: 'Lab & Reports',    icon: 'fa-flask',               path: '/doctor-dashboard/reports',      end: false, color: '#244C40' },
     ]
   },
   {
     title: 'Practice Management',
     items: [
-      { name: 'Communication',    icon: 'fa-bullhorn',            path: '/doctor-dashboard/communications',end:false, color: '#6B46C1' },
-      { name: 'Earnings',         icon: 'fa-file-invoice-dollar', path: '/doctor-dashboard/billing',      end: false, color: '#6B46C1' },
-      { name: 'Staff Management', icon: 'fa-user-nurse',          path: '/doctor-dashboard/staff',        end: false, color: '#6B46C1' },
-      { name: 'My Profile',       icon: 'fa-circle-user',         path: '/doctor-dashboard/profile',      end: false, color: '#6B46C1' },
+      { name: 'Communication',    icon: 'fa-bullhorn',            path: '/doctor-dashboard/communications',end:false, color: '#244C40' },
+      { name: 'Earnings',         icon: 'fa-file-invoice-dollar', path: '/doctor-dashboard/billing',      end: false, color: '#244C40' },
+      { name: 'Staff Management', icon: 'fa-user-nurse',          path: '/doctor-dashboard/staff',        end: false, color: '#244C40' },
+      { name: 'My Profile',       icon: 'fa-circle-user',         path: '/doctor-dashboard/profile',      end: false, color: '#244C40' },
     ]
   }
 ];
@@ -153,114 +192,8 @@ function NotificationPanel({ isOpen, onClose, notifications, onMarkAll, onMarkOn
 }
 
 /* ─── Sidebar Content ────────────────────────── */
-function SidebarContent({ user, onClose, onItemHover }) {
-  const { logout } = useAuth();
-  const navigate  = useNavigate();
-  const toast     = useToast();
-  const capabilities = useMemo(() => getProviderCapabilities(user), [user]);
-
-  const handleLogout = () => {
-    logout();
-    toast('Signed out. See you soon!', 'info');
-    navigate('/');
-    onClose?.();
-  };
-
-  return (
-    <div className="flex flex-col h-full bg-aubergine-900">
-      {/* Logo */}
-      <div className="h-16 flex items-center px-4 shrink-0 pt-2 gap-2 justify-between">
-        <NavLink to="/doctor-dashboard" className="flex items-center shrink-0">
-          <HealNariLogo showTagline={false} size="sm" variant="dark" />
-        </NavLink>
-        <span className="text-[8.5px] text-aubergine-200 font-bold uppercase tracking-wider border border-aubergine-500/30 bg-aubergine-500/20 px-2 py-0.5 rounded-full shadow-inner whitespace-nowrap shrink-0">{capabilities.specialtyBadge}</span>
-      </div>
-
-      {/* Doctor/Provider Badge */}
-      <div className="mx-4 mt-6 mb-4 py-2 px-3 bg-white/[0.03] hover:bg-white/[0.06] transition-colors rounded-xl border border-white/5 flex items-center gap-3 cursor-pointer group">
-        <div className="relative shrink-0">
-          <div className="w-11 h-11 rounded-full bg-gradient-to-br from-aubergine-500 to-magenta-600 shadow-md flex items-center justify-center text-white text-xs font-black overflow-hidden ring-2 ring-white/15">
-            {(user?.avatarUrl || user?.avatar_url || user?.profile?.avatar_url || user?.photo) ? (
-              <img
-                src={user?.avatarUrl || user?.avatar_url || user?.profile?.avatar_url || user?.photo}
-                alt={capabilities.displayName}
-                className="w-full h-full object-cover"
-                style={{ imageRendering: '-webkit-optimize-contrast', transform: 'translateZ(0)' }}
-                loading="eager"
-                decoding="sync"
-              />
-            ) : (
-              <span>{user?.name?.split(' ').filter(Boolean).map(n => n[0]).join('').slice(0, 2) || (capabilities.titlePrefix ? 'DR' : 'PR')}</span>
-            )}
-          </div>
-          <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-aubergine-900 rounded-full shadow-xs" title="Online"></span>
-        </div>
-        <div className="min-w-0">
-          <p className="text-slate-200 text-xs font-bold leading-tight truncate group-hover:text-white transition-colors">{capabilities.displayName}</p>
-          <p className="text-slate-400 text-[10px] truncate">{capabilities.specialtyLabel}</p>
-        </div>
-      </div>
-
-      {/* Nav */}
-      <nav className="px-3 pt-2 flex-1 overflow-y-auto hide-scrollbar">
-        <NavHoverRail indicatorClassName="bg-aubergine-800/40 rounded-xl">
-          {capabilities.navCategories.map((category, catIdx) => (
-            <details key={category.title} className={`group/nav-cat ${catIdx > 0 ? "mt-4" : ""}`} open>
-              <summary className="text-[10px] font-bold text-aubergine-300/60 uppercase tracking-widest mb-1.5 px-3 cursor-pointer list-none flex items-center justify-between hover:text-white transition-colors select-none">
-                {category.title}
-                <i className="fas fa-chevron-down text-[8px] transition-transform group-open/nav-cat:-rotate-180"></i>
-              </summary>
-              <div className="space-y-0.5">
-                {category.items.map(item => (
-                  <NavLink key={item.name} to={item.path} end={item.end} onClick={onClose}
-                    onMouseEnter={() => onItemHover?.(item.color)}
-                    onMouseLeave={() => onItemHover?.(null)}
-                    data-nav-item
-                    className={({ isActive }) =>
-                      `group flex items-center gap-3.5 px-4 py-2.5 rounded-xl font-medium text-[13.5px] tracking-wide transition-all duration-300 ${
-                        isActive
-                          ? 'bg-gradient-to-r from-aubergine-600/90 to-aubergine-700/50 text-white shadow-md shadow-aubergine-900/40 border border-aubergine-500/30'
-                          : 'text-aubergine-200/70 hover:text-white border border-transparent'
-                      }`
-                    }>
-                    {({ isActive }) => (
-                      <>
-                        <div className={`w-5 flex justify-center items-center transition-all duration-300 ${isActive ? 'text-white drop-shadow-md scale-110' : 'text-aubergine-300/70 group-hover:text-white group-hover:scale-110'}`}>
-                          <i className={`fas ${item.icon} text-[15px]`}></i>
-                        </div>
-                        <span className="flex-1 truncate">{item.name}</span>
-                        {item.badge && (
-                          <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30">
-                            {item.badge}
-                          </span>
-                        )}
-                      </>
-                    )}
-                  </NavLink>
-                ))}
-              </div>
-            </details>
-          ))}
-        </NavHoverRail>
-      </nav>
-
-      {/* Logout */}
-      <div className="p-4 shrink-0 pb-28 md:pb-4 safe-area-pb border-t border-aubergine-800/40">
-        <button 
-          onClick={handleLogout}
-          className="flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl font-bold text-sm bg-rose-500/20 text-rose-300 hover:bg-rose-600 hover:text-white border border-rose-500/30 transition-all w-full shadow-sm active:scale-95"
-        >
-          <i className="fas fa-arrow-right-from-bracket"></i>
-          <span>Sign Out / Logout</span>
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/* ─── Main Layout ────────────────────────────── */
 function DoctorLayout() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const capabilities = useMemo(() => getProviderCapabilities(user), [user]);
   const navigate  = useNavigate();
   const location  = useLocation();
@@ -269,10 +202,38 @@ function DoctorLayout() {
   const { notifications, unreadCount, markAllRead, markRead, hasMore, loadMore } = useNotifications();
 
   const [drawerOpen, setDrawerOpen]       = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem('healnari_sidebar_collapsed') === 'true');
+  const toggleSidebarCollapse = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem('healnari_sidebar_collapsed', String(next));
+      return next;
+    });
+  };
   const [notifOpen, setNotifOpen]         = useState(false);
   const [search, setSearch]               = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [hoveredColor, setHoveredColor]   = useState(null);
+
+  const doctorSidebarCategories = useMemo(() => (
+    capabilities.navCategories.map((cat) => ({
+      title: cat.title,
+      items: cat.items.map((item) => ({
+        name: item.name,
+        path: item.path,
+        end: item.end,
+        badge: item.badge,
+        badgeVariant: item.badge === 'AI' ? 'accent' : undefined,
+        icon: DOCTOR_ICON_MAP[item.icon] || LayoutDashboard,
+      })),
+    }))
+  ), [capabilities.navCategories]);
+
+  const handleLogout = () => {
+    logout();
+    toast('Signed out. See you soon!', 'info');
+    navigate('/');
+  };
 
   // Patients actually opened this session, most-recent first — feeds the "Switch Patient"
   // shortcut so it's a real recency list rather than a second copy of the full directory
@@ -364,36 +325,28 @@ function DoctorLayout() {
   const crumbs = ['Doctor', ...location.pathname.split('/').filter(Boolean).slice(1)];
 
   return (
-    <div className="flex h-screen h-[100dvh] overflow-hidden font-sans bg-slate-50">
-      {/* Desktop Sidebar */}
-      <aside className="w-64 hidden md:flex flex-col flex-shrink-0 bg-aubergine-900 border-r border-aubergine-800">
-        <SidebarContent user={user} onItemHover={setHoveredColor} />
-      </aside>
-
-      {/* Mobile Drawer Overlay */}
-      {drawerOpen && (
-        <div className="fixed inset-0 z-[100] md:hidden">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setDrawerOpen(false)}></div>
-          <aside className="absolute left-0 top-0 h-full w-72 flex flex-col shadow-2xl animate-slide-in bg-aubergine-900 border-r border-aubergine-800">
-            <div className="absolute top-4 right-4">
-              <button
-                aria-label="Close menu"
-                onClick={() => setDrawerOpen(false)}
-                className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition-colors touch-target"
-              >
-                <i className="fas fa-xmark text-base"></i>
-              </button>
-            </div>
-            <SidebarContent user={user} onClose={() => setDrawerOpen(false)} />
-          </aside>
-        </div>
-      )}
+    <div className="flex h-screen h-[100dvh] overflow-hidden font-sans bg-[#F6F4EC]">
+      <AppSidebar
+        homePath="/doctor-dashboard"
+        roleLabel={capabilities.specialtyBadge || 'Doctor Portal'}
+        categories={doctorSidebarCategories}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={toggleSidebarCollapse}
+        mobileOpen={drawerOpen}
+        onCloseMobile={() => setDrawerOpen(false)}
+        user={{ name: capabilities.displayName }}
+        userSubtitle={capabilities.specialtyLabel}
+        avatarUrl={docAvatarUrl}
+        onProfileClick={() => navigate('/doctor-dashboard/profile')}
+        onLogout={handleLogout}
+        helpPath="/doctor-dashboard/communications"
+      />
 
       {/* Main */}
       <div className="flex-1 flex flex-col overflow-hidden relative min-w-0">
         <ModuleAccentBar color={hoveredColor || DEFAULT_ACCENT} className="rounded-none" />
         {/* Topbar */}
-        <header className="h-16 border-b border-slate-200/60 flex items-center justify-between px-4 md:px-6 shrink-0 bg-white/80 backdrop-blur-md shadow-sm z-40 relative">
+        <header className="h-16 border-b border-[#E5E9E3] flex items-center justify-between px-4 md:px-6 shrink-0 bg-white/95 backdrop-blur-md z-40 relative">
           <div className="flex items-center gap-3">
             <button
               aria-label="Open doctor menu"
@@ -470,9 +423,9 @@ function DoctorLayout() {
             <button
               onClick={() => setShareOpen(true)}
               title="Share Profile & Booking Link"
-              className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border bg-purple-50 text-aubergine-700 border-purple-200 hover:bg-purple-100 active:scale-95 shadow-2xs"
+              className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 border bg-[#EBF1EE] text-[#244C40] border-[#C8D9CE] hover:bg-[#DCE7E1] active:scale-95"
             >
-              <i className="fas fa-share-nodes text-aubergine-600 text-xs"></i>
+              <i className="fas fa-share-nodes text-[#244C40] text-xs"></i>
               <span className="hidden sm:inline">Share Link</span>
             </button>
 
@@ -665,10 +618,10 @@ function DoctorLayout() {
                 <>
                   {tab.isFab ? (
                     <div className="flex flex-col items-center group">
-                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-aubergine-700 via-aubergine-600 to-magenta-600 text-white flex items-center justify-center text-lg shadow-lg shadow-aubergine-500/30 ring-4 ring-white transition-transform active:scale-90">
+                      <div className="w-12 h-12 rounded-2xl bg-[#244C40] hover:bg-[#1B3B31] text-white flex items-center justify-center text-lg shadow-lg shadow-[#244C40]/25 ring-4 ring-white transition-transform active:scale-90">
                         <i className={`fas ${tab.icon}`}></i>
                       </div>
-                      <span className="text-[10px] font-black text-aubergine-700 mt-1 tracking-tight whitespace-nowrap">
+                      <span className="text-[10px] font-bold text-[#244C40] mt-1 tracking-tight whitespace-nowrap">
                         {tab.name}
                       </span>
                     </div>

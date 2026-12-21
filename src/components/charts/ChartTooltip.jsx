@@ -25,7 +25,7 @@ export function ChartTooltip({ active, payload, label, currency = null, unit = '
               <div className="flex items-center gap-1.5 truncate">
                 <span
                   className="w-2 h-2 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: item.color || item.fill || '#6B46C1' }}
+                  style={{ backgroundColor: item.color || item.fill || '#244C40' }}
                 />
                 <span className="text-slate-400 font-medium truncate">{item.name || 'Value'}:</span>
               </div>

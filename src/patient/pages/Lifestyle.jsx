@@ -1,64 +1,123 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useClinicData } from '../../context/ClinicDataContext.jsx';
 import { apiFetch } from '../../lib/apiClient.js';
+import { todayLocalStr } from '../../lib/dateUtils.js';
 import { openLifestylePlanPrintWindow } from '../../lib/prescriptionPrint.js';
 
 export default function PatientLifestyle() {
   const { user } = useAuth();
+  const { lifestyleLogs, logLifestyle } = useClinicData();
   const navigate = useNavigate();
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('diet'); // 'diet', 'yoga', 'habits'
-  const [waterGlasses, setWaterGlasses] = useState(4);
+  const dateKey = todayLocalStr();
+  const todayLifestyle = lifestyleLogs?.[dateKey]?.items || {};
+  const savedWaterGlasses = Number(todayLifestyle.waterGlasses || 0);
+  const [waterGlasses, setWaterGlassesState] = useState(savedWaterGlasses);
+  useEffect(() => {
+    setWaterGlassesState(savedWaterGlasses);
+  }, [savedWaterGlasses]);
+  const setWaterGlasses = (nextVal) => {
+    setWaterGlassesState(nextVal);
+    logLifestyle?.(dateKey, {
+      ...todayLifestyle,
+      waterGlasses: nextVal,
+      water: nextVal >= 8,
+    }).catch(() => {});
+  };
   const [breathingActive, setBreathingActive] = useState(false);
   const [breathPhase, setBreathPhase] = useState('Inhale');
   const [breathSeconds, setBreathSeconds] = useState(4);
 
-  // Load patient prescriptions with holistic lifestyle protocols
+  // Load published Lifestyle & Wellness Plans first (dedicated table),
+  // falling back cleanly to legacy holistic records encoded in prescriptions.
   useEffect(() => {
-    apiFetch('/records/prescriptions?limit=50')
-      .then(res => {
-        const list = Array.isArray(res) ? res : (res?.data || []);
-
-        // Group rows by group_id — each group is one prescription
-        const byGroup = new Map();
-        for (const rx of list) {
-          const gid = rx.group_id || rx.id;
-          if (!byGroup.has(gid)) byGroup.set(gid, []);
-          byGroup.get(gid).push(rx);
-        }
-
-        const holistic = [];
-        const seenGroups = new Set();
-
-        for (const [groupId, rows] of byGroup.entries()) {
-          if (seenGroups.has(groupId)) continue;
-          for (const rx of rows) {
-            try {
-              const rawInstr = (rx.instructions || '').replace(/<!--[\s\S]*?-->/g, '').trim();
-              if (!rawInstr.startsWith('{')) continue;
-              const parsed = JSON.parse(rawInstr);
-              if (parsed.type === 'healnari-holistic-v1' && (parsed.dietPlan || parsed.exercisePlan)) {
-                seenGroups.add(groupId);
-                holistic.push({
-                  ...parsed,
-                  rxId: groupId,
-                  date: rx.prescribed_at
-                    ? new Date(rx.prescribed_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
-                    : (rx.prescribedOn || 'Recent'),
-                  doctor: rx.doctor_name || rx.doctor || rx.prescribedBy || 'Your Doctor',
-                });
-                break;
-              }
-            } catch (e) {}
+    let active = true;
+    const loadLegacyPlans = () =>
+      apiFetch('/records/prescriptions?limit=50')
+        .then(res => {
+          const list = Array.isArray(res) ? res : (res?.data || []);
+          const byGroup = new Map();
+          for (const rx of list) {
+            if (rx.status === 'Draft' || rx.status === 'Cancelled' || rx.status === 'Superseded') {
+              continue;
+            }
+            const gid = rx.group_id || rx.id;
+            if (!byGroup.has(gid)) byGroup.set(gid, []);
+            byGroup.get(gid).push(rx);
           }
-        }
+          const holistic = [];
+          const seenGroups = new Set();
+          for (const [groupId, rows] of byGroup.entries()) {
+            if (seenGroups.has(groupId)) continue;
+            for (const rx of rows) {
+              try {
+                const rawInstr = (rx.instructions || '').replace(/<!--[\s\S]*?-->/g, '').trim();
+                if (!rawInstr.startsWith('{')) continue;
+                const parsed = JSON.parse(rawInstr);
+                if (parsed.type === 'healnari-holistic-v1' && (parsed.dietPlan || parsed.exercisePlan)) {
+                  seenGroups.add(groupId);
+                  holistic.push({
+                    ...parsed,
+                    rxId: groupId,
+                    sortDate: rx.prescribed_at || rx.created_at || '',
+                    date: rx.prescribed_at
+                      ? new Date(rx.prescribed_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+                      : (rx.prescribedOn || 'Recent'),
+                    doctor: rx.doctor_name || rx.doctor || rx.prescribedBy || 'Your Doctor',
+                  });
+                  break;
+                }
+              } catch {}
+            }
+          }
+          return holistic;
+        })
+        .catch(() => []);
 
-        setPlans(holistic.sort((a, b) => new Date(b.date) - new Date(a.date)));
+    apiFetch('/lifestyle-plans')
+      .then(async (res) => {
+        const list = Array.isArray(res) ? res : (res?.data || []);
+        const normalized = list.map((p) => ({
+          id: p.id,
+          rxId: p.prescription_group_id || p.id,
+          title: p.title,
+          dietType: p.diet_type,
+          dietPlan: p.nutrition_plan?.dietText || '',
+          dietSchedule: p.nutrition_plan?.meals || [],
+          macroTargets: p.nutrition_plan?.macroTargets || null,
+          dos: p.nutrition_plan?.dos || [],
+          donts: p.nutrition_plan?.donts || [],
+          exercisePlan: p.activity_plan?.yogaText || '',
+          yogaAsanas: p.activity_plan?.asanas || [],
+          followUpAdvice: p.follow_up_notes || '',
+          clinicalNotes: p.doctor_notes || '',
+          sortDate: p.signed_at || p.created_at || '',
+          date: p.signed_at || p.created_at
+            ? new Date(p.signed_at || p.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+            : 'Recent',
+          doctor: p.doctor_name || 'Your Doctor',
+        }));
+
+        const legacy = normalized.length === 0 ? await loadLegacyPlans() : [];
+        if (active) {
+          setPlans([...normalized, ...legacy].sort((a, b) => new Date(b.sortDate || 0) - new Date(a.sortDate || 0)));
+        }
       })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+      .catch(async () => {
+        const legacy = await loadLegacyPlans();
+        if (active) {
+          setPlans(legacy.sort((a, b) => new Date(b.sortDate || 0) - new Date(a.sortDate || 0)));
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
   }, []);
 
   // Interactive Breathwork Timer (4-4-4 Pranayama Pacer)
@@ -99,9 +158,9 @@ export default function PatientLifestyle() {
   return (
     <div className="space-y-6 pb-20 animate-fade-in max-w-6xl mx-auto">
       {/* Top Banner & Hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white p-6 md:p-8 shadow-xl">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-900 via-sage-900 to-slate-900 text-white p-6 md:p-8 shadow-xl">
         <div className="absolute -top-12 -right-12 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute -bottom-12 -left-12 w-64 h-64 bg-teal-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute -bottom-12 -left-12 w-64 h-64 bg-sage-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2">
@@ -180,11 +239,11 @@ export default function PatientLifestyle() {
             </div>
 
             {activePlan.followUpAdvice && (
-              <div className="bg-purple-50 border border-purple-200 text-purple-900 px-4 py-2.5 rounded-xl text-xs flex items-center gap-3">
-                <i className="fas fa-calendar-check text-purple-600 text-base"></i>
+              <div className="bg-forest-50 border border-forest-200 text-forest-900 px-4 py-2.5 rounded-xl text-xs flex items-center gap-3">
+                <i className="fas fa-calendar-check text-forest-600 text-base"></i>
                 <div>
                   <span className="font-bold block text-[11px]">Recommended Follow-Up:</span>
-                  <span className="text-purple-800 font-medium">{activePlan.followUpAdvice}</span>
+                  <span className="text-forest-800 font-medium">{activePlan.followUpAdvice}</span>
                 </div>
               </div>
             )}
@@ -198,11 +257,11 @@ export default function PatientLifestyle() {
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 {[
-                  { key: 'calories', label: 'Calories', unit: '', icon: '🔥', color: 'bg-orange-50 border-orange-200 text-orange-800' },
-                  { key: 'protein', label: 'Protein', unit: '', icon: '🥩', color: 'bg-red-50 border-red-200 text-red-800' },
+                  { key: 'calories', label: 'Calories', unit: '', icon: '🔥', color: 'bg-amber-50 border-amber-200 text-amber-800' },
+                  { key: 'protein', label: 'Protein', unit: '', icon: '🥩', color: 'bg-rose-50 border-rose-200 text-rose-800' },
                   { key: 'carbs', label: 'Carbs', unit: '', icon: '🌾', color: 'bg-amber-50 border-amber-200 text-amber-800' },
                   { key: 'fats', label: 'Healthy Fats', unit: '', icon: '🥑', color: 'bg-emerald-50 border-emerald-200 text-emerald-800' },
-                  { key: 'fiber', label: 'Fiber', unit: '', icon: '🥦', color: 'bg-teal-50 border-teal-200 text-teal-800' },
+                  { key: 'fiber', label: 'Fiber', unit: '', icon: '🥦', color: 'bg-sage-50 border-sage-200 text-sage-800' },
                 ].map(m => {
                   const val = activePlan.macroTargets?.[m.key];
                   if (!val) return null;
@@ -245,7 +304,7 @@ export default function PatientLifestyle() {
               {/* Meal-by-Meal Timetable */}
               {activePlan.dietSchedule && activePlan.dietSchedule.length > 0 ? (
                 <div className="bg-white rounded-3xl border-2 border-emerald-100 shadow-sm overflow-hidden">
-                  <div className="flex items-center justify-between px-6 py-4 border-b border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50">
+                  <div className="flex items-center justify-between px-6 py-4 border-b border-emerald-100 bg-gradient-to-r from-emerald-50 to-sage-50">
                     <h3 className="text-sm font-black text-emerald-900 flex items-center gap-2">
                       <i className="fas fa-clock text-emerald-600"></i> Doctor-Prescribed Meal Timetable
                     </h3>
@@ -272,7 +331,7 @@ export default function PatientLifestyle() {
                             </span>
                           )}
                           {m.notes && (
-                            <p className="text-[11px] text-teal-700 font-semibold italic flex items-start gap-1">
+                            <p className="text-[11px] text-sage-700 font-semibold italic flex items-start gap-1">
                               <span>💡</span> {m.notes}
                             </p>
                           )}
@@ -364,7 +423,7 @@ export default function PatientLifestyle() {
             <div className="space-y-5">
               {/* Program Header (Phase + Frequency) */}
               {(activePlan.yogaPhase || activePlan.yogaFrequency) && (
-                <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border border-amber-200 p-4 flex flex-wrap gap-4 items-center">
+                <div className="bg-gradient-to-r from-amber-50 to-amber-50 rounded-2xl border border-amber-200 p-4 flex flex-wrap gap-4 items-center">
                   {activePlan.yogaPhase && (
                     <div className="flex items-center gap-2">
                       <i className="fas fa-om text-amber-600 text-base"></i>
@@ -389,7 +448,7 @@ export default function PatientLifestyle() {
 
               {/* Prescribed Asana Cards */}
               <div className="bg-white rounded-3xl border-2 border-amber-100 shadow-sm overflow-hidden">
-                <div className="flex items-center justify-between px-6 py-4 border-b border-amber-100 bg-gradient-to-r from-amber-50 to-orange-50">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-amber-100 bg-gradient-to-r from-amber-50 to-amber-50">
                   <h3 className="text-sm font-black text-amber-900 flex items-center gap-2">
                     <i className="fas fa-om text-amber-600"></i>
                     {activePlan.yogaAsanas && activePlan.yogaAsanas.length > 0 ? 'Doctor-Prescribed Therapeutic Asanas' : 'Recommended Hormonal Asanas'}
@@ -405,7 +464,7 @@ export default function PatientLifestyle() {
                     { name: 'Malasana (Garland Pose)', benefit: 'Lengthens pelvic floor and strengthens hips and lower back.', duration: '2–3 Mins', cues: 'Heels flat or on blanket.' },
                     { name: 'Viparita Karani (Legs Up Wall)', benefit: 'Promotes lymphatic drainage and restful restorative sleep.', duration: '8–10 Mins', cues: 'Hips snug against wall.' },
                   ]).map((asana, aIdx) => (
-                    <div key={asana.name || aIdx} className="bg-gradient-to-br from-amber-50 to-orange-50/40 border border-amber-200/80 rounded-2xl p-4 space-y-2.5">
+                    <div key={asana.name || aIdx} className="bg-gradient-to-br from-amber-50 to-amber-50/40 border border-amber-200/80 rounded-2xl p-4 space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
                         <h5 className="font-black text-sm text-amber-900 leading-snug">{asana.name}</h5>
                         <span className="text-[10px] font-bold bg-amber-200/60 text-amber-800 px-2.5 py-1 rounded-full shrink-0 border border-amber-300/50">{asana.duration}</span>
@@ -426,26 +485,26 @@ export default function PatientLifestyle() {
 
               {/* Pranayama Section (from telemedicine structured builder) */}
               {activePlan.pranayama && activePlan.pranayama.length > 0 && (
-                <div className="bg-white rounded-3xl border-2 border-purple-100 shadow-sm overflow-hidden">
-                  <div className="flex items-center justify-between px-6 py-4 border-b border-purple-100 bg-gradient-to-r from-purple-50 to-indigo-50">
-                    <h3 className="text-sm font-black text-purple-900 flex items-center gap-2">
-                      <i className="fas fa-wind text-purple-600"></i> Prescribed Pranayama & Breathwork
+                <div className="bg-white rounded-3xl border-2 border-forest-100 shadow-sm overflow-hidden">
+                  <div className="flex items-center justify-between px-6 py-4 border-b border-forest-100 bg-gradient-to-r from-forest-50 to-forest-50">
+                    <h3 className="text-sm font-black text-forest-900 flex items-center gap-2">
+                      <i className="fas fa-wind text-forest-600"></i> Prescribed Pranayama & Breathwork
                     </h3>
-                    <span className="text-[10px] font-bold bg-purple-100 text-purple-800 px-3 py-1 rounded-full border border-purple-200">
+                    <span className="text-[10px] font-bold bg-forest-100 text-forest-800 px-3 py-1 rounded-full border border-forest-200">
                       {activePlan.pranayama.length} Techniques
                     </span>
                   </div>
-                  <div className="divide-y divide-purple-50">
+                  <div className="divide-y divide-forest-50">
                     {activePlan.pranayama.map((p, idx) => (
-                      <div key={idx} className="flex items-start gap-4 px-5 py-4 hover:bg-purple-50/30 transition-colors">
-                        <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-black shrink-0">
+                      <div key={idx} className="flex items-start gap-4 px-5 py-4 hover:bg-forest-50/30 transition-colors">
+                        <div className="w-8 h-8 rounded-xl bg-forest-100 text-forest-700 flex items-center justify-center text-xs font-black shrink-0">
                           {idx + 1}
                         </div>
                         <div className="flex-1 min-w-0 space-y-0.5">
                           <div className="flex items-center gap-3 flex-wrap">
-                            <h5 className="font-black text-sm text-purple-900">{p.name}</h5>
+                            <h5 className="font-black text-sm text-forest-900">{p.name}</h5>
                             {p.duration && (
-                              <span className="text-[10px] font-bold bg-purple-100 text-purple-700 px-2.5 py-0.5 rounded-full border border-purple-200">{p.duration}</span>
+                              <span className="text-[10px] font-bold bg-forest-100 text-forest-700 px-2.5 py-0.5 rounded-full border border-forest-200">{p.duration}</span>
                             )}
                           </div>
                           {p.benefit && <p className="text-xs text-slate-600 leading-relaxed">{p.benefit}</p>}
@@ -460,9 +519,9 @@ export default function PatientLifestyle() {
               {(activePlan.cardio || activePlan.precautions) && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {activePlan.cardio && (
-                    <div className="bg-white rounded-2xl border border-blue-200 p-5 shadow-xs space-y-2">
-                      <h4 className="text-xs font-black text-blue-800 uppercase tracking-wide flex items-center gap-2">
-                        <i className="fas fa-person-running text-blue-600"></i> Daily Cardio & Step Goals
+                    <div className="bg-white rounded-2xl border border-forest-200 p-5 shadow-xs space-y-2">
+                      <h4 className="text-xs font-black text-forest-800 uppercase tracking-wide flex items-center gap-2">
+                        <i className="fas fa-person-running text-forest-600"></i> Daily Cardio & Step Goals
                       </h4>
                       <p className="text-sm text-slate-700 leading-relaxed font-medium whitespace-pre-line">{activePlan.cardio}</p>
                     </div>
@@ -490,10 +549,10 @@ export default function PatientLifestyle() {
               )}
 
               {/* Interactive Pranayama Breathwork Pacer */}
-              <div className="bg-gradient-to-br from-purple-50 to-indigo-50 border border-purple-100 rounded-3xl p-6 text-center space-y-4">
+              <div className="bg-gradient-to-br from-forest-50 to-forest-50 border border-forest-100 rounded-3xl p-6 text-center space-y-4">
                 <div>
-                  <h4 className="font-black text-purple-900 text-sm">Interactive Pranayama Breathing Pacer</h4>
-                  <p className="text-xs text-purple-700 mt-0.5">Activate parasympathetic relaxation with diaphragmatic breathing (4s Inhale – 4s Hold – 4s Exhale)</p>
+                  <h4 className="font-black text-forest-900 text-sm">Interactive Pranayama Breathing Pacer</h4>
+                  <p className="text-xs text-forest-700 mt-0.5">Activate parasympathetic relaxation with diaphragmatic breathing (4s Inhale – 4s Hold – 4s Exhale)</p>
                 </div>
 
                 <div className="flex flex-col items-center justify-center py-4">
@@ -503,11 +562,11 @@ export default function PatientLifestyle() {
                         ? 'border-emerald-400 bg-emerald-100/50 scale-110'
                         : breathPhase === 'Hold'
                         ? 'border-amber-400 bg-amber-100/50 scale-105'
-                        : 'border-purple-400 bg-purple-100/50 scale-95'
+                        : 'border-forest-400 bg-forest-100/50 scale-95'
                       : 'border-slate-300 bg-white'
                   }`}>
-                    <span className="text-xs font-bold uppercase tracking-wider text-purple-900">{breathPhase}</span>
-                    <span className="text-3xl font-black text-purple-950 font-mono mt-1">{breathSeconds}</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-forest-900">{breathPhase}</span>
+                    <span className="text-3xl font-black text-forest-950 font-mono mt-1">{breathSeconds}</span>
                   </div>
                 </div>
 
@@ -515,7 +574,7 @@ export default function PatientLifestyle() {
                   <button
                     type="button"
                     onClick={() => setBreathingActive(!breathingActive)}
-                    className="bg-purple-700 hover:bg-purple-800 text-white font-bold px-6 py-2.5 rounded-xl text-xs transition-colors shadow-sm"
+                    className="bg-forest-700 hover:bg-forest-800 text-white font-bold px-6 py-2.5 rounded-xl text-xs transition-colors shadow-sm"
                   >
                     <i className={`fas ${breathingActive ? 'fa-pause' : 'fa-play'} mr-1.5`}></i>
                     {breathingActive ? 'Pause Breathwork' : 'Start 4-4-4 Breathwork'}
@@ -532,9 +591,9 @@ export default function PatientLifestyle() {
               <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-black text-slate-800 flex items-center gap-2">
-                    <i className="fas fa-droplet text-blue-500"></i> Daily Hydration Tracker
+                    <i className="fas fa-droplet text-forest-500"></i> Daily Hydration Tracker
                   </h3>
-                  <span className="text-xs font-bold text-blue-600">{waterGlasses * 250} ml / 2,000 ml</span>
+                  <span className="text-xs font-bold text-forest-600">{waterGlasses * 250} ml / 2,000 ml</span>
                 </div>
 
                 <p className="text-xs text-slate-500 leading-relaxed">
@@ -549,8 +608,8 @@ export default function PatientLifestyle() {
                       onClick={() => setWaterGlasses(glass)}
                       className={`h-14 rounded-2xl flex flex-col items-center justify-center border transition-all ${
                         glass <= waterGlasses
-                          ? 'bg-blue-500 text-white border-blue-600 shadow-xs'
-                          : 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-blue-50 hover:text-blue-500'
+                          ? 'bg-forest-500 text-white border-forest-600 shadow-xs'
+                          : 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-forest-50 hover:text-forest-500'
                       }`}
                     >
                       <i className="fas fa-glass-water text-base"></i>
@@ -559,12 +618,12 @@ export default function PatientLifestyle() {
                   ))}
                 </div>
 
-                <div className="bg-blue-50 rounded-2xl p-3.5 text-xs text-blue-900 flex items-center justify-between">
+                <div className="bg-forest-50 rounded-2xl p-3.5 text-xs text-forest-900 flex items-center justify-between">
                   <span>Target: 8 glasses (2 Litres) daily</span>
                   <button
                     type="button"
                     onClick={() => setWaterGlasses(0)}
-                    className="text-[10px] font-bold text-blue-700 hover:underline"
+                    className="text-[10px] font-bold text-forest-700 hover:underline"
                   >
                     Reset
                   </button>
@@ -574,7 +633,7 @@ export default function PatientLifestyle() {
               {/* Circadian Sleep & Routine */}
               <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
                 <h3 className="text-sm font-black text-slate-800 flex items-center gap-2">
-                  <i className="fas fa-moon text-indigo-500"></i> Circadian Rhythm &amp; Sleep
+                  <i className="fas fa-moon text-forest-500"></i> Circadian Rhythm &amp; Sleep
                 </h3>
 
                 <p className="text-xs text-slate-500 leading-relaxed">

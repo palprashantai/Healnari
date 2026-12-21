@@ -52,7 +52,7 @@ function Footer() {
       label: 'Instagram', 
       href: 'https://www.instagram.com/healnarii/', 
       isLive: true,
-      color: 'hover:bg-gradient-to-tr hover:from-amber-500 hover:via-pink-500 hover:to-purple-600 hover:text-white hover:border-transparent'
+      color: 'hover:bg-gradient-to-tr hover:from-amber-500 hover:via-blush-500 hover:to-forest-600 hover:text-white hover:border-transparent'
     },
     { icon: 'fa-x-twitter', label: 'Twitter / X', href: '#', isLive: false },
     { icon: 'fa-facebook-f', label: 'Facebook', href: '#', isLive: false },
@@ -65,7 +65,7 @@ function Footer() {
   };
 
   return (
-    <footer className="mt-12 sm:mt-16 bg-gradient-to-b from-[#1E1035] via-[#2A1647] to-[#120824] text-aubergine-100 relative overflow-hidden border-t border-sand-200/20">
+    <footer className="mt-12 sm:mt-16 bg-gradient-to-b from-[#142A23] via-[#162E27] to-[#120824] text-aubergine-100 relative overflow-hidden border-t border-sand-200/20">
       {/* Decorative ambient lighting */}
       <div className="absolute top-0 left-1/4 w-72 h-72 bg-aubergine-500/10 rounded-full blur-3xl pointer-events-none"></div>
       <div className="absolute bottom-0 right-1/4 w-60 h-60 bg-magenta-500/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -88,7 +88,7 @@ function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Follow @healnarii on Instagram"
-                className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white flex items-center justify-center shadow-xs hover:scale-105 transition-transform"
+                className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-500 via-blush-500 to-forest-600 text-white flex items-center justify-center shadow-xs hover:scale-105 transition-transform"
               >
                 <i className="fab fa-instagram text-sm"></i>
               </a>
@@ -96,7 +96,7 @@ function Footer() {
                 href="https://www.instagram.com/healnarii/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-bold text-pink-300 hover:text-pink-100 transition-colors"
+                className="text-xs font-bold text-blush-300 hover:text-blush-100 transition-colors"
               >
                 @healnarii
               </a>
@@ -207,7 +207,7 @@ function Footer() {
               href="https://www.instagram.com/healnarii/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-pink-300 hover:text-pink-200 transition-colors flex items-center gap-1 font-bold"
+              className="text-blush-300 hover:text-blush-200 transition-colors flex items-center gap-1 font-bold"
             >
               <i className="fab fa-instagram text-xs"></i> @healnarii
             </a>

@@ -85,7 +85,7 @@ function DayCell({ day, type, dateStr, isToday, isActive, onHover, onPin }) {
           ${isActive && !isToday ? 'ring-2 ring-aubergine-500 ring-offset-2 scale-110 z-10 shadow-md' : ''}`}>
         {day}
         {style?.badge && (
-          <i className={`fas ${style.badge} text-white text-[7px] absolute -top-1 -right-1 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full w-3.5 h-3.5 flex items-center justify-center shadow-sm border-2 border-white`}></i>
+          <i className={`fas ${style.badge} text-white text-[7px] absolute -top-1 -right-1 bg-gradient-to-r from-amber-500 to-amber-500 rounded-full w-3.5 h-3.5 flex items-center justify-center shadow-sm border-2 border-white`}></i>
         )}
       </button>
     </div>
@@ -779,9 +779,9 @@ function PatientFertility() {
           <div className="lg:col-span-5 space-y-6">
              {hasResult ? (
                 <>
-                  <div className="bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-emerald-900/20 text-center relative overflow-hidden group hover:scale-[1.01] transition-transform duration-300">
+                  <div className="bg-gradient-to-br from-emerald-500 via-emerald-600 to-sage-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-emerald-900/20 text-center relative overflow-hidden group hover:scale-[1.01] transition-transform duration-300">
                     <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
-                    <div className="absolute bottom-0 left-0 w-24 h-24 bg-teal-900/20 rounded-full blur-xl -ml-5 -mb-5 pointer-events-none"></div>
+                    <div className="absolute bottom-0 left-0 w-24 h-24 bg-sage-900/20 rounded-full blur-xl -ml-5 -mb-5 pointer-events-none"></div>
                     
                     <div className="relative z-10">
                         <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md text-xl flex items-center justify-center mx-auto mb-4 shadow-inner ring-1 ring-white/30 group-hover:rotate-12 transition-transform duration-500">

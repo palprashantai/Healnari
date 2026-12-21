@@ -245,7 +245,7 @@ function ConditionPage() {
     .filter(Boolean);
 
   return (
-    <div className="bg-[#FAF8F5] min-h-screen font-sans selection:bg-aubergine-100 selection:text-aubergine-900 min-w-0">
+    <div className="bg-[#FCFBF8] min-h-screen font-sans selection:bg-aubergine-100 selection:text-aubergine-900 min-w-0">
       <ScrollProgressBar />
 
       <Header 
@@ -318,8 +318,8 @@ function ConditionPage() {
               <span className="bg-white text-aubergine-800 border border-aubergine-200 px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-2xs">
                 <i className="fas fa-video text-aubergine-600"></i> 45-Min Video Call
               </span>
-              <span className="bg-white text-indigo-800 border border-indigo-200 px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-2xs">
-                <i className="fas fa-comment-medical text-indigo-600"></i> 14-Day Free Follow-Up
+              <span className="bg-white text-forest-800 border border-forest-200 px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-2xs">
+                <i className="fas fa-comment-medical text-forest-600"></i> 14-Day Free Follow-Up
               </span>
             </div>
 
@@ -327,7 +327,7 @@ function ConditionPage() {
             <div className="flex flex-col sm:flex-row items-center gap-3.5 pt-3 justify-center sm:justify-start">
               <button
                 onClick={() => openBooking('')}
-                className="w-full sm:w-auto bg-gradient-to-r from-aubergine-700 via-magenta-600 to-indigo-700 hover:from-aubergine-800 hover:to-indigo-800 text-white font-extrabold px-8 py-4 rounded-xl shadow-lg shadow-aubergine-200 transition-all hover:scale-105 btn-interactive flex items-center justify-center gap-2 text-base"
+                className="w-full sm:w-auto bg-gradient-to-r from-aubergine-700 via-magenta-600 to-forest-700 hover:from-aubergine-800 hover:to-forest-800 text-white font-extrabold px-8 py-4 rounded-xl shadow-lg shadow-aubergine-200 transition-all hover:scale-105 btn-interactive flex items-center justify-center gap-2 text-base"
               >
                 <i className="fas fa-calendar-check"></i> Book ₹799 Consultation
               </button>
@@ -359,7 +359,7 @@ function ConditionPage() {
           {/* Right Column: Live Clinical Telemedicine Card */}
           <div className="lg:col-span-5">
             <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-card border border-sand-200/90 relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-aubergine-500 via-magenta-500 to-indigo-600"></div>
+              <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-aubergine-500 via-magenta-500 to-forest-600"></div>
               
               <div className="flex items-center justify-between border-b border-sand-200 pb-4 mb-4">
                 <div className="flex items-center gap-3">
@@ -403,7 +403,7 @@ function ConditionPage() {
                 </div>
 
                 <div className="p-3 bg-sand-50/70 rounded-xl border border-sand-200 flex items-start gap-3 text-xs">
-                  <i className="fas fa-comments text-indigo-600 mt-0.5 shrink-0 text-sm"></i>
+                  <i className="fas fa-comments text-forest-600 mt-0.5 shrink-0 text-sm"></i>
                   <div>
                     <strong className="text-slate-900 block">14-Day Free Chat Follow-Up</strong>
                     <span className="text-slate-600">Message your doctor anytime to review lab results and adjust doses.</span>
@@ -531,7 +531,7 @@ function ConditionPage() {
       {/* ── Diagnostic Lab Biomarkers Section ── */}
       {condition.diagnostics && condition.diagnostics.length > 0 && (
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-          <div className="bg-gradient-to-br from-[#160B28] via-[#24123E] to-[#160B28] text-white rounded-3xl p-6 sm:p-10 shadow-xl space-y-6 relative overflow-hidden">
+          <div className="bg-gradient-to-br from-[#162E27] via-[#24123E] to-[#162E27] text-white rounded-3xl p-6 sm:p-10 shadow-xl space-y-6 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-80 h-80 bg-magenta-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
             <div className="space-y-1.5 relative z-10">
@@ -746,16 +746,16 @@ function ConditionPage() {
 
       {/* ── Final Consultation CTA ── */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 text-center">
-        <div className="bg-gradient-to-r from-aubergine-800 via-magenta-700 to-indigo-900 rounded-[2rem] p-8 sm:p-12 text-white shadow-2xl space-y-5 relative overflow-hidden">
+        <div className="bg-gradient-to-r from-aubergine-800 via-magenta-700 to-forest-900 rounded-[2rem] p-8 sm:p-12 text-white shadow-2xl space-y-5 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-80 h-80 bg-magenta-400/15 rounded-full blur-3xl pointer-events-none"></div>
 
-          <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 text-xs font-bold px-3.5 py-1 rounded-full uppercase tracking-wider text-pink-200">
+          <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 text-xs font-bold px-3.5 py-1 rounded-full uppercase tracking-wider text-blush-200">
             <i className="fas fa-stethoscope text-emerald-300"></i> Root-Cause Clinical Care
           </span>
           <h2 className="text-2xl sm:text-3xl md:text-4.5xl font-black font-display text-white">
             Start Your Personalized Recovery Protocol Today
           </h2>
-          <p className="text-pink-100/90 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+          <p className="text-blush-100/90 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
             45-minute video call with top specialist doctors • Tailored lab roadmap • Anti-inflammatory nutrition plan • Digital prescription • 14-day free chat follow-up.
           </p>
           <div className="pt-2">

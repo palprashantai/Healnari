@@ -178,7 +178,7 @@ function PatientBilling() {
       {/* Summary Cards */}
       <div className="grid sm:grid-cols-3 gap-4">
         {/* Total Spent */}
-        <div className="bg-gradient-to-br from-[#2A1647] via-[#3A1C78] to-[#2A1647] text-white rounded-2xl p-6 shadow-md relative overflow-hidden">
+        <div className="bg-gradient-to-br from-[#162E27] via-[#1B3B31] to-[#162E27] text-white rounded-2xl p-6 shadow-md relative overflow-hidden">
           <div className="absolute -right-4 -bottom-4 text-8xl opacity-10"><i className="fas fa-wallet"></i></div>
           <div className="text-sm text-aubergine-200 font-medium mb-1">Total Spent</div>
           <div className="space-y-0.5">

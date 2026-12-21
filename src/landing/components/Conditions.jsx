@@ -12,7 +12,7 @@ function Conditions() {
       name: "PCOS & Hormonal Health",
       desc: "Root-cause care for irregular cycles, stubborn weight, hirsutism, insulin resistance & hormonal acne.",
       icon: "fa-venus-double",
-      color: "text-pink-600 bg-pink-50 border-pink-100",
+      color: "text-blush-600 bg-blush-50 border-blush-100",
       badge: "PCOS Specialist",
       href: "/conditions/pcos-treatment-online",
       actionTag: "PCOS Specialist",
@@ -32,7 +32,7 @@ function Conditions() {
       name: "Endocrinology & Thyroid",
       desc: "Hypo/hyperthyroidism, Hashimoto's, insulin resistance, adrenal health & metabolic balance.",
       icon: "fa-dna",
-      color: "text-indigo-600 bg-indigo-50 border-indigo-100",
+      color: "text-forest-600 bg-forest-50 border-forest-100",
       badge: "Endocrinologist",
       href: "/conditions/thyroid-consultation",
       actionTag: "Endocrinology",
@@ -62,7 +62,7 @@ function Conditions() {
       name: "Clinical Nutrition & Dietetics",
       desc: "Personalized anti-inflammatory meal plans, metabolic nutrition, gut health & lifestyle diets.",
       icon: "fa-seedling",
-      color: "text-teal-600 bg-teal-50 border-teal-100",
+      color: "text-sage-600 bg-sage-50 border-sage-100",
       badge: "Clinical Dietitian",
       href: "/conditions/clinical-nutrition-dietetics",
       actionTag: "Nutritionist",
@@ -72,7 +72,7 @@ function Conditions() {
       name: "Hormonal Weight Management",
       desc: "Targeted metabolic strategies for thyroid resistance, leptin sensitivity, cortisol & sluggish metabolism.",
       icon: "fa-weight-scale",
-      color: "text-orange-600 bg-orange-50 border-orange-100",
+      color: "text-amber-600 bg-amber-50 border-amber-100",
       badge: "Metabolic Specialist",
       href: "/conditions/hormonal-weight-loss",
       actionTag: "Metabolic Health",
@@ -82,7 +82,7 @@ function Conditions() {
       name: "Fertility & Preconception",
       desc: "Ovulation tracking, egg quality guidance, fertility prep & comprehensive preconception care.",
       icon: "fa-baby-carriage",
-      color: "text-violet-600 bg-violet-50 border-violet-100",
+      color: "text-forest-600 bg-forest-50 border-forest-100",
       badge: "Fertility Specialist",
       href: "/conditions/fertility-preconception-care",
       actionTag: "Fertility Specialist",
@@ -92,7 +92,7 @@ function Conditions() {
       name: "General Medicine & Primary Care",
       desc: "Fever, acute infections, blood pressure, fatigue, routine health checks & preventative medicine.",
       icon: "fa-user-doctor",
-      color: "text-blue-600 bg-blue-50 border-blue-100",
+      color: "text-forest-600 bg-forest-50 border-forest-100",
       badge: "General Physician",
       href: "/conditions/general-medicine-primary-care",
       actionTag: "General Medicine",
@@ -102,7 +102,7 @@ function Conditions() {
       name: "Mindful Movement & Yoga",
       desc: "Somatic stress release, pelvic floor conditioning, restorative breathwork & therapeutic movement.",
       icon: "fa-person-praying",
-      color: "text-purple-600 bg-purple-50 border-purple-100",
+      color: "text-forest-600 bg-forest-50 border-forest-100",
       badge: "Movement Coach",
       href: "/conditions/yoga-movement-therapy",
       actionTag: "Yoga & Movement",
@@ -238,7 +238,7 @@ function Conditions() {
                       {spec.symptoms.map((sym, sIdx) => (
                         <span 
                           key={sIdx}
-                          className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-50/70 text-purple-900 border border-purple-200/60"
+                          className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-forest-50/70 text-forest-900 border border-forest-200/60"
                         >
                           {sym}
                         </span>

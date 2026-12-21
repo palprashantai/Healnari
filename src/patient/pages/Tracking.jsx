@@ -704,11 +704,11 @@ function PatientTracking() {
 
                 {forecastData?.recommendations && (
                   <div className="space-y-2">
-                    <span className="text-[10px] font-black text-purple-700 uppercase tracking-wider block">Personalised Care Recommendations</span>
+                    <span className="text-[10px] font-black text-forest-700 uppercase tracking-wider block">Personalised Care Recommendations</span>
                     <div className="space-y-1.5">
                       {forecastData.recommendations.map((rec, i) => (
                         <div key={i} className="flex items-start gap-2 text-xs text-slate-600 bg-white p-2.5 rounded-xl border border-slate-100 shadow-sm">
-                          <i className="fas fa-sparkles text-purple-500 mt-0.5 text-[10px]" />
+                          <i className="fas fa-sparkles text-forest-500 mt-0.5 text-[10px]" />
                           <span>{rec}</span>
                         </div>
                       ))}

@@ -375,7 +375,7 @@ function BookingModal({ selectedDoc, onClose, onSuccess }) {
                     ))}
                   </div>
                 )}
-                {errors.doctorId && <p className="text-red-500 text-[10px] font-bold mt-1">{errors.doctorId}</p>}
+                {errors.doctorId && <p className="text-rose-500 text-[10px] font-bold mt-1">{errors.doctorId}</p>}
               </div>
 
               <div>
@@ -418,7 +418,7 @@ function BookingModal({ selectedDoc, onClose, onSuccess }) {
                     value={formData.email}
                     onChange={handleInputChange}
                     onBlur={handleBlurCheckUser}
-                    className={`w-full border rounded-xl p-3 text-base sm:text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none ${errors.email ? 'border-red-400' : 'border-slate-200'} ${isCheckingUser ? 'pr-10' : ''}`}
+                    className={`w-full border rounded-xl p-3 text-base sm:text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none ${errors.email ? 'border-rose-400' : 'border-slate-200'} ${isCheckingUser ? 'pr-10' : ''}`}
                   />
                   {isCheckingUser && (
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-500">
@@ -426,14 +426,14 @@ function BookingModal({ selectedDoc, onClose, onSuccess }) {
                     </div>
                   )}
                 </div>
-                {errors.email && <p className="text-red-500 text-[10px] font-bold mt-1">{errors.email}</p>}
+                {errors.email && <p className="text-rose-500 text-[10px] font-bold mt-1">{errors.email}</p>}
               </div>
 
               <div>
                 <label htmlFor="mobile" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">
                   Phone Number *
                 </label>
-                <div className={`flex rounded-xl border bg-slate-50 focus-within:bg-white focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100 transition-all overflow-hidden ${errors.mobile ? 'border-red-400' : 'border-slate-200'}`}>
+                <div className={`flex rounded-xl border bg-slate-50 focus-within:bg-white focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100 transition-all overflow-hidden ${errors.mobile ? 'border-rose-400' : 'border-slate-200'}`}>
                   <select
                     value={countryCode}
                     onChange={(e) => handleCountrySelect(e.target.value)}
@@ -461,7 +461,7 @@ function BookingModal({ selectedDoc, onClose, onSuccess }) {
                     className="flex-1 px-3.5 py-3 bg-transparent text-base sm:text-sm text-slate-800 outline-none placeholder:text-slate-400"
                   />
                 </div>
-                {errors.mobile && <p className="text-red-500 text-[10px] font-bold mt-1">{errors.mobile}</p>}
+                {errors.mobile && <p className="text-rose-500 text-[10px] font-bold mt-1">{errors.mobile}</p>}
               </div>
 
               <div className="grid grid-cols-4 gap-3">
@@ -476,10 +476,10 @@ function BookingModal({ selectedDoc, onClose, onSuccess }) {
                     placeholder="Jane Doe"
                     value={formData.name}
                     onChange={handleInputChange}
-                    className={`w-full border rounded-xl p-3 text-base sm:text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none ${errors.name ? 'border-red-400' : 'border-slate-200'
+                    className={`w-full border rounded-xl p-3 text-base sm:text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none ${errors.name ? 'border-rose-400' : 'border-slate-200'
                       }`}
                   />
-                  {errors.name && <p className="text-red-500 text-[10px] font-bold mt-1">{errors.name}</p>}
+                  {errors.name && <p className="text-rose-500 text-[10px] font-bold mt-1">{errors.name}</p>}
                 </div>
                 <div className="col-span-1">
                   <label htmlFor="age" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">
@@ -494,10 +494,10 @@ function BookingModal({ selectedDoc, onClose, onSuccess }) {
                     placeholder="26"
                     value={formData.age}
                     onChange={handleInputChange}
-                    className={`w-full border rounded-xl p-3 text-base sm:text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none ${errors.age ? 'border-red-400' : 'border-slate-200'
+                    className={`w-full border rounded-xl p-3 text-base sm:text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none ${errors.age ? 'border-rose-400' : 'border-slate-200'
                       }`}
                   />
-                  {errors.age && <p className="text-red-500 text-[10px] font-bold mt-1">{errors.age}</p>}
+                  {errors.age && <p className="text-rose-500 text-[10px] font-bold mt-1">{errors.age}</p>}
                 </div>
               </div>
 

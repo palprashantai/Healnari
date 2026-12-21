@@ -44,7 +44,7 @@ function ProviderComparison() {
   return (
     <section className="py-16 md:py-24 max-w-7xl mx-auto px-5 md:px-8">
       <Reveal className="text-center max-w-3xl mx-auto mb-14 space-y-3">
-        <span className="text-xs font-semibold text-indigo-700 uppercase tracking-wider bg-indigo-50 border border-indigo-100 px-3.5 py-1.5 rounded-full">
+        <span className="text-xs font-semibold text-forest-700 uppercase tracking-wider bg-forest-50 border border-forest-100 px-3.5 py-1.5 rounded-full">
           The Modern Alternative
         </span>
         <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 font-display">

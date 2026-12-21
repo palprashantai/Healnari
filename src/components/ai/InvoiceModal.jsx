@@ -12,7 +12,7 @@ export function InvoiceModal({ isOpen, onClose, transaction, user }) {
 <style>
   *{box-sizing:border-box}body{font-family:'Segoe UI',sans-serif;padding:48px;color:#1e293b;max-width:720px;margin:auto;line-height:1.5}
   .header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px}
-  .brand{font-size:22px;font-weight:900;color:#6B46C1;letter-spacing:-0.5px}
+  .brand{font-size:22px;font-weight:900;color:#244C40;letter-spacing:-0.5px}
   .receipt-title{font-size:14px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px}
   hr{border:none;border-top:1px solid #e2e8f0;margin:24px 0}
   .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;font-size:13px;margin-bottom:32px}
@@ -146,7 +146,7 @@ export function InvoiceModal({ isOpen, onClose, transaction, user }) {
           </button>
           <button
             onClick={handlePrint}
-            className="flex-1 py-2.5 px-4 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+            className="flex-1 py-2.5 px-4 text-xs font-semibold text-white bg-forest-600 hover:bg-forest-700 rounded-xl transition-colors flex items-center justify-center gap-1.5 shadow-sm"
           >
             <i className="fas fa-print text-xs"></i> Print / Save PDF
           </button>

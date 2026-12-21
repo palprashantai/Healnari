@@ -18,7 +18,7 @@ function fmtDate(iso) {
 
 /* ── Chip ────────────────────────────────────── */
 function Chip({ label, color = 'slate' }) {
-  const c = { slate:'bg-slate-100 text-slate-600', emerald:'bg-emerald-50 text-emerald-700', amber:'bg-amber-50 text-amber-700', rose:'bg-rose-50 text-rose-600', aubergine:'bg-purple-50 text-purple-700' }[color] || 'bg-slate-100 text-slate-600';
+  const c = { slate:'bg-slate-100 text-slate-600', emerald:'bg-emerald-50 text-emerald-700', amber:'bg-amber-50 text-amber-700', rose:'bg-rose-50 text-rose-600', aubergine:'bg-forest-50 text-forest-700' }[color] || 'bg-slate-100 text-slate-600';
   return <span className={`inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-md ${c}`}>{label}</span>;
 }
 
@@ -85,7 +85,7 @@ function EditForm({ appointmentId, initialNotes, onSaved, onCancel }) {
     finally { setSaving(false); }
   };
 
-  const base = 'w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-300 bg-white placeholder:text-slate-300 resize-none';
+  const base = 'w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-forest-300 bg-white placeholder:text-slate-300 resize-none';
   const fields = [
     { lbl: 'Subjective / Chief Complaint', val: subj, set: setSubj, rows: 2, ph: 'Patient reported…' },
     { lbl: 'Diagnosis / Assessment',       val: asse, set: setAsse, rows: 1, ph: 'e.g. PCOS — Insulin Resistance Subtype' },
@@ -104,7 +104,7 @@ function EditForm({ appointmentId, initialNotes, onSaved, onCancel }) {
       ))}
       <div className="flex gap-2 pt-1">
         <button onClick={onCancel} className="px-4 py-2 text-sm font-semibold text-slate-500 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors">Cancel</button>
-        <button onClick={save} disabled={saving} className="px-5 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition-colors disabled:opacity-50 flex items-center gap-2">
+        <button onClick={save} disabled={saving} className="px-5 py-2 text-sm font-semibold text-white bg-forest-600 hover:bg-forest-700 rounded-xl transition-colors disabled:opacity-50 flex items-center gap-2">
           {saving ? <><i className="fas fa-circle-notch animate-spin text-xs"></i> Saving</> : 'Save to EMR'}
         </button>
       </div>
@@ -176,7 +176,7 @@ export default function ConsultationSummary() {
               <i className="fas fa-print text-slate-400"></i> Print
             </button>
             {!editing && (
-              <button onClick={()=>setEditing(true)} className="h-8 px-3 text-xs font-medium text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors flex items-center gap-1.5">
+              <button onClick={()=>setEditing(true)} className="h-8 px-3 text-xs font-medium text-white bg-forest-600 hover:bg-forest-700 rounded-lg transition-colors flex items-center gap-1.5">
                 <i className="fas fa-pen text-[10px]"></i> Edit Notes
               </button>
             )}
@@ -189,7 +189,7 @@ export default function ConsultationSummary() {
 
         {/* Patient strip */}
         <div className="bg-white border border-slate-200 rounded-2xl px-6 py-5 mb-6 flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 font-bold text-lg shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-forest-50 flex items-center justify-center text-forest-600 font-bold text-lg shrink-0">
             {apt.name?.charAt(0) || 'P'}
           </div>
           <div className="flex-1 min-w-0">
@@ -220,7 +220,7 @@ export default function ConsultationSummary() {
         {/* Loading */}
         {loading && (
           <div className="flex flex-col items-center justify-center py-20 text-slate-400 gap-3">
-            <div className="w-8 h-8 border-2 border-slate-200 border-t-purple-500 rounded-full animate-spin"></div>
+            <div className="w-8 h-8 border-2 border-slate-200 border-t-forest-600 rounded-full animate-spin"></div>
             <p className="text-sm">Loading…</p>
           </div>
         )}
@@ -234,7 +234,7 @@ export default function ConsultationSummary() {
               {/* SOAP */}
               <Card icon="fa-file-medical" title="Clinical Notes (SOAP)"
                 action={!editing && (
-                  <button onClick={()=>setEditing(true)} className="text-[11px] font-medium text-purple-600 hover:text-purple-700 flex items-center gap-1">
+                  <button onClick={()=>setEditing(true)} className="text-[11px] font-medium text-forest-600 hover:text-forest-700 flex items-center gap-1">
                     <i className="fas fa-pen text-[9px]"></i> Edit
                   </button>
                 )}
@@ -243,9 +243,9 @@ export default function ConsultationSummary() {
                   <EditForm appointmentId={appointmentId} initialNotes={parsed} onSaved={onSaved} onCancel={()=>setEditing(false)} />
                 ) : hasNote ? (
                   <>
-                    <SoapBlock label="Subjective" value={parsed.subjective} dot="bg-purple-400" />
+                    <SoapBlock label="Subjective" value={parsed.subjective} dot="bg-forest-400" />
                     <SoapBlock label="Assessment" value={parsed.assessment} dot="bg-emerald-400" />
-                    <SoapBlock label="Plan"       value={parsed.plan}       dot="bg-sky-400" />
+                    <SoapBlock label="Plan"       value={parsed.plan}       dot="bg-sage-400" />
                   </>
                 ) : (
                   <div className="flex flex-col items-center py-10 text-center">
@@ -254,7 +254,7 @@ export default function ConsultationSummary() {
                     </div>
                     <p className="text-sm text-slate-500 font-medium">No notes recorded</p>
                     <p className="text-xs text-slate-400 mt-1 mb-4">Document this visit with SOAP notes.</p>
-                    <button onClick={()=>setEditing(true)} className="text-xs font-semibold text-purple-600 hover:text-purple-800 underline underline-offset-2">Add notes</button>
+                    <button onClick={()=>setEditing(true)} className="text-xs font-semibold text-forest-600 hover:text-forest-800 underline underline-offset-2">Add notes</button>
                   </div>
                 )}
                 {allNotes.length > 1 && !editing && (
@@ -316,7 +316,7 @@ export default function ConsultationSummary() {
                     {allNotes.map((n,i)=>(
                       <div key={n.id||i} className="relative pl-4 border-l-2 border-slate-100">
                         <p className="text-[10px] text-slate-400 mb-1 font-mono">
-                          {i===0 && <span className="text-purple-500 font-semibold not-mono mr-1">Latest ·</span>}
+                          {i===0 && <span className="text-forest-500 font-semibold not-mono mr-1">Latest ·</span>}
                           {fmtDate(n.created_at)}
                         </p>
                         <pre className="text-xs text-slate-600 whitespace-pre-wrap font-sans bg-slate-50 rounded-lg px-3 py-2 border border-slate-100">
@@ -345,10 +345,10 @@ export default function ConsultationSummary() {
 
               <Card icon="fa-timeline" title="Visit Timeline">
                 {[
-                  { label:'Appointment booked', sub:apt.type,                               dot:'bg-purple-300' },
+                  { label:'Appointment booked', sub:apt.type,                               dot:'bg-forest-300' },
                   { label:'Check-in / Waiting',  sub:apt.mode==='Video'?'Virtual room':'In-clinic', dot:'bg-amber-300' },
                   { label:'Consultation',         sub:apt.status,                            dot:apt.status==='Cancelled'?'bg-rose-300':'bg-emerald-300' },
-                  ...(allNotes.length?[{ label:'Notes documented', sub:`${allNotes.length} entry`, dot:'bg-sky-300' }]:[]),
+                  ...(allNotes.length?[{ label:'Notes documented', sub:`${allNotes.length} entry`, dot:'bg-sage-300' }]:[]),
                 ].map((item,i,arr)=>(
                   <div key={i} className="flex gap-3">
                     <div className="flex flex-col items-center">

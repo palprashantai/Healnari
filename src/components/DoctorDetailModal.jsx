@@ -309,10 +309,10 @@ export function DoctorDetailModal({ isOpen, onClose, doctor, onBook }) {
             <button
               type="button"
               onClick={() => setIsShareOpen(true)}
-              className="w-full sm:w-auto px-4 py-3 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-2xs"
+              className="w-full sm:w-auto px-4 py-3 rounded-xl border border-forest-200 bg-forest-50 hover:bg-forest-100 text-forest-700 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-2xs"
               title="Refer or share this doctor with friends and family"
             >
-              <i className="fas fa-share-nodes text-purple-600"></i>
+              <i className="fas fa-share-nodes text-forest-600"></i>
               <span>Refer Doctor</span>
             </button>
             <button

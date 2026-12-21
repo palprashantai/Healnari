@@ -368,7 +368,7 @@ export function AiHub({ role = 'doctor' }) {
         redirectTarget: '_modal',
         appearance: {
           theme: 'light',
-          color: '#6B46C1',
+          color: '#244C40',
           fontFamily: 'Inter, system-ui, sans-serif',
         },
       });
@@ -436,7 +436,7 @@ export function AiHub({ role = 'doctor' }) {
         redirectTarget: '_modal',
         appearance: {
           theme: 'light',
-          color: '#6B46C1',
+          color: '#244C40',
           fontFamily: 'Inter, system-ui, sans-serif',
         },
       });
@@ -461,7 +461,7 @@ export function AiHub({ role = 'doctor' }) {
       {/* ── TOP HEADER ── */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white border border-slate-200 rounded-3xl p-6 shadow-xs">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-purple-100 flex items-center justify-center text-purple-700 text-xl font-black shrink-0 shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-forest-100 flex items-center justify-center text-forest-700 text-xl font-black shrink-0 shadow-xs">
             <i className="fas fa-wand-magic-sparkles"></i>
           </div>
           <div>
@@ -471,7 +471,7 @@ export function AiHub({ role = 'doctor' }) {
               </h1>
               <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
                 isPremium
-                  ? 'bg-purple-100 text-purple-800 border border-purple-200'
+                  ? 'bg-forest-100 text-forest-800 border border-forest-200'
                   : 'bg-slate-100 text-slate-600 border border-slate-200'
               }`}>
                 {isPremium ? (isDoctor ? 'Doctor AI Pro' : 'AI Premium') : 'Free Plan'}
@@ -494,13 +494,13 @@ export function AiHub({ role = 'doctor' }) {
           </div>
 
           {/* Uses Left Pill */}
-          <div className="h-10 px-3.5 rounded-xl bg-purple-50/70 border border-purple-200/80 text-xs flex items-center gap-2 shrink-0 shadow-2xs">
-            <div className="w-5 h-5 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-[10px] shrink-0 font-black">
+          <div className="h-10 px-3.5 rounded-xl bg-forest-50/70 border border-forest-200/80 text-xs flex items-center gap-2 shrink-0 shadow-2xs">
+            <div className="w-5 h-5 rounded-lg bg-forest-100 text-forest-700 flex items-center justify-center text-[10px] shrink-0 font-black">
               <i className="fas fa-sparkles"></i>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-bold text-purple-900/75 uppercase tracking-wider">Uses Left:</span>
-              <span className="text-sm font-black text-purple-950 font-mono">
+              <span className="text-[11px] font-bold text-forest-900/75 uppercase tracking-wider">Uses Left:</span>
+              <span className="text-sm font-black text-forest-950 font-mono">
                 {tokensRemaining.toLocaleString()}
               </span>
             </div>
@@ -512,8 +512,8 @@ export function AiHub({ role = 'doctor' }) {
             onClick={() => handleTabChange('plan')}
             className={`h-10 px-4 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 shadow-2xs hover:shadow-xs cursor-pointer active:scale-95 ${
               activeTab === 'plan'
-                ? 'bg-purple-700 text-white border border-purple-700 shadow-purple-700/20'
-                : 'bg-white hover:bg-purple-50/80 text-purple-700 border border-purple-200/90 hover:border-purple-300'
+                ? 'bg-forest-700 text-white border border-forest-700 shadow-forest-700/20'
+                : 'bg-white hover:bg-forest-50/80 text-forest-700 border border-forest-200/90 hover:border-forest-300'
             }`}
             title="View or change your AI subscription plan"
           >
@@ -541,7 +541,7 @@ export function AiHub({ role = 'doctor' }) {
                 : 'text-slate-500 hover:text-slate-800'
             }`}
           >
-            <i className={`fas ${tab.icon} text-[11px] ${activeTab === tab.key ? 'text-purple-600' : 'text-slate-400'}`}></i>
+            <i className={`fas ${tab.icon} text-[11px] ${activeTab === tab.key ? 'text-forest-600' : 'text-slate-400'}`}></i>
             {tab.label}
           </button>
         ))}
@@ -620,13 +620,13 @@ export function AiHub({ role = 'doctor' }) {
                 <button
                   type="button"
                   onClick={() => navigate(`/${role}-dashboard/ai-billing`)}
-                  className="px-4 py-2.5 text-xs font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-xl transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2.5 text-xs font-bold text-forest-700 bg-forest-50 hover:bg-forest-100 border border-forest-200 rounded-xl transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <i className="fas fa-bolt text-[11px] text-amber-500"></i> Top-Up Credits
                 </button>
                 <button
                   onClick={() => handleTabChange('plan')}
-                  className="px-5 py-2.5 text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition-colors shadow-xs flex items-center gap-1.5"
+                  className="px-5 py-2.5 text-xs font-bold text-white bg-forest-600 hover:bg-forest-700 rounded-xl transition-colors shadow-xs flex items-center gap-1.5"
                 >
                   <i className="fas fa-crown text-[11px]"></i> View All Plans
                 </button>
@@ -646,7 +646,7 @@ export function AiHub({ role = 'doctor' }) {
                       ? 'bg-rose-500'
                       : percentRemaining <= 25
                       ? 'bg-amber-500'
-                      : 'bg-purple-600'
+                      : 'bg-forest-600'
                   }`}
                   style={{ width: `${Math.max(3, percentRemaining)}%` }}
                 ></div>
@@ -664,7 +664,7 @@ export function AiHub({ role = 'doctor' }) {
               <h3 className="text-base font-bold text-slate-800">Your AI Capabilities</h3>
               <button
                 onClick={() => handleTabChange('features')}
-                className="text-xs font-semibold text-purple-600 hover:text-purple-800 transition-colors"
+                className="text-xs font-semibold text-forest-600 hover:text-forest-800 transition-colors"
               >
                 View all features →
               </button>
@@ -674,18 +674,18 @@ export function AiHub({ role = 'doctor' }) {
               {catalog.slice(0, 6).map((feat) => (
                 <div
                   key={feat.id}
-                  className="bg-white border border-slate-200 rounded-2xl p-5 hover:border-purple-300 hover:shadow-xs transition-all flex flex-col justify-between group"
+                  className="bg-white border border-slate-200 rounded-2xl p-5 hover:border-forest-300 hover:shadow-xs transition-all flex flex-col justify-between group"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-sm">
+                      <div className="w-9 h-9 rounded-xl bg-forest-50 text-forest-600 flex items-center justify-center text-sm">
                         <i className={`fas ${feat.icon || 'fa-wand-magic-sparkles'}`}></i>
                       </div>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono">
                         {feat.credit_cost || feat.tokenCost || 1} use
                       </span>
                     </div>
-                    <h4 className="text-sm font-bold text-slate-900 group-hover:text-purple-700 transition-colors">
+                    <h4 className="text-sm font-bold text-slate-900 group-hover:text-forest-700 transition-colors">
                       {feat.name}
                     </h4>
                     <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
@@ -703,7 +703,7 @@ export function AiHub({ role = 'doctor' }) {
                           navigate(feat.route);
                         }
                       }}
-                      className="text-xs font-bold text-purple-600 hover:text-purple-800 flex items-center gap-1 transition-colors"
+                      className="text-xs font-bold text-forest-600 hover:text-forest-800 flex items-center gap-1 transition-colors"
                     >
                       {feat.actionLabel || 'Try AI →'}
                     </button>
@@ -719,7 +719,7 @@ export function AiHub({ role = 'doctor' }) {
               <h3 className="text-sm font-bold text-slate-800">Recent AI Activity</h3>
               <button
                 onClick={() => handleTabChange('usage')}
-                className="text-xs font-semibold text-purple-600 hover:text-purple-800 transition-colors"
+                className="text-xs font-semibold text-forest-600 hover:text-forest-800 transition-colors"
               >
                 View full history →
               </button>
@@ -776,17 +776,17 @@ export function AiHub({ role = 'doctor' }) {
             {catalog.map((feat) => (
               <div
                 key={feat.id}
-                className="bg-white border border-slate-200 rounded-2xl p-5 hover:border-purple-300 hover:shadow-xs transition-all flex flex-col justify-between"
+                className="bg-white border border-slate-200 rounded-2xl p-5 hover:border-forest-300 hover:shadow-xs transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-base shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-forest-50 text-forest-600 flex items-center justify-center text-base shrink-0">
                         <i className={`fas ${feat.icon || 'fa-wand-magic-sparkles'}`}></i>
                       </div>
                       <div>
                         <h3 className="font-bold text-sm text-slate-800">{feat.name}</h3>
-                        <span className="text-[11px] text-purple-600 font-medium">{feat.tagline}</span>
+                        <span className="text-[11px] text-forest-600 font-medium">{feat.tagline}</span>
                       </div>
                     </div>
                     <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0 font-mono">
@@ -821,7 +821,7 @@ export function AiHub({ role = 'doctor' }) {
                         navigate(feat.route);
                       }
                     }}
-                    className="px-3.5 py-1.5 text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition-colors shadow-xs"
+                    className="px-3.5 py-1.5 text-xs font-bold text-white bg-forest-600 hover:bg-forest-700 rounded-xl transition-colors shadow-xs"
                   >
                     {feat.actionLabel || 'Try AI →'}
                   </button>
@@ -864,7 +864,7 @@ export function AiHub({ role = 'doctor' }) {
                   <button
                     onClick={() => handleUpgrade(currentPlanId)}
                     disabled={submittingAction}
-                    className="px-4 py-2 text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition-colors shadow-xs flex items-center gap-1.5"
+                    className="px-4 py-2 text-xs font-bold text-white bg-forest-600 hover:bg-forest-700 rounded-xl transition-colors shadow-xs flex items-center gap-1.5"
                   >
                     <i className="fas fa-rotate text-[11px]"></i> Renew Plan
                   </button>
@@ -935,14 +935,14 @@ export function AiHub({ role = 'doctor' }) {
                     key={plan.id}
                     className={`rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all relative ${
                       plan.highlight
-                        ? 'bg-gradient-to-b from-purple-50/70 to-white border-2 border-purple-600 shadow-md ring-4 ring-purple-100'
+                        ? 'bg-gradient-to-b from-forest-50/70 to-white border-2 border-forest-600 shadow-md ring-4 ring-forest-100'
                         : isCurrent
                         ? 'bg-white border-2 border-emerald-500 shadow-sm'
-                        : 'bg-white border border-slate-200 shadow-xs hover:border-purple-300'
+                        : 'bg-white border border-slate-200 shadow-xs hover:border-forest-300'
                     }`}
                   >
                     {plan.highlight && (
-                      <span className="absolute -top-3 right-6 bg-purple-600 text-white text-[10px] font-black uppercase tracking-wider px-3 py-0.5 rounded-full shadow-xs">
+                      <span className="absolute -top-3 right-6 bg-forest-600 text-white text-[10px] font-black uppercase tracking-wider px-3 py-0.5 rounded-full shadow-xs">
                         {plan.badge}
                       </span>
                     )}
@@ -950,7 +950,7 @@ export function AiHub({ role = 'doctor' }) {
                     <div>
                       <div className="flex justify-between items-start">
                         <div>
-                          <span className="text-[10px] font-black text-purple-700 uppercase tracking-wider">
+                          <span className="text-[10px] font-black text-forest-700 uppercase tracking-wider">
                             Plan {plan.tier}
                           </span>
                           <h4 className="font-black text-xl text-slate-900 mt-0.5">{plan.name}</h4>
@@ -972,7 +972,7 @@ export function AiHub({ role = 'doctor' }) {
                           <span className="text-3xl font-black text-slate-900">{price}</span>
                           <span className="text-xs text-slate-400 font-medium">/ month</span>
                         </div>
-                        <p className="text-xs text-purple-700 font-bold mt-1">
+                        <p className="text-xs text-forest-700 font-bold mt-1">
                           {plan.monthlyUses} AI uses included every month
                         </p>
                       </div>
@@ -1001,7 +1001,7 @@ export function AiHub({ role = 'doctor' }) {
                           isCurrent
                             ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-default'
                             : plan.highlight
-                            ? 'bg-purple-600 hover:bg-purple-700 text-white'
+                            ? 'bg-forest-600 hover:bg-forest-700 text-white'
                             : 'bg-slate-900 hover:bg-slate-800 text-white'
                         }`}
                       >
@@ -1030,7 +1030,7 @@ export function AiHub({ role = 'doctor' }) {
                     <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
                       <th className="py-3 px-4">Feature / Clinical Tool</th>
                       <th className="py-3 px-4 text-center">{canonicalPlans[0]?.name || 'Starter'}</th>
-                      <th className="py-3 px-4 text-center bg-purple-50/50 text-purple-900">{canonicalPlans[1]?.name || 'Pro'}</th>
+                      <th className="py-3 px-4 text-center bg-forest-50/50 text-forest-900">{canonicalPlans[1]?.name || 'Pro'}</th>
                       <th className="py-3 px-4 text-center">{canonicalPlans[2]?.name || 'Premium'}</th>
                     </tr>
                   </thead>
@@ -1039,7 +1039,7 @@ export function AiHub({ role = 'doctor' }) {
                       <tr key={idx} className="hover:bg-slate-50/60 transition-colors">
                         <td className="py-3.5 px-4 font-semibold text-slate-900">{row.feature}</td>
                         <td className="py-3.5 px-4 text-center font-medium text-slate-600">{row.plan1}</td>
-                        <td className="py-3.5 px-4 text-center font-bold text-purple-900 bg-purple-50/30">{row.plan2}</td>
+                        <td className="py-3.5 px-4 text-center font-bold text-forest-900 bg-forest-50/30">{row.plan2}</td>
                         <td className="py-3.5 px-4 text-center font-bold text-slate-900">{row.plan3}</td>
                       </tr>
                     ))}
@@ -1186,7 +1186,7 @@ export function AiHub({ role = 'doctor' }) {
                         <td className="py-3.5 px-5 text-right">
                           <button
                             onClick={() => setSelectedInvoice(item)}
-                            className="text-xs font-bold text-purple-600 hover:text-purple-800 transition-colors inline-flex items-center gap-1"
+                            className="text-xs font-bold text-forest-600 hover:text-forest-800 transition-colors inline-flex items-center gap-1"
                           >
                             <i className="fas fa-file-invoice text-[10px]"></i> View
                           </button>

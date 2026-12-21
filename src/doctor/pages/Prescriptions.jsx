@@ -140,7 +140,7 @@ function StylusHandwritingPad({ patient, diagnosis, doctorName, doctorReg, onExp
   const canvasRef = useRef(null);
   const [strokes, setStrokes] = useState([]);
   const [isDrawing, setIsDrawing] = useState(false);
-  const [inkColor, setInkColor] = useState('#1D4ED8'); // Doctor Blue
+  const [inkColor, setInkColor] = useState('#244C40'); // Doctor Blue
   const [strokeWidth, setStrokeWidth] = useState(3);
   const [isEraser, setIsEraser] = useState(false);
   const [showGuidelines, setShowGuidelines] = useState(true);
@@ -159,14 +159,14 @@ function StylusHandwritingPad({ patient, diagnosis, doctorName, doctorReg, onExp
     allStrokes.forEach(stroke => {
       if (!stroke.points || stroke.points.length === 0) return;
       ctx.beginPath();
-      ctx.strokeStyle = stroke.isEraser ? '#FAF8F5' : stroke.color;
+      ctx.strokeStyle = stroke.isEraser ? '#FCFBF8' : stroke.color;
       ctx.lineWidth = stroke.isEraser ? stroke.width * 6 : stroke.width;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
       if (stroke.points.length === 1) {
         ctx.arc(stroke.points[0].x, stroke.points[0].y, ctx.lineWidth / 2, 0, Math.PI * 2);
-        ctx.fillStyle = stroke.isEraser ? '#FAF8F5' : stroke.color;
+        ctx.fillStyle = stroke.isEraser ? '#FCFBF8' : stroke.color;
         ctx.fill();
       } else {
         ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
@@ -256,17 +256,17 @@ function StylusHandwritingPad({ patient, diagnosis, doctorName, doctorReg, onExp
   };
 
   return (
-    <div className="bg-[#FAF8F5] rounded-3xl border border-[#E6E1D8] shadow-lg overflow-hidden flex flex-col">
+    <div className="bg-[#FCFBF8] rounded-3xl border border-[#E6E1D8] shadow-lg overflow-hidden flex flex-col">
       {/* Pad Toolbar */}
       <div className="bg-[#F1ECE4] px-4 py-3 border-b border-[#E0D8CC] flex items-center justify-between gap-3 flex-wrap text-xs">
         {/* Ink Palette */}
         <div className="flex items-center gap-2">
           <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider flex items-center gap-1">
-            <i className="fas fa-pen-nib text-[#1D4ED8]"></i> Ink:
+            <i className="fas fa-pen-nib text-[#244C40]"></i> Ink:
           </span>
-          <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-[#D5CBBF]">
+          <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-[#E5E9E3]">
             {[
-              { color: '#1D4ED8', label: 'Doctor Blue' },
+              { color: '#244C40', label: 'Doctor Blue' },
               { color: '#0F172A', label: 'Deep Black' },
               { color: '#7E22CE', label: 'Royal Purple' },
               { color: '#DC2626', label: 'Alert Red' },
@@ -285,7 +285,7 @@ function StylusHandwritingPad({ patient, diagnosis, doctorName, doctorReg, onExp
           </div>
 
           {/* Stroke Width */}
-          <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-[#D5CBBF]">
+          <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-[#E5E9E3]">
             {[
               { width: 2, label: 'Fine' },
               { width: 3.5, label: 'Medium' },
@@ -308,14 +308,14 @@ function StylusHandwritingPad({ patient, diagnosis, doctorName, doctorReg, onExp
           <button
             type="button"
             onClick={() => setIsEraser(!isEraser)}
-            className={`px-2.5 py-1 rounded-xl font-bold flex items-center gap-1 transition-all ${isEraser ? 'bg-rose-600 text-white shadow-xs' : 'bg-white border border-[#D5CBBF] text-slate-700 hover:bg-slate-50'}`}
+            className={`px-2.5 py-1 rounded-xl font-bold flex items-center gap-1 transition-all ${isEraser ? 'bg-rose-600 text-white shadow-xs' : 'bg-white border border-[#E5E9E3] text-slate-700 hover:bg-slate-50'}`}
           >
             <i className="fas fa-eraser"></i> Eraser
           </button>
           <button
             type="button"
             onClick={() => setShowGuidelines(!showGuidelines)}
-            className={`px-2.5 py-1 rounded-xl font-bold flex items-center gap-1 transition-all ${showGuidelines ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-white border border-[#D5CBBF] text-slate-700 hover:bg-slate-50'}`}
+            className={`px-2.5 py-1 rounded-xl font-bold flex items-center gap-1 transition-all ${showGuidelines ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-white border border-[#E5E9E3] text-slate-700 hover:bg-slate-50'}`}
           >
             <i className="fas fa-grip-lines"></i> Ruled
           </button>
@@ -323,7 +323,7 @@ function StylusHandwritingPad({ patient, diagnosis, doctorName, doctorReg, onExp
             type="button"
             onClick={handleUndo}
             disabled={strokes.length === 0}
-            className="w-8 h-8 rounded-xl bg-white border border-[#D5CBBF] text-slate-700 hover:bg-slate-100 disabled:opacity-40 flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-xl bg-white border border-[#E5E9E3] text-slate-700 hover:bg-slate-100 disabled:opacity-40 flex items-center justify-center transition-colors"
             title="Undo"
           >
             <i className="fas fa-rotate-left"></i>
@@ -332,7 +332,7 @@ function StylusHandwritingPad({ patient, diagnosis, doctorName, doctorReg, onExp
             type="button"
             onClick={handleClear}
             disabled={strokes.length === 0}
-            className="w-8 h-8 rounded-xl bg-white border border-[#D5CBBF] text-rose-600 hover:bg-rose-50 disabled:opacity-40 flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-xl bg-white border border-[#E5E9E3] text-rose-600 hover:bg-rose-50 disabled:opacity-40 flex items-center justify-center transition-colors"
             title="Clear Pad"
           >
             <i className="fas fa-trash"></i>
@@ -341,9 +341,9 @@ function StylusHandwritingPad({ patient, diagnosis, doctorName, doctorReg, onExp
       </div>
 
       {/* Prescription Pad Body with Canvas */}
-      <div className="relative p-6 min-h-[480px] bg-[#FAF8F5] select-none touch-none cursor-crosshair">
+      <div className="relative p-6 min-h-[480px] bg-[#FCFBF8] select-none touch-none cursor-crosshair">
         {/* Prescription Pad Header */}
-        <div className="border-b-2 border-[#D5CBBF] pb-3 mb-4 flex justify-between items-start pointer-events-none select-none">
+        <div className="border-b-2 border-[#E5E9E3] pb-3 mb-4 flex justify-between items-start pointer-events-none select-none">
           <div>
             <h3 className="text-xl font-black text-slate-900 font-serif">HealNari Telemedicine Clinic</h3>
             <p className="text-xs text-slate-600 font-sans">Dr. {doctorName || 'Consultant Physician'}{doctorReg ? ` • Reg No: ${doctorReg}` : ''}</p>
@@ -1409,7 +1409,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                                 >
                                   <span className="flex items-center gap-1.5 flex-1 min-w-0 pr-2">
                                     {item.isCustom && (
-                                      <span className="text-[9px] bg-purple-100 text-purple-800 border border-purple-200 px-1.5 py-0.2 rounded font-black shrink-0">Custom</span>
+                                      <span className="text-[9px] bg-forest-100 text-forest-800 border border-forest-200 px-1.5 py-0.2 rounded font-black shrink-0">Custom</span>
                                     )}
                                     <span className="truncate">{item.name}</span>
                                   </span>
@@ -1437,13 +1437,13 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                                       isCustom: true
                                     });
                                   }}
-                                  className="w-full text-left px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs text-purple-900 transition-colors flex items-center justify-between group"
+                                  className="w-full text-left px-2.5 py-2 rounded-xl bg-forest-50 hover:bg-forest-100 text-xs text-forest-900 transition-colors flex items-center justify-between group"
                                 >
                                   <span className="flex items-center gap-2">
-                                    <i className="fas fa-plus-circle text-purple-500"></i>
+                                    <i className="fas fa-plus-circle text-forest-500"></i>
                                     <span>Add &ldquo;{med.name}&rdquo; to Catalog</span>
                                   </span>
-                                  <span className="text-[10px] font-mono text-purple-700 font-bold bg-white px-2 py-0.5 rounded border border-purple-200">Save Preset</span>
+                                  <span className="text-[10px] font-mono text-forest-700 font-bold bg-white px-2 py-0.5 rounded border border-forest-200">Save Preset</span>
                                 </button>
                               )}
                             </div>
@@ -1836,10 +1836,10 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
             </div>
 
             {/* ── 📅 Recommended Next Follow-Up Consultation ── */}
-            <div className="bg-white rounded-2xl border border-purple-200/80 shadow-sm p-5 space-y-3">
+            <div className="bg-white rounded-2xl border border-forest-200/80 shadow-sm p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-black text-purple-800 uppercase tracking-wide flex items-center gap-2">
-                  <i className="fas fa-calendar-check text-purple-600 text-sm"></i> Recommended Next Follow-Up
+                <label className="text-xs font-black text-forest-800 uppercase tracking-wide flex items-center gap-2">
+                  <i className="fas fa-calendar-check text-forest-600 text-sm"></i> Recommended Next Follow-Up
                 </label>
                 <span className="text-[10px] text-slate-400 font-medium">Auto-populates to patient reminder &amp; portal</span>
               </div>
@@ -1857,8 +1857,8 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                     onClick={() => setForm(p => ({ ...p, followUpAdvice: chip.text }))}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
                       form.followUpAdvice === chip.text
-                        ? 'bg-purple-600 text-white border-purple-600 shadow-sm'
-                        : 'bg-purple-50/70 hover:bg-purple-100 text-purple-800 border-purple-200/80'
+                        ? 'bg-forest-600 text-white border-forest-600 shadow-sm'
+                        : 'bg-forest-50/70 hover:bg-forest-100 text-forest-800 border-forest-200/80'
                     }`}
                   >
                     {chip.label}
@@ -1870,7 +1870,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                 value={form.followUpAdvice}
                 onChange={e => setForm(p => ({ ...p, followUpAdvice: e.target.value }))}
                 placeholder="Or specify custom follow-up timeframe (e.g. Review in 3 weeks after TVS scan)..."
-                className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-300 bg-white"
+                className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-forest-300 bg-white"
               />
             </div>
 
@@ -1983,11 +1983,11 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                 )}
 
                 {form.followUpAdvice && (
-                  <div className="border-t border-purple-100 bg-purple-50/60 p-2.5 rounded-xl text-xs text-purple-900 space-y-0.5">
-                    <p className="font-bold flex items-center gap-1.5 text-purple-700">
-                      <i className="fas fa-calendar-check text-purple-600"></i> Next Follow-Up:
+                  <div className="border-t border-forest-100 bg-forest-50/60 p-2.5 rounded-xl text-xs text-forest-900 space-y-0.5">
+                    <p className="font-bold flex items-center gap-1.5 text-forest-700">
+                      <i className="fas fa-calendar-check text-forest-600"></i> Next Follow-Up:
                     </p>
-                    <p className="text-[11px] text-purple-800 font-sans font-semibold">{form.followUpAdvice}</p>
+                    <p className="text-[11px] text-forest-800 font-sans font-semibold">{form.followUpAdvice}</p>
                   </div>
                 )}
 
@@ -2010,11 +2010,11 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
       {showAddMedModal && (
         <Modal isOpen={showAddMedModal} onClose={() => setShowAddMedModal(false)} title="Add Medication to Catalog" size="md">
           <form onSubmit={handleSaveNewMed} className="space-y-4 p-2">
-            <div className="bg-purple-50/80 border border-purple-200/80 text-purple-900 rounded-2xl p-3.5 text-xs">
+            <div className="bg-forest-50/80 border border-forest-200/80 text-forest-900 rounded-2xl p-3.5 text-xs">
               <div className="font-bold flex items-center gap-1.5 mb-0.5">
-                <i className="fas fa-pills text-purple-600"></i> Smart Preset Customization
+                <i className="fas fa-pills text-forest-600"></i> Smart Preset Customization
               </div>
-              <p className="text-purple-700">Add your commonly prescribed medications with default dosage, schedules, and timing for 1-click prescribing.</p>
+              <p className="text-forest-700">Add your commonly prescribed medications with default dosage, schedules, and timing for 1-click prescribing.</p>
             </div>
 
             <div>
@@ -2025,7 +2025,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                 placeholder="e.g. Dydrogesterone, Letrozole, Inositol Complex..."
                 value={newMedForm.name}
                 onChange={(e) => setNewMedForm(p => ({ ...p, name: e.target.value }))}
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-forest-500 bg-white"
               />
             </div>
 
@@ -2035,7 +2035,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                 <select
                   value={newMedForm.category}
                   onChange={(e) => setNewMedForm(p => ({ ...p, category: e.target.value }))}
-                  className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                  className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-forest-500 bg-white"
                 >
                   <option value="PCOS & Metabolic Health">PCOS &amp; Metabolic Health</option>
                   <option value="Progestins & Cycle Regulators">Progestins &amp; Cycle Regulators</option>
@@ -2058,7 +2058,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                   placeholder="e.g. 10mg, 500mg, 1 Tab"
                   value={newMedForm.defaultDose}
                   onChange={(e) => setNewMedForm(p => ({ ...p, defaultDose: e.target.value }))}
-                  className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                  className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-forest-500 bg-white"
                 />
               </div>
             </div>
@@ -2069,7 +2069,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                 <select
                   value={newMedForm.defaultFreq}
                   onChange={(e) => setNewMedForm(p => ({ ...p, defaultFreq: e.target.value }))}
-                  className="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                  className="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-forest-500 bg-white"
                 >
                   <option value="1-0-1">1-0-1 (BD)</option>
                   <option value="1-0-0">1-0-0 (OD Morning)</option>
@@ -2085,7 +2085,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                 <select
                   value={newMedForm.defaultTiming}
                   onChange={(e) => setNewMedForm(p => ({ ...p, defaultTiming: e.target.value }))}
-                  className="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                  className="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-forest-500 bg-white"
                 >
                   <option value="After Food">After Food</option>
                   <option value="Before Food">Before Food</option>
@@ -2102,7 +2102,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                   placeholder="e.g. 30 Days"
                   value={newMedForm.defaultDuration}
                   onChange={(e) => setNewMedForm(p => ({ ...p, defaultDuration: e.target.value }))}
-                  className="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                  className="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-forest-500 bg-white"
                 />
               </div>
             </div>
@@ -2113,7 +2113,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                   type="checkbox"
                   checked={newMedForm.isGlobal}
                   onChange={(e) => setNewMedForm(p => ({ ...p, isGlobal: e.target.checked }))}
-                  className="rounded text-purple-600 focus:ring-purple-500 w-4 h-4"
+                  className="rounded text-forest-600 focus:ring-forest-500 w-4 h-4"
                 />
                 <span>Set as Global Medicine (Available for all doctors platform-wide)</span>
               </label>
@@ -2682,7 +2682,7 @@ function DoctorPrescriptions() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="font-black text-slate-800">{rx.patient}</h3>
                     {rx.version > 1 && (
-                      <span className="text-[10px] bg-purple-100 text-purple-800 border border-purple-200 font-bold px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] bg-forest-100 text-forest-800 border border-forest-200 font-bold px-2 py-0.5 rounded-full">
                         v{rx.version} Amended
                       </span>
                     )}
@@ -2696,7 +2696,7 @@ function DoctorPrescriptions() {
                   <p className="text-xs text-aubergine-700 font-bold">{rx.diagnosis}</p>
                   <p className="text-[10px] text-slate-500">{rx.date} → Valid till {rx.validTill}</p>
                   {rx.amendmentReason && (
-                    <p className="text-[11px] text-purple-900 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-100 mt-1 font-medium">
+                    <p className="text-[11px] text-forest-900 bg-forest-50 px-2 py-0.5 rounded-md border border-forest-100 mt-1 font-medium">
                       <strong>Amendment note:</strong> {rx.amendmentReason}
                     </p>
                   )}

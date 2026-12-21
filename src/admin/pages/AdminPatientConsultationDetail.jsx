@@ -81,7 +81,7 @@ function AdminPatientConsultationDetail() {
                 <div className="flex items-center justify-between border-b border-slate-200 pb-4 mb-4">
                   <span className="text-sm font-bold text-slate-500">Consultation Type</span>
                   <span className="font-bold text-slate-800 flex items-center gap-2">
-                    <i className={`fas ${consultation.type === 'Video' ? 'fa-video text-indigo-500' : 'fa-hospital text-pink-500'}`}></i>
+                    <i className={`fas ${consultation.type === 'Video' ? 'fa-video text-forest-500' : 'fa-hospital text-blush-500'}`}></i>
                     {consultation.type} Consult
                   </span>
                 </div>
@@ -109,7 +109,7 @@ function AdminPatientConsultationDetail() {
         `}</style>
         <div id="printable-invoice-detail" className="bg-white p-8 rounded-none border border-slate-200 relative overflow-hidden" style={{ width: '100%', maxWidth: '800px', margin: '0 auto' }}>
           {/* Top Banner */}
-          <div className="absolute top-0 left-0 right-0 h-2 bg-[#6B46C1]"></div>
+          <div className="absolute top-0 left-0 right-0 h-2 bg-[#244C40]"></div>
 
           {/* Header */}
           <div className="flex justify-between items-start pt-6 pb-8 border-b border-slate-200">
@@ -163,7 +163,7 @@ function AdminPatientConsultationDetail() {
           <div className="overflow-x-auto min-w-0">
             <table className="w-full min-w-[600px] text-left mb-8 relative z-10 border-collapse">
             <thead>
-              <tr className="bg-[#6B46C1] text-white">
+              <tr className="bg-[#244C40] text-white">
                 <th className="py-3 px-4 text-xs font-bold uppercase tracking-widest rounded-tl">Description / Service</th>
                 <th className="py-3 px-4 text-xs font-bold uppercase tracking-widest">Payment Mode</th>
                 <th className="py-3 px-4 text-xs font-bold uppercase tracking-widest">Status</th>
@@ -196,7 +196,7 @@ function AdminPatientConsultationDetail() {
               </div>
               <div className="flex justify-between items-center">
                 <span className="font-bold text-slate-800">Total Amount</span>
-                <span className="text-2xl font-black text-[#6B46C1]">₹{consultation?.cost?.toLocaleString()}</span>
+                <span className="text-2xl font-black text-[#244C40]">₹{consultation?.cost?.toLocaleString()}</span>
               </div>
             </div>
           </div>

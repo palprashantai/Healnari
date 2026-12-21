@@ -8,7 +8,7 @@ import { formatCurrency, formatCompactCurrency } from '../../lib/currency.js';
 import { ChartTooltip } from '../../components/charts/ChartTooltip.jsx';
 import { standardCartesianGrid, standardXAxis, standardYAxis } from '../../components/charts/chartTheme.js';
 
-const CATEGORY_COLORS = ['#0284c7', '#6B46C1', '#10b981', '#f59e0b', '#f43f5e', '#6366f1'];
+const CATEGORY_COLORS = ['#789985', '#244C40', '#10b981', '#f59e0b', '#f43f5e', '#6366f1'];
 
 function Skeleton({ className = '' }) {
   return <div className={`animate-pulse bg-slate-100 rounded-lg ${className}`} />;
@@ -237,15 +237,15 @@ function AdminPatientDetails() {
                     <AreaChart data={spendingTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                       <defs>
                         <linearGradient id="colorSpent" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#6B46C1" stopOpacity={0.3}/>
-                          <stop offset="95%" stopColor="#6B46C1" stopOpacity={0}/>
+                          <stop offset="5%" stopColor="#244C40" stopOpacity={0.3}/>
+                          <stop offset="95%" stopColor="#244C40" stopOpacity={0}/>
                         </linearGradient>
                       </defs>
                       <CartesianGrid {...standardCartesianGrid} />
                       <XAxis dataKey="month" {...standardXAxis} />
                       <YAxis {...standardYAxis} tickFormatter={(v) => formatCompactCurrency(v, profile?.currency || 'INR')} />
                       <Tooltip content={<ChartTooltip currency={profile?.currency || 'INR'} />} />
-                      <Area type="monotone" dataKey="spent" name="Spent" stroke="#6B46C1" strokeWidth={3} fillOpacity={1} fill="url(#colorSpent)" activeDot={{ r: 5 }} />
+                      <Area type="monotone" dataKey="spent" name="Spent" stroke="#244C40" strokeWidth={3} fillOpacity={1} fill="url(#colorSpent)" activeDot={{ r: 5 }} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -320,7 +320,7 @@ function AdminPatientDetails() {
                   aiSubscription?.planId === 'patient_plan_3'
                     ? 'bg-amber-50 text-amber-800 border-amber-200'
                     : aiSubscription?.planId === 'patient_plan_2'
-                    ? 'bg-purple-50 text-purple-700 border-purple-200'
+                    ? 'bg-forest-50 text-forest-700 border-forest-200'
                     : 'bg-slate-100 text-slate-700 border-slate-200'
                 }`}>
                   {aiSubscription?.planName || 'Patient Basic'}

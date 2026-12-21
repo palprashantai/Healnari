@@ -264,7 +264,7 @@ function GlossaryArticle() {
               {/* Medical Reviewer Authority Card */}
               <div className="mt-6 bg-sand-50/80 border border-sand-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-aubergine-600 to-indigo-700 text-white flex items-center justify-center font-black text-lg shadow-sm shrink-0">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-aubergine-600 to-forest-700 text-white flex items-center justify-center font-black text-lg shadow-sm shrink-0">
                     <i className="fas fa-user-doctor"></i>
                   </div>
                   <div>
@@ -425,7 +425,7 @@ function GlossaryArticle() {
             })()}
 
             {/* High-Converting Clinical CTA Box */}
-            <div className="mt-12 bg-gradient-to-br from-[#1E1035] via-[#2A1647] to-[#3A1C78] text-white p-7 sm:p-10 rounded-3xl text-center shadow-2xl relative overflow-hidden">
+            <div className="mt-12 bg-gradient-to-br from-[#142A23] via-[#162E27] to-[#1B3B31] text-white p-7 sm:p-10 rounded-3xl text-center shadow-2xl relative overflow-hidden">
               <div className="absolute -top-12 -right-12 w-44 h-44 bg-magenta-500/20 rounded-full blur-2xl"></div>
               <div className="relative z-10 space-y-4 max-w-xl mx-auto">
                 <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3.5 py-1 rounded-full text-xs font-bold text-emerald-300">
@@ -494,7 +494,7 @@ function GlossaryArticle() {
 
             {/* Quick Consult Booking Card */}
             <div className="bg-white rounded-3xl p-6 shadow-card border border-sand-200/90 relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-aubergine-500 via-magenta-500 to-indigo-600"></div>
+              <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-aubergine-500 via-magenta-500 to-forest-600"></div>
               
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 rounded-2xl bg-aubergine-100 text-aubergine-700 flex items-center justify-center text-xl font-bold shadow-soft">

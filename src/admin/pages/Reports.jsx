@@ -6,7 +6,7 @@ import { DashboardFilterBar } from '../../components/dashboard/DashboardFilterBa
 import { KPITrendCard } from '../../components/dashboard/KPITrendCard.jsx';
 import { DashboardEmptyState } from '../../components/dashboard/DashboardEmptyState.jsx';
 
-const TYPE_COLORS = { Financial: '#6B46C1', Clinical: '#10b981', Operations: '#f59e0b', System: '#0284c7' };
+const TYPE_COLORS = { Financial: '#244C40', Clinical: '#10b981', Operations: '#f59e0b', System: '#789985' };
 
 function buildWeeklyTrend(history, weeks = 8) {
   const now = new Date();
@@ -198,15 +198,15 @@ function AdminReports() {
                 <AreaChart data={weeklyTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorAuto" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#6B46C1" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#6B46C1" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#244C40" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#244C40" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid vertical={false} stroke="#f1f5f9" strokeDasharray="3 3" />
                   <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 700 }} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11 }} allowDecimals={false} />
                   <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px -5px rgb(0 0 0 / 0.15)', backgroundColor: '#0f172a', color: '#fff', fontSize: '11px' }} />
-                  <Area type="monotone" dataKey="count" name="Reports Generated" stroke="#6B46C1" strokeWidth={2.5} fillOpacity={1} fill="url(#colorAuto)" />
+                  <Area type="monotone" dataKey="count" name="Reports Generated" stroke="#244C40" strokeWidth={2.5} fillOpacity={1} fill="url(#colorAuto)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>

@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { ToastProvider } from './components/Toast.jsx';
 import { IosInstallPrompt } from './components/IosInstallPrompt.jsx';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
+import { PageSkeleton } from './components/ui/Skeletons.jsx';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -107,10 +108,10 @@ function dashboardPathFor(role) {
 }
 
 const AuthLoadingScreen = () => (
-  <div className="min-h-screen flex items-center justify-center bg-slate-50">
+  <div className="min-h-screen flex items-center justify-center bg-[#F6F4EC]">
     <div className="text-center">
-      <div className="w-10 h-10 border-4 border-aubergine-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-      <p className="text-sm text-slate-500 font-medium">Loading HealNari...</p>
+      <div className="w-10 h-10 border-4 border-[#C8D9CE] border-t-[#244C40] rounded-full animate-spin mx-auto mb-3"></div>
+      <p className="text-sm text-[#58685F] font-medium">Loading HealNari...</p>
     </div>
   </div>
 );
@@ -176,14 +177,7 @@ function App() {
           <NetworkStatusIndicator />
           <IosInstallPrompt />
           <ErrorBoundary>
-            <Suspense fallback={
-              <div className="min-h-screen flex items-center justify-center bg-slate-50">
-                <div className="text-center">
-                  <div className="w-12 h-12 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin mx-auto mb-4"></div>
-                  <p className="text-sm text-slate-500 font-bold tracking-wider uppercase animate-pulse">Loading Platform...</p>
-                </div>
-              </div>
-            }>
+            <Suspense fallback={<PageSkeleton />}>
               <Routes>
                 <Route path="/" element={<RootRoute />} />
                 <Route path="/check-symptoms" element={<CheckSymptomsPage />} />

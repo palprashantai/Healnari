@@ -11,8 +11,8 @@ function Outcomes() {
         label: 'Before Treatment (Phase 1)',
         desc: 'Irregular cycles (once in 3-4 months), significant hair shedding, active facial acne, persistent weight gain.',
         severity: 'Severe Symptoms',
-        color: 'bg-red-100 text-red-700 border-red-200',
-        barColor: 'bg-red-400'
+        color: 'bg-rose-100 text-rose-700 border-rose-200',
+        barColor: 'bg-rose-400'
       };
     } else if (val <= 7.0) {
       return {
@@ -75,13 +75,13 @@ function Outcomes() {
                 onClick={() => setHealthIndex(2.1)}
                 className={`w-full text-left p-4 rounded-2xl border cursor-pointer transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-md btn-interactive ${
                   healthIndex <= 4.0 
-                    ? 'border-red-400 bg-red-50/10 shadow-md font-semibold ring-2 ring-red-400/20' 
+                    ? 'border-rose-400 bg-rose-50/10 shadow-md font-semibold ring-2 ring-rose-400/20' 
                     : 'border-slate-100 bg-slate-50/50 hover:bg-slate-50 hover:border-slate-300 text-slate-550'
                 }`}
               >
                 <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-red-600 uppercase tracking-wide">Menstruation/Scalp Baseline (Week 0)</span>
-                  <span className="text-[10px] bg-red-50 text-red-700 px-2 py-0.5 rounded-full font-bold">Index: 2.1</span>
+                  <span className="text-xs font-bold text-rose-600 uppercase tracking-wide">Menstruation/Scalp Baseline (Week 0)</span>
+                  <span className="text-[10px] bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full font-bold">Index: 2.1</span>
                 </div>
                 <p className="text-sm mt-1.5 leading-relaxed font-medium text-slate-700">
                   Irregular cycles (once in 3-4 months), significant hair shedding, facial acne, weight gain.

@@ -57,7 +57,7 @@ export function DashboardFilterBar({
   );
 
   return (
-    <div className={`bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-3 ${className}`}>
+    <div className={`bg-white border border-[#E5E9E3] rounded-2xl p-4 shadow-card space-y-3 ${className}`}>
       <div className="flex flex-col lg:flex-row gap-3 items-start lg:items-center justify-between">
         
         {/* Left: Search + Dropdown Filters */}
@@ -70,7 +70,7 @@ export function DashboardFilterBar({
                 value={localSearch}
                 onChange={(e) => setLocalSearch(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-aubergine-500/20 focus:border-aubergine-500 transition-all"
+                className="w-full pl-9 pr-8 py-2 bg-[#FCFBF8] border border-[#E5E9E3] rounded-xl text-xs font-medium text-[#26352F] placeholder:text-[#8D9B93] focus:outline-none focus:ring-2 focus:ring-[#244C40]/15 focus:border-[#244C40] transition-all"
               />
               {localSearch && (
                 <button
@@ -106,16 +106,16 @@ export function DashboardFilterBar({
         {/* Right: Date Presets & Custom Picker */}
         {showDateFilter && (
           <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-start lg:justify-end">
-            <div className="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/80 overflow-x-auto max-w-full">
+            <div className="inline-flex bg-[#F6F4EC] p-1 rounded-xl border border-[#E5E9E3] overflow-x-auto max-w-full">
               {DATE_PRESETS.map((preset) => (
                 <button
                   key={preset.value}
                   type="button"
                   onClick={() => onDateRangeChange(preset.value)}
-                  className={`px-3 py-1 text-xs font-extrabold rounded-lg whitespace-nowrap transition-all ${
+                  className={`px-3 py-1 text-xs font-semibold rounded-lg whitespace-nowrap transition-all ${
                     dateRange === preset.value
-                      ? 'bg-white text-aubergine-700 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-800'
+                      ? 'bg-white text-[#244C40] shadow-sm border border-[#E5E9E3]/60'
+                      : 'text-[#58685F] hover:text-[#26352F]'
                   }`}
                 >
                   {preset.label}

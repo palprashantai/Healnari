@@ -110,16 +110,16 @@ export function Modal({ isOpen, onClose, title, ariaLabel, children, size = 'md'
         aria-labelledby={title ? titleId : undefined}
         aria-label={!title ? ariaLabel : undefined}
         tabIndex={-1}
-        className={`modal-box bg-white rounded-t-[2rem] sm:rounded-3xl w-full ${SIZE_CLASS[size]} max-h-[92vh] max-h-[92dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border-t sm:border border-slate-100 outline-none safe-area-pb sm:pb-0`}
+        className={`modal-box bg-white rounded-t-[1.75rem] sm:rounded-2xl w-full ${SIZE_CLASS[size]} max-h-[92vh] max-h-[92dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border-t sm:border border-[#E5E9E3] outline-none safe-area-pb sm:pb-0`}
         style={{ animation: closing ? `modalSlideDown ${CLOSE_ANIM_MS}ms ease-in both` : 'slideUp 0.2s ease-out' }}
       >
         {title && (
-          <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 bg-gradient-to-r from-aubergine-900 to-aubergine-700 shrink-0">
-            <h3 id={titleId} className="font-black text-base sm:text-lg text-white truncate pr-2">{title}</h3>
+          <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-[#E5E9E3] bg-[#244C40] shrink-0">
+            <h3 id={titleId} className="font-bold text-base sm:text-lg text-white truncate pr-2">{title}</h3>
             <button
               onClick={onClose}
               aria-label="Close dialog"
-              className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-full text-white/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all shrink-0 active:scale-95 touch-target"
+              className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full text-white/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all shrink-0 active:scale-95 touch-target"
             >
               <i className="fas fa-xmark text-base"></i>
             </button>

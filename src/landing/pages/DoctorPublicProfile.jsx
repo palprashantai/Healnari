@@ -459,14 +459,14 @@ function DoctorPublicProfile() {
             </div>
 
             {/* Clinical Guarantees Card */}
-            <div className="bg-gradient-to-br from-[#1E1035] via-[#2A1647] to-[#160B28] text-white rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl">
+            <div className="bg-gradient-to-br from-[#142A23] via-[#162E27] to-[#162E27] text-white rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl">
               <h3 className="text-base font-extrabold text-white font-display flex items-center gap-2">
                 <i className="fas fa-shield-heart text-emerald-400"></i> Patient Privacy &amp; Clinical Safeguards
               </h3>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div className="p-3 bg-white/10 rounded-xl border border-white/10 flex items-center gap-2.5">
-                  <i className="fas fa-video text-indigo-300 text-sm shrink-0"></i>
+                  <i className="fas fa-video text-forest-300 text-sm shrink-0"></i>
                   <span>256-Bit Encrypted HIPAA Video Room</span>
                 </div>
                 <div className="p-3 bg-white/10 rounded-xl border border-white/10 flex items-center gap-2.5">
@@ -478,7 +478,7 @@ function DoctorPublicProfile() {
                   <span>At-Home Lab Panel Integration</span>
                 </div>
                 <div className="p-3 bg-white/10 rounded-xl border border-white/10 flex items-center gap-2.5">
-                  <i className="fas fa-comments text-pink-300 text-sm shrink-0"></i>
+                  <i className="fas fa-comments text-blush-300 text-sm shrink-0"></i>
                   <span>Free 14-Day Follow-up Async Chat</span>
                 </div>
               </div>

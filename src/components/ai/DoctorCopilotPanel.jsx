@@ -226,8 +226,8 @@ export function DoctorCopilotPanel({ isOpen, onClose, activePatient }) {
         <div className="h-14 flex items-center justify-between px-4 border-b border-slate-100 bg-gradient-to-r from-slate-900 to-aubergine-900 shrink-0">
           <div className="flex items-center gap-2.5">
             {/* Animated copilot indicator */}
-            <div className="relative w-7 h-7 rounded-full bg-purple-600/20 border border-purple-400/30 flex items-center justify-center">
-              <i className="fas fa-wand-magic-sparkles text-purple-300 text-[11px] animate-ai-star" />
+            <div className="relative w-7 h-7 rounded-full bg-forest-600/20 border border-forest-400/30 flex items-center justify-center">
+              <i className="fas fa-wand-magic-sparkles text-forest-300 text-[11px] animate-ai-star" />
               <span className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full border border-slate-900 ${isConnected ? 'bg-emerald-400' : 'bg-slate-500'}`} />
             </div>
             <div>
@@ -257,7 +257,7 @@ export function DoctorCopilotPanel({ isOpen, onClose, activePatient }) {
         {/* ── Page Context Strip ── */}
         <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center gap-2 shrink-0">
           <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
-            <i className={`fas ${pageCtx.icon} text-purple-500 text-[10px]`} />
+            <i className={`fas ${pageCtx.icon} text-forest-500 text-[10px]`} />
             <span className="font-bold text-slate-600">{pageCtx.label}</span>
           </div>
           {activePatient?.name && activePatient.name !== 'No Patient Selected' && (
@@ -278,7 +278,7 @@ export function DoctorCopilotPanel({ isOpen, onClose, activePatient }) {
           {/* Greeting (shown when no messages) */}
           {messages.length === 0 && (
             <div className="text-center py-6">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-700 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-purple-900/30">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-forest-600 to-forest-700 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-forest-900/30">
                 <i className="fas fa-stethoscope text-white text-lg" />
               </div>
               <p className="text-sm font-black text-slate-800">Clinical Copilot</p>
@@ -338,9 +338,9 @@ export function DoctorCopilotPanel({ isOpen, onClose, activePatient }) {
                   key={i}
                   onClick={() => sendMessage(action.prompt)}
                   style={{ animationDelay: `${i * 55}ms` }}
-                  className="ai-intent-card text-left p-2.5 rounded-xl border border-slate-200 hover:border-purple-300 hover:bg-purple-50/60 transition-all active:scale-95 group"
+                  className="ai-intent-card text-left p-2.5 rounded-xl border border-slate-200 hover:border-forest-300 hover:bg-forest-50/60 transition-all active:scale-95 group"
                 >
-                  <i className={`fas ${action.icon} text-purple-500 text-xs mb-1 block group-hover:text-purple-700`} />
+                  <i className={`fas ${action.icon} text-forest-500 text-xs mb-1 block group-hover:text-forest-700`} />
                   <p className="text-[11px] font-bold text-slate-700 group-hover:text-slate-900 leading-tight">{action.label}</p>
                 </button>
               ))}
@@ -352,7 +352,7 @@ export function DoctorCopilotPanel({ isOpen, onClose, activePatient }) {
         <div className="border-t border-slate-100 p-3 bg-slate-50/80 shrink-0">
           {/* AI safety disclaimer */}
           <p className="text-[10px] text-slate-400 text-center mb-2 font-medium">
-            <i className="fas fa-shield-halved text-purple-400 mr-1" />
+            <i className="fas fa-shield-halved text-forest-400 mr-1" />
             AI suggestions require clinical verification before applying to records
           </p>
 
@@ -365,14 +365,14 @@ export function DoctorCopilotPanel({ isOpen, onClose, activePatient }) {
                 onKeyDown={handleKeyDown}
                 placeholder="Ask about this patient, guidelines, drug info…"
                 rows={2}
-                className="w-full resize-none text-xs rounded-xl border border-slate-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 outline-none px-3.5 py-2.5 bg-white transition-all leading-relaxed placeholder:text-slate-400"
+                className="w-full resize-none text-xs rounded-xl border border-slate-200 focus:border-forest-400 focus:ring-2 focus:ring-forest-100 outline-none px-3.5 py-2.5 bg-white transition-all leading-relaxed placeholder:text-slate-400"
                 disabled={isStreaming}
               />
             </div>
             <button
               onClick={() => sendMessage()}
               disabled={!input.trim() || isStreaming}
-              className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-700 to-indigo-700 text-white flex items-center justify-center shadow-md shadow-purple-900/25 hover:shadow-purple-700/40 hover:from-purple-600 hover:to-indigo-600 disabled:opacity-40 disabled:pointer-events-none transition-all active:scale-95 shrink-0"
+              className="w-9 h-9 rounded-xl bg-gradient-to-br from-forest-700 to-forest-700 text-white flex items-center justify-center shadow-md shadow-forest-900/25 hover:shadow-forest-700/40 hover:from-forest-600 hover:to-forest-600 disabled:opacity-40 disabled:pointer-events-none transition-all active:scale-95 shrink-0"
             >
               <i className={`fas ${isStreaming ? 'fa-circle-notch fa-spin' : 'fa-arrow-up'} text-[13px]`} />
             </button>
