@@ -57,45 +57,15 @@ function ReviewModal({ doctor, isOpen, onClose, onAction, loading }) {
           </span>
         </div>
 
-        {/* AI Medical License OCR Scanner */}
-        <div className="bg-gradient-to-r from-aubergine-500/10 via-magenta-500/10 to-aubergine-500/10 border border-aubergine-200 rounded-2xl p-4 space-y-3">
-          <div className="flex items-center justify-between">
+        {/* Manual Medical License Verification Notice (AI OCR not yet connected) */}
+        <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
+          <div className="flex items-start gap-3">
+            <i className="fas fa-circle-info text-amber-600 mt-0.5"></i>
             <div>
-              <h4 className="text-xs font-black text-aubergine-900 uppercase tracking-wider">AI Medical Credential & NMC Verification</h4>
-              <p className="text-xs text-slate-500 mt-0.5">Auto-extracts State Council Registration and qualification validity.</p>
+              <h4 className="text-xs font-black text-amber-900 uppercase tracking-wider">Manual Credential Verification Required</h4>
+              <p className="text-xs text-amber-800 mt-0.5">Automated NMC/State Council OCR is not yet connected. Please verify registration number <span className="font-mono font-bold">{doctor.regNo || doctor.registration_no || '—'}</span> against the official State Medical Council / NMC registry before approving.</p>
             </div>
-            <AIButton
-              onClick={handleAiOcrScan}
-              loading={isOcrScanning}
-              loadingText="Scanning Certificate..."
-              variant="gradient"
-              icon="fa-id-card"
-              size="sm"
-            >
-              AI License OCR Verify
-            </AIButton>
           </div>
-
-          {ocrResult && (
-            <div className="bg-white p-3.5 rounded-xl border border-purple-200 shadow-sm grid sm:grid-cols-2 gap-2.5 text-xs animate-fade-in">
-              <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase block">Verified Reg No:</span>
-                <span className="font-mono font-bold text-purple-800">{doctor.regNo || doctor.registration_no || ocrResult.regNo}</span>
-              </div>
-              <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase block">State Council:</span>
-                <span className="font-bold text-slate-700">{doctor.medical_council || ocrResult.council}</span>
-              </div>
-              <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase block">Degrees & Specialty:</span>
-                <span className="font-bold text-slate-700">{doctor.specialty}</span>
-              </div>
-              <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase block">Status & Confidence:</span>
-                <span className="font-bold text-emerald-600">{ocrResult.validity} ({ocrResult.confidence})</span>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Uploaded Verification Documents Preview */}
@@ -268,7 +238,7 @@ function AdminVerification() {
     setActionLoading(true);
     const doc = pending.find(p => p.id === id);
     try {
-      await apiFetch(`/admin/verifications/${id}`, { method: 'PUT', body: { status } });
+      await apiFetch(`/admin/verifications/${id}`, { method: 'PUT', body: reason ? { status, reason } : { status } });
       setPending(prev => prev.filter(p => p.id !== id));
       setHistory(prev => [{
         id: doc.id,

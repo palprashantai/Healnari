@@ -39,12 +39,14 @@ export class PrescriptionsCronService {
       const today = new Date();
       const ninetyDaysAgo = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
 
-      // Look for active prescriptions created in the last 90 days that have not yet had a refill reminder sent
+      // Look for active, non-deleted, finalized prescriptions created in the last 90 days
       const { data: activeRxList, error } = await this.supabase.admin
         .from('prescriptions')
         .select(
           'id, patient_id, med_name, dosage, duration, created_at, refill_reminder_sent_at',
         )
+        .is('deleted_at', null)
+        .eq('status', 'Finalized')
         .is('refill_reminder_sent_at', null)
         .gte('created_at', ninetyDaysAgo)
         .limit(100);
@@ -173,11 +175,12 @@ export class PrescriptionsCronService {
       }).format(new Date());
       const ninetyDaysAgo = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
 
-      // Find active holistic prescriptions within last 90 days
+      // Find active, finalized holistic prescriptions within last 90 days
       const { data: activePlans, error } = await this.supabase.admin
         .from('prescriptions')
         .select('patient_id, instructions')
         .is('deleted_at', null)
+        .eq('status', 'Finalized')
         .gte('created_at', ninetyDaysAgo)
         .filter('instructions', 'ilike', '%"type":"healnari-holistic-v1"%')
         .limit(500);

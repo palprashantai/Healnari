@@ -1486,6 +1486,126 @@ export function AIControl() {
       )}
 
       {/* ========================================================================= */}
+      {/* TAB 2B: COUPONS & PROMOS */}
+      {/* ========================================================================= */}
+      {!loading && activeTab === 'coupons' && (
+        <div className="space-y-4">
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+              <div className="relative flex-1 max-w-xs">
+                <i className="fas fa-search text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                  type="text"
+                  placeholder="Search coupon code..."
+                  value={couponSearch}
+                  onChange={(e) => setCouponSearch(e.target.value)}
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-purple-500 focus:outline-none"
+                />
+              </div>
+              <select
+                value={couponScopeFilter}
+                onChange={(e) => setCouponScopeFilter(e.target.value)}
+                className="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:border-purple-500"
+              >
+                <option value="all">All Scopes</option>
+                <option value="global">Global</option>
+                <option value="IN">India (INR)</option>
+                <option value="US">United States (USD)</option>
+              </select>
+            </div>
+            <button
+              onClick={() => setCouponModalOpen(true)}
+              className="flex items-center justify-center gap-2 bg-purple-900 hover:bg-purple-800 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-sm transition-colors"
+            >
+              <i className="fas fa-plus"></i>
+              <span>Create Coupon</span>
+            </button>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left">
+                <thead className="bg-slate-50 border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-500 font-black">
+                  <tr>
+                    <th className="px-4 py-3">Code</th>
+                    <th className="px-4 py-3">Discount</th>
+                    <th className="px-4 py-3">Scope</th>
+                    <th className="px-4 py-3">Usage</th>
+                    <th className="px-4 py-3">Expires</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {coupons
+                    .filter((c) => {
+                      const matchesSearch = !couponSearch.trim() || String(c.code || '').toLowerCase().includes(couponSearch.trim().toLowerCase());
+                      const matchesScope =
+                        couponScopeFilter === 'all' ||
+                        (couponScopeFilter === 'global' && !c.allowed_country) ||
+                        c.allowed_country === couponScopeFilter;
+                      return matchesSearch && matchesScope;
+                    })
+                    .map((coupon) => (
+                      <tr key={coupon.code} className="hover:bg-slate-50/70 transition-colors">
+                        <td className="px-4 py-3 font-mono font-black text-purple-900">{coupon.code}</td>
+                        <td className="px-4 py-3 font-bold text-slate-800">
+                          {coupon.discount_type === 'percentage'
+                            ? `${coupon.discount_value}% off`
+                            : `${coupon.allowed_currency === 'USD' ? '$' : '₹'}${coupon.discount_value} off`}
+                        </td>
+                        <td className="px-4 py-3 text-slate-600">
+                          {coupon.allowed_country ? `${coupon.allowed_country}${coupon.allowed_currency ? ` (${coupon.allowed_currency})` : ''}` : 'Global'}
+                        </td>
+                        <td className="px-4 py-3 text-slate-600 tabular-nums">
+                          {coupon.current_uses ?? 0} / {coupon.max_uses ?? '∞'}
+                        </td>
+                        <td className="px-4 py-3 text-slate-500">
+                          {coupon.valid_until ? new Date(coupon.valid_until).toLocaleDateString() : 'No expiry'}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            coupon.is_active
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-slate-100 text-slate-500 border-slate-200'
+                          }`}>
+                            {coupon.is_active ? 'Active' : 'Inactive'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                          <button
+                            onClick={() => handleToggleCouponStatus(coupon)}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
+                              coupon.is_active
+                                ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
+                                : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                            }`}
+                          >
+                            {coupon.is_active ? 'Disable' : 'Enable'}
+                          </button>
+                          <button
+                            onClick={() => handleDeleteCoupon(coupon.code)}
+                            disabled={deletingCouponCode === coupon.code}
+                            className="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 disabled:opacity-50 transition-colors"
+                          >
+                            {deletingCouponCode === coupon.code ? 'Deleting...' : 'Delete'}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+            {coupons.length === 0 && (
+              <div className="p-10 text-center text-xs text-slate-400">
+                No promotional coupons configured yet. Click <strong className="text-slate-600">Create Coupon</strong> to add one.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
       {/* TAB 3: AUDIT LOGS */}
       {/* ========================================================================= */}
       {!loading && activeTab === 'audit' && (
@@ -2136,6 +2256,102 @@ export function AIControl() {
                 className="px-5 py-2 rounded-xl bg-purple-900 hover:bg-purple-800 text-white font-bold shadow-md disabled:opacity-50"
               >
                 {savingPack ? 'Saving...' : editingPack ? 'Update Pack' : 'Create Pack'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* Create Coupon Modal */}
+      {couponModalOpen && (
+        <Modal isOpen={couponModalOpen} onClose={() => setCouponModalOpen(false)} title="Create Promotional Coupon" size="md">
+          <form onSubmit={handleSaveCoupon} className="space-y-4 text-xs">
+            <div>
+              <label className="font-bold text-slate-700 block mb-1">Coupon Code *</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. HEALNARI20"
+                value={couponForm.code}
+                onChange={(e) => setCouponForm({ ...couponForm, code: e.target.value.toUpperCase() })}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-purple-600 focus:outline-none font-mono font-bold uppercase"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Discount Type</label>
+                <select
+                  value={couponForm.discount_type}
+                  onChange={(e) => setCouponForm({ ...couponForm, discount_type: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-purple-600 focus:outline-none font-semibold"
+                >
+                  <option value="percentage">Percentage (%)</option>
+                  <option value="fixed_amount">Fixed Amount</option>
+                </select>
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Discount Value *</label>
+                <input
+                  type="number"
+                  min="1"
+                  required
+                  value={couponForm.discount_value}
+                  onChange={(e) => setCouponForm({ ...couponForm, discount_value: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-purple-600 focus:outline-none font-bold"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Country Scope</label>
+                <select
+                  value={couponForm.allowed_country}
+                  onChange={(e) => setCouponForm({ ...couponForm, allowed_country: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-purple-600 focus:outline-none font-semibold"
+                >
+                  <option value="">Global (All Countries)</option>
+                  <option value="IN">India (INR)</option>
+                  <option value="US">United States (USD)</option>
+                </select>
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Max Uses</label>
+                <input
+                  type="number"
+                  min="1"
+                  value={couponForm.max_uses}
+                  onChange={(e) => setCouponForm({ ...couponForm, max_uses: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-purple-600 focus:outline-none font-bold"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="font-bold text-slate-700 block mb-1">Valid Until (Optional)</label>
+              <input
+                type="date"
+                value={couponForm.valid_until}
+                onChange={(e) => setCouponForm({ ...couponForm, valid_until: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-purple-600 focus:outline-none"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setCouponModalOpen(false)}
+                className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingCoupon}
+                className="px-5 py-2 rounded-xl bg-purple-900 hover:bg-purple-800 text-white font-bold shadow-md disabled:opacity-50"
+              >
+                {savingCoupon ? 'Creating...' : 'Create Coupon'}
               </button>
             </div>
           </form>

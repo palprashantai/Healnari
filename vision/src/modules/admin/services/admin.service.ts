@@ -1,10 +1,9 @@
-import { randomUUID } from 'crypto';
+import { randomBytes, randomUUID } from 'crypto';
 import {
   Injectable,
   NotFoundException,
   BadRequestException,
   ConflictException,
-  HttpException,
   InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
@@ -167,7 +166,8 @@ export class AdminService {
           'INR'
         ).toUpperCase();
         const feeAmt = Number(
-          p.platform_fee_amount || CommissionCalculator.fromStoredPayment(p).commissionAmount,
+          p.platform_fee_amount ||
+            CommissionCalculator.fromStoredPayment(p).commissionAmount,
         );
 
         // Convert gross and platform fee to requested reporting currency
@@ -208,9 +208,18 @@ export class AdminService {
           t.fx_rate_applied,
           t.reporting_currency,
         );
-        normalizedGrossVolume = DecimalMath.add(normalizedGrossVolume, convertedGross);
-        normalizedPlatformRevenue = DecimalMath.add(normalizedPlatformRevenue, convertedGross);
-        normalizedAiRevenue = DecimalMath.add(normalizedAiRevenue, convertedGross);
+        normalizedGrossVolume = DecimalMath.add(
+          normalizedGrossVolume,
+          convertedGross,
+        );
+        normalizedPlatformRevenue = DecimalMath.add(
+          normalizedPlatformRevenue,
+          convertedGross,
+        );
+        normalizedAiRevenue = DecimalMath.add(
+          normalizedAiRevenue,
+          convertedGross,
+        );
       });
 
       const result = {
@@ -283,7 +292,11 @@ export class AdminService {
       .order('created_at', { ascending: false })
       .limit(500);
 
-    if (error && (error.message?.includes('target_patient_id') || error.message?.includes('relationship'))) {
+    if (
+      error &&
+      (error.message?.includes('target_patient_id') ||
+        error.message?.includes('relationship'))
+    ) {
       const fallback = await this.supabase.admin
         .from('phi_audit_logs')
         .select(
@@ -316,7 +329,9 @@ export class AdminService {
           this.supabase.admin
             .from('profiles')
             .select('id, role, country, created_at'),
-          this.supabase.admin.from('appointments').select('id, status, type, specialty'),
+          this.supabase.admin
+            .from('appointments')
+            .select('id, status, type, specialty'),
           this.supabase.admin
             .from('payments')
             .select(
@@ -374,11 +389,26 @@ export class AdminService {
         const international = upToMonth.length - domestic;
         // Total international revenue settled up to this month converted to USD
         const monthEndGrossUSD = pays
-          .filter((p) => p.status === 'Paid' && new Date(p.created_at) <= monthEnd)
+          .filter(
+            (p) => p.status === 'Paid' && new Date(p.created_at) <= monthEnd,
+          )
           .reduce((sum, p) => {
             const amt = Number(p.original_amount || p.amount || 0);
-            const curr = (p.original_currency || p.currency || 'INR').toUpperCase();
-            return sum + this.fxRateService.reproduceReportingValue(amt, curr, 'USD', p.fx_rate, p.reporting_currency);
+            const curr = (
+              p.original_currency ||
+              p.currency ||
+              'INR'
+            ).toUpperCase();
+            return (
+              sum +
+              this.fxRateService.reproduceReportingValue(
+                amt,
+                curr,
+                'USD',
+                p.fx_rate,
+                p.reporting_currency,
+              )
+            );
           }, 0);
         return {
           month,
@@ -453,10 +483,17 @@ export class AdminService {
       pays
         .filter((p) => p.status === 'Paid')
         .forEach((p) => {
-          const curr = ((p.base_currency ?? p.original_currency ?? p.currency ?? 'INR') as string).toUpperCase();
+          const curr = (
+            (p.base_currency ??
+              p.original_currency ??
+              p.currency ??
+              'INR') as string
+          ).toUpperCase();
           const exist = revCurrMap.get(curr) || { amount: 0, count: 0 };
           revCurrMap.set(curr, {
-            amount: exist.amount + Number(p.base_amount ?? p.original_amount ?? p.amount ?? 0),
+            amount:
+              exist.amount +
+              Number(p.base_amount ?? p.original_amount ?? p.amount ?? 0),
             count: exist.count + 1,
           });
         });
@@ -508,15 +545,22 @@ export class AdminService {
 
       const specRevMap = new Map<string, number>();
       const aptPaymentMap = new Map<string, number>();
-      pays.filter((p) => p.status === 'Paid').forEach((p) => {
-        if (p.appointment_id) {
-          aptPaymentMap.set(p.appointment_id, Number(p.base_amount ?? p.original_amount ?? p.amount ?? 0));
-        }
-      });
+      pays
+        .filter((p) => p.status === 'Paid')
+        .forEach((p) => {
+          if (p.appointment_id) {
+            aptPaymentMap.set(
+              p.appointment_id,
+              Number(p.base_amount ?? p.original_amount ?? p.amount ?? 0),
+            );
+          }
+        });
       apts
         .filter((a) => a.status === 'Done')
         .forEach((a) => {
-          const spec = a.specialty || (a.type === 'video' ? 'Telehealth' : 'In-Clinic Care');
+          const spec =
+            a.specialty ||
+            (a.type === 'video' ? 'Telehealth' : 'In-Clinic Care');
           const amt = aptPaymentMap.get(a.id) || 0;
           specRevMap.set(spec, (specRevMap.get(spec) || 0) + amt);
         });
@@ -578,7 +622,9 @@ export class AdminService {
       const { data: userSubs } = userIds.length
         ? await this.supabase.admin
             .from('ai_subscriptions')
-            .select('user_id, plan_id, status, monthly_ai_credits, credits_used, current_period_end')
+            .select(
+              'user_id, plan_id, status, monthly_ai_credits, credits_used, current_period_end',
+            )
             .in('user_id', userIds)
         : { data: [] as any[] };
       const subByUserId = new Map((userSubs || []).map((s) => [s.user_id, s]));
@@ -586,7 +632,9 @@ export class AdminService {
       return {
         users: (data || []).map((u) => {
           const sub = subByUserId.get(u.id);
-          const planId = sub?.plan_id || (u.role === 'doctor' ? 'doctor_plan_1' : 'patient_plan_1');
+          const planId =
+            sub?.plan_id ||
+            (u.role === 'doctor' ? 'doctor_plan_1' : 'patient_plan_1');
           return {
             id: u.id,
             name: u.full_name || 'Unknown',
@@ -596,9 +644,13 @@ export class AdminService {
             status: u.status || 'Active',
             aiPlan: {
               id: planId,
-              name: AdminService.CANONICAL_PLAN_NAMES[planId] || (u.role === 'doctor' ? 'Doctor Starter' : 'Patient Basic'),
+              name:
+                AdminService.CANONICAL_PLAN_NAMES[planId] ||
+                (u.role === 'doctor' ? 'Doctor Starter' : 'Patient Basic'),
               status: sub?.status || 'active',
-              monthlyCredits: sub?.monthly_ai_credits || (planId.includes('3') ? 150 : planId.includes('2') ? 60 : 15),
+              monthlyCredits:
+                sub?.monthly_ai_credits ||
+                (planId.includes('3') ? 150 : planId.includes('2') ? 60 : 15),
               creditsUsed: sub?.credits_used || 0,
               renewalDate: sub?.current_period_end || null,
             },
@@ -631,33 +683,37 @@ export class AdminService {
         .maybeSingle();
       if (!profile) throw new NotFoundException('User not found');
 
-      const [{ data: appointments }, { data: payments }, { data: aiSub }, { data: aiTransactions }] =
-        await Promise.all([
-          this.supabase.admin
-            .from('appointments')
-            .select('id, doctor_id, specialty, type, status, scheduled_date')
-            .is('deleted_at', null)
-            .eq('patient_id', id)
-            .order('scheduled_date', { ascending: false })
-            .limit(20),
-          this.supabase.admin
-            .from('payments')
-            .select(
-              'id, doctor_id, appointment_id, amount, status, category, service, created_at',
-            )
-            .eq('patient_id', id)
-            .order('created_at', { ascending: false }),
-          this.supabase.admin
-            .from('ai_subscriptions')
-            .select('*')
-            .eq('user_id', id)
-            .maybeSingle(),
-          this.supabase.admin
-            .from('ai_transactions')
-            .select('*')
-            .eq('user_id', id)
-            .order('created_at', { ascending: false }),
-        ]);
+      const [
+        { data: appointments },
+        { data: payments },
+        { data: aiSub },
+        { data: aiTransactions },
+      ] = await Promise.all([
+        this.supabase.admin
+          .from('appointments')
+          .select('id, doctor_id, specialty, type, status, scheduled_date')
+          .is('deleted_at', null)
+          .eq('patient_id', id)
+          .order('scheduled_date', { ascending: false })
+          .limit(20),
+        this.supabase.admin
+          .from('payments')
+          .select(
+            'id, doctor_id, appointment_id, amount, status, category, service, created_at',
+          )
+          .eq('patient_id', id)
+          .order('created_at', { ascending: false }),
+        this.supabase.admin
+          .from('ai_subscriptions')
+          .select('*')
+          .eq('user_id', id)
+          .maybeSingle(),
+        this.supabase.admin
+          .from('ai_transactions')
+          .select('*')
+          .eq('user_id', id)
+          .order('created_at', { ascending: false }),
+      ]);
 
       const apts = appointments || [];
       const pays = payments || [];
@@ -728,13 +784,20 @@ export class AdminService {
       }));
 
       const activePlanId = aiSub?.plan_id || 'patient_plan_1';
-      const monthlyCredits = aiSub?.monthly_ai_credits || (activePlanId === 'patient_plan_3' ? 150 : activePlanId === 'patient_plan_2' ? 60 : 15);
+      const monthlyCredits =
+        aiSub?.monthly_ai_credits ||
+        (activePlanId === 'patient_plan_3'
+          ? 150
+          : activePlanId === 'patient_plan_2'
+            ? 60
+            : 15);
       const creditsUsed = aiSub?.credits_used || 0;
 
       const aiSubscription = {
         id: aiSub?.id || null,
         planId: activePlanId,
-        planName: AdminService.CANONICAL_PLAN_NAMES[activePlanId] || 'Patient Basic',
+        planName:
+          AdminService.CANONICAL_PLAN_NAMES[activePlanId] || 'Patient Basic',
         status: aiSub?.status || 'active',
         monthlyCredits,
         creditsUsed,
@@ -823,17 +886,18 @@ export class AdminService {
       if (!profile) throw new NotFoundException(ERROR_MESSAGES.USER_NOT_FOUND);
 
       const isDoctor = profile.role === 'doctor';
-      const monthlyCredits = planId === 'doctor_plan_3'
-        ? 300
-        : planId === 'doctor_plan_2'
-        ? 100
-        : planId === 'patient_plan_3'
-        ? 150
-        : planId === 'patient_plan_2'
-        ? 60
-        : isDoctor
-        ? 25
-        : 15;
+      const monthlyCredits =
+        planId === 'doctor_plan_3'
+          ? 300
+          : planId === 'doctor_plan_2'
+            ? 100
+            : planId === 'patient_plan_3'
+              ? 150
+              : planId === 'patient_plan_2'
+                ? 60
+                : isDoctor
+                  ? 25
+                  : 15;
 
       const now = new Date();
       const nextMonth = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
@@ -897,7 +961,10 @@ export class AdminService {
         planName: AdminService.CANONICAL_PLAN_NAMES[planId] || planId,
         monthlyCredits: updatedSub.monthly_ai_credits,
         creditsUsed: updatedSub.credits_used,
-        creditsRemaining: Math.max(0, updatedSub.monthly_ai_credits - updatedSub.credits_used),
+        creditsRemaining: Math.max(
+          0,
+          updatedSub.monthly_ai_credits - updatedSub.credits_used,
+        ),
         status: updatedSub.status,
         renewalDate: updatedSub.current_period_end,
       };
@@ -923,23 +990,30 @@ export class AdminService {
       if (!data) return [];
 
       const doctorIds = data.map((d) => d.id);
-      const [{ data: apts }, { data: payments }, { data: doctorSubs }] = await Promise.all([
-        this.supabase.admin
-          .from('appointments')
-          .select('doctor_id, status')
-          .is('deleted_at', null)
-          .in('doctor_id', doctorIds),
-        this.supabase.admin
-          .from('payments')
-          .select('doctor_id, amount, platform_fee_amount, provider_payout_amount, status')
-          .in('doctor_id', doctorIds),
-        this.supabase.admin
-          .from('ai_subscriptions')
-          .select('user_id, plan_id, status, monthly_ai_credits, credits_used, current_period_end')
-          .in('user_id', doctorIds),
-      ]);
+      const [{ data: apts }, { data: payments }, { data: doctorSubs }] =
+        await Promise.all([
+          this.supabase.admin
+            .from('appointments')
+            .select('doctor_id, status')
+            .is('deleted_at', null)
+            .in('doctor_id', doctorIds),
+          this.supabase.admin
+            .from('payments')
+            .select(
+              'doctor_id, amount, platform_fee_amount, provider_payout_amount, status',
+            )
+            .in('doctor_id', doctorIds),
+          this.supabase.admin
+            .from('ai_subscriptions')
+            .select(
+              'user_id, plan_id, status, monthly_ai_credits, credits_used, current_period_end',
+            )
+            .in('user_id', doctorIds),
+        ]);
 
-      const subByDoctorId = new Map((doctorSubs || []).map((s) => [s.user_id, s]));
+      const subByDoctorId = new Map(
+        (doctorSubs || []).map((s) => [s.user_id, s]),
+      );
 
       const aptCountByDoctor = new Map<string, number>();
       (apts || []).forEach((a) => {
@@ -949,7 +1023,8 @@ export class AdminService {
         );
       });
 
-      const globalCommissionRate = await this.commissionService.getGlobalCommissionRate();
+      const globalCommissionRate =
+        await this.commissionService.getGlobalCommissionRate();
 
       const revenueByDoctor = new Map<string, number>();
       const platformFeeByDoctor = new Map<string, number>();
@@ -959,12 +1034,23 @@ export class AdminService {
         .filter((p) => p.status === 'Paid')
         .forEach((p) => {
           const amt = Number(p.amount || 0);
-          const fee = Number(p.platform_fee_amount ?? (amt * (globalCommissionRate / 100)));
-          const net = Number(p.provider_payout_amount ?? (amt - fee));
+          const fee = Number(
+            p.platform_fee_amount ?? amt * (globalCommissionRate / 100),
+          );
+          const net = Number(p.provider_payout_amount ?? amt - fee);
 
-          revenueByDoctor.set(p.doctor_id, (revenueByDoctor.get(p.doctor_id) || 0) + amt);
-          platformFeeByDoctor.set(p.doctor_id, (platformFeeByDoctor.get(p.doctor_id) || 0) + fee);
-          doctorNetByDoctor.set(p.doctor_id, (doctorNetByDoctor.get(p.doctor_id) || 0) + net);
+          revenueByDoctor.set(
+            p.doctor_id,
+            (revenueByDoctor.get(p.doctor_id) || 0) + amt,
+          );
+          platformFeeByDoctor.set(
+            p.doctor_id,
+            (platformFeeByDoctor.get(p.doctor_id) || 0) + fee,
+          );
+          doctorNetByDoctor.set(
+            p.doctor_id,
+            (doctorNetByDoctor.get(p.doctor_id) || 0) + net,
+          );
         });
 
       return data.map((d) => {
@@ -1003,7 +1089,13 @@ export class AdminService {
             id: planId,
             name: AdminService.CANONICAL_PLAN_NAMES[planId] || 'Doctor Starter',
             status: sub?.status || 'active',
-            monthlyCredits: sub?.monthly_ai_credits || (planId === 'doctor_plan_3' ? 300 : planId === 'doctor_plan_2' ? 100 : 25),
+            monthlyCredits:
+              sub?.monthly_ai_credits ||
+              (planId === 'doctor_plan_3'
+                ? 300
+                : planId === 'doctor_plan_2'
+                  ? 100
+                  : 25),
             creditsUsed: sub?.credits_used || 0,
             renewalDate: sub?.current_period_end || null,
           },
@@ -1033,30 +1125,42 @@ export class AdminService {
           : globalRate;
       doctor.global_commission_rate = globalRate;
 
-      const [{ data: appointments }, { data: payments }, { data: aiSub }, { data: aiTransactions }] =
-        await Promise.all([
-          this.supabase.admin
-            .from('appointments')
-            .select('id, patient_id, type, status, scheduled_date')
-            .is('deleted_at', null)
-            .eq('doctor_id', id)
-            .order('scheduled_date', { ascending: false }),
-          this.supabase.admin
-            .from('payments')
-            .select('id, patient_id, amount, status, service, created_at, commission_rate, platform_fee_amount, provider_payout_amount')
-            .eq('doctor_id', id)
-            .order('created_at', { ascending: false }),
-          this.supabase.admin
-            .from('ai_subscriptions')
-            .select('*')
-            .eq('user_id', id)
-            .maybeSingle(),
-          this.supabase.admin
-            .from('ai_transactions')
-            .select('*')
-            .eq('user_id', id)
-            .order('created_at', { ascending: false }),
-        ]);
+      const [
+        { data: appointments },
+        { data: payments },
+        { data: aiSub },
+        { data: aiTransactions },
+        { data: docPayouts },
+      ] = await Promise.all([
+        this.supabase.admin
+          .from('appointments')
+          .select('id, patient_id, type, status, scheduled_date')
+          .is('deleted_at', null)
+          .eq('doctor_id', id)
+          .order('scheduled_date', { ascending: false }),
+        this.supabase.admin
+          .from('payments')
+          .select(
+            'id, patient_id, amount, status, service, created_at, commission_rate, platform_fee_amount, provider_payout_amount',
+          )
+          .eq('doctor_id', id)
+          .order('created_at', { ascending: false }),
+        this.supabase.admin
+          .from('ai_subscriptions')
+          .select('*')
+          .eq('user_id', id)
+          .maybeSingle(),
+        this.supabase.admin
+          .from('ai_transactions')
+          .select('*')
+          .eq('user_id', id)
+          .order('created_at', { ascending: false }),
+        this.supabase.admin
+          .from('payouts')
+          .select('*')
+          .eq('doctor_id', id)
+          .order('requested_at', { ascending: false }),
+      ]);
 
       const apts = appointments || [];
       const pays = payments || [];
@@ -1140,13 +1244,20 @@ export class AdminService {
       );
 
       const activePlanId = aiSub?.plan_id || 'doctor_plan_1';
-      const monthlyCredits = aiSub?.monthly_ai_credits || (activePlanId === 'doctor_plan_3' ? 300 : activePlanId === 'doctor_plan_2' ? 100 : 25);
+      const monthlyCredits =
+        aiSub?.monthly_ai_credits ||
+        (activePlanId === 'doctor_plan_3'
+          ? 300
+          : activePlanId === 'doctor_plan_2'
+            ? 100
+            : 25);
       const creditsUsed = aiSub?.credits_used || 0;
 
       const aiSubscription = {
         id: aiSub?.id || null,
         planId: activePlanId,
-        planName: AdminService.CANONICAL_PLAN_NAMES[activePlanId] || 'Doctor Starter',
+        planName:
+          AdminService.CANONICAL_PLAN_NAMES[activePlanId] || 'Doctor Starter',
         status: aiSub?.status || 'active',
         monthlyCredits,
         creditsUsed,
@@ -1179,13 +1290,20 @@ export class AdminService {
           ),
           totalPlatformFee,
           totalDoctorNet,
-          totalConsults: apts.filter((a) => a.status === AppointmentStatus.DONE).length || apts.length,
+          totalConsults:
+            apts.filter((a) => a.status === AppointmentStatus.DONE).length ||
+            apts.length,
           totalAppointments: apts.length,
-          completedConsults: apts.filter((a) => a.status === AppointmentStatus.DONE).length,
+          completedConsults: apts.filter(
+            (a) => a.status === AppointmentStatus.DONE,
+          ).length,
         },
         revenueTrend,
         appointmentStatusBreakdown,
         ledger,
+        payouts: docPayouts || [],
+        aiSubscription,
+        aiPurchaseHistory,
       };
     } catch (error) {
       if (error instanceof NotFoundException) throw error;
@@ -1269,7 +1387,8 @@ export class AdminService {
   // ─── Global Platform Commission (Single Source of Truth) ─────────────
   async getGlobalCommission() {
     try {
-      const currentRate = await this.commissionService.getGlobalCommissionRate();
+      const currentRate =
+        await this.commissionService.getGlobalCommissionRate();
       const { data: history } = await this.supabase.admin
         .from('platform_commission_history')
         .select('*')
@@ -1292,11 +1411,14 @@ export class AdminService {
     reason?: string,
   ) {
     try {
-      const previousRate = await this.commissionService.getGlobalCommissionRate();
+      const previousRate =
+        await this.commissionService.getGlobalCommissionRate();
       const safeNewRate = Number(newRate);
 
       if (isNaN(safeNewRate) || safeNewRate < 0 || safeNewRate > 100) {
-        throw new BadRequestException('Commission rate must be between 0 and 100');
+        throw new BadRequestException(
+          'Commission rate must be between 0 and 100',
+        );
       }
 
       // Upsert singleton landing_settings table
@@ -1322,15 +1444,15 @@ export class AdminService {
       }
 
       // Insert audit history record
-      await this.supabase.admin
-        .from('platform_commission_history')
-        .insert({
-          previous_rate: previousRate,
-          new_rate: safeNewRate,
-          effective_from: new Date().toISOString(),
-          changed_by: changedBy,
-          change_reason: reason || `Admin updated global platform commission from ${previousRate}% to ${safeNewRate}%`,
-        });
+      await this.supabase.admin.from('platform_commission_history').insert({
+        previous_rate: previousRate,
+        new_rate: safeNewRate,
+        effective_from: new Date().toISOString(),
+        changed_by: changedBy,
+        change_reason:
+          reason ||
+          `Admin updated global platform commission from ${previousRate}% to ${safeNewRate}%`,
+      });
 
       // Write general audit log
       this.writeAudit(
@@ -1360,7 +1482,11 @@ export class AdminService {
     }
   }
 
-  async updateDoctorCommission(admin: AuthUser, id: string, commissionRate: number) {
+  async updateDoctorCommission(
+    admin: AuthUser,
+    id: string,
+    commissionRate: number,
+  ) {
     try {
       // Fetch current rate for audit trail
       const { data: current } = await this.supabase.admin
@@ -1396,17 +1522,15 @@ export class AdminService {
         .eq('status', 'Active');
 
       // Insert new active commission history row
-      await this.supabase.admin
-        .from('doctor_commission_history')
-        .insert({
-          doctor_id: id,
-          commission_rate: commissionRate,
-          previous_rate: previousRate,
-          effective_from: new Date().toISOString(),
-          status: 'Active',
-          changed_by: admin.id,
-          change_reason: `Admin changed from ${previousRate}% to ${commissionRate}%`,
-        });
+      await this.supabase.admin.from('doctor_commission_history').insert({
+        doctor_id: id,
+        commission_rate: commissionRate,
+        previous_rate: previousRate,
+        effective_from: new Date().toISOString(),
+        status: 'Active',
+        changed_by: admin.id,
+        change_reason: `Admin changed from ${previousRate}% to ${commissionRate}%`,
+      });
 
       // Audit trail
       this.writeAudit(
@@ -1446,14 +1570,18 @@ export class AdminService {
       const [{ data: profiles }, { data: applications }] = await Promise.all([
         this.supabase.admin
           .from('profiles')
-          .select('id, full_name, email, specialty, created_at, registration_no, avatar_url')
+          .select(
+            'id, full_name, email, specialty, created_at, registration_no, avatar_url',
+          )
           .eq('role', ProfileRole.DOCTOR)
           .eq('kyc_verified', false)
           .order('created_at', { ascending: false })
           .limit(50),
         this.supabase.admin
           .from('provider_applications')
-          .select('id, full_name, email, specialty, submitted_at, status, registration_no, medical_council, experience_years, phone, country_code, clinic_name, license_file_name, license_file_url, license_file_type')
+          .select(
+            'id, full_name, email, specialty, submitted_at, status, registration_no, medical_council, experience_years, phone, country_code, clinic_name, license_file_name, license_file_url, license_file_type',
+          )
           .eq('status', 'pending')
           .order('submitted_at', { ascending: false })
           .limit(50),
@@ -1478,8 +1606,20 @@ export class AdminService {
         source: 'registered', // already has an account
         licenseFileUrl: d.avatar_url || null,
         docs: d.avatar_url
-          ? [{ name: 'Medical_Registration_Certificate.pdf', url: d.avatar_url, type: 'pdf' }]
-          : [{ name: 'Medical_Registration_Certificate.pdf', url: '', type: 'pdf' }],
+          ? [
+              {
+                name: 'Medical_Registration_Certificate.pdf',
+                url: d.avatar_url,
+                type: 'pdf',
+              },
+            ]
+          : [
+              {
+                name: 'Medical_Registration_Certificate.pdf',
+                url: '',
+                type: 'pdf',
+              },
+            ],
       }));
 
       const fromApplications = (applications || []).map((a) => ({
@@ -1508,8 +1648,16 @@ export class AdminService {
         licenseFileUrl: a.license_file_url,
         licenseFileType: a.license_file_type,
         docs: a.license_file_url
-          ? [{ name: a.license_file_name || 'Medical_License.pdf', url: a.license_file_url, type: a.license_file_type || 'pdf' }]
-          : (a.license_file_name ? [{ name: a.license_file_name, url: '', type: 'pdf' }] : []),
+          ? [
+              {
+                name: a.license_file_name || 'Medical_License.pdf',
+                url: a.license_file_url,
+                type: a.license_file_type || 'pdf',
+              },
+            ]
+          : a.license_file_name
+            ? [{ name: a.license_file_name, url: '', type: 'pdf' }]
+            : [],
       }));
 
       return [...fromApplications, ...fromProfiles];
@@ -1542,7 +1690,10 @@ export class AdminService {
           const appStatus = isApproved ? 'approved' : 'rejected';
           const { data: updatedApp } = await this.supabase.admin
             .from('provider_applications')
-            .update({ status: appStatus, reviewed_at: new Date().toISOString() })
+            .update({
+              status: appStatus,
+              reviewed_at: new Date().toISOString(),
+            })
             .eq('id', id)
             .select()
             .maybeSingle();
@@ -1557,75 +1708,79 @@ export class AdminService {
           );
 
           if (isApproved && app.email) {
-            // Generate initial doctor credentials & account
-            const tempPassword = `HealNari#${Math.floor(1000 + Math.random() * 9000)}`;
+            const normalizedEmail = app.email.trim().toLowerCase();
+            // Cryptographically random initial password (never predictable 4-digit Math.random)
+            const tempPassword = `HealNari-${randomBytes(9).toString('base64url')}`;
 
             let doctorUserId: string | undefined;
+            let createdFreshAccount = false;
 
-            // Create Supabase Auth User if not existing
-            const { data: authUser, error: authError } = await this.supabase.admin.auth.admin.createUser({
-              email: app.email.trim(),
-              password: tempPassword,
-              email_confirm: true,
-              user_metadata: {
-                role: 'doctor',
-                full_name: app.full_name,
-                specialty: app.specialty,
-              },
-            });
+            const { data: existingProfile } = await this.supabase.admin
+              .from('profiles')
+              .select('id, role')
+              .eq('email', normalizedEmail)
+              .maybeSingle();
 
-            if (authUser?.user?.id) {
-              doctorUserId = authUser.user.id;
-            } else {
-              // User might already exist in Supabase Auth — locate and update password
-              try {
-                const { data: userList } = await this.supabase.admin.auth.admin.listUsers();
-                const existing = (userList?.users || []).find(
-                  (u: any) => u.email?.toLowerCase() === app.email.trim().toLowerCase()
+            if (existingProfile) {
+              if (existingProfile.role === ProfileRole.ADMIN) {
+                throw new ConflictException(
+                  'An administrator account with this email already exists and cannot be overwritten via provider approval.',
                 );
-                if (existing) {
-                  doctorUserId = existing.id;
-                  await this.supabase.admin.auth.admin.updateUserById(existing.id, {
-                    password: tempPassword,
-                    email_confirm: true,
-                    user_metadata: {
-                      ...(existing.user_metadata || {}),
-                      role: 'doctor',
-                      full_name: app.full_name || existing.user_metadata?.full_name,
-                      specialty: app.specialty || existing.user_metadata?.specialty,
-                    },
-                  });
-                }
-              } catch (e) {
-                this.logger.warn(`Could not sync existing user password: ${e?.message}`);
+              }
+              doctorUserId = existingProfile.id;
+            } else {
+              const { data: authUser, error: authError } =
+                await this.supabase.admin.auth.admin.createUser({
+                  email: normalizedEmail,
+                  password: tempPassword,
+                  email_confirm: true,
+                  user_metadata: {
+                    role: 'doctor',
+                    full_name: app.full_name,
+                    specialty: app.specialty,
+                  },
+                });
+
+              if (authUser?.user?.id) {
+                doctorUserId = authUser.user.id;
+                createdFreshAccount = true;
+              } else {
+                this.logger.warn(
+                  `Provider approval createUser conflict for ${normalizedEmail}: ${authError?.message}`,
+                );
+                throw new ConflictException(
+                  'An authentication account with this email already exists. Have the applicant verify ownership via support/login before linking.',
+                );
               }
             }
 
             if (doctorUserId) {
-              await this.supabase.admin
-                .from('profiles')
-                .upsert({
-                  id: doctorUserId,
-                  role: ProfileRole.DOCTOR,
-                  full_name: app.full_name,
-                  email: app.email.trim(),
-                  phone: app.phone,
-                  specialty: app.specialty,
-                  registration_no: app.registration_no,
-                  kyc_verified: true,
-                });
+              await this.supabase.admin.from('profiles').upsert({
+                id: doctorUserId,
+                role: ProfileRole.DOCTOR,
+                full_name: app.full_name,
+                email: normalizedEmail,
+                phone: app.phone,
+                specialty: app.specialty,
+                registration_no: app.registration_no,
+                kyc_verified: true,
+              });
             }
 
-            // Send Welcome Email with Login Credentials
+            // Send Welcome Email (include tempPassword only for newly provisioned accounts; existing users keep their password)
             this.email
               .sendTemplateEmail({
                 templateKey: 'doctor_welcome_credentials',
-                to: app.email.trim(),
+                to: normalizedEmail,
                 variables: {
                   doctorName: app.full_name || 'Doctor',
-                  email: app.email.trim(),
-                  password: tempPassword,
-                  loginUrl: this.email.getUrl(`/for-doctors?auth=login&email=${encodeURIComponent(app.email.trim())}`),
+                  email: normalizedEmail,
+                  password: createdFreshAccount
+                    ? tempPassword
+                    : '(Use your existing account password or click Forgot Password)',
+                  loginUrl: this.email.getUrl(
+                    `/for-doctors?auth=login&email=${encodeURIComponent(normalizedEmail)}`,
+                  ),
                 },
                 entityType: 'provider_application',
                 entityId: id,
@@ -1639,7 +1794,8 @@ export class AdminService {
                 to: app.email,
                 variables: {
                   doctorName: app.full_name || 'Doctor',
-                  reason: 'Please review registration certificate requirements and resubmit.',
+                  reason:
+                    'Please review registration certificate requirements and resubmit.',
                   dashboardUrl: this.email.getUrl('/for-doctors'),
                 },
                 entityType: 'provider_application',
@@ -1709,7 +1865,8 @@ export class AdminService {
               to: doctor.email,
               variables: {
                 doctorName: doctor.full_name || 'Doctor',
-                reason: 'Please review and re-upload your valid state medical council registration certificate.',
+                reason:
+                  'Please review and re-upload your valid state medical council registration certificate.',
                 dashboardUrl: this.email.getUrl('/doctor/profile'),
               },
               entityType: 'doctor_kyc',
@@ -1868,12 +2025,18 @@ export class AdminService {
 
     const patientId = refund.patient_id || payment?.patient_id;
     if (patientId) {
-      this.notifications.create(patientId, {
-        type: 'refund_processed',
-        title: 'Refund Processed',
-        message: `Your refund of ₹${Number(refund.amount).toFixed(0)} has been processed to your original payment method.`,
-        data: { refundId, path: '/patient-dashboard/billing' },
-      });
+      await this.notifications
+        .create(patientId, {
+          type: 'refund_processed',
+          title: 'Refund Processed',
+          message: `Your refund of ₹${Number(refund.amount).toFixed(0)} has been processed to your original payment method.`,
+          data: { refundId, path: '/patient-dashboard/billing' },
+        })
+        .catch((err) =>
+          this.logger.warn(
+            `Failed to send refund notification to ${patientId}: ${err?.message}`,
+          ),
+        );
     }
 
     return updated;
@@ -1887,7 +2050,9 @@ export class AdminService {
   ) {
     const { data: appointment } = await this.supabase.admin
       .from('appointments')
-      .select('*, patient:profiles!appointments_patient_id_fkey(full_name, email), doctor:profiles!appointments_doctor_id_fkey(full_name, email)')
+      .select(
+        '*, patient:profiles!appointments_patient_id_fkey(full_name, email), doctor:profiles!appointments_doctor_id_fkey(full_name, email)',
+      )
       .eq('id', id)
       .maybeSingle();
 
@@ -1905,11 +2070,15 @@ export class AdminService {
       .from('appointments')
       .update(updatePayload)
       .eq('id', id)
-      .select('*, patient:profiles!appointments_patient_id_fkey(full_name, email), doctor:profiles!appointments_doctor_id_fkey(full_name, email)')
+      .select(
+        '*, patient:profiles!appointments_patient_id_fkey(full_name, email), doctor:profiles!appointments_doctor_id_fkey(full_name, email)',
+      )
       .maybeSingle();
 
     if (error || !updated) {
-      throw new InternalServerErrorException(error?.message || 'Failed to update appointment status');
+      throw new InternalServerErrorException(
+        error?.message || 'Failed to update appointment status',
+      );
     }
 
     // Synchronize consultation_requests table if applicable
@@ -1979,21 +2148,12 @@ export class AdminService {
 
       const [
         { count: completedCount },
-        { data: doneAppointments },
         { data: allPayments },
-        { data: allRefunds },
         { data: allAiTransactions },
       ] = await Promise.all([
         this.supabase.admin
           .from('appointments')
           .select('*', { count: 'exact', head: true })
-          .is('deleted_at', null)
-          .eq('status', AppointmentStatus.DONE),
-        this.supabase.admin
-          .from('appointments')
-          .select(
-            'id, specialty, doctor_id, doctor:profiles!appointments_doctor_id_fkey(full_name, specialty, currency, consultation_fee)',
-          )
           .is('deleted_at', null)
           .eq('status', AppointmentStatus.DONE),
         this.supabase.admin
@@ -2003,9 +2163,6 @@ export class AdminService {
           )
           .in('status', ['Paid', 'Refunded', 'Insurance Claimed']),
         this.supabase.admin
-          .from('refund_requests')
-          .select('amount, currency, status, created_at'),
-        this.supabase.admin
           .from('ai_transactions')
           .select(
             'id, user_id, plan_id, original_currency, base_amount, final_amount, reporting_currency, reporting_amount, fx_rate_applied, gateway, gateway_txn_id, status, created_at',
@@ -2014,7 +2171,6 @@ export class AdminService {
       ]);
 
       const payments = allPayments || [];
-      const refunds = allRefunds || [];
       const aiTxList = allAiTransactions || [];
 
       // 1. Original Currency Distribution Map (NEVER mixes currencies)
@@ -2190,20 +2346,26 @@ export class AdminService {
       // Net platform revenue = total platform fees − commission portion of refunds.
       // Use stored per-payment commission rates rather than a hardcoded percentage.
       let refundedPlatformFees = 0;
-      payments.filter(p => p.status === 'Refunded').forEach(p => {
-        const breakdown = CommissionCalculator.fromStoredPayment(p);
-        const origCurr = (p.original_currency || p.currency || 'INR').toUpperCase();
-        refundedPlatformFees = DecimalMath.add(
-          refundedPlatformFees,
-          this.fxRateService.reproduceReportingValue(
-            breakdown.commissionAmount,
-            origCurr,
-            repCurr,
-            p.fx_rate,
-            p.reporting_currency,
-          ),
-        );
-      });
+      payments
+        .filter((p) => p.status === 'Refunded')
+        .forEach((p) => {
+          const breakdown = CommissionCalculator.fromStoredPayment(p);
+          const origCurr = (
+            p.original_currency ||
+            p.currency ||
+            'INR'
+          ).toUpperCase();
+          refundedPlatformFees = DecimalMath.add(
+            refundedPlatformFees,
+            this.fxRateService.reproduceReportingValue(
+              breakdown.commissionAmount,
+              origCurr,
+              repCurr,
+              p.fx_rate,
+              p.reporting_currency,
+            ),
+          );
+        });
       // Process AI Plan Transactions (100% platform revenue)
       let aiTotalRevenue = 0;
       let aiDoctorPlansRevenue = 0;
@@ -2223,13 +2385,22 @@ export class AdminService {
         );
 
         totalGrossGMV = DecimalMath.add(totalGrossGMV, convertedGross);
-        totalPlatformRevenue = DecimalMath.add(totalPlatformRevenue, convertedGross);
+        totalPlatformRevenue = DecimalMath.add(
+          totalPlatformRevenue,
+          convertedGross,
+        );
         aiTotalRevenue = DecimalMath.add(aiTotalRevenue, convertedGross);
 
         if (t.plan_id?.startsWith('doctor')) {
-          aiDoctorPlansRevenue = DecimalMath.add(aiDoctorPlansRevenue, convertedGross);
+          aiDoctorPlansRevenue = DecimalMath.add(
+            aiDoctorPlansRevenue,
+            convertedGross,
+          );
         } else {
-          aiPatientPlansRevenue = DecimalMath.add(aiPatientPlansRevenue, convertedGross);
+          aiPatientPlansRevenue = DecimalMath.add(
+            aiPatientPlansRevenue,
+            convertedGross,
+          );
         }
 
         // Incorporate AI subscriptions into the Original Currency Distribution Map
@@ -2244,8 +2415,14 @@ export class AdminService {
         };
         existing.count += 1;
         existing.grossAmount = DecimalMath.add(existing.grossAmount, origAmt);
-        existing.platformFeeAmount = DecimalMath.add(existing.platformFeeAmount, origAmt);
-        existing.netAmount = DecimalMath.subtract(existing.grossAmount, existing.refundAmount);
+        existing.platformFeeAmount = DecimalMath.add(
+          existing.platformFeeAmount,
+          origAmt,
+        );
+        existing.netAmount = DecimalMath.subtract(
+          existing.grossAmount,
+          existing.refundAmount,
+        );
         originalCurrencyMap.set(origCurr, existing);
 
         // Monthly Stream Bucket for AI
@@ -2254,8 +2431,14 @@ export class AdminService {
           const monthKey = tDate.toLocaleString('en-US', { month: 'short' });
           if (monthlyStreamMap.has(monthKey)) {
             const mData = monthlyStreamMap.get(monthKey)!;
-            mData.grossReporting = DecimalMath.add(mData.grossReporting, convertedGross);
-            mData.platformReporting = DecimalMath.add(mData.platformReporting, convertedGross);
+            mData.grossReporting = DecimalMath.add(
+              mData.grossReporting,
+              convertedGross,
+            );
+            mData.platformReporting = DecimalMath.add(
+              mData.platformReporting,
+              convertedGross,
+            );
             if (mData[origCurr] !== undefined) {
               mData[origCurr] = DecimalMath.add(mData[origCurr], origAmt);
             }
@@ -2266,7 +2449,10 @@ export class AdminService {
       // Specialty / Category Breakdown including AI
       bySpecialtyMap.set(
         'AI Subscriptions',
-        DecimalMath.add(bySpecialtyMap.get('AI Subscriptions') || 0, aiTotalRevenue),
+        DecimalMath.add(
+          bySpecialtyMap.get('AI Subscriptions') || 0,
+          aiTotalRevenue,
+        ),
       );
 
       const netPlatformRevenue = DecimalMath.subtract(
@@ -2324,8 +2510,15 @@ export class AdminService {
       });
 
       const paymentsFormatted = payments.map((p) => {
-        const origAmt = Number(p.base_amount ?? p.original_amount ?? p.amount ?? 0);
-        const origCurr = ((p.base_currency ?? p.original_currency ?? p.currency ?? 'INR') as string).toUpperCase();
+        const origAmt = Number(
+          p.base_amount ?? p.original_amount ?? p.amount ?? 0,
+        );
+        const origCurr = (
+          (p.base_currency ??
+            p.original_currency ??
+            p.currency ??
+            'INR') as string
+        ).toUpperCase();
 
         const repAmt = this.fxRateService.reproduceReportingValue(
           origAmt,
@@ -2636,13 +2829,17 @@ export class AdminService {
         const totalSettled = paidOutByDoctor.get(doc.id) || 0;
         const totalProcessing = processingByDoctor.get(doc.id) || 0;
         const totalCommitted = DecimalMath.add(totalSettled, totalProcessing);
-        const outstandingPayable = DecimalMath.subtract(totalEarned, totalCommitted);
+        const outstandingPayable = DecimalMath.subtract(
+          totalEarned,
+          totalCommitted,
+        );
 
-        let reconciliationStatus: 'MATCHED' | 'DISCREPANCY' | 'OVERPAID' = 'MATCHED';
+        let reconciliationStatus: 'MATCHED' | 'DISCREPANCY' | 'OVERPAID' =
+          'MATCHED';
         if (outstandingPayable < 0) {
           reconciliationStatus = 'OVERPAID';
-        } else if (totalEarned > 0 && outstandingPayable > 0) {
-          reconciliationStatus = 'MATCHED';
+        } else if (totalEarned > 0 && outstandingPayable > 0.01) {
+          reconciliationStatus = 'DISCREPANCY';
         }
 
         return {
@@ -2826,7 +3023,10 @@ export class AdminService {
         .select('*')
         .eq('status', 'Published');
 
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slugOrId);
+      const isUuid =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          slugOrId,
+        );
       if (isUuid) {
         query = query.or(`id.eq.${slugOrId},slug.eq.${slugOrId}`);
       } else {
@@ -2842,7 +3042,7 @@ export class AdminService {
   async generateSitemapXml(): Promise<string> {
     try {
       const frontendUrl = process.env.FRONTEND_URL || 'https://healnari.com';
-      
+
       const { data: articles } = await this.supabase.admin
         .from('cms_articles')
         .select('slug, updated_at, published_at')
@@ -2861,7 +3061,7 @@ export class AdminService {
         '/conditions/hair-loss-trichology',
         '/conditions/clinical-nutrition-dietetics',
         '/conditions/yoga-movement-therapy',
-        '/conditions/fertility-preconception-care'
+        '/conditions/fertility-preconception-care',
       ];
 
       const now = new Date().toISOString();
@@ -2916,7 +3116,14 @@ export class AdminService {
   async createCmsArticle(body: any) {
     try {
       const displayId = `C-${Math.floor(Math.random() * 9000) + 100}`;
-      const slug = body.slug || (body.title ? body.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') : `guide-${Date.now()}`);
+      const slug =
+        body.slug ||
+        (body.title
+          ? body.title
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/(^-|-$)/g, '')
+          : `guide-${Date.now()}`);
 
       const payload: any = {
         title: body.title,
@@ -2928,7 +3135,11 @@ export class AdminService {
         content: body.content || '',
         slug,
         read_time: body.readTime || body.read_time || '5 min read',
-        tags: Array.isArray(body.tags) ? body.tags : (body.tags ? [body.tags] : []),
+        tags: Array.isArray(body.tags)
+          ? body.tags
+          : body.tags
+            ? [body.tags]
+            : [],
         seo_title: body.seo_title,
         meta_description: body.meta_description,
         canonical_url: body.canonical_url,
@@ -2999,7 +3210,14 @@ export class AdminService {
 
   async updateCmsArticle(id: string, body: any) {
     try {
-      const slug = body.slug || (body.title ? body.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') : undefined);
+      const slug =
+        body.slug ||
+        (body.title
+          ? body.title
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/(^-|-$)/g, '')
+          : undefined);
       const payload: any = {
         title: body.title,
         author: body.author,
@@ -3009,7 +3227,11 @@ export class AdminService {
         status: body.status,
         slug,
         read_time: body.readTime || body.read_time,
-        tags: Array.isArray(body.tags) ? body.tags : (body.tags ? [body.tags] : undefined),
+        tags: Array.isArray(body.tags)
+          ? body.tags
+          : body.tags
+            ? [body.tags]
+            : undefined,
         seo_title: body.seo_title,
         meta_description: body.meta_description,
         canonical_url: body.canonical_url,
@@ -3033,25 +3255,31 @@ export class AdminService {
         payload.scheduled_at = body.scheduled_at;
       }
 
-      Object.keys(payload).forEach(k => payload[k] === undefined && delete payload[k]);
+      Object.keys(payload).forEach(
+        (k) => payload[k] === undefined && delete payload[k],
+      );
 
       // Simple version history logging
       if (body.status && body.title && body.content) {
         // Best effort async version history creation
-        this.supabase.admin.from('cms_content_versions').insert({
-          article_id: id,
-          version_number: Date.now(), // Simplified version number logic
-          title: body.title,
-          content: body.content,
-          seo_metadata: {
-             seo_title: body.seo_title,
-             meta_description: body.meta_description,
-             canonical_url: body.canonical_url,
-          },
-          changed_by: 'Admin'
-        }).then((res) => {
-          if (res.error) this.logger.error('Failed to save version history', res.error);
-        });
+        this.supabase.admin
+          .from('cms_content_versions')
+          .insert({
+            article_id: id,
+            version_number: Date.now(), // Simplified version number logic
+            title: body.title,
+            content: body.content,
+            seo_metadata: {
+              seo_title: body.seo_title,
+              meta_description: body.meta_description,
+              canonical_url: body.canonical_url,
+            },
+            changed_by: 'Admin',
+          })
+          .then((res) => {
+            if (res.error)
+              this.logger.error('Failed to save version history', res.error);
+          });
       }
 
       let res = await this.supabase.admin
@@ -3135,7 +3363,7 @@ export class AdminService {
 
       if (error || !data) {
         return {
-          heroTitle: "Specialized Medical Care, Delivered with Precision.",
+          heroTitle: 'Specialized Medical Care, Delivered with Precision.',
           heroSubtitle:
             'Consult verified General Physicians, Dermatologists, Gynecologists, Endocrinologists, and Nutritionists with built-in AI Lab Report Analysis and 24/7 symptom triage. Comprehensive 45-minute video consultations, digital prescriptions, and free 14-day follow-up.',
           providerHeroTitle: 'Empower Your Practice with HealNari',
@@ -3158,7 +3386,8 @@ export class AdminService {
         heroSubtitle: data.hero_subtitle,
         providerHeroTitle: data.provider_hero_title,
         providerHeroSubtitle: data.provider_hero_subtitle,
-        pricingAmount: data.pricing_amount !== undefined ? data.pricing_amount : 799,
+        pricingAmount:
+          data.pricing_amount !== undefined ? data.pricing_amount : 799,
         platformCommissionRate:
           data.platform_commission_rate !== undefined &&
           data.platform_commission_rate !== null
@@ -3167,9 +3396,12 @@ export class AdminService {
         toggles: { ...defaultToggles, ...(data.toggles || {}) },
         promoText: data.promo_text,
         faqs: data.faqs || data.toggles?._faqs || { patient: [], provider: [] },
-        testimonials: data.testimonials || data.toggles?._testimonials || { patient: [], provider: [] },
-        seoMetadata: data.seo_metadata || data.toggles?._seoMetadata || { patient: {}, provider: {} },
-        heroCta: data.hero_cta || data.toggles?._heroCta || { patient: {}, provider: {} },
+        testimonials: data.testimonials ||
+          data.toggles?._testimonials || { patient: [], provider: [] },
+        seoMetadata: data.seo_metadata ||
+          data.toggles?._seoMetadata || { patient: {}, provider: {} },
+        heroCta: data.hero_cta ||
+          data.toggles?._heroCta || { patient: {}, provider: {} },
         announcements: data.announcements || data.toggles?._announcements || [],
       };
     } catch (error) {
@@ -3192,11 +3424,24 @@ export class AdminService {
       const mergedToggles = {
         ...(existingSettings.toggles || {}),
         ...(settings.toggles || {}),
-        _faqs: settings.faqs !== undefined ? settings.faqs : existingSettings.faqs,
-        _testimonials: settings.testimonials !== undefined ? settings.testimonials : existingSettings.testimonials,
-        _seoMetadata: settings.seoMetadata !== undefined ? settings.seoMetadata : existingSettings.seoMetadata,
-        _heroCta: settings.heroCta !== undefined ? settings.heroCta : existingSettings.heroCta,
-        _announcements: settings.announcements !== undefined ? settings.announcements : existingSettings.announcements,
+        _faqs:
+          settings.faqs !== undefined ? settings.faqs : existingSettings.faqs,
+        _testimonials:
+          settings.testimonials !== undefined
+            ? settings.testimonials
+            : existingSettings.testimonials,
+        _seoMetadata:
+          settings.seoMetadata !== undefined
+            ? settings.seoMetadata
+            : existingSettings.seoMetadata,
+        _heroCta:
+          settings.heroCta !== undefined
+            ? settings.heroCta
+            : existingSettings.heroCta,
+        _announcements:
+          settings.announcements !== undefined
+            ? settings.announcements
+            : existingSettings.announcements,
       };
 
       const updatedSettings: any = {
@@ -3229,10 +3474,14 @@ export class AdminService {
       };
 
       if (settings.faqs !== undefined) updatedSettings.faqs = settings.faqs;
-      if (settings.testimonials !== undefined) updatedSettings.testimonials = settings.testimonials;
-      if (settings.seoMetadata !== undefined) updatedSettings.seo_metadata = settings.seoMetadata;
-      if (settings.heroCta !== undefined) updatedSettings.hero_cta = settings.heroCta;
-      if (settings.announcements !== undefined) updatedSettings.announcements = settings.announcements;
+      if (settings.testimonials !== undefined)
+        updatedSettings.testimonials = settings.testimonials;
+      if (settings.seoMetadata !== undefined)
+        updatedSettings.seo_metadata = settings.seoMetadata;
+      if (settings.heroCta !== undefined)
+        updatedSettings.hero_cta = settings.heroCta;
+      if (settings.announcements !== undefined)
+        updatedSettings.announcements = settings.announcements;
 
       let res = await this.supabase.admin
         .from('landing_settings')
@@ -3262,7 +3511,10 @@ export class AdminService {
       }
 
       // If commission rate changed via Landing Settings, record audit history & sync calculator
-      if (settings.platformCommissionRate !== undefined && newRate !== previousRate) {
+      if (
+        settings.platformCommissionRate !== undefined &&
+        newRate !== previousRate
+      ) {
         let changedBy: string | null = null;
         if (admin?.id) {
           const { data: prof } = await this.supabase.admin
@@ -3273,15 +3525,14 @@ export class AdminService {
           if (prof?.id) changedBy = prof.id;
         }
 
-        await this.supabase.admin
-          .from('platform_commission_history')
-          .insert({
-            previous_rate: previousRate,
-            new_rate: newRate,
-            effective_from: new Date().toISOString(),
-            changed_by: changedBy,
-            change_reason: 'Admin updated platform commission via Landing Page Settings',
-          });
+        await this.supabase.admin.from('platform_commission_history').insert({
+          previous_rate: previousRate,
+          new_rate: newRate,
+          effective_from: new Date().toISOString(),
+          changed_by: changedBy,
+          change_reason:
+            'Admin updated platform commission via Landing Page Settings',
+        });
 
         this.commissionService.invalidateCache();
         CommissionCalculator.GLOBAL_COMMISSION_RATE = newRate;
@@ -3727,7 +3978,10 @@ export class AdminService {
           errorCode: ERROR_CODES.SPECIALTY_ALREADY_EXISTS,
         });
       }
-      this.logger.error(`Failed to create specialty "${name}": ${error.message}`, error);
+      this.logger.error(
+        `Failed to create specialty "${name}": ${error.message}`,
+        error,
+      );
       throw new InternalServerErrorException({
         message: 'Unable to create specialty. Please try again.',
         errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
@@ -3751,7 +4005,10 @@ export class AdminService {
           errorCode: ERROR_CODES.SPECIALTY_ALREADY_EXISTS,
         });
       }
-      this.logger.error(`Failed to update specialty ${id}: ${error.message}`, error);
+      this.logger.error(
+        `Failed to update specialty ${id}: ${error.message}`,
+        error,
+      );
       throw new InternalServerErrorException({
         message: 'Unable to update specialty. Please try again.',
         errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
@@ -3774,7 +4031,10 @@ export class AdminService {
       .eq('id', id);
 
     if (error) {
-      this.logger.error(`Failed to delete specialty ${id}: ${error.message}`, error);
+      this.logger.error(
+        `Failed to delete specialty ${id}: ${error.message}`,
+        error,
+      );
       throw new InternalServerErrorException({
         message: 'Unable to delete specialty. Please try again.',
         errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
@@ -3783,42 +4043,65 @@ export class AdminService {
     return { success: true, id };
   }
 
-  /** Public landing page — returns verified doctors with display-safe fields */
+  /** Public landing page — returns ONLY KYC-verified active doctors with display-safe fields */
   async getPublicDoctors() {
     try {
-      const { data, error } = await this.supabase.admin
-        .from('profiles')
-        .select('*')
-        .eq('role', 'doctor')
-        .order('created_at', { ascending: true });
+      const [{ data, error }, { data: reviews }] = await Promise.all([
+        this.supabase.admin
+          .from('profiles')
+          .select(
+            'id, full_name, avatar_url, specialty, registration_no, qualifications, bio, experience_years, consultation_fee, currency, clinic_name, clinic_address, medical_council, languages, location, ethos, availability, timezone, country, kyc_verified, created_at',
+          )
+          .eq('role', 'doctor')
+          .eq('kyc_verified', true)
+          .eq('status', 'Active')
+          .order('created_at', { ascending: true }),
+        this.supabase.admin.from('doctor_reviews').select('doctor_id, rating'),
+      ]);
       if (error) {
         this.logger.error(
           `Failed to fetch public doctors from Supabase: ${error.message}`,
         );
         return [];
       }
-      return (data ?? []).map((d) => ({
-        id: d.id,
-        full_name: d.full_name,
-        avatar_url: d.avatar_url,
-        specialty: d.specialty,
-        registration_no: d.registration_no,
-        qualifications: d.qualifications || 'MBBS, MD',
-        bio: d.bio,
-        experience_years: d.experience_years || 10,
-        consultation_fee: d.consultation_fee || 799,
-        currency: d.currency || 'INR',
-        clinic_name: d.clinic_name || 'HealNari Clinical Care Network',
-        clinic_address: d.clinic_address || 'Online Telemedicine & Partner Clinic',
-        medical_council: d.medical_council || 'State Medical Council',
-        rating: 4.9,
-        reviews_count: 128,
-        languages: d.languages || 'English, Hindi',
-        location: d.location || 'Global Telemedicine',
-        ethos: d.ethos || 'Root-Cause Hormonal & Cycle Regulation',
-        availability: d.availability || 'online',
-        kyc_verified: d.kyc_verified ?? true,
-      }));
+
+      const ratingStats = new Map<string, { sum: number; count: number }>();
+      for (const r of reviews || []) {
+        const cur = ratingStats.get(r.doctor_id) || { sum: 0, count: 0 };
+        cur.sum += Number(r.rating || 0);
+        cur.count += 1;
+        ratingStats.set(r.doctor_id, cur);
+      }
+
+      return (data ?? []).map((d: any) => {
+        const stats = ratingStats.get(d.id);
+        return {
+          id: d.id,
+          full_name: d.full_name,
+          avatar_url: d.avatar_url,
+          specialty: d.specialty,
+          registration_no: d.registration_no,
+          qualifications: d.qualifications || 'MBBS, MD',
+          bio: d.bio,
+          experience_years: d.experience_years || 10,
+          consultation_fee: d.consultation_fee || 799,
+          currency: d.currency || 'INR',
+          clinic_name: d.clinic_name || 'HealNari Clinical Care Network',
+          clinic_address:
+            d.clinic_address || 'Online Telemedicine & Partner Clinic',
+          medical_council: d.medical_council || 'State Medical Council',
+          rating:
+            stats && stats.count > 0
+              ? Number((stats.sum / stats.count).toFixed(1))
+              : null,
+          reviews_count: stats?.count || 0,
+          languages: d.languages || 'English, Hindi',
+          location: d.location || 'Global Telemedicine',
+          ethos: d.ethos || 'Root-Cause Hormonal & Cycle Regulation',
+          availability: d.availability || 'online',
+          kyc_verified: true,
+        };
+      });
     } catch (error) {
       this.logger.error('Error fetching public doctors:', error);
       return [];
@@ -3835,4 +4118,3 @@ export class AdminService {
     return this.email.verifyConnection();
   }
 }
-

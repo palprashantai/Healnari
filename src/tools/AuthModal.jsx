@@ -437,7 +437,7 @@ function AuthModal({ onClose, initialEmail = '', initialRole = 'patient', initia
                   {mode !== 'forgot' && (
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <label htmlFor="auth-password" class="text-xs font-bold text-slate-700 block">
+                        <label htmlFor="auth-password" className="text-xs font-bold text-slate-700 block">
                           Password <span className="text-rose-500">*</span>
                         </label>
                         {mode === 'login' && (

@@ -241,11 +241,12 @@ export class AppointmentsService {
     if (!doctor || !doctor.kyc_verified)
       throw new NotFoundException(ERROR_MESSAGES.DOCTOR_NOT_FOUND);
 
-    // Prevent booking if the doctor is on an approved leave on this date
+    // Prevent booking if the doctor is on an approved leave on this date (exclude staff leaves)
     const { data: leaves } = await this.supabase.admin
       .from('leave_requests')
       .select('id')
       .eq('doctor_id', body.doctorId)
+      .is('staff_id', null)
       .eq('status', 'Approved')
       .lte('from_date', body.scheduledDate)
       .gte('to_date', body.scheduledDate);
@@ -542,11 +543,12 @@ export class AppointmentsService {
       }
     }
 
-    // Check leave on new date
+    // Check doctor leave on new date (exclude staff leaves)
     const { data: leaves } = await this.supabase.admin
       .from('leave_requests')
       .select('id')
       .eq('doctor_id', appointment.doctor_id)
+      .is('staff_id', null)
       .eq('status', 'Approved')
       .lte('from_date', body.newDate)
       .gte('to_date', body.newDate);
@@ -1591,7 +1593,7 @@ export class AppointmentsService {
 
     if (!appointment) throw new NotFoundException(ERROR_MESSAGES.APPOINTMENT_NOT_FOUND);
 
-    if (appointment.patient_id !== user.id && appointment.doctor_id !== user.id && user.profile.role !== ProfileRole.DOCTOR) {
+    if (appointment.patient_id !== user.id && appointment.doctor_id !== user.id) {
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
     }
 

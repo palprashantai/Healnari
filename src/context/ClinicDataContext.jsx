@@ -676,6 +676,7 @@ export function ClinicDataProvider({ children }) {
     } catch (err) {
       console.error(err);
       setPatients(prevPatientsSnapshot); // rollback
+      throw err;
     }
   }, []);
 
@@ -694,13 +695,13 @@ export function ClinicDataProvider({ children }) {
     try {
       const aptParams = {
         doctorId: partial.doctorId || user?.id,
-        patientId: partial.patientId || (user?.role === 'patient' ? user?.id : undefined),
+        specialty: partial.specialty || undefined,
         type: partial.type === 'Video Consult' || partial.type === 'video' ? 'video' : 'clinic',
         scheduledDate: partial.date || partial.scheduledDate,
         scheduledTime: partial.time || partial.scheduledTime,
         reason: partial.reason || '',
-        fee: partial.fee,
-        currency: partial.currency,
+        country: partial.country || undefined,
+        currency: partial.currency || undefined,
       };
       const res = await apiFetch('/appointments', { method: 'POST', body: aptParams });
       const newApt = adaptAppointment(res);

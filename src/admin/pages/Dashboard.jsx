@@ -675,8 +675,8 @@ function AdminDashboard() {
                   <XAxis dataKey="day" {...standardXAxis} />
                   <YAxis {...standardYAxis} allowDecimals={false} />
                   <Tooltip content={<ChartTooltip unit="Signups" />} />
-                  <Area type="monotone" dataKey="International" name="International Signups" stroke="#0284c7" strokeWidth={2.5} fillOpacity={1} fill="url(#colorIntlDash)" />
-                  <Area type="monotone" dataKey="Domestic" name="Domestic Signups" stroke="#6B46C1" strokeWidth={2.5} fillOpacity={1} fill="url(#colorDomDash)" />
+                  <Area type="monotone" dataKey="international" name="International Signups" stroke="#0284c7" strokeWidth={2.5} fillOpacity={1} fill="url(#colorIntlDash)" />
+                  <Area type="monotone" dataKey="domestic" name="Domestic Signups" stroke="#6B46C1" strokeWidth={2.5} fillOpacity={1} fill="url(#colorDomDash)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>

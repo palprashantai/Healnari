@@ -309,7 +309,8 @@ function DoctorBilling() {
     });
 
     const totalPaidOut = (payouts || []).reduce((sum, p) => {
-      if (p.status !== 'rejected' && p.status !== 'failed') {
+      const st = String(p.status || '').toLowerCase();
+      if (st !== 'rejected' && st !== 'failed' && st !== 'cancelled') {
         return sum + Number(p.amount || 0);
       }
       return sum;

@@ -37,11 +37,19 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   async handleConnection(client: Socket) {
     const token = client.handshake.auth?.token || client.handshake.query?.token;
-    if (typeof token !== 'string' || !token) return;
+    if (typeof token !== 'string' || !token) {
+      client.emit('call:error', { message: 'Authentication required' });
+      client.disconnect(true);
+      return;
+    }
 
     const identity = await resolveSupabaseToken(this.supabase.anon, token);
-    if (identity) client.data.userId = identity.id;
-    // Invalid/expired token — leave userId unset; call:join will reject.
+    if (!identity) {
+      client.emit('call:error', { message: 'Invalid or expired token' });
+      client.disconnect(true);
+      return;
+    }
+    client.data.userId = identity.id;
   }
 
   handleDisconnect(@ConnectedSocket() client: Socket) {
@@ -166,11 +174,21 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     client.to(room).emit('call:peer-joined', { userId, role: isDoctor ? 'doctor' : 'patient' });
   }
 
+  private isAuthorizedInRoom(client: Socket, appointmentId?: string): appointmentId is string {
+    const userId = client.data.userId as string | undefined;
+    const joinedAppointmentId = client.data.appointmentId as string | undefined;
+    return Boolean(userId && appointmentId && joinedAppointmentId === appointmentId);
+  }
+
   @SubscribeMessage('call:offer')
   handleOffer(
     @MessageBody() body: { appointmentId: string; sdp: unknown },
     @ConnectedSocket() client: Socket,
   ) {
+    if (!this.isAuthorizedInRoom(client, body?.appointmentId)) {
+      client.emit('call:error', { message: 'Not authorized for this call room' });
+      return;
+    }
     this.logger.log(
       `call:offer relayed appointment=${body.appointmentId} from=${client.data.userId}`,
     );
@@ -184,6 +202,10 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @MessageBody() body: { appointmentId: string; sdp: unknown },
     @ConnectedSocket() client: Socket,
   ) {
+    if (!this.isAuthorizedInRoom(client, body?.appointmentId)) {
+      client.emit('call:error', { message: 'Not authorized for this call room' });
+      return;
+    }
     this.logger.log(
       `call:answer relayed appointment=${body.appointmentId} from=${client.data.userId}`,
     );
@@ -197,6 +219,7 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @MessageBody() body: { appointmentId: string; candidate: unknown },
     @ConnectedSocket() client: Socket,
   ) {
+    if (!this.isAuthorizedInRoom(client, body?.appointmentId)) return;
     client
       .to(`call:${body.appointmentId}`)
       .emit('call:ice-candidate', { candidate: body.candidate });
@@ -208,8 +231,11 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @MessageBody() body: { appointmentId: string },
     @ConnectedSocket() client: Socket,
   ) {
-    const appointmentId = body?.appointmentId || client.data.appointmentId;
-    if (!appointmentId) return;
+    const appointmentId = body?.appointmentId || (client.data.appointmentId as string | undefined);
+    if (!this.isAuthorizedInRoom(client, appointmentId)) {
+      client.emit('call:error', { message: 'Not authorized for this call room' });
+      return;
+    }
 
     this.logger.log(`call:connected confirmed by user=${client.data.userId} on ${appointmentId}`);
     const now = new Date().toISOString();
@@ -245,6 +271,7 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     body: { appointmentId: string; muted?: boolean; videoOff?: boolean },
     @ConnectedSocket() client: Socket,
   ) {
+    if (!this.isAuthorizedInRoom(client, body?.appointmentId)) return;
     client.to(`call:${body.appointmentId}`).emit('call:peer-media-state', {
       muted: body.muted,
       videoOff: body.videoOff,
@@ -257,9 +284,11 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @MessageBody() body: { appointmentId: string },
     @ConnectedSocket() client: Socket,
   ) {
-    const room = `call:${body.appointmentId}`;
+    const targetId = body?.appointmentId || (client.data.appointmentId as string | undefined);
+    if (!this.isAuthorizedInRoom(client, targetId)) return;
+    const room = `call:${targetId}`;
     this.logger.log(
-      `call:leave intentional: user=${client.data.userId} appointment=${body.appointmentId}`,
+      `call:leave intentional: user=${client.data.userId} appointment=${targetId}`,
     );
     client.to(room).emit('call:peer-left', { userId: client.data.userId, intentional: true });
     client.leave(room);
@@ -272,9 +301,14 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @MessageBody() body: { appointmentId: string },
     @ConnectedSocket() client: Socket,
   ) {
-    const room = `call:${body.appointmentId}`;
+    const targetId = body?.appointmentId || (client.data.appointmentId as string | undefined);
+    if (!this.isAuthorizedInRoom(client, targetId)) {
+      client.emit('call:error', { message: 'Not authorized to end this call' });
+      return;
+    }
+    const room = `call:${targetId}`;
     this.logger.log(
-      `call:end doctor ended consultation user=${client.data.userId} appointment=${body.appointmentId}`,
+      `call:end consultation ended user=${client.data.userId} appointment=${targetId}`,
     );
     client.to(room).emit('call:ended', { by: client.data.userId });
     client.leave(room);

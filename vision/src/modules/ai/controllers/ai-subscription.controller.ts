@@ -331,7 +331,7 @@ export class AiSubscriptionController {
     if (!targetOrderId) {
       throw new BadRequestException('orderId is required');
     }
-    const subscription = await this.subscriptionService.reconcileSubscriptionOrder(targetOrderId);
+    const subscription = await this.subscriptionService.reconcileSubscriptionOrder(targetOrderId, user.id);
     return ResponseHelper.success(
       {
         ...subscription,
@@ -348,7 +348,7 @@ export class AiSubscriptionController {
     @CurrentUser() user: AuthUser,
     @Param('orderId') orderId: string,
   ) {
-    const subscription = await this.subscriptionService.reconcileSubscriptionOrder(orderId);
+    const subscription = await this.subscriptionService.reconcileSubscriptionOrder(orderId, user.id);
     return ResponseHelper.success(
       subscription,
       'Subscription verified and reconciled successfully.',
@@ -388,7 +388,7 @@ export class AiSubscriptionController {
     @CurrentUser() user: AuthUser,
     @Body() body: ActivateTopUpDto,
   ) {
-    const sub = await this.subscriptionService.reconcileSubscriptionOrder(body.orderId);
+    const sub = await this.subscriptionService.reconcileSubscriptionOrder(body.orderId, user.id);
     return ResponseHelper.success(sub, 'AI credits successfully added to your balance.');
   }
 
@@ -508,7 +508,7 @@ export class AiSubscriptionController {
     @Body() body: BuyCreditsDto,
   ) {
     if (body.paymentReference) {
-      const sub = await this.subscriptionService.reconcileSubscriptionOrder(body.paymentReference);
+      const sub = await this.subscriptionService.reconcileSubscriptionOrder(body.paymentReference, user.id);
       return ResponseHelper.success(sub, 'Token pack purchase verified.');
     }
     const order = await this.subscriptionService.initiateTokenPack(user, body.packId);

@@ -7,6 +7,7 @@ import {
   Post,
   Put,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiTags, ApiOperation, ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,
@@ -283,7 +284,8 @@ export class LeadsController {
   }
 
   @Public()
-  @ApiOperation({ summary: 'Check if a user exists to autofill details' })
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @ApiOperation({ summary: 'Check if a user account already exists (without leaking PII)' })
   @Post('check-existing')
   async checkExistingUser(@Body() body: CheckExistingUserDto) {
     const data = await this.leadsService.checkExistingUser(

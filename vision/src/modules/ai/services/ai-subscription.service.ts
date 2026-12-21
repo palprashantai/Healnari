@@ -3,6 +3,7 @@ import {
   Logger,
   NotFoundException,
   BadRequestException,
+  ForbiddenException,
   HttpException,
   HttpStatus,
   Optional,
@@ -476,9 +477,8 @@ export class AiSubscriptionService {
     discountAmount: number;
     finalAmount: number;
   }> {
-    // 1. Authoritative Currency & Country resolution
-    // Respect explicitly provided country or fall back to user profile; default to IN
-    let countryCode = (explicitCountryCode || user?.profile?.country || 'IN').toUpperCase().trim();
+    // 1. Authoritative Currency & Country resolution from user profile (prevent client country arbitrage)
+    let countryCode = (user?.profile?.country || explicitCountryCode || 'IN').toUpperCase().trim();
     if (!countryCode) countryCode = 'IN';
 
     // Strict regional enforcement:
@@ -579,7 +579,7 @@ export class AiSubscriptionService {
    * - Called asynchronously when Cashfree webhook arrives.
    * - Fully idempotent: repeated invocations do not duplicate credit grants.
    */
-  async reconcileSubscriptionOrder(orderId: string): Promise<AiSubscription | null> {
+  async reconcileSubscriptionOrder(orderId: string, expectedUserId?: string): Promise<AiSubscription | null> {
     // 1. Find transaction record
     const { data: tx } = await this.supabase.admin
       .from('ai_transactions')
@@ -590,6 +590,10 @@ export class AiSubscriptionService {
     if (!tx) {
       this.logger.warn(`Transaction not found for Cashfree order ${orderId}`);
       return null;
+    }
+
+    if (expectedUserId && tx.user_id !== expectedUserId) {
+      throw new ForbiddenException('You are not authorized to verify this transaction.');
     }
 
     // Idempotent: If already settled, fetch and return authoritative subscription
@@ -611,12 +615,19 @@ export class AiSubscriptionService {
     if (order.order_status === 'PAID') {
       const expectedAmount = Number(tx.final_amount);
       const actualAmount = Number(order.order_amount || 0);
-      const expectedCurrency = tx.original_currency;
+      const expectedCurrency = String(tx.original_currency || 'INR').toUpperCase();
       const actualCurrency = String(order.order_currency || 'INR').toUpperCase();
 
-      if (expectedAmount !== actualAmount || expectedCurrency !== actualCurrency) {
+      if (Math.abs(expectedAmount - actualAmount) > 0.01 || expectedCurrency !== actualCurrency) {
         this.logger.error(
           `Gateway discrepancy on AI Order ${orderId}: Expected ${expectedAmount} ${expectedCurrency}, got ${actualAmount} ${actualCurrency}`,
+        );
+        await this.supabase.admin
+          .from('ai_transactions')
+          .update({ status: 'failed' })
+          .eq('id', tx.id);
+        throw new BadRequestException(
+          'Payment verification mismatch detected. Please contact support before activating benefits.',
         );
       }
 
@@ -856,7 +867,7 @@ export class AiSubscriptionService {
     tokens: number;
     credits?: number;
   }> {
-    let country = (explicitCountryCode || user?.profile?.country || 'IN').toUpperCase().trim();
+    let country = (user?.profile?.country || explicitCountryCode || 'IN').toUpperCase().trim();
     if (!country) country = 'IN';
 
     const currency = country === 'IN' ? 'INR' : 'USD';

@@ -124,27 +124,36 @@ export function DoctorCopilotPanel({ isOpen, onClose, activePatient }) {
     socket.on('connect', () => setIsConnected(true));
     socket.on('disconnect', () => setIsConnected(false));
 
-    socket.on('chat_token', ({ token }) => {
-      setMessages(prev => {
-        const last = prev[prev.length - 1];
-        if (last?.role === 'assistant') {
-          return [...prev.slice(0, -1), { ...last, content: (last.content || '') + token }];
-        }
-        return [...prev, { role: 'assistant', content: token, id: Date.now() }];
-      });
-    });
-
-    socket.on('chat_done', () => {
+    socket.on('chat_reply', (payload) => {
       setIsStreaming(false);
-    });
-
-    socket.on('chat_error', (err) => {
-      setIsStreaming(false);
-      const msg = err?.message || 'AI encountered an error. Please try again.';
-      if (msg.includes('credit') || msg.includes('quota')) {
+      if (payload?.status === 'success') {
+        const content = payload.reply || payload.text || payload.data || '';
+        setMessages(prev => {
+          const last = prev[prev.length - 1];
+          if (last?.role === 'assistant') {
+            return [...prev.slice(0, -1), { ...last, content }];
+          }
+          return [...prev, { role: 'assistant', content, id: Date.now() }];
+        });
+        return;
+      }
+      const msg = payload?.message || 'AI encountered an error. Please try again.';
+      if (payload?.status === 'paywall' || msg.includes('credit') || msg.includes('quota')) {
         toast('AI credit limit reached. Please top up or upgrade your plan.', 'warning');
       } else {
         toast(msg, 'error');
+      }
+    });
+
+    socket.on('tool_activity', (activity) => {
+      if (activity?.status === 'executing' && activity.label) {
+        setMessages(prev => {
+          const last = prev[prev.length - 1];
+          if (last?.role === 'assistant' && !last.content) {
+            return [...prev.slice(0, -1), { ...last, statusLabel: activity.label }];
+          }
+          return prev;
+        });
       }
     });
 
@@ -180,9 +189,8 @@ export function DoctorCopilotPanel({ isOpen, onClose, activePatient }) {
         toast('Could not connect to AI. Please check your connection.', 'error');
         return;
       }
-      socketRef.current.emit('chat', {
+      socketRef.current.emit('chat_message', {
         message: patientContext + trimmed,
-        history,
         context: 'doctor',
       });
     }, 100);

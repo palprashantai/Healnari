@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { load as loadCashfree } from '@cashfreepayments/cashfree-js';
 import { Modal } from './Modal.jsx';
-import { apiFetch, API_URL } from '../lib/apiClient.js';
+import { apiFetch, API_URL, getTokens } from '../lib/apiClient.js';
 import { formatCurrency } from '../lib/currency.js';
 
 const CASHFREE_MODE = import.meta.env.VITE_CASHFREE_MODE || 'sandbox';
@@ -124,11 +124,11 @@ export function PaymentModal({
     if (!completedResult?.id) return;
     setDownloadingInvoice(true);
     try {
-      const token = localStorage.getItem('token');
+      const tokens = getTokens();
       const res = await fetch(
         `${API_URL}/billing/transactions/${completedResult.id}/invoice`,
         {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          headers: tokens?.accessToken ? { Authorization: `Bearer ${tokens.accessToken}` } : {},
         },
       );
       if (!res.ok) throw new Error('Could not generate the official invoice PDF');

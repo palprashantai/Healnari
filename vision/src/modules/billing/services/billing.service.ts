@@ -162,7 +162,10 @@ export class BillingService {
         .from('payments')
         .select('amount, currency, base_amount, base_currency, doctor_payout_amount, doctor_payout_currency, provider_payout_amount, provider_payout_currency')
         .eq('doctor_id', doctorId)
-        .eq('status', 'Paid'),
+        .eq('status', 'Paid')
+        // Only platform-settled gateway orders (with cf_order_id) are eligible for payout disbursement;
+        // offline cash/manual clinic charges collected directly by the doctor cannot drain platform funds.
+        .not('cf_order_id', 'is', null),
       this.supabase.admin
         .from('payouts')
         .select('amount, currency')
@@ -372,7 +375,17 @@ export class BillingService {
       .maybeSingle();
 
     // ── 2. Calculate Commission & Payout in Doctor Base Currency (Doctor Payout Currency) ──
-    const commissionRate = await this.commissionService.getGlobalCommissionRate();
+    const globalRate = await this.commissionService.getGlobalCommissionRate();
+    const { data: docCommissionProfile } = await this.supabase.admin
+      .from('profiles')
+      .select('commission_rate')
+      .eq('id', appointment.doctor_id)
+      .maybeSingle();
+    const commissionRate =
+      docCommissionProfile?.commission_rate !== null &&
+      docCommissionProfile?.commission_rate !== undefined
+        ? CommissionCalculator.resolveCommissionRate(docCommissionProfile.commission_rate)
+        : globalRate;
     const payoutInDoctorCurr = this.commissionService.calculatePayout(doctorBaseFee, commissionRate);
 
     // ── 3. Normalized USD Reporting Layer (Immutable Snapshot) ────────
@@ -710,6 +723,27 @@ export class BillingService {
       .maybeSingle();
     if (!patient) throw new NotFoundException(ERROR_MESSAGES.PATIENT_NOT_FOUND);
 
+    // Require an active care relationship before billing a patient directly
+    const [{ count: aptCount }, { data: patRec }] = await Promise.all([
+      this.supabase.admin
+        .from('appointments')
+        .select('id', { count: 'exact', head: true })
+        .eq('doctor_id', user.id)
+        .eq('patient_id', body.patientId)
+        .is('deleted_at', null),
+      this.supabase.admin
+        .from('patient_records')
+        .select('id')
+        .eq('patient_id', body.patientId)
+        .eq('created_by_doctor_id', user.id)
+        .maybeSingle(),
+    ]);
+    if (!aptCount && !patRec) {
+      throw new ForbiddenException(
+        'Cannot record charges for a patient with no appointment or care relationship.',
+      );
+    }
+
     const amount = Number(body.amount);
     if (amount <= 0) {
       throw new BadRequestException('Charge amount must be greater than zero.');
@@ -794,9 +828,10 @@ export class BillingService {
         .maybeSingle();
 
       if (existing) {
-        // Expire idempotency keys after 24 hours to prevent collisions with old reused keys
-        const ageMs = Date.now() - new Date(existing.requested_at).getTime();
-        if (ageMs < 24 * 60 * 60 * 1000) {
+        // Expire idempotency keys after 24 hours; treat rows without a timestamp as active.
+        const ts = existing.requested_at || existing.created_at;
+        const ageMs = ts ? Date.now() - new Date(ts).getTime() : 0;
+        if (!Number.isNaN(ageMs) && ageMs < 24 * 60 * 60 * 1000) {
           this.logger.log(
             `Idempotent payout hit for doctor ${user.id}, returning existing payout ${existing.id}`,
           );

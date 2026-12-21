@@ -181,7 +181,10 @@ export class BillingController {
 
     // If Cashfree signature header is present, verify authenticity
     if (signature && timestamp) {
-      const rawBody = JSON.stringify(body || {});
+      const rawBodyBuffer = (req as any)?.rawBody as Buffer | undefined;
+      const rawBody = rawBodyBuffer
+        ? rawBodyBuffer.toString('utf8')
+        : JSON.stringify(body || {});
       const isValid = this.cashfreeService.verifyWebhookSignature(
         rawBody,
         signature,

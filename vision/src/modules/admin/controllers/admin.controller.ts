@@ -49,6 +49,12 @@ export class UpdateVerificationDto {
   @ApiProperty({ enum: ['approved', 'rejected'] })
   @IsIn(['approved', 'rejected'])
   status: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  reason?: string;
 }
 
 export class ResolveTicketDto {
@@ -81,18 +87,21 @@ export class CmsArticleDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
-  @MaxLength(500)
+  @MaxLength(1000)
   summary?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
-  @MaxLength(20000)
+  @MaxLength(50000)
   content?: string;
 
-  @ApiProperty({ enum: ['Draft', 'Published', 'Archived'], required: false })
+  @ApiProperty({
+    enum: ['Draft', 'In Review', 'Medical Review', 'Approved', 'Scheduled', 'Published', 'Archived', 'Rejected'],
+    required: false,
+  })
   @IsOptional()
-  @IsIn(['Draft', 'Published', 'Archived'])
+  @IsIn(['Draft', 'In Review', 'Medical Review', 'Approved', 'Scheduled', 'Published', 'Archived', 'Rejected'])
   status?: string;
 
   @ApiProperty({ required: false })
@@ -108,7 +117,29 @@ export class CmsArticleDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
+  @IsString()
+  read_time?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
   tags?: any;
+
+  @ApiProperty({ required: false }) @IsOptional() @IsString() seo_title?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() meta_description?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() canonical_url?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() robots?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() primary_keyword?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() search_intent?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() featured_image?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() image_alt?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() medical_reviewer?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() medical_reviewer_credentials?: string;
+  @ApiProperty({ required: false }) @IsOptional() references_json?: any;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() topic_cluster?: string;
+  @ApiProperty({ required: false }) @IsOptional() related_conditions?: any;
+  @ApiProperty({ required: false }) @IsOptional() related_specialties?: any;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() scheduled_at?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() change_note?: string;
 }
 
 export class UpdateCmsArticleDto {
@@ -133,18 +164,21 @@ export class UpdateCmsArticleDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
-  @MaxLength(500)
+  @MaxLength(1000)
   summary?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
-  @MaxLength(20000)
+  @MaxLength(50000)
   content?: string;
 
-  @ApiProperty({ enum: ['Draft', 'Published', 'Archived'], required: false })
+  @ApiProperty({
+    enum: ['Draft', 'In Review', 'Medical Review', 'Approved', 'Scheduled', 'Published', 'Archived', 'Rejected'],
+    required: false,
+  })
   @IsOptional()
-  @IsIn(['Draft', 'Published', 'Archived'])
+  @IsIn(['Draft', 'In Review', 'Medical Review', 'Approved', 'Scheduled', 'Published', 'Archived', 'Rejected'])
   status?: string;
 
   @ApiProperty({ required: false })
@@ -160,7 +194,29 @@ export class UpdateCmsArticleDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
+  @IsString()
+  read_time?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
   tags?: any;
+
+  @ApiProperty({ required: false }) @IsOptional() @IsString() seo_title?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() meta_description?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() canonical_url?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() robots?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() primary_keyword?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() search_intent?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() featured_image?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() image_alt?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() medical_reviewer?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() medical_reviewer_credentials?: string;
+  @ApiProperty({ required: false }) @IsOptional() references_json?: any;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() topic_cluster?: string;
+  @ApiProperty({ required: false }) @IsOptional() related_conditions?: any;
+  @ApiProperty({ required: false }) @IsOptional() related_specialties?: any;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() scheduled_at?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() change_note?: string;
 }
 
 export class UpdateCmsStatusDto {

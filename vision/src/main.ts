@@ -33,7 +33,17 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   // Increase payload limit to handle document uploads (base64 Data URLs)
-  app.use(json({ limit: '25mb' }));
+  // Preserve rawBody bytes so webhook HMAC signature checks hash exact wire bytes.
+  app.use(
+    json({
+      limit: '25mb',
+      verify: (req: any, _res, buf) => {
+        if (req?.originalUrl?.includes('/webhook/')) {
+          req.rawBody = buf;
+        }
+      },
+    }),
+  );
   app.use(urlencoded({ limit: '25mb', extended: true }));
 
   // Use Helmet for security headers

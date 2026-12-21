@@ -7,7 +7,7 @@ import {
   NotFoundException,
   OnModuleInit,
 } from '@nestjs/common';
-import { randomUUID } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 import { SupabaseService } from '@/core/supabase/supabase.service';
 import { NotificationsService } from '@/modules/notifications/services/notifications.service';
 import { ProfileRole } from '@/shared/interfaces/profile.interface';
@@ -51,10 +51,10 @@ export class RecordsService implements OnModuleInit {
       const exists = buckets?.some((b) => b.name === LAB_REPORTS_BUCKET);
       if (!exists) {
         await this.supabase.admin.storage.createBucket(LAB_REPORTS_BUCKET, {
-          public: true,
+          public: false,
           fileSizeLimit: 52428800, // 50MB
         });
-        this.logger.log(`Created storage bucket "${LAB_REPORTS_BUCKET}"`);
+        this.logger.log(`Created private storage bucket "${LAB_REPORTS_BUCKET}"`);
       }
     } catch (err: any) {
       this.logger.warn(`Could not ensure "${LAB_REPORTS_BUCKET}" bucket: ${err?.message}`);
@@ -191,18 +191,22 @@ export class RecordsService implements OnModuleInit {
     if (validGroupId) {
       const { data: existing } = await this.supabase.admin
         .from('prescriptions')
-        .select('status')
+        .select('status, doctor_id, patient_id')
         .is('deleted_at', null)
         .eq('group_id', validGroupId);
       
       if (existing && existing.length > 0) {
+        if (existing.some(r => r.doctor_id !== user.id || r.patient_id !== body.patientId)) {
+          throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+        }
         if (existing.some(r => r.status === 'Finalized')) {
           throw new BadRequestException('Cannot edit a finalized prescription. Please cancel it or create a new one.');
         }
         await this.supabase.admin
           .from('prescriptions')
           .delete()
-          .eq('group_id', validGroupId);
+          .eq('group_id', validGroupId)
+          .eq('doctor_id', user.id);
       }
     }
 
@@ -211,6 +215,15 @@ export class RecordsService implements OnModuleInit {
     const rxStatus = body.isDraft ? 'Draft' : 'Finalized';
     const nowIso = new Date().toISOString();
     const signedAt = body.isDraft ? null : (body.signedAt || nowIso);
+    const signatureHash = body.isDraft
+      ? null
+      : this.computeServerSignatureHash(
+          groupId,
+          user.id,
+          body.patientId,
+          signedAt as string,
+          validMedicines,
+        );
     const attachmentUrl = body.attachmentUrl || body.handwrittenImage || null;
 
     // Filter out empty lines and deduplicate identical lines while preserving valid distinct doses or tapering schedules
@@ -247,7 +260,7 @@ export class RecordsService implements OnModuleInit {
       amended_from_id: body.amendedFromId || null,
       amendment_reason: body.amendmentReason || null,
       signed_at: signedAt,
-      signature_hash: body.signatureHash || null,
+      signature_hash: signatureHash,
       prescribed_at: prescribedAt,
       status: rxStatus,
     }));
@@ -350,6 +363,27 @@ export class RecordsService implements OnModuleInit {
     return this.createPrescription(user, amendedDto);
   }
 
+  private computeServerSignatureHash(
+    groupId: string,
+    doctorId: string,
+    patientId: string,
+    signedAt: string,
+    medicines: Array<{ med_name?: string; medName?: string; dosage?: string | null; schedule?: string | null }>,
+  ): string {
+    const payload = JSON.stringify({
+      groupId,
+      doctorId,
+      patientId,
+      signedAt,
+      medicines: medicines.map((m) => ({
+        name: (m.med_name || m.medName || '').trim(),
+        dosage: m.dosage || '',
+        schedule: m.schedule || '',
+      })),
+    });
+    return createHash('sha256').update(payload).digest('hex');
+  }
+
   async finalizePrescription(user: AuthUser, groupId: string) {
     this.requireVerifiedDoctor(user);
     const { data: existing } = await this.supabase.admin
@@ -361,10 +395,26 @@ export class RecordsService implements OnModuleInit {
     if (!existing || existing.length === 0) throw new NotFoundException(ERROR_MESSAGES.PRESCRIPTION_NOT_FOUND);
     if (existing[0].doctor_id !== user.id) throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
     if (existing[0].status === 'Finalized') throw new BadRequestException('Prescription is already finalized.');
+    if (existing[0].status === 'Superseded' || existing[0].status === 'Cancelled') {
+      throw new BadRequestException(`Cannot finalize a prescription with status "${existing[0].status}".`);
+    }
+
+    const signedAt = new Date().toISOString();
+    const signatureHash = this.computeServerSignatureHash(
+      groupId,
+      user.id,
+      existing[0].patient_id,
+      signedAt,
+      existing,
+    );
 
     const { data: updated } = await this.supabase.admin
       .from('prescriptions')
-      .update({ status: 'Finalized' })
+      .update({
+        status: 'Finalized',
+        signed_at: signedAt,
+        signature_hash: signatureHash,
+      })
       .eq('group_id', groupId)
       .select()
       .is('deleted_at', null);
@@ -406,6 +456,9 @@ export class RecordsService implements OnModuleInit {
 
     if (!existing || existing.length === 0) throw new NotFoundException(ERROR_MESSAGES.PRESCRIPTION_NOT_FOUND);
     if (existing[0].doctor_id !== user.id) throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+    if (existing.some((r) => r.status === 'Superseded')) {
+      throw new BadRequestException('Superseded prescription versions are immutable and cannot be cancelled.');
+    }
 
     const { data: updated } = await this.supabase.admin
       .from('prescriptions')
@@ -426,8 +479,13 @@ export class RecordsService implements OnModuleInit {
       .eq('group_id', groupId);
 
     if (!existing || existing.length === 0) throw new NotFoundException(ERROR_MESSAGES.PRESCRIPTION_NOT_FOUND);
-    if (existing[0].doctor_id && existing[0].doctor_id !== user.id) {
+    if (existing[0].doctor_id !== user.id) {
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+    }
+    if (existing.some((r) => r.status === 'Finalized' || r.status === 'Superseded')) {
+      throw new BadRequestException(
+        'Signed or superseded prescriptions cannot be deleted. Use Amend or Cancel to preserve the clinical audit trail.',
+      );
     }
 
     const { data: updated } = await this.supabase.admin

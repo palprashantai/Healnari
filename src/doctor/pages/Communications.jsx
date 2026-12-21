@@ -116,7 +116,7 @@ function DoctorCommunications() {
   });
 
   const messagesSentCount = broadcastsThisMonth.length;
-  const openRate = messagesSentCount > 0 ? '88%' : '—';
+  const openRate = '—';
   const whatsappDeliveredCount = broadcastsThisMonth.filter(b => Array.isArray(b.channels) && b.channels.includes('WhatsApp')).length;
 
   return (

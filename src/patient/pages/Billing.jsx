@@ -120,24 +120,8 @@ function PatientBilling() {
 
   const handlePaid = async (payment) => {
     syncPayment(payment);
-    if (payTarget) {
-      try {
-        await updateAppointmentStatus(payTarget, 'Upcoming');
-      } catch (err) {
-        console.error('Failed to update status:', err);
-      }
-    }
+    // Server-side Cashfree reconciliation confirms the appointment and sends receipts.
     toast(`Payment of ${formatCurrency(payFor.amount, payFor.currency)} successful!`, 'success');
-    apiFetch('/communications/broadcasts', {
-      method: 'POST',
-      body: {
-        subject: `Payment Confirmed — ${formatCurrency(payFor.amount, payFor.currency)}`,
-        body: `Thank you for your payment of ${formatCurrency(payFor.amount, payFor.currency)}.\n\nYou can download your invoice from your portal:\nhttps://app.healnari.com/patient-dashboard/billing`,
-        channels: ['Push Notification', 'Email'],
-        scheduleType: 'immediate',
-        patientIds: [user.id],
-      },
-    }).catch(() => {});
   };
 
   // Real client-side CSV built from the already-loaded transaction list — no

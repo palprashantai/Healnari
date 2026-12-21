@@ -12,8 +12,7 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import * as os from 'os';
+import { memoryStorage } from 'multer';
 import {
   ApiTags,
   ApiOperation,
@@ -25,6 +24,7 @@ import {
   IsBoolean,
   IsEmail,
   IsIn,
+  IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
@@ -132,6 +132,18 @@ export class ForgotPasswordDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
   @IsEmail()
   email: string;
+}
+
+export class ResetPasswordDto {
+  @ApiProperty({ description: 'Supabase recovery access token from email link' })
+  @IsString()
+  @IsNotEmpty()
+  accessToken: string;
+
+  @ApiProperty({ example: 'StrongNewPass#1' })
+  @IsString()
+  @MinLength(6)
+  newPassword: string;
 }
 
 export class LoginDto {
@@ -379,6 +391,14 @@ export class AuthController {
   }
 
   @Public()
+  @ApiOperation({ summary: 'Complete password reset using recovery access token' })
+  @Post('reset-password')
+  async resetPassword(@Body() body: ResetPasswordDto) {
+    await this.authService.resetPassword(body.accessToken, body.newPassword);
+    return ResponseHelper.success(null, SUCCESS_MESSAGES.PASSWORD_UPDATED);
+  }
+
+  @Public()
   @ApiOperation({ summary: 'Exchange a refresh token for a new access token' })
   @Post('refresh')
   async refresh(@Body() body: RefreshDto) {
@@ -429,7 +449,7 @@ export class AuthController {
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({ destination: os.tmpdir() }),
+      storage: memoryStorage(),
       limits: { fileSize: 5 * 1024 * 1024 },
     }),
   )

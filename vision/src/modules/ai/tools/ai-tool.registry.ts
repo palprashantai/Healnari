@@ -273,7 +273,7 @@ export class AiToolRegistry {
         if (!context.user) return { error: 'Please sign in as a patient.' };
         const { data: record } = await this.supabase.admin
           .from('patient_records')
-          .select('blood_group, allergies, emergency_contact, vitals')
+          .select('blood_group, allergies, chronic_conditions, dob, height_cm, weight_kg')
           .eq('patient_id', context.user.id)
           .maybeSingle();
 
@@ -282,6 +282,7 @@ export class AiToolRegistry {
           email: context.user.email,
           bloodGroup: record?.blood_group || 'Not specified',
           allergies: record?.allergies || [],
+          chronicConditions: record?.chronic_conditions || [],
         };
       },
     });
@@ -348,7 +349,7 @@ export class AiToolRegistry {
         const { data, error } = await this.supabase.admin
           .from('prescriptions')
           .select(
-            'id, medication_name, dosage, frequency, duration, instructions, created_at, profiles!prescriptions_doctor_id_fkey(full_name)',
+            'id, med_name, dosage, schedule, duration, instructions, prescribed_at, created_at, profiles!prescriptions_doctor_id_fkey(full_name)',
           )
           .eq('patient_id', context.user.id)
           .is('deleted_at', null)
@@ -358,13 +359,13 @@ export class AiToolRegistry {
         if (error) throw new Error('Could not retrieve prescriptions.');
 
         return (data || []).map((p: any) => ({
-          medication: p.medication_name,
+          medication: p.med_name,
           dosage: p.dosage,
-          frequency: p.frequency,
+          frequency: p.schedule,
           duration: p.duration,
           instructions: p.instructions,
           prescribedBy: p.profiles?.full_name || 'Doctor',
-          date: p.created_at?.slice(0, 10),
+          date: p.prescribed_at || p.created_at?.slice(0, 10),
         }));
       },
     });
@@ -383,10 +384,10 @@ export class AiToolRegistry {
         if (!context.user) return { error: 'Please sign in as a patient.' };
         const { data, error } = await this.supabase.admin
           .from('lab_reports')
-          .select('id, test_name, test_category, lab_name, report_date, notes')
+          .select('id, test_name, test_category, lab_name, report_date, results, interpretation, doctor_action, created_at')
           .eq('patient_id', context.user.id)
           .is('deleted_at', null)
-          .order('report_date', { ascending: false })
+          .order('created_at', { ascending: false })
           .limit(10);
 
         if (error) throw new Error('Could not retrieve lab reports.');
@@ -395,8 +396,8 @@ export class AiToolRegistry {
           testName: r.test_name,
           category: r.test_category,
           labName: r.lab_name,
-          date: r.report_date,
-          notes: r.notes,
+          date: r.report_date || r.created_at?.slice(0, 10),
+          interpretation: r.interpretation || r.doctor_action || null,
         }));
       },
     });
@@ -415,9 +416,10 @@ export class AiToolRegistry {
         if (!context.user) return { error: 'Please sign in as a patient.' };
         const { data, error } = await this.supabase.admin
           .from('cycle_logs')
-          .select('date, flow, symptoms, bbt, lh_ratio, cervical_mucus')
+          .select('log_date, flow, phase, cramps, mood, symptoms, bbt, lh_ratio, cervical_mucus')
           .eq('patient_id', context.user.id)
-          .order('date', { ascending: false })
+          .is('deleted_at', null)
+          .order('log_date', { ascending: false })
           .limit(15);
 
         if (error) throw new Error('Could not retrieve cycle history.');
@@ -541,11 +543,11 @@ export class AiToolRegistry {
           .eq('doctor_id', params.doctorId)
           .eq('scheduled_date', params.date)
           .is('deleted_at', null)
-          .neq('status', 'Cancelled');
+          .not('status', 'in', '("Cancelled","No Show")');
 
-        const bookedTimes = new Set((booked || []).map((b: any) => b.scheduled_time));
-        const standardSlots = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];
-        const availableSlots = standardSlots.filter((s) => !bookedTimes.has(s));
+        const bookedTimes = new Set((booked || []).map((b: any) => String(b.scheduled_time || '').trim().toUpperCase()));
+        const standardSlots = ['09:00 AM', '10:00 AM', '11:00 AM', '02:00 PM', '03:00 PM', '04:00 PM', '05:00 PM'];
+        const availableSlots = standardSlots.filter((s) => !bookedTimes.has(s.toUpperCase()));
 
         return {
           doctorId: params.doctorId,
@@ -739,7 +741,7 @@ export class AiToolRegistry {
 
         const { data: record } = await this.supabase.admin
           .from('patient_records')
-          .select('blood_group, allergies, emergency_contact, vitals')
+          .select('blood_group, allergies, chronic_conditions, dob, height_cm, weight_kg')
           .eq('patient_id', params.patientId)
           .maybeSingle();
 
@@ -748,7 +750,7 @@ export class AiToolRegistry {
           name: profile?.full_name || 'Patient',
           bloodGroup: record?.blood_group || 'Not recorded',
           allergies: record?.allergies || [],
-          vitals: record?.vitals || {},
+          chronicConditions: record?.chronic_conditions || [],
         };
       },
     });
@@ -785,14 +787,15 @@ export class AiToolRegistry {
 
         const { data: record } = await this.supabase.admin
           .from('patient_records')
-          .select('medical_history, allergies, chronic_conditions')
+          .select('allergies, chronic_conditions')
           .eq('patient_id', params.patientId)
           .maybeSingle();
 
         const { data: notes } = await this.supabase.admin
           .from('clinical_notes')
-          .select('note_text, created_at')
+          .select('note, created_at')
           .eq('patient_id', params.patientId)
+          .is('deleted_at', null)
           .order('created_at', { ascending: false })
           .limit(5);
 
@@ -800,10 +803,9 @@ export class AiToolRegistry {
           patientId: params.patientId,
           allergies: record?.allergies || [],
           chronicConditions: record?.chronic_conditions || [],
-          medicalHistory: record?.medical_history || {},
           recentNotes: (notes || []).map((n: any) => ({
             date: n.created_at?.slice(0, 10),
-            note: n.note_text,
+            note: n.note,
           })),
         };
       },
@@ -842,7 +844,7 @@ export class AiToolRegistry {
         const { data, error } = await this.supabase.admin
           .from('prescriptions')
           .select(
-            'id, medication_name, dosage, frequency, duration, instructions, created_at',
+            'id, med_name, dosage, schedule, duration, instructions, prescribed_at, created_at',
           )
           .eq('patient_id', params.patientId)
           .is('deleted_at', null)
@@ -886,10 +888,10 @@ export class AiToolRegistry {
 
         const { data, error } = await this.supabase.admin
           .from('lab_reports')
-          .select('id, test_name, test_category, lab_name, report_date, notes')
+          .select('id, test_name, test_category, lab_name, report_date, interpretation, doctor_action, created_at')
           .eq('patient_id', params.patientId)
           .is('deleted_at', null)
-          .order('report_date', { ascending: false })
+          .order('created_at', { ascending: false })
           .limit(10);
 
         if (error) throw new Error('Could not retrieve lab reports.');

@@ -57,13 +57,15 @@ export class DoctorsService {
       return cached.data;
     }
 
-    // Public directory — only ever surface admin-verified doctors, matching
-    // what patients are told they're browsing.
+    // Public directory — only ever surface active, admin-verified doctors with safe public columns.
     let query = this.supabase.admin
       .from('profiles')
-      .select('*, doctor_schedules(day_of_week, start_time, end_time)')
+      .select(
+        'id, full_name, avatar_url, specialty, registration_no, medical_council, bio, consultation_fee, currency, country, timezone, kyc_verified, min_advance_booking_minutes, max_advance_booking_days, doctor_schedules(day_of_week, start_time, end_time)',
+      )
       .eq('role', ProfileRole.DOCTOR)
-      .eq('kyc_verified', true);
+      .eq('kyc_verified', true)
+      .eq('status', 'Active');
 
     if (specialty) {
       query = query.eq('specialty', specialty);
@@ -321,11 +323,12 @@ export class DoctorsService {
     const dayOfWeek = new Date(Date.UTC(y, m - 1, d, 12, 0, 0)).getUTCDay();
     const dayName = dayNames[dayOfWeek];
 
-    // Check approved leave
+    // Check approved doctor leave (exclude staff leaves)
     const { data: leaves } = await this.supabase.admin
       .from('leave_requests')
       .select('id')
       .eq('doctor_id', doctorId)
+      .is('staff_id', null)
       .eq('status', 'Approved')
       .lte('from_date', date)
       .gte('to_date', date);
@@ -552,6 +555,7 @@ export class DoctorsService {
         .from('leave_requests')
         .select('from_date, to_date')
         .eq('doctor_id', doctorId)
+        .is('staff_id', null)
         .eq('status', 'Approved')
         .lte('from_date', endDateStr)
         .gte('to_date', startDateStr),

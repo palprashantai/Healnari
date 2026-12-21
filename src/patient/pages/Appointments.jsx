@@ -307,7 +307,7 @@ function CancelModal({ isOpen, onClose, onConfirm, apt }) {
     <Modal isOpen={isOpen} onClose={onClose} size="sm" title="Cancel Appointment?">
       <div className="space-y-4">
         <p className="text-sm text-slate-600">
-          Are you sure you want to cancel your appointment with <strong>Dr. {apt?.doctor}</strong>? A refund will be initiated within 3–5 business days if applicable.
+          Are you sure you want to cancel your appointment with <strong>{apt?.doctor ? (/^(Dr\.|Dt\.|Doctor)\s+/i.test(apt.doctor) ? apt.doctor : `Dr. ${apt.doctor}`) : 'your doctor'}</strong>? A refund will be initiated within 3–5 business days if applicable.
         </p>
         <div>
           <label className="text-xs font-bold text-slate-500 mb-1.5 block">Cancellation Reason (optional)</label>
@@ -674,7 +674,10 @@ function VideoCallModal({ isOpen, onClose, doctor, appointmentId, toast, autoJoi
   }, [joined]);
 
   useEffect(() => {
-    if (call.connectionState !== 'connected') return undefined;
+    if (call.connectionState !== 'connected') {
+      setElapsed(0);
+      return undefined;
+    }
     const t = setInterval(() => setElapsed((e) => e + 1), 1000);
     return () => clearInterval(t);
   }, [call.connectionState]);
@@ -1401,13 +1404,8 @@ function PatientAppointments() {
 
   const handlePaid = async (payment) => {
     syncPayment(payment);
-    if (payTarget) {
-      try {
-        await updateAppointmentStatus(payTarget.id, 'Upcoming');
-      } catch (err) {
-        console.error('Failed to update status:', err);
-      }
-    }
+    // Server-side Cashfree webhook / status poll promotes appointment to 'Upcoming'
+    // automatically. Do not attempt client-side PUT /appointments/:id/status.
     toast('Payment successful! Your appointment is confirmed.', 'success');
     setTab('upcoming');
     refreshAppointments();
@@ -1828,7 +1826,7 @@ function PatientAppointments() {
                           <button
                             onClick={() => isVideoEnabled(apt) && setVideoTarget(apt)}
                             disabled={!isVideoEnabled(apt)}
-                            title={!isVideoEnabled(apt) ? "Video call link will be active 5 mins before appointment time" : ""}
+                            title={!isVideoEnabled(apt) ? "Video call link will be active 15 mins before appointment time" : ""}
                             className={`border-none text-[11px] h-8 px-3 rounded-xl font-bold flex items-center shadow-sm transition-all ${isVideoEnabled(apt)
                                 ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-emerald-500/20'
                                 : 'bg-slate-100 text-slate-400 cursor-not-allowed shadow-none'

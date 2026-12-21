@@ -78,11 +78,25 @@ export function NotificationSettingsTab() {
 
   const handleSavePrefs = async (updated) => {
     const nextPrefs = updated || prefs;
+    const payload = {
+      appointment_reminders: nextPrefs.appointment_reminders,
+      doctor_messages: nextPrefs.doctor_messages,
+      consultation_updates: nextPrefs.consultation_updates,
+      health_reminders: nextPrefs.health_reminders,
+      medication_reminders: nextPrefs.medication_reminders,
+      cycle_reminders: nextPrefs.cycle_reminders,
+      marketing_notifications: nextPrefs.marketing_notifications,
+      sound_enabled: nextPrefs.sound_enabled,
+      quiet_hours_enabled: nextPrefs.quiet_hours_enabled,
+      quiet_hours_start: nextPrefs.quiet_hours_start,
+      quiet_hours_end: nextPrefs.quiet_hours_end,
+      timezone: nextPrefs.timezone,
+    };
     setSaving(true);
     try {
       await apiFetch('/notifications/preferences', {
         method: 'PUT',
-        body: nextPrefs,
+        body: payload,
       });
       toast('Notification preferences saved.', 'success');
     } catch {

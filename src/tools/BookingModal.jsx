@@ -157,7 +157,7 @@ function BookingModal({ selectedDoc, onClose, onSuccess }) {
     if (!formData.email && formData.mobile.replace(/[^0-9]/g, '').length < 7) return;
     setIsCheckingUser(true);
     try {
-      const data = await apiFetch('/leads/check-existing', {
+      await apiFetch('/leads/check-existing', {
         method: 'POST',
         skipAuth: true,
         body: {
@@ -165,17 +165,6 @@ function BookingModal({ selectedDoc, onClose, onSuccess }) {
           mobile: formData.mobile || undefined,
         },
       });
-      if (data) {
-        setFormData((prev) => {
-          const isMobileEmpty = prev.mobile.replace(/[^0-9]/g, '').length < 7;
-          return {
-            ...prev,
-            name: prev.name || data.name || '',
-            age: prev.age || data.age || '',
-            mobile: (isMobileEmpty && data.mobile) ? data.mobile : prev.mobile,
-          };
-        });
-      }
     } catch (e) {
       // Ignore errors if check fails
     } finally {

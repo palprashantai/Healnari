@@ -359,11 +359,11 @@ function OnboardingModal({ isOpen, onClose, toast }) {
       if (form.lastPeriodStart) {
         await apiFetch('/patients/me/fertility-prediction/quick-estimate', {
           method: 'POST',
-          body: JSON.stringify({
+          body: {
             lastPeriodStart: form.lastPeriodStart,
             periodDurationDays: Number(form.periodDurationDays) || 5,
             cycleLengthDays: Number(form.cycleLengthDays) || 28,
-          })
+          }
         }).catch(() => {});
       }
 
@@ -1739,6 +1739,18 @@ function PatientDashboard() {
   // sync as the derived boolean so the checklist reflects the real goal.
   const savedWaterGlasses = todayLifestyle.waterGlasses || 0;
   const [waterCount, setWaterCount] = useState(savedWaterGlasses);
+  const waterHydratedRef = useRef(false);
+
+  // Sync local state when savedWaterGlasses finishes loading from backend,
+  // before allowing edits to persist back (prevents initial 0 overwriting saved count).
+  useEffect(() => {
+    if (!waterHydratedRef.current) {
+      if (savedWaterGlasses > 0) {
+        setWaterCount(savedWaterGlasses);
+        waterHydratedRef.current = true;
+      }
+    }
+  }, [savedWaterGlasses]);
 
   // logLifestyle/todayLifestyle come from context and aren't stable references
   // across renders — kept in a ref instead of the effect's dependency array so
@@ -1749,6 +1761,8 @@ function PatientDashboard() {
 
   // Sync water count locally then to backend efficiently
   useEffect(() => {
+    if (!waterHydratedRef.current && waterCount === 0) return;
+    waterHydratedRef.current = true;
     if (waterCount !== savedWaterGlasses) {
       const timeoutId = setTimeout(() => {
         const { logLifestyle: save, todayLifestyle: current } = latestSaveRef.current;
@@ -2273,24 +2287,28 @@ function PatientDashboard() {
             <div className="space-y-2.5">
               {own?.meds && own.meds.length > 0 ? (
                 own.meds.slice(0, 3).map((m) => (
-                  <div key={m.id || m.medName}
+                  <div key={m.id || m.name || m.medName}
                     className="p-3.5 rounded-xl border border-slate-100 flex items-center justify-between gap-3 bg-gradient-to-r from-slate-50 to-blue-50/30 hover:shadow-xs transition-all">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-8 h-8 rounded-lg bg-blue-100 border border-blue-200 flex items-center justify-center shrink-0">
                         <i className="fas fa-capsules text-blue-600 text-xs" />
                       </div>
                       <div className="min-w-0">
-                        <h4 className="font-black text-slate-900 text-xs truncate">{m.medName}</h4>
+                        <h4 className="font-black text-slate-900 text-xs truncate">{m.name || m.medName}</h4>
                         <p className="text-[11px] text-slate-500 truncate">
-                          {m.dosage || 'Standard'} · {m.frequency || 'Daily'} · {m.timing || 'After food'}
+                          {m.dosage || 'Standard'} · {m.frequency || 'Daily'} · {m.foodRelation || m.timing || 'After food'}
                         </p>
                       </div>
                     </div>
                     <button
-                      onClick={() => {
-                        if (requestRefill && own?.id) {
-                          requestRefill(own.id, m.id);
-                          toast(`Refill request sent for ${m.medName}`, 'success');
+                      onClick={async () => {
+                        if (requestRefill && m?.id) {
+                          try {
+                            await requestRefill(m.id);
+                            toast(`Refill request sent for ${m.name || m.medName}`, 'success');
+                          } catch {
+                            toast('Could not send refill request right now.', 'error');
+                          }
                         }
                       }}
                       className="px-3 py-1.5 rounded-lg text-[11px] font-black border border-aubergine-200 bg-white hover:bg-aubergine-50 text-aubergine-700 whitespace-nowrap shadow-xs transition-colors active:scale-95">

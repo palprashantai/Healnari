@@ -106,13 +106,17 @@ function LabReviewModal({ lab, isOpen, onClose, onAction }) {
           chiefComplaint: `Lab findings review for: ${testsStr}`,
           context: 'Doctor Lab Review Note Generator'
         }
-      }).catch(() => null);
+      });
 
-      const generated = res?.summary || res?.prepNotes || `Diagnostic Review: Values analyzed for ${testsStr}. Biomarkers evaluated against standard physiological reference intervals. Recommended: Continue monitored clinical regimen and repeat targeted panel in 8-12 weeks.`;
+      const generated = res?.data?.summary || res?.data?.brief || res?.summary || res?.prepNotes || '';
+      if (!generated) {
+        toast('AI did not return a draft note. Please enter your interpretation manually.', 'warning');
+        return;
+      }
       setAction(generated);
       toast('AI draft note generated!', 'success');
-    } catch {
-      setAction(`Diagnostic Review: Values analyzed for ${Array.isArray(lab.tests) ? lab.tests.join(', ') : lab.tests}. Baseline physiological parameters evaluated against clinical reference intervals. Schedule routine follow-up in 8-12 weeks.`);
+    } catch (err) {
+      toast(err?.message || 'Unable to generate AI draft note right now. Please try again.', 'error');
     } finally {
       setAiGenerating(false);
     }

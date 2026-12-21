@@ -35,10 +35,12 @@ function hoursFromRange(start, end) {
   return Math.max(0, (eh * 60 + em - sh * 60 - sm) / 60);
 }
 
-function slotsFromRange(start, end, lunchStart, lunchEnd) {
-  let total = Math.floor(hoursFromRange(start, end) * 2);
+function slotsFromRange(start, end, lunchStart, lunchEnd, slotDurationMinutes = 30) {
+  const duration = Math.max(5, Number(slotDurationMinutes) || 30);
+  const perHour = 60 / duration;
+  let total = Math.floor(hoursFromRange(start, end) * perHour);
   if (lunchStart && lunchEnd) {
-    total -= Math.floor(hoursFromRange(lunchStart, lunchEnd) * 2);
+    total -= Math.floor(hoursFromRange(lunchStart, lunchEnd) * perHour);
   }
   return Math.max(0, total);
 }
@@ -130,8 +132,8 @@ export default function Schedule() {
       if (d.hasLunch && d.lunchStart && d.lunchEnd) h -= hoursFromRange(d.lunchStart, d.lunchEnd);
       return sum + Math.max(0, h);
     }, 0);
-    const totalSlots = activeDays.reduce((sum, d) => sum + slotsFromRange(d.startTime, d.endTime, d.hasLunch ? d.lunchStart : null, d.hasLunch ? d.lunchEnd : null), 0);
-    const totalMaxBookings = activeDays.reduce((sum, d) => sum + (d.maxBookingsPerDay ? Number(d.maxBookingsPerDay) : slotsFromRange(d.startTime, d.endTime, d.hasLunch ? d.lunchStart : null, d.hasLunch ? d.lunchEnd : null)), 0);
+    const totalSlots = activeDays.reduce((sum, d) => sum + slotsFromRange(d.startTime, d.endTime, d.hasLunch ? d.lunchStart : null, d.hasLunch ? d.lunchEnd : null, d.slotDurationMinutes), 0);
+    const totalMaxBookings = activeDays.reduce((sum, d) => sum + (d.maxBookingsPerDay ? Number(d.maxBookingsPerDay) : slotsFromRange(d.startTime, d.endTime, d.hasLunch ? d.lunchStart : null, d.hasLunch ? d.lunchEnd : null, d.slotDurationMinutes)), 0);
     return { activeDays: activeDays.length, totalHours, totalSlots, totalMaxBookings };
   }, [schedule]);
 
@@ -321,7 +323,7 @@ export default function Schedule() {
           <div className="flex sm:grid sm:grid-cols-7 gap-2 min-w-full sm:min-w-0 pb-1 sm:pb-0 snap-x">
             {schedule.map(day => {
               const hours = day.isActive ? hoursFromRange(day.startTime, day.endTime) : 0;
-              const slots = day.isActive ? slotsFromRange(day.startTime, day.endTime) : 0;
+              const slots = day.isActive ? slotsFromRange(day.startTime, day.endTime, day.hasLunch ? day.lunchStart : null, day.hasLunch ? day.lunchEnd : null, day.slotDurationMinutes) : 0;
               const isToday = day.dayOfWeek === todayDay;
               return (
                 <button
@@ -412,7 +414,7 @@ export default function Schedule() {
                 let hours = day.isActive ? hoursFromRange(day.startTime, day.endTime) : 0;
                 if (day.isActive && day.hasLunch && day.lunchStart && day.lunchEnd) hours -= hoursFromRange(day.lunchStart, day.lunchEnd);
                 hours = Math.max(0, hours);
-                const slots = day.isActive ? slotsFromRange(day.startTime, day.endTime, day.hasLunch ? day.lunchStart : null, day.hasLunch ? day.lunchEnd : null) : 0;
+                const slots = day.isActive ? slotsFromRange(day.startTime, day.endTime, day.hasLunch ? day.lunchStart : null, day.hasLunch ? day.lunchEnd : null, day.slotDurationMinutes) : 0;
                 const timeError = day.isActive && day.startTime >= day.endTime;
 
                 return (

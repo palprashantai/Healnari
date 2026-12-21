@@ -62,39 +62,44 @@ export class LeadsService {
   }
 
   private async findExistingPatient(email?: string, mobile?: string) {
-    if (!email && !mobile) return null;
+    const cleanEmail = email?.trim().toLowerCase();
+    const cleanMobile = mobile?.trim();
+    if (!cleanEmail && !cleanMobile) return null;
 
-    let query = this.supabase.admin
-      .from('profiles')
-      .select()
-      .eq('role', ProfileRole.PATIENT);
-
-    const conditions: string[] = [];
-    if (email) conditions.push(`email.eq."${email}"`);
-    if (mobile) conditions.push(`phone.eq."${mobile}"`);
-
-    if (conditions.length > 0) {
-      query = query.or(conditions.join(','));
+    if (cleanEmail) {
+      const { data: byEmail, error } = await this.supabase.admin
+        .from('profiles')
+        .select('id, role')
+        .eq('role', ProfileRole.PATIENT)
+        .eq('email', cleanEmail)
+        .limit(1)
+        .maybeSingle();
+      if (error) {
+        console.error('findExistingPatient email lookup error:', error);
+      }
+      if (byEmail) return byEmail;
     }
 
-    const { data, error } = await query;
-    if (error) {
-      console.error('findExistingPatient error:', error);
+    if (cleanMobile) {
+      const { data: byPhone, error } = await this.supabase.admin
+        .from('profiles')
+        .select('id, role')
+        .eq('role', ProfileRole.PATIENT)
+        .eq('phone', cleanMobile)
+        .limit(1)
+        .maybeSingle();
+      if (error) {
+        console.error('findExistingPatient phone lookup error:', error);
+      }
+      if (byPhone) return byPhone;
     }
-    return data && data.length > 0 ? data[0] : null;
+
+    return null;
   }
 
   async checkExistingUser(email?: string, mobile?: string) {
     const existing = await this.findExistingPatient(email, mobile);
-    if (existing) {
-      return {
-        name: existing.full_name,
-        age: existing.age,
-        mobile: existing.phone,
-        email: existing.email,
-      };
-    }
-    return null;
+    return existing ? { exists: true } : null;
   }
 
   async createConsultationRequest(body: ConsultationRequestDto) {

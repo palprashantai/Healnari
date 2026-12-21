@@ -1,4 +1,8 @@
 export enum PrescriptionStatus {
+  DRAFT = 'Draft',
+  FINALIZED = 'Finalized',
+  SUPERSEDED = 'Superseded',
+  CANCELLED = 'Cancelled',
   ACTIVE = 'Active',
   EXPIRED = 'Expired',
 }

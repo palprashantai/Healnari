@@ -53,6 +53,9 @@ export class CommissionCalculator {
   static resolveCommissionRate(
     customRate?: number | null | undefined,
   ): number {
+    if (customRate === null || customRate === undefined || (customRate as unknown) === '') {
+      return CommissionCalculator.GLOBAL_COMMISSION_RATE;
+    }
     const rate = Number(customRate);
     if (!isNaN(rate) && rate >= 0 && rate <= 100) return rate;
     return CommissionCalculator.GLOBAL_COMMISSION_RATE;

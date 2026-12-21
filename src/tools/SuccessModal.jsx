@@ -35,7 +35,7 @@ function SuccessModal({ details, onClose }) {
 
         {/* Heading */}
         <div className="space-y-1.5">
-          <h3 className="text-2xl font-black text-slate-800 font-display">
+          <h3 id="success-modal-title" className="text-2xl font-black text-slate-800 font-display">
             Request Sent!
           </h3>
           <p className="text-slate-400 text-xs md:text-sm font-semibold max-w-xs mx-auto">

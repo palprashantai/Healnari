@@ -660,7 +660,7 @@ export class AnalyticsService {
         { data: appointments },
         { data: payments },
       ] = await Promise.all([
-        this.supabase.admin.from('leads_newsletter').select('id, created_at'),
+        this.supabase.admin.from('newsletter_subscribers').select('id, created_at'),
         this.supabase.admin.from('profiles').select('id, role, full_name, phone, created_at'),
         this.supabase.admin.from('appointments').select('id, patient_id, status, created_at').is('deleted_at', null),
         this.supabase.admin.from('payments').select('id, patient_id, appointment_id, status, created_at'),

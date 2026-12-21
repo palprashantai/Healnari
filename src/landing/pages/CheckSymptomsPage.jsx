@@ -283,15 +283,14 @@ export default function CheckSymptomsPage() {
       // If user is authenticated, sync with patient cycle/symptoms log
       if (user && user.role === 'patient') {
         const today = todayLocalStr();
-        apiFetch(`/api/patients/me/cycle-logs/${today}`, {
+        apiFetch(`/patients/me/cycle-logs/${today}`, {
           method: 'PUT',
           body: {
             symptoms: selectedSymptoms,
-            notes: `Guided clinical assessment completed: ${selectedSymptoms.join(', ')}`
           }
         })
           .then(() => setSavedToProfile(true))
-          .catch(() => setSavedToProfile(true)); // Soft fallback
+          .catch(() => setSavedToProfile(false));
       }
     }
   }, [currentStep, selectedSymptoms, followUpAnswers, assessmentResult, user]);

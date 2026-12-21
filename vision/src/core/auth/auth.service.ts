@@ -240,6 +240,26 @@ export class AuthService {
     }
   }
 
+  async resetPassword(accessToken: string, newPassword: string) {
+    const { data: userData, error: userErr } =
+      await this.supabase.anon.auth.getUser(accessToken);
+    if (userErr || !userData?.user?.id) {
+      throw new UnauthorizedException(
+        'This password reset link is invalid or has expired. Please request a new one.',
+      );
+    }
+
+    const { error: updateErr } =
+      await this.supabase.admin.auth.admin.updateUserById(userData.user.id, {
+        password: newPassword,
+      });
+    if (updateErr) {
+      throw new BadRequestException(
+        updateErr.message || 'Unable to update password. Please try again.',
+      );
+    }
+  }
+
   async refresh(refreshToken: string) {
     const { data, error } = await this.supabase.anon.auth.refreshSession({
       refresh_token: refreshToken,

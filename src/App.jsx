@@ -32,6 +32,7 @@ const DoctorLandingPage = lazyWithRetry(() => import('./landing/pages/DoctorLand
 const DoctorPublicProfile = lazyWithRetry(() => import('./landing/pages/DoctorPublicProfile.jsx'), 'DoctorPublicProfile');
 const ConditionPage = lazyWithRetry(() => import('./landing/pages/ConditionPage.jsx'), 'ConditionPage');
 const CheckSymptomsPage = lazyWithRetry(() => import('./landing/pages/CheckSymptomsPage.jsx'), 'CheckSymptomsPage');
+const ResetPasswordPage = lazyWithRetry(() => import('./landing/pages/ResetPasswordPage.jsx'), 'ResetPasswordPage');
 const GlossaryArticle = lazyWithRetry(() => import('./landing/pages/GlossaryArticle.jsx'), 'GlossaryArticle');
 const GuidePage = lazyWithRetry(() => import('./landing/pages/GuidePage.jsx'), 'GuidePage');
 const LegalPage = lazyWithRetry(() => import('./landing/pages/LegalPage.jsx'), 'LegalPage');
@@ -188,7 +189,9 @@ function App() {
                 <Route path="/check-symptoms" element={<CheckSymptomsPage />} />
                 <Route path="/symptoms" element={<Navigate to="/check-symptoms" replace />} />
                 <Route path="/for-doctors" element={<DoctorLandingPage />} />
+                <Route path="/doctors" element={<Navigate to="/#doctors" replace />} />
                 <Route path="/login" element={<Navigate to="/?auth=login" replace />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/admin" element={<Navigate to="/admin-dashboard" replace />} />
                 <Route path="/dr/:doctorId" element={<DoctorPublicProfile />} />
                 <Route path="/book/:doctorId" element={<DoctorPublicProfile />} />
@@ -256,6 +259,7 @@ function App() {
                   <Route path="telemedicine" element={<DoctorTelemedicine />} />
                   <Route path="reports" element={<DoctorReports />} />
                   <Route path="billing" element={<DoctorBilling />} />
+                  <Route path="revenue" element={<Navigate to="/doctor-dashboard/billing" replace />} />
                   <Route path="staff" element={<DoctorStaff />} />
                   <Route path="profile" element={<DoctorProfile />} />
                   <Route path="communications" element={<DoctorCommunications />} />

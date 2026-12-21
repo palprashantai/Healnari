@@ -21,8 +21,9 @@ function PatientProfile() {
       toast('Push notifications cannot be disabled from here. Please revoke permission in your browser settings.', 'info');
       return;
     }
-    const success = await subscribePush?.();
-    if (success) {
+    const result = await subscribePush?.();
+    const ok = typeof result === 'boolean' ? result : Boolean(result?.success);
+    if (ok) {
       setPushEnabled(true);
       toast('Push notifications enabled for this device.', 'success');
     } else {
