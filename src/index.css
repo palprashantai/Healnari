@@ -519,6 +519,32 @@ body.discreet-blur main:focus-within {
 .hn-backdrop-in   { animation: backdropFadeIn 220ms ease-out both; }
 .hn-backdrop-out  { animation: backdropFadeOut 180ms ease-in both; }
 
+/* ─── Realistic Standalone 3D Smartphone Entrance ─── */
+@keyframes phoneRiseIn {
+  0%   { opacity: 0; transform: translateY(72px) scale(0.72) rotateX(18deg) rotateY(-16deg); }
+  65%  { opacity: 1; transform: translateY(-4px) scale(1.01) rotateX(2deg) rotateY(2deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotateX(0deg) rotateY(0deg); }
+}
+@keyframes appScreenOpen {
+  0%   { opacity: 0; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes splashFadeOut {
+  0%   { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.92); }
+}
+@keyframes popupSlideOut {
+  0%   { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(36px) scale(0.9); }
+}
+.hn-phone-rise    { animation: phoneRiseIn 950ms cubic-bezier(0.22, 1, 0.36, 1) both; transform-style: preserve-3d; }
+.hn-app-open      { animation: appScreenOpen 500ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hn-splash-out    { animation: splashFadeOut 320ms ease-in forwards; }
+.hn-fade-up-1     { animation: showcaseFadeUp 460ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hn-fade-up-2     { animation: showcaseFadeUp 460ms 240ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hn-fade-up-3     { animation: showcaseFadeUp 460ms 360ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hn-popup-out     { animation: popupSlideOut 260ms ease-in both; }
+
 /* Respect user reduced-motion preferences globally */
 @media (prefers-reduced-motion: reduce) {
   .hn-skeleton,
@@ -526,6 +552,15 @@ body.discreet-blur main:focus-within {
   .hn-drawer-out,
   .hn-backdrop-in,
   .hn-backdrop-out,
+  .hn-phone-rise,
+  .hn-app-open,
+  .hn-fade-up-1,
+  .hn-fade-up-2,
+  .hn-fade-up-3,
+  .hn-popup-out,
+  .hn-phone-rise,
+  .hn-app-open,
+  .hn-popup-out,
   .animate-fade-in,
   .animate-shimmer-text,
   .animate-ai-shimmer,

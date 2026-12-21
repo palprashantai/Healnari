@@ -17,6 +17,8 @@ const DoctorAiShowcase = lazy(() => import('../components/DoctorAiShowcase.jsx')
 const ProviderCalculator = lazy(() => import('../components/ProviderCalculator.jsx'));
 const ProviderComparison = lazy(() => import('../components/ProviderComparison.jsx'));
 const ProviderTestimonials = lazy(() => import('../components/ProviderTestimonials.jsx'));
+const MobileAppSection = lazy(() => import('../components/MobileAppSection.jsx'));
+const MobileAppPromoPopup = lazy(() => import('../components/MobileAppPromoPopup.jsx'));
 const ProviderFooter = lazy(() => import('../components/ProviderFooter.jsx'));
 const AiChatWidget = lazy(() => import('../../tools/AiChatWidget.jsx'));
 
@@ -229,12 +231,7 @@ function DoctorLandingPage() {
                   "https://schema.org/DietNutrition"
                 ],
                 "description": "Multi-specialty online clinic platform enabling doctors to launch their digital practice and deliver telemedicine with integrated AI-assisted EMR.",
-                "knowsAbout": ["Online Clinic", "Digital Practice", "Telemedicine", "Virtual Care"],
-                "aggregateRating": {
-                  "@type": "AggregateRating",
-                  "ratingValue": "4.96",
-                  "reviewCount": "184"
-                }
+                "knowsAbout": ["Online Clinic", "Digital Practice", "Telemedicine", "Virtual Care"]
               }
             ]
           })}
@@ -312,11 +309,10 @@ function DoctorLandingPage() {
           {adminSettings?.toggles?.showProviderSecurity !== false && (
             <section id="security" className="max-w-7xl mx-auto px-5 md:px-8 py-12 md:py-16 scroll-mt-20">
               <Reveal>
-                <div className="bg-gradient-to-br from-aubergine-900 via-slate-900 to-slate-950 rounded-[1.5rem] sm:rounded-[2.5rem] p-5 sm:p-8 md:p-14 text-white relative overflow-hidden shadow-2xl">
-                  <div className="absolute -right-16 -top-16 w-80 h-80 bg-magenta-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div className="bg-[#162E27] border border-[#244C40] rounded-2xl p-6 sm:p-10 md:p-14 text-white relative overflow-hidden shadow-card">
                   <div className="max-w-3xl space-y-4 relative z-10">
-                    <span className="text-xs font-semibold text-emerald-300 uppercase tracking-wider bg-emerald-950/80 border border-emerald-700/60 px-3.5 py-1 rounded-full">
-                      Clinical Standards & Data Security
+                    <span className="text-xs font-semibold text-[#EBF1EE] uppercase tracking-wider bg-white/10 border border-white/15 px-3.5 py-1 rounded-full">
+                      Clinical Standards &amp; Data Security
                     </span>
                     <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display leading-tight text-white">
                       Engineered to the Highest Global Telemedicine Standards
@@ -392,30 +388,31 @@ function DoctorLandingPage() {
           )}
 
           {/* Final Call to Action Card */}
-          <section className="max-w-5xl mx-auto px-5 md:px-8 py-12 md:py-20 text-center">
+          <Reveal><MobileAppSection variant="doctor" /></Reveal>
+
+          <section className="max-w-5xl mx-auto px-5 md:px-8 py-12 md:py-16 text-center">
             <Reveal>
-              <div className="bg-gradient-to-r from-aubergine-700 via-magenta-700 to-forest-800 rounded-[2rem] sm:rounded-[2.5rem] p-7 sm:p-10 md:p-16 text-white shadow-2xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 -mt-10 -mr-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-                <div className="relative z-10 space-y-6 max-w-2xl mx-auto">
-                  <span className="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-xs font-semibold px-4 py-1.5 rounded-full uppercase tracking-wider">
-                    <i className="fas fa-stethoscope text-emerald-300"></i> Join 200+ Verified Specialists
+              <div className="bg-[#244C40] border border-[#1B3B31] rounded-2xl p-7 sm:p-10 md:p-14 text-white shadow-card relative overflow-hidden">
+                <div className="relative z-10 space-y-5 max-w-2xl mx-auto">
+                  <span className="inline-flex items-center gap-2 bg-white/10 border border-white/15 text-[#EBF1EE] text-xs font-semibold px-4 py-1.5 rounded-full uppercase tracking-wider">
+                    <i className="fas fa-stethoscope text-[#9FBAA9]"></i> For Verified Healthcare Professionals
                   </span>
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold font-display leading-tight text-white">
-                    Start Your Digital Clinic Today
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display leading-tight text-white">
+                    Join HealNari and Become Part of Better Women&apos;s Healthcare
                   </h2>
-                  <p className="text-blush-100 text-base md:text-lg leading-relaxed font-normal">
-                    No upfront fees. No monthly subscriptions. Apply in 3 minutes, get verified in 48 hours, and start seeing pre-screened patients from Day 1. Keep your consultation earnings — paid weekly.
+                  <p className="text-[#EBF1EE]/90 text-sm sm:text-base leading-relaxed">
+                    No onboarding fee. No mandatory monthly subscription. Transparent {commRate}% platform commission on eligible successful consultations — for a ₹1,000 consultation, you earn ₹{doctorShare * 10} gross share.
                   </p>
-                  <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
-                    <button 
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                    <button
                       onClick={() => setIsApplyOpen(true)}
-                      className="bg-white text-aubergine-900 font-bold px-6 py-3.5 rounded-xl shadow-xl hover:bg-slate-50 transition-all text-sm sm:text-base hover:scale-105"
+                      className="bg-white text-[#244C40] font-semibold px-6 py-3.5 rounded-xl hover:bg-[#F6F4EC] transition-colors text-sm sm:text-base"
                     >
-                      <i className="fas fa-user-plus mr-2 text-aubergine-700"></i> Apply as a Specialist
+                      <i className="fas fa-user-plus mr-2"></i> Register as a Doctor
                     </button>
-                    <button 
+                    <button
                       onClick={() => setIsAuthOpen(true)}
-                      className="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold px-6 py-3.5 rounded-xl transition-all text-sm sm:text-base"
+                      className="bg-white/10 hover:bg-white/15 border border-white/25 text-white font-semibold px-6 py-3.5 rounded-xl transition-colors text-sm sm:text-base"
                     >
                       Provider Sign In
                     </button>
@@ -471,6 +468,10 @@ function DoctorLandingPage() {
       {/* Floating AI Assistant for Doctors */}
       <Suspense fallback={null}>
         <AiChatWidget context="doctor" />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <MobileAppPromoPopup variant="doctor" />
       </Suspense>
     </div>
   );

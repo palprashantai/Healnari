@@ -32,6 +32,8 @@ const SymptomChecker = lazy(() => import('../../tools/SymptomChecker.jsx'));
 const HealthTips = lazy(() => import('../../tools/HealthTips.jsx'));
 const CycleTracker = lazy(() => import('../../tools/CycleTracker.jsx'));
 const NewsletterSignup = lazy(() => import('../components/NewsletterSignup.jsx'));
+const MobileAppSection = lazy(() => import('../components/MobileAppSection.jsx'));
+const MobileAppPromoPopup = lazy(() => import('../components/MobileAppPromoPopup.jsx'));
 const LabTests = lazy(() => import('../components/LabTests.jsx'));
 const HolisticApproach = lazy(() => import('../components/HolisticApproach.jsx'));
 const PatientAiShowcase = lazy(() => import('../components/PatientAiShowcase.jsx'));
@@ -268,7 +270,7 @@ function LandingPage() {
         {/* Problem-First Care Navigation Gateway — Rendered immediately on load */}
         <WhatAreYouDealingWith />
 
-        <Suspense fallback={<div className="h-32 flex items-center justify-center text-slate-400 text-sm">Loading...</div>}>
+        <Suspense fallback={<div className="max-w-7xl mx-auto px-5 py-8"><div className="hn-skeleton h-32 w-full rounded-2xl" /></div>}>
           {adminSettings?.toggles?.showStats !== false && (
             <Reveal><Stats /></Reveal>
           )}
@@ -328,47 +330,42 @@ function LandingPage() {
             <Reveal><HealthTips onStartConsult={() => openBooking('')} /></Reveal>
           )}
 
-          {/* Customized Premium Inline CTA Section */}
+          {/* Final Conversion CTA Section */}
           {adminSettings?.toggles?.showPricing !== false && (
-            <section className="max-w-6xl mx-auto px-5 md:px-8 py-10">
+            <section className="max-w-6xl mx-auto px-5 md:px-8 py-12">
               <Reveal>
-                <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-600 to-brand-700 px-5 py-10 sm:px-8 sm:py-12 md:p-16 text-center text-white shadow-xl glow-purple">
-                  {/* Background design accents */}
-                  <div className="absolute top-0 right-0 -mt-12 -mr-12 w-48 h-48 rounded-full bg-forest-600/10 blur-2xl"></div>
-                  <div className="absolute bottom-0 left-0 -mb-12 -ml-12 w-48 h-48 rounded-full bg-forest-500/15 blur-2xl"></div>
-                  
-                  <div className="relative z-10 space-y-6 max-w-3xl mx-auto">
-                    <span className="inline-flex items-center gap-1.5 bg-brand-800/60 backdrop-blur border border-brand-700 text-brand-200 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                      <i className="fas fa-percent text-emerald-400"></i> Introductory Offer
+                <div className="relative overflow-hidden rounded-2xl bg-[#244C40] border border-[#1B3B31] px-6 py-12 sm:px-10 md:p-16 text-center text-white shadow-card">
+                  <div className="relative z-10 space-y-5 max-w-2xl mx-auto">
+                    <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-[#EBF1EE] text-xs font-semibold px-3.5 py-1 rounded-full uppercase tracking-wider">
+                      Consultation starting at ₹{dynamicPricing}
                     </span>
-                    <div className="text-2xl sm:text-3xl md:text-4xl font-black leading-tight text-white font-display">
-                      Discuss your concerns with an expert for just <span className="underline decoration-white/40 decoration-wavy">₹{dynamicPricing}</span>
-                    </div>
-                    <p className="text-white/90 text-base max-w-xl mx-auto leading-relaxed font-medium">
-                      Includes: <strong>45-min video call</strong> with a specialist doctor + personalised <strong>lab-test roadmap</strong> + <strong>diet & lifestyle protocol</strong> + <strong>digital prescription</strong> + 14-day free chat follow-up. No surprise charges. <br/> <span className="text-brand-100 text-sm mt-1 inline-block"><i className="fas fa-globe-americas"></i> Available globally across all timezones.</span>
+                    <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold leading-tight text-white font-display">
+                      Take the First Step Towards Better Women&apos;s Healthcare
+                    </h2>
+                    <p className="text-[#EBF1EE]/90 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+                      Connect with a verified specialist for a personalized video consultation, digital prescription, and follow-up support.
                     </p>
-                    
-                    <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-2">
-                      <button 
+
+                    <div className="flex flex-col sm:flex-row gap-3 justify-center items-center pt-2">
+                      <button
                         onClick={() => openBooking('')}
-                        className="w-full sm:w-auto bg-white text-brand-900 hover:bg-forest-50 font-bold px-8 py-3.5 rounded-xl shadow-lg transition-all btn-interactive flex items-center justify-center gap-2 text-base md:text-lg"
+                        className="w-full sm:w-auto bg-white text-[#244C40] hover:bg-[#F6F4EC] font-semibold px-7 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm sm:text-base"
                       >
-                        <i className="fas fa-calendar-check"></i> Book My ₹{dynamicPricing} Consult
+                        <i className="fas fa-calendar-check"></i> Find Your Doctor
                       </button>
                       <button
                         onClick={() => setIsSymptomOpen(true)}
-                        className="w-full sm:w-auto bg-brand-800/40 hover:bg-brand-800/60 border border-brand-700 text-white font-semibold px-8 py-3.5 rounded-xl transition-all btn-interactive flex items-center justify-center gap-2 text-base md:text-lg"
+                        className="w-full sm:w-auto bg-white/10 hover:bg-white/15 border border-white/25 text-white font-semibold px-7 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm sm:text-base"
                       >
-                        <i className="fas fa-heart-pulse"></i> Not sure? Check symptoms free
+                        <i className="fas fa-heart-pulse"></i> Check Symptoms First
                       </button>
                     </div>
 
-                    <div className="flex flex-wrap justify-center gap-6 pt-4 text-xs font-semibold text-white/90">
-                      <span className="flex items-center gap-1.5"><i className="fas fa-video text-brand-100"></i> 45-Min Video Consult</span>
-                      <span className="flex items-center gap-1.5"><i className="fas fa-shield-halved text-brand-100"></i> Encrypted & Confidential</span>
-                      <span className="flex items-center gap-1.5"><i className="fas fa-comment-medical text-brand-100"></i> 14-Day Free Chat Follow-Up</span>
+                    <div className="flex flex-wrap justify-center gap-5 pt-3 text-xs font-medium text-[#C8D9CE]">
+                      <span className="flex items-center gap-1.5"><i className="fas fa-video"></i> Online Video Consult</span>
+                      <span className="flex items-center gap-1.5"><i className="fas fa-shield-halved"></i> Private &amp; Encrypted</span>
+                      <span className="flex items-center gap-1.5"><i className="fas fa-file-prescription"></i> Digital Prescription</span>
                     </div>
-
                   </div>
                 </div>
               </Reveal>
@@ -379,6 +376,8 @@ function LandingPage() {
             <Reveal><Faq faqs={adminSettings?.faqs?.patient} /></Reveal>
           )}
 
+          <Reveal><MobileAppSection variant="patient" /></Reveal>
+
           {adminSettings?.toggles?.showNewsletter !== false && (
             <Reveal><NewsletterSignup /></Reveal>
           )}
@@ -387,6 +386,10 @@ function LandingPage() {
 
       <Suspense fallback={null}>
         <Footer />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <MobileAppPromoPopup variant="patient" />
       </Suspense>
 
       {/* Floating WhatsApp / Call CTA */}
