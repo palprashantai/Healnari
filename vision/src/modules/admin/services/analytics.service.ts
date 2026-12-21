@@ -22,6 +22,21 @@ export class AnalyticsService {
   // In-memory TTL cache to optimize heavy aggregate queries
   private readonly cache = new Map<string, { timestamp: number; data: any }>();
   private readonly CACHE_TTL_MS = 30_000; // 30 seconds
+  private readonly MAX_CACHE_ENTRIES = 120;
+
+  private setCache(key: string, data: any) {
+    const now = Date.now();
+    for (const [k, entry] of this.cache.entries()) {
+      if (now - entry.timestamp >= this.CACHE_TTL_MS) {
+        this.cache.delete(k);
+      }
+    }
+    if (this.cache.size >= this.MAX_CACHE_ENTRIES) {
+      const oldestKey = this.cache.keys().next().value;
+      if (oldestKey !== undefined) this.cache.delete(oldestKey);
+    }
+    this.cache.set(key, { timestamp: now, data });
+  }
 
   constructor(
     private readonly supabase: SupabaseService,
@@ -183,10 +198,14 @@ export class AnalyticsService {
           .is('deleted_at', null),
         this.supabase.admin
           .from('payments')
-          .select('*'),
+          .select(
+            'base_amount, original_amount, amount, base_currency, original_currency, currency, fx_rate, reporting_currency, platform_fee_amount, provider_payout_amount, commission_rate, refund_amount, status, created_at',
+          ),
         this.supabase.admin
           .from('ai_transactions')
-          .select('*'),
+          .select(
+            'final_amount, base_amount, original_currency, fx_rate_applied, reporting_currency, status, created_at',
+          ),
       ]);
 
       const profs = allProfiles || [];
@@ -372,7 +391,7 @@ export class AnalyticsService {
         },
       };
 
-      this.cache.set(cacheKey, { timestamp: Date.now(), data: result });
+      this.setCache(cacheKey, result);
       return result;
     } catch (error: any) {
       this.logger.error(`Error in getAdminOverview: ${error?.message}`, error?.stack);
@@ -633,7 +652,7 @@ export class AnalyticsService {
         topDoctors,
       };
 
-      this.cache.set(cacheKey, { timestamp: Date.now(), data: result });
+      this.setCache(cacheKey, result);
       return result;
     } catch (error: any) {
       this.logger.error(`Error in getAdminRevenue: ${error?.message}`, error?.stack);
@@ -757,7 +776,7 @@ export class AnalyticsService {
         },
       };
 
-      this.cache.set(cacheKey, { timestamp: Date.now(), data: result });
+      this.setCache(cacheKey, result);
       return result;
     } catch (error: any) {
       this.logger.error(`Error in getMarketplaceFunnel: ${error?.message}`, error?.stack);
@@ -1105,7 +1124,7 @@ export class AnalyticsService {
         monthlyTrend,
       };
 
-      this.cache.set(cacheKey, { timestamp: Date.now(), data: result });
+      this.setCache(cacheKey, result);
       return result;
     } catch (error: any) {
       this.logger.error(`Error in getDoctorPracticeAnalytics: ${error?.message}`, error?.stack);

@@ -36,7 +36,7 @@ const REPORT_CATALOG = [
   { id: 'REP-001', name: 'Monthly Revenue Summary', desc: 'Detailed breakdown of platform earnings, multi-currency take-rates, doctor payouts, and tax logs.', type: 'Financial', freq: 'Monthly' },
   { id: 'REP-002', name: 'Patient Demographics & Prevalence', desc: 'Cross-border patient analysis by age, country, and clinical condition distribution.', type: 'Clinical', freq: 'Quarterly' },
   { id: 'REP-003', name: 'Doctor Capacity & Performance', desc: 'Consultation completion rate, patient review score, and average video session duration.', type: 'Operations', freq: 'Monthly' },
-  { id: 'REP-004', name: 'WebRTC Telehealth SLA Logs', desc: 'Encrypted call duration, packet loss telemetry, and server node relay availability.', type: 'System', freq: 'Weekly' },
+  { id: 'REP-004', name: 'WebRTC Telehealth SLA Logs', desc: 'Call duration, packet loss telemetry, and server node relay availability.', type: 'System', freq: 'Weekly' },
 ];
 
 function AdminReports() {

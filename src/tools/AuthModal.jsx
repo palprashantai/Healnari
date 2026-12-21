@@ -305,7 +305,7 @@ function AuthModal({ onClose, initialEmail = '', initialRole = 'patient', initia
                     </div>
                     <div className="flex items-center gap-2.5">
                       <i className="fas fa-file-circle-check text-emerald-400 text-sm shrink-0"></i>
-                      <span><strong>3. Document Verification:</strong> Fast-track license review within 24 hours</span>
+                      <span><strong>3. Document Verification:</strong> Your application remains pending until the credential review is complete.</span>
                     </div>
                   </div>
 
@@ -597,7 +597,7 @@ function AuthModal({ onClose, initialEmail = '', initialRole = 'patient', initia
                           className="mt-0.5 rounded text-aubergine-600 focus:ring-aubergine-500 h-4 w-4 shrink-0"
                         />
                         <span>
-                          I agree to HealNari's <a href="/legal/terms" target="_blank" className="text-aubergine-600 font-bold underline">Terms of Service</a> &amp; <a href="/legal/privacy" target="_blank" className="text-aubergine-600 font-bold underline">Privacy Policy</a>, and consent to clinical data encryption.
+                          I agree to HealNari's <a href="/legal/terms" target="_blank" className="text-aubergine-600 font-bold underline">Terms of Service</a> &amp; <a href="/legal/privacy" target="_blank" className="text-aubergine-600 font-bold underline">Privacy Policy</a>.
                         </span>
                       </label>
                       {fieldErrors.agreeTerms && <p className="text-[11px] text-rose-600 font-semibold mt-1">{fieldErrors.agreeTerms}</p>}
@@ -659,7 +659,7 @@ function AuthModal({ onClose, initialEmail = '', initialRole = 'patient', initia
 
             <div className="mt-2 text-center">
               <p className="text-[11px] text-slate-400">
-                <i className="fas fa-lock text-emerald-500 mr-1"></i> End-to-end encrypted medical data &amp; 100% private.
+                <i className="fas fa-lock text-emerald-500 mr-1"></i> Health records use account access controls.
               </p>
             </div>
 

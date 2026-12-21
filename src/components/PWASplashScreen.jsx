@@ -72,7 +72,7 @@ export default function PWASplashScreen() {
         mounted && !closing ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-6'
       }`}>
         <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full text-[11px] font-bold text-aubergine-200 shadow-sm">
-          <i className="fas fa-shield-heart text-emerald-400"></i> Encrypted Holistic Health Clinic
+          <i className="fas fa-shield-heart text-emerald-400"></i> Women's health and care
         </span>
       </div>
 
@@ -146,7 +146,7 @@ export default function PWASplashScreen() {
         mounted && !closing ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
       }`}>
         <div className="flex items-center gap-3 text-white/50 text-[11px] font-semibold">
-          <span className="flex items-center gap-1"><i className="fas fa-lock text-emerald-400"></i> 256-bit HIPAA Ready</span>
+          <span className="flex items-center gap-1"><i className="fas fa-lock text-emerald-400"></i> Protected account access</span>
           <span>•</span>
           <span className="flex items-center gap-1"><i className="fas fa-user-doctor text-forest-400"></i> Doctor-Led Care</span>
         </div>

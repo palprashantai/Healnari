@@ -1,4 +1,4 @@
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, InternalServerErrorException } from '@nestjs/common';
 import { AppointmentsService } from '@/modules/appointments/services/appointments.service';
 import { ProfileRole } from '@/shared/interfaces/profile.interface';
 import { createSupabaseMock } from '@/test-utils/supabase-mock';
@@ -317,5 +317,31 @@ describe('AppointmentsService.create — double-booking conflict handling', () =
         service.updateStatus(doctorUser, 'apt-sm-3', 'Approved' as any),
       ).rejects.toThrow('Cannot approve an appointment that is already upcoming.');
     });
+  });
+});
+
+describe('AppointmentsService.list', () => {
+  it('surfaces database failures instead of returning an empty appointment list', async () => {
+    const user: AuthUser = {
+      id: 'patient-1',
+      email: 'p@x.com',
+      profile: { role: ProfileRole.PATIENT } as any,
+    };
+    const { supabase } = createSupabaseMock({
+      appointments: [
+        { data: null, error: { message: 'database unavailable' } },
+      ],
+    });
+    const service = new AppointmentsService(
+      supabase as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+    );
+
+    await expect(service.list(user)).rejects.toBeInstanceOf(
+      InternalServerErrorException,
+    );
   });
 });

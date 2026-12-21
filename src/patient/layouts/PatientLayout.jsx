@@ -54,7 +54,7 @@ const PATIENT_NAV_CATEGORIES = [
     title: 'Documents',
     items: [
       { name: 'Prescriptions',   icon: Pill, path: '/patient-dashboard/prescriptions' },
-      { name: 'Lifestyle Plans', icon: Leaf, path: '/patient-dashboard/lifestyle', badge: 'Active' },
+      { name: 'Lifestyle Plans', icon: Leaf, path: '/patient-dashboard/lifestyle' },
     ],
   },
   {
@@ -194,7 +194,6 @@ function PatientLayout() {
   };
   const [notifOpen, setNotifOpen] = useState(false);
   const [carePassOpen, setCarePassOpen] = useState(false);
-  const [hoveredColor, setHoveredColor] = useState(null);
   const notifRef = useRef(null);
   const notifBtnRef = useRef(null);
 
@@ -275,7 +274,7 @@ function PatientLayout() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-        <ModuleAccentBar color={hoveredColor || DEFAULT_ACCENT} className="rounded-none" />
+        <ModuleAccentBar color={DEFAULT_ACCENT} className="rounded-none" />
         {/* Topbar */}
         <header className="h-16 border-b border-[#E5E9E3] bg-white/95 backdrop-blur-md flex items-center justify-between px-3 sm:px-4 md:px-6 shrink-0">
           {/* Mobile hamburger */}

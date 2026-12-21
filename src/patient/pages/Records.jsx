@@ -1,10 +1,10 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { useToast } from '../../components/Toast.jsx';
 import { Modal, ConfirmModal } from '../../components/Modal.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useClinicData } from '../../context/ClinicDataContext.jsx';
 import { apiFetch } from '../../lib/apiClient.js';
-import { buildPatientTimeline } from '../../lib/patientTimeline.js';
+import { buildPatientTimelineData, formatTimelineDate } from '../../lib/patientTimeline.js';
 import { AIButton } from '../../components/AiButton.jsx';
 import { AIPaywallModal } from '../../components/ai/AIPaywallModal.jsx';
 import { AISubscriptionCard } from '../../components/ai/AISubscriptionCard.jsx';
@@ -139,15 +139,23 @@ function FilePreviewModal({ file, onClose, onDownload }) {
         {/* Document Header Metadata Bar */}
         <div className="flex items-center justify-between bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-mono">
           <span className="flex items-center gap-2 text-emerald-400 font-bold">
-            <i className="fas fa-shield-check"></i> Stored in Your Vault
+            <i className="fas fa-shield-check"></i> Private Document
           </span>
           <span className="text-slate-500">{file.type?.toUpperCase() || 'FILE'}</span>
         </div>
 
-        <div className="bg-slate-100 rounded-2xl aspect-video flex flex-col items-center justify-center gap-3 border border-slate-200 relative overflow-hidden group">
-          <i className={`fas ${file.icon} text-6xl ${file.color.split(' ')[1]}`}></i>
-          <p className="text-sm text-slate-700 font-bold">{file.name}</p>
-          <p className="text-xs text-slate-500">{file.size} • Uploaded {file.date}</p>
+        <div className="bg-slate-100 rounded-2xl min-h-72 flex flex-col items-center justify-center gap-3 border border-slate-200 relative overflow-hidden">
+          {file.url && file.type === 'pdf' ? (
+            <iframe title={file.name} src={file.url} className="w-full h-[65vh] rounded-xl bg-white" />
+          ) : file.url ? (
+            <img src={file.url} alt={file.name} className="max-h-[65vh] max-w-full object-contain" />
+          ) : (
+            <>
+              <i className={`fas ${file.icon} text-6xl ${file.color.split(' ')[1]}`}></i>
+              <p className="text-sm text-slate-700 font-bold">{file.name}</p>
+              <p className="text-xs text-slate-500">{file.size} • Uploaded {file.date}</p>
+            </>
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -162,14 +170,14 @@ function FilePreviewModal({ file, onClose, onDownload }) {
           <div className="bg-slate-50 rounded-xl p-3 border border-slate-200">
             <p className="text-slate-500 font-bold mb-0.5">Security & Compliance</p>
             <p className="font-bold text-emerald-700 flex items-center gap-1">
-              <i className="fas fa-lock text-[10px]"></i> AES-256 Encrypted
+              <i className="fas fa-lock text-[10px]"></i> Access controlled
             </p>
           </div>
         </div>
 
         <div className="flex gap-2 pt-2">
           <button onClick={onClose} className="flex-1 border border-slate-200 text-slate-600 font-bold py-2.5 rounded-xl text-sm hover:bg-slate-50 transition-colors">Close</button>
-          <button onClick={() => { onDownload(file.name); onClose(); }}
+          <button onClick={async () => { if (await onDownload(file)) onClose(); }}
             className="flex-1 bg-aubergine-600 hover:bg-aubergine-700 text-white font-bold py-2.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2">
             <i className="fas fa-download"></i> Download Original File
           </button>
@@ -241,17 +249,55 @@ function AddVaccineModal({ isOpen, onClose, onAdd }) {
 function PatientRecords() {
   const toast = useToast();
   const { user } = useAuth();
-  const { patients, appointments, updatePatient, uploadLabReport, deleteLabReport, getLabReportUrl, listLabReportRequests } = useClinicData();
+  const { patients, updatePatient, uploadLabReport, deleteLabReport, getLabReportUrl, listLabReportRequests } = useClinicData();
   const myPatient = patients[0];
   const fileInputRef = useRef(null);
   const [tab, setTab] = useState('documents');
 
-  // Single chronological timeline of everything on file for this patient —
-  // built entirely from data other tabs already fetch (no new backend call),
-  // so a doctor's note, a prescription, a lab report, and the appointment
-  // that prompted them show up as one connected story instead of scattered
-  // across four separate places.
-  const timeline = useMemo(() => buildPatientTimeline(myPatient, appointments), [myPatient, appointments]);
+  const [timelineRecords, setTimelineRecords] = useState({ appointments: [], prescriptions: [], lifestylePlans: [], labReports: [] });
+  const [timelineLoading, setTimelineLoading] = useState(false);
+  const [timelineError, setTimelineError] = useState(null);
+  const timeline = useMemo(() => buildPatientTimelineData(timelineRecords), [timelineRecords]);
+  const groupedTimeline = useMemo(() => {
+    const groups = new Map();
+    timeline.forEach((record) => {
+      const dateLabel = formatTimelineDate(record.dateRaw, user?.profile?.timezone || 'Asia/Kolkata');
+      if (!groups.has(dateLabel)) groups.set(dateLabel, []);
+      groups.get(dateLabel).push(record);
+    });
+    return [...groups.entries()];
+  }, [timeline, user?.profile?.timezone]);
+
+  const loadTimeline = useCallback(async () => {
+    setTimelineLoading(true);
+    setTimelineError(null);
+    const paths = [
+      ['appointments', '/appointments'],
+      ['prescriptions', '/records/prescriptions'],
+      ['lifestylePlans', '/lifestyle-plans'],
+      ['labReports', '/records/lab-reports'],
+    ];
+    const results = await Promise.allSettled(paths.map(([, path]) => apiFetch(path)));
+    const nextRecords = {};
+    const failed = [];
+    results.forEach((result, index) => {
+      const [key] = paths[index];
+      if (result.status === 'fulfilled') {
+        const rows = Array.isArray(result.value) ? result.value : result.value?.data;
+        nextRecords[key] = Array.isArray(rows) ? rows : [];
+      } else {
+        nextRecords[key] = [];
+        failed.push(paths[index][0]);
+      }
+    });
+    setTimelineRecords(nextRecords);
+    setTimelineError(failed.length ? `Some records could not be loaded (${failed.join(', ')}).` : null);
+    setTimelineLoading(false);
+  }, []);
+
+  useEffect(() => {
+    if (tab === 'timeline') loadTimeline();
+  }, [tab, loadTimeline]);
 
   // Lab Reports
   const [rawLabReports, setRawLabReports] = useState([]);
@@ -341,7 +387,8 @@ function PatientRecords() {
     id: d.id,
     name: d.file_name,
     type: d.file_type,
-    url: d.file_url || d.url,
+    fileAvailable: d.file_available,
+    url: null,
     size: d.size_bytes ? (d.size_bytes / 1024 / 1024).toFixed(1) + ' MB' : '—',
     date: new Date(d.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
     lab: d.lab_name || 'Uploaded by Patient',
@@ -350,6 +397,38 @@ function PatientRecords() {
   }));
 
   const filteredDocs = docs.filter(doc => !docSearch || doc.name.toLowerCase().includes(docSearch.toLowerCase()) || doc.lab.toLowerCase().includes(docSearch.toLowerCase()));
+
+  const getDocumentUrl = async (doc, download = false) => {
+    const { url } = await apiFetch(`/records/documents/${doc.id}/url${download ? '?download=true' : ''}`);
+    if (!url) throw new Error('The document file is unavailable.');
+    return url;
+  };
+
+  const previewDocument = async (doc) => {
+    try {
+      const url = await getDocumentUrl(doc);
+      setPreviewFile({ ...doc, url });
+    } catch (err) {
+      toast(err.message || 'Failed to open document', 'error');
+    }
+  };
+
+  const downloadDocument = async (doc) => {
+    try {
+      const url = await getDocumentUrl(doc, true);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = doc.name;
+      anchor.rel = 'noopener noreferrer';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+    } catch (err) {
+      toast(err.message || 'Failed to download document', 'error');
+      return false;
+    }
+    return true;
+  };
 
   // Profile
   const allergies = myPatient?.allergies || [];
@@ -376,16 +455,19 @@ function PatientRecords() {
   const handleFileUpload = async (e) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
-    const results = await Promise.allSettled(files.map(f => apiFetch('/records/documents', {
-      method: 'POST',
-      body: {
-        patientId: user.id,
-        fileName: f.name,
-        fileType: f.type.includes('pdf') ? 'pdf' : 'image',
-        sizeBytes: f.size,
-        labName: 'Uploaded by Patient',
-      },
-    })));
+    const results = await Promise.allSettled(files.map(async (file) => {
+      if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.type)) {
+        throw new Error(`${file.name}: only PDF, JPG, and PNG files are supported.`);
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        throw new Error(`${file.name}: file exceeds the 15MB limit.`);
+      }
+      const body = new FormData();
+      body.append('file', file);
+      body.append('patientId', user.id);
+      body.append('labName', 'Uploaded by Patient');
+      return apiFetch('/records/documents/upload', { method: 'POST', body });
+    }));
     await loadDocs(); // always reload — some files may have succeeded even if others failed
     const succeeded = results.filter(r => r.status === 'fulfilled').length;
     const failed = results.length - succeeded;
@@ -400,11 +482,15 @@ function PatientRecords() {
   };
 
   const handleDeleteDoc = async () => {
-    const name = deleteTarget.name;
     try {
-      await apiFetch(`/records/documents/${deleteTarget.id}`, { method: 'DELETE' });
+      const result = await apiFetch(`/records/documents/${deleteTarget.id}`, { method: 'DELETE' });
       await loadDocs();
-      toast('Document deleted from your vault.', 'info');
+      toast(
+        result?.storageCleanupPending
+          ? 'Document removed. Secure storage cleanup is pending.'
+          : 'Document deleted from your vault.',
+        result?.storageCleanupPending ? 'warning' : 'info',
+      );
     } catch (err) {
       toast(err.message || 'Failed to delete document', 'error');
     }
@@ -455,7 +541,7 @@ function PatientRecords() {
           <p className="text-sm text-slate-500">Securely store your health profile, records, and insurance details.</p>
         </div>
         <div className="flex items-center gap-2 bg-aubergine-50 border border-aubergine-200 px-4 py-2 rounded-xl text-aubergine-700 text-xs font-bold">
-          <i className="fas fa-lock"></i> 256-bit Encrypted
+          <i className="fas fa-lock"></i> Private document storage
         </div>
       </div>
 
@@ -482,30 +568,64 @@ function PatientRecords() {
           {/* ── TIMELINE TAB ── */}
           {tab === 'timeline' && (
             <div>
-              {timeline.length === 0 ? (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div>
+                  <h2 className="font-bold text-slate-800">Your care journey</h2>
+                  <p className="text-xs text-slate-500 mt-1">Appointments and clinician-issued records, linked to their source screens.</p>
+                </div>
+                <a href="/patient-dashboard/appointments" className="inline-flex justify-center items-center gap-2 rounded-xl bg-aubergine-600 hover:bg-aubergine-700 text-white px-4 py-2.5 text-xs font-bold">
+                  View appointments / book follow-up <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+              </div>
+              {timelineError && (
+                <div role="alert" className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                  <span>{timelineError} The visible entries may be incomplete.</span>
+                  <button type="button" onClick={loadTimeline} disabled={timelineLoading} className="shrink-0 rounded-lg border border-amber-300 px-3 py-2 font-bold disabled:opacity-60">
+                    {timelineLoading ? 'Retrying…' : 'Retry'}
+                  </button>
+                </div>
+              )}
+              {timelineLoading ? (
+                <div role="status" className="text-center py-16 text-slate-500">
+                  <i className="fas fa-spinner fa-spin text-xl mb-3 block" aria-hidden="true"></i>
+                  <p className="text-sm font-semibold">Loading your care journey…</p>
+                </div>
+              ) : timelineError && timeline.length === 0 ? (
+                <div className="text-center py-12 text-slate-500">
+                  <p className="font-bold text-sm">Your care history could not be loaded.</p>
+                  <p className="text-xs mt-1">Retry to check the source records again.</p>
+                </div>
+              ) : timeline.length === 0 ? (
                 <div className="text-center py-16 text-slate-400">
                   <i className="fas fa-timeline text-3xl mb-3 block text-slate-300"></i>
                   <p className="font-bold text-sm">Nothing on file yet.</p>
-                  <p className="text-xs mt-1">Your appointments, prescriptions, lab reports, and doctor's notes will appear here as one timeline.</p>
+                  <p className="text-xs mt-1">Your appointments, prescriptions, lifestyle plans, and lab reports will appear here.</p>
                 </div>
               ) : (
-                <div className="space-y-0">
-                  {timeline.map((e, i) => (
-                    <div key={e.key} className="flex gap-4">
-                      <div className="flex flex-col items-center">
-                        <div className={`w-9 h-9 rounded-full border flex items-center justify-center flex-shrink-0 ${e.color}`}>
-                          <i className={`fas ${e.icon} text-xs`}></i>
-                        </div>
-                        {i < timeline.length - 1 && <div className="w-px flex-1 bg-slate-200 my-1"></div>}
+                <div className="space-y-6">
+                  {groupedTimeline.map(([dateLabel, records]) => (
+                    <section key={dateLabel} aria-label={`Care records for ${dateLabel}`}>
+                      <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">{dateLabel}</h3>
+                      <div className="space-y-3">
+                        {records.map((record) => (
+                          <article key={record.key} className="flex gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+                            <div className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${record.color}`} aria-hidden="true">
+                              <i className={`fas ${record.icon} text-xs`}></i>
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h4 className="text-sm font-bold text-slate-800">{record.title}</h4>
+                                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">{record.status}</span>
+                              </div>
+                              <p className="mt-1 text-xs text-slate-500">{record.provider}{record.summary ? ` · ${record.summary}` : ''}</p>
+                              <a href={record.path} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-aubergine-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aubergine-600">
+                                Open source record <i className="fas fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
+                              </a>
+                            </div>
+                          </article>
+                        ))}
                       </div>
-                      <div className="pb-6 flex-1 min-w-0">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-                          {new Date(e.dateRaw).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
-                        </p>
-                        <p className="font-bold text-slate-800 text-sm">{e.title}</p>
-                        <p className="text-xs text-slate-500 mt-0.5 break-words">{e.detail}</p>
-                      </div>
-                    </div>
+                    </section>
                   ))}
                 </div>
               )}
@@ -524,7 +644,7 @@ function PatientRecords() {
                 </div>
                 <div className="text-center sm:text-left flex-1">
                   <h3 className="font-bold text-aubergine-800">Upload New Record</h3>
-                  <p className="text-xs text-aubergine-600/80">Supports PDF, JPG, PNG up to 10MB. Click anywhere to browse.</p>
+              <p className="text-xs text-aubergine-600/80">Supports PDF, JPG, PNG up to 15MB. Files are stored privately.</p>
                 </div>
                 <span className="bg-aubergine-600 text-white font-bold px-5 py-2 rounded-xl text-sm group-hover:bg-aubergine-700 transition-colors">Browse Files</span>
               </div>
@@ -552,18 +672,13 @@ function PatientRecords() {
                       <h4 className="font-bold text-slate-800 truncate text-sm">{doc.name}</h4>
                       <p className="text-xs text-slate-500 mt-0.5">{doc.date} • {doc.lab}</p>
                       <p className="text-xs text-slate-500">{doc.size}</p>
+                      {!doc.fileAvailable && <p className="text-xs text-amber-700 mt-1">File unavailable — upload it again to restore access.</p>}
                     </div>
                     <div className="flex flex-col gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity">
-                      <button onClick={() => setPreviewFile(doc)} className="w-8 h-8 rounded-lg bg-aubergine-50 hover:bg-aubergine-100 text-aubergine-600 flex items-center justify-center text-xs transition-colors" title="Preview">
+                      <button disabled={!doc.fileAvailable} onClick={() => previewDocument(doc)} className="w-8 h-8 rounded-lg bg-aubergine-50 hover:bg-aubergine-100 text-aubergine-600 flex items-center justify-center text-xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed" title={doc.fileAvailable ? 'Preview' : 'File unavailable'}>
                         <i className="fas fa-eye"></i>
                       </button>
-                      <button onClick={() => {
-                        if (doc.url) {
-                          window.open(doc.url, '_blank', 'noopener,noreferrer');
-                        } else {
-                          toast(`Downloading ${doc.name}...`, 'info');
-                        }
-                      }} className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs transition-colors" title="Download">
+                      <button disabled={!doc.fileAvailable} onClick={() => downloadDocument(doc)} className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed" title={doc.fileAvailable ? 'Download' : 'File unavailable'}>
                         <i className="fas fa-download"></i>
                       </button>
                       <button onClick={() => setDeleteTarget(doc)} className="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-500 flex items-center justify-center text-xs transition-colors" title="Delete">
@@ -767,10 +882,9 @@ function PatientRecords() {
                 <p className="text-sm text-slate-600 relative z-10 mb-5">
                   No insurance policy is on file yet. This feature is coming soon — for now, please share your policy details with the clinic directly.
                 </p>
-                <button onClick={() => toast('Adding insurance details online is coming soon. Please contact the clinic to add your policy.', 'info')}
-                  className="w-full bg-white text-aubergine-700 font-bold px-4 py-2 rounded-xl text-sm shadow-sm border border-aubergine-200 hover:bg-aubergine-50 transition-colors">
-                  <i className="fas fa-plus mr-1.5"></i> Add Insurance Details
-                </button>
+                <p className="text-xs text-slate-500 relative z-10">
+                  To add policy information, please share it with your clinic directly.
+                </p>
               </div>
 
               {/* Emergency Contacts */}
@@ -808,7 +922,7 @@ function PatientRecords() {
       </div>
 
       {/* Modals */}
-      <FilePreviewModal file={previewFile} onClose={() => setPreviewFile(null)} onDownload={() => toast('File download is coming soon.', 'info')} />
+      <FilePreviewModal file={previewFile} onClose={() => setPreviewFile(null)} onDownload={downloadDocument} />
       <UploadLabReportModal
         isOpen={uploadModalRequest !== undefined}
         onClose={() => setUploadModalRequest(undefined)}

@@ -15,20 +15,20 @@ import { AuthUser } from '@/core/decorators/current-user.decorator';
 import { ERROR_MESSAGES, ERROR_CODES } from '@/core/constants/errors.constant';
 import { EmailService } from '@/core/email/email.service';
 import {
-  AddDocumentDto,
   AddEmergencyContactDto,
   AddVaccinationDto,
   AmendPrescriptionDto,
   CreateCatalogItemDto,
   CreateClinicalNoteDto,
   CreatePrescriptionDto,
-  FinalizePrescriptionDto,
   RequestLabReportDto,
   ReviewLabReportDto,
+  UploadPatientDocumentDto,
   UploadLabReportDto,
 } from '@/modules/records/controllers/records.controller';
 
 const LAB_REPORTS_BUCKET = 'lab-reports';
+const PATIENT_DOCUMENTS_BUCKET = 'patient-documents';
 const ALLOWED_LAB_REPORT_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 
 @Injectable()
@@ -48,16 +48,29 @@ export class RecordsService implements OnModuleInit {
   private async ensureBucketExists() {
     try {
       const { data: buckets } = await this.supabase.admin.storage.listBuckets();
-      const exists = buckets?.some((b) => b.name === LAB_REPORTS_BUCKET);
-      if (!exists) {
-        await this.supabase.admin.storage.createBucket(LAB_REPORTS_BUCKET, {
-          public: false,
-          fileSizeLimit: 52428800, // 50MB
-        });
-        this.logger.log(`Created private storage bucket "${LAB_REPORTS_BUCKET}"`);
+      for (const bucket of [LAB_REPORTS_BUCKET, PATIENT_DOCUMENTS_BUCKET]) {
+        const exists = buckets?.some((item) => item.name === bucket);
+        if (!exists) {
+          const { error } = await this.supabase.admin.storage.createBucket(
+            bucket,
+            {
+              public: false,
+              fileSizeLimit: 52428800, // 50MB
+            },
+          );
+          if (
+            error &&
+            !error.message?.toLowerCase().includes('already exists')
+          ) {
+            throw error;
+          }
+          this.logger.log(`Created private storage bucket "${bucket}"`);
+        }
       }
     } catch (err: any) {
-      this.logger.warn(`Could not ensure "${LAB_REPORTS_BUCKET}" bucket: ${err?.message}`);
+      this.logger.warn(
+        `Could not ensure "${LAB_REPORTS_BUCKET}" bucket: ${err?.message}`,
+      );
     }
   }
 
@@ -80,7 +93,7 @@ export class RecordsService implements OnModuleInit {
     doctorId: string,
     patientId: string,
   ): Promise<boolean> {
-    const [{ count: apptCount }, { data: record }] = await Promise.all([
+    const [appointmentResult, recordResult] = await Promise.all([
       this.supabase.admin
         .from('appointments')
         .select('id', { count: 'exact', head: true })
@@ -94,6 +107,16 @@ export class RecordsService implements OnModuleInit {
         .eq('patient_id', patientId)
         .maybeSingle(),
     ]);
+    if (appointmentResult.error || recordResult.error) {
+      this.logger.error(
+        `Failed to verify prescription care relationship: ${appointmentResult.error?.message || recordResult.error?.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to verify patient access. Please retry.',
+      );
+    }
+    const apptCount = appointmentResult.count;
+    const record = recordResult.data;
     if ((apptCount || 0) > 0) return true;
     return record?.created_by_doctor_id === doctorId;
   }
@@ -139,7 +162,9 @@ export class RecordsService implements OnModuleInit {
     const hashMatches =
       !hash ||
       (typeof head.signature_hash === 'string' &&
-        head.signature_hash.toLowerCase().startsWith(hash.trim().toLowerCase()));
+        head.signature_hash
+          .toLowerCase()
+          .startsWith(hash.trim().toLowerCase()));
 
     const [{ data: doctor }, { data: patient }] = await Promise.all([
       head.doctor_id
@@ -193,14 +218,27 @@ export class RecordsService implements OnModuleInit {
     if (user.profile.role === ProfileRole.DOCTOR) {
       this.requireVerifiedDoctor(user);
       query = query.eq('doctor_id', user.id);
-    } else {
+    } else if (user.profile.role === ProfileRole.PATIENT) {
       query = query.eq('patient_id', user.id);
+    } else {
+      throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
     }
 
-    const { data } = await query;
+    if (user.profile.role === ProfileRole.PATIENT) {
+      query = query.neq('status', 'Draft');
+    }
     // Flatten the joined doctor name into a top-level field so the patient
     // portal (Lifestyle.jsx / Prescriptions.jsx) can use rx.doctor_name directly.
-    return (data || []).map((row: any) => ({
+    const { data: visibleRows, error: visibleRowsError } = await query;
+    if (visibleRowsError) {
+      this.logger.error(
+        `Failed to load patient prescriptions for ${user.id}: ${visibleRowsError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to load prescriptions. Please retry.',
+      );
+    }
+    return (visibleRows || []).map((row: any) => ({
       ...row,
       doctor_name: row.doctor_name || row.profiles?.full_name || null,
       profiles: undefined,
@@ -211,88 +249,156 @@ export class RecordsService implements OnModuleInit {
    * together under a shared group_id, so the patient sees one prescription
    * with several medicines instead of N unrelated ones — see migration
    * 0017_prescription_grouping. */
-  async createPrescription(user: AuthUser, body: CreatePrescriptionDto) {
+  async createPrescription(
+    user: AuthUser,
+    body: CreatePrescriptionDto,
+    options: { deferNotification?: boolean } = {},
+  ) {
     this.requireVerifiedDoctor(user);
     if (!(await this.hasCareRelationship(user.id, body.patientId)))
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
 
-    const { data: patient } = await this.supabase.admin
+    const { data: patient, error: patientError } = await this.supabase.admin
       .from('profiles')
       .select()
       .eq('id', body.patientId)
       .eq('role', ProfileRole.PATIENT)
       .maybeSingle();
+    if (patientError) {
+      this.logger.error(
+        `Failed to verify patient ${body.patientId}: ${patientError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to verify patient. Please retry.',
+      );
+    }
     if (!patient) throw new NotFoundException(ERROR_MESSAGES.PATIENT_NOT_FOUND);
 
     // Validate appointmentId if provided
     if (body.appointmentId) {
-      const { data: appt } = await this.supabase.admin
+      const { data: appt, error: apptError } = await this.supabase.admin
         .from('appointments')
         .select('id, patient_id, doctor_id, status')
         .eq('id', body.appointmentId)
         .is('deleted_at', null)
         .maybeSingle();
+      if (apptError) {
+        this.logger.error(
+          `Failed to verify prescription appointment ${body.appointmentId}: ${apptError.message}`,
+        );
+        throw new InternalServerErrorException(
+          'Unable to verify consultation. Please retry.',
+        );
+      }
 
-      if (!appt || appt.patient_id !== body.patientId || appt.doctor_id !== user.id) {
-        throw new BadRequestException('Invalid appointmentId for this patient and doctor consultation.');
+      if (
+        !appt ||
+        appt.patient_id !== body.patientId ||
+        appt.doctor_id !== user.id
+      ) {
+        throw new BadRequestException(
+          'Invalid appointmentId for this patient and doctor consultation.',
+        );
       }
     }
 
     const isUuid =
       typeof body.idempotencyKey === 'string' &&
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.idempotencyKey);
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        body.idempotencyKey,
+      );
     const validGroupId = isUuid ? body.idempotencyKey : null;
 
-    // If updating an existing draft, delete old rows first
+    // Keep existing draft rows until the replacement has saved successfully.
+    let existingDraftIds: string[] = [];
     if (validGroupId) {
-      const { data: existing } = await this.supabase.admin
+      const { data: existing, error: existingError } = await this.supabase.admin
         .from('prescriptions')
-        .select('status, doctor_id, patient_id')
+        .select('id, status, doctor_id, patient_id, version')
         .is('deleted_at', null)
         .eq('group_id', validGroupId);
-      
+      if (existingError) {
+        this.logger.error(
+          `Failed to load prescription draft ${validGroupId}: ${existingError.message}`,
+        );
+        throw new InternalServerErrorException(
+          'Unable to verify prescription draft. Please retry.',
+        );
+      }
+
       if (existing && existing.length > 0) {
-        if (existing.some(r => r.doctor_id !== user.id || r.patient_id !== body.patientId)) {
+        if (
+          existing.some(
+            (r) => r.doctor_id !== user.id || r.patient_id !== body.patientId,
+          )
+        ) {
           throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
         }
-        if (existing.some(r => r.status === 'Finalized')) {
-          throw new BadRequestException('Cannot edit a finalized prescription. Please cancel it or create a new one.');
+        if (existing.some((r) => r.status !== 'Draft')) {
+          throw new BadRequestException(
+            'Cannot edit a finalized prescription. Please cancel it or create a new one.',
+          );
         }
-        await this.supabase.admin
-          .from('prescriptions')
-          .delete()
-          .eq('group_id', validGroupId)
-          .eq('doctor_id', user.id);
+        existingDraftIds = existing.map((row) => row.id);
       }
     }
 
     const groupId = validGroupId || randomUUID();
     const prescribedAt = new Date().toISOString().slice(0, 10);
-    const rxStatus = body.isDraft ? 'Draft' : 'Finalized';
+    // Draft is the safe default. Only an explicit clinician action may issue a signed prescription.
+    const isDraft = body.isDraft !== false;
+    const rxStatus = isDraft ? 'Draft' : 'Finalized';
     const nowIso = new Date().toISOString();
-    const signedAt = body.isDraft ? null : (body.signedAt || nowIso);
+    const signedAt = isDraft ? null : nowIso;
     const attachmentUrl = body.attachmentUrl || body.handwrittenImage || null;
 
-    // Filter out empty lines and deduplicate identical lines while preserving valid distinct doses or tapering schedules
-    const seenMeds = new Set<string>();
-    const validMedicines = (body.medicines || [])
-      .filter((m) => (m.medName || '').trim().length > 0)
-      .filter((m) => {
-        const key = `${m.medName.trim().toLowerCase()}_${(m.dosage || '').trim().toLowerCase()}_${(m.schedule || '').trim().toLowerCase()}`;
-        if (seenMeds.has(key)) return false;
-        seenMeds.add(key);
-        return true;
-      });
+    // Never silently discard a clinician-entered medication line. Duplicate
+    // therapy must be reviewed by the prescriber, not removed by the API.
+    const validMedicines = (body.medicines || []).filter(
+      (m) => (m.medName || '').trim().length > 0,
+    );
 
-    const signatureHash = body.isDraft
-      ? null
-      : this.computeServerSignatureHash(
-          groupId,
-          user.id,
-          body.patientId,
-          signedAt as string,
-          validMedicines,
+    if (!isDraft) {
+      const incomplete = validMedicines.some(
+        (m) => !m.dosage?.trim() || !m.schedule?.trim() || !m.duration?.trim(),
+      );
+      if (incomplete) {
+        throw new BadRequestException(
+          'Every medication needs an explicit dose, schedule, and duration before it can be issued.',
         );
+      }
+    }
+
+    let version = 1;
+    if (body.amendedFromId) {
+      const { data: source, error: sourceError } = await this.supabase.admin
+        .from('prescriptions')
+        .select('id, patient_id, doctor_id, status, version')
+        .eq('id', body.amendedFromId)
+        .is('deleted_at', null)
+        .maybeSingle();
+      if (sourceError) {
+        this.logger.error(
+          `Failed to load source prescription ${body.amendedFromId}: ${sourceError.message}`,
+        );
+        throw new InternalServerErrorException(
+          'Unable to verify prescription version. Please retry.',
+        );
+      }
+      if (
+        !source ||
+        source.doctor_id !== user.id ||
+        source.patient_id !== body.patientId ||
+        source.status !== 'Finalized'
+      ) {
+        throw new BadRequestException(
+          'The source prescription for this amendment is not valid.',
+        );
+      }
+      version = Number(source.version || 1) + 1;
+    }
+
+    let signatureHash: string | null = null;
 
     let rows = validMedicines.map((m) => ({
       patient_id: body.patientId,
@@ -301,11 +407,11 @@ export class RecordsService implements OnModuleInit {
       appointment_id: body.appointmentId || null,
       diagnosis: body.diagnosis,
       med_name: m.medName.trim(),
-      dosage: m.dosage || 'Standard',
-      schedule: m.schedule || '1-0-1',
-      duration: m.duration || '30 Days',
+      dosage: m.dosage?.trim() || null,
+      schedule: m.schedule?.trim() || null,
+      duration: m.duration?.trim() || null,
       dosage_form: m.dosageForm || null,
-      route: m.route || 'Oral',
+      route: m.route?.trim() || null,
       food_relation: m.foodRelation || null,
       indication: m.indication || null,
       is_sos: Boolean(m.isSos),
@@ -313,7 +419,7 @@ export class RecordsService implements OnModuleInit {
       refills_authorized: m.refills !== undefined ? Number(m.refills) : 0,
       instructions: m.instructions || body.instructions,
       attachment_url: attachmentUrl,
-      version: body.version || 1,
+      version,
       amended_from_id: body.amendedFromId || null,
       amendment_reason: body.amendmentReason || null,
       signed_at: signedAt,
@@ -325,99 +431,208 @@ export class RecordsService implements OnModuleInit {
     // Support non-pharmacological, lifestyle, dietary or attached prescription consults
     if (rows.length === 0) {
       if (attachmentUrl || body.instructions || body.diagnosis) {
-        rows = [{
-          patient_id: body.patientId,
-          doctor_id: user.id,
-          group_id: groupId,
-          appointment_id: body.appointmentId || null,
-          diagnosis: body.diagnosis || 'Clinical Consultation',
-          med_name: attachmentUrl ? 'Handwritten / Attached Prescription' : 'Clinical Consultation & Lifestyle Protocol',
-          dosage: 'As Directed',
-          schedule: 'As Directed',
-          duration: 'Consultation Follow-up',
-          dosage_form: null,
-          route: 'Consultation',
-          food_relation: null,
-          indication: null,
-          is_sos: false,
-          quantity: null,
-          refills_authorized: 0,
-          instructions: body.instructions || 'Follow clinical guidance and consultation advice.',
-          attachment_url: attachmentUrl,
-          version: body.version || 1,
-          amended_from_id: body.amendedFromId || null,
-          amendment_reason: body.amendmentReason || null,
-          signed_at: signedAt,
-          signature_hash: body.signatureHash || null,
-          prescribed_at: prescribedAt,
-          status: rxStatus,
-        }];
+        rows = [
+          {
+            patient_id: body.patientId,
+            doctor_id: user.id,
+            group_id: groupId,
+            appointment_id: body.appointmentId || null,
+            diagnosis: body.diagnosis || 'Clinical Consultation',
+            med_name: attachmentUrl
+              ? 'Handwritten / Attached Prescription'
+              : 'Clinical Consultation & Lifestyle Protocol',
+            dosage: 'As Directed',
+            schedule: 'As Directed',
+            duration: 'Consultation Follow-up',
+            dosage_form: null,
+            route: 'Consultation',
+            food_relation: null,
+            indication: null,
+            is_sos: false,
+            quantity: null,
+            refills_authorized: 0,
+            instructions:
+              body.instructions ||
+              'Follow clinical guidance and consultation advice.',
+            attachment_url: attachmentUrl,
+            version,
+            amended_from_id: body.amendedFromId || null,
+            amendment_reason: body.amendmentReason || null,
+            signed_at: signedAt,
+            signature_hash: signatureHash,
+            prescribed_at: prescribedAt,
+            status: rxStatus,
+          },
+        ];
       } else {
-        throw new BadRequestException('Prescription must contain at least one medication, clinical instruction, or prescription attachment.');
+        throw new BadRequestException(
+          'Prescription must contain at least one medication, clinical instruction, or prescription attachment.',
+        );
       }
     }
 
-    const { data: prescriptions, error: insertError } = await this.supabase.admin
-      .from('prescriptions')
-      .insert(rows)
-      .select()
-      .is('deleted_at', null);
+    if (!isDraft) {
+      signatureHash = this.computeServerSignatureHash(
+        groupId,
+        user.id,
+        body.patientId,
+        signedAt as string,
+        rows,
+      );
+      rows.forEach((row) => {
+        row.signature_hash = signatureHash;
+      });
+    }
+
+    const { data: prescriptions, error: insertError } =
+      await this.supabase.admin
+        .from('prescriptions')
+        .insert(rows)
+        .select()
+        .is('deleted_at', null);
 
     if (insertError) {
-      this.logger.error(`Failed to insert prescription rows: ${insertError.message}`);
-      throw new BadRequestException(`Could not save prescription: ${insertError.message}`);
+      this.logger.error(
+        `Failed to insert prescription rows: ${insertError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Could not save prescription. Please retry.',
+      );
+    }
+    if (!prescriptions?.length) {
+      throw new InternalServerErrorException(
+        'Prescription was not saved. Please retry.',
+      );
     }
 
-    if (rxStatus === 'Finalized') {
-      await this.notifyPatientOfPrescription(user, patient, body, groupId);
-
-      // Auto-advance appointment to Done if this was an active consultation
-      if (body.appointmentId) {
-        await this.supabase.admin
-          .from('appointments')
-          .update({ status: 'Done' })
-          .eq('id', body.appointmentId)
-          .in('status', ['In Progress', 'Waiting', 'Upcoming']);
+    if (existingDraftIds.length) {
+      const { error: cleanupError } = await this.supabase.admin
+        .from('prescriptions')
+        .delete()
+        .in('id', existingDraftIds)
+        .eq('doctor_id', user.id);
+      if (cleanupError) {
+        const insertedIds = (prescriptions || []).map((row: any) => row.id);
+        if (insertedIds.length) {
+          await this.supabase.admin
+            .from('prescriptions')
+            .delete()
+            .in('id', insertedIds);
+        }
+        this.logger.error(
+          `Failed to replace prescription draft ${groupId}: ${cleanupError.message}`,
+        );
+        throw new InternalServerErrorException(
+          'Unable to replace prescription draft. Your previous draft was preserved.',
+        );
       }
+    }
+
+    if (rxStatus === 'Finalized' && !options.deferNotification) {
+      await this.notifyPatientOfPrescription(user, patient, body, groupId);
     }
 
     return prescriptions;
   }
 
-  async amendPrescription(user: AuthUser, groupId: string, body: AmendPrescriptionDto) {
+  async amendPrescription(
+    user: AuthUser,
+    groupId: string,
+    body: AmendPrescriptionDto,
+  ) {
     this.requireVerifiedDoctor(user);
-    const { data: existing } = await this.supabase.admin
+    const { data: existing, error: existingError } = await this.supabase.admin
       .from('prescriptions')
       .select()
       .is('deleted_at', null)
       .eq('group_id', groupId);
 
-    if (!existing || existing.length === 0) throw new NotFoundException(ERROR_MESSAGES.PRESCRIPTION_NOT_FOUND);
-    if (existing[0].doctor_id !== user.id) throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
-    if (existing[0].status !== 'Finalized') {
-      throw new BadRequestException('Only finalized prescriptions can be amended. Drafts can be edited directly.');
+    if (existingError) {
+      this.logger.error(
+        `Failed to load prescription ${groupId} for amendment: ${existingError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to verify prescription. Please retry.',
+      );
+    }
+    if (!existing || existing.length === 0)
+      throw new NotFoundException(ERROR_MESSAGES.PRESCRIPTION_NOT_FOUND);
+    if (existing.some((row) => row.doctor_id !== user.id))
+      throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+    if (
+      existing.some(
+        (row) =>
+          row.status !== 'Finalized' ||
+          row.patient_id !== existing[0].patient_id,
+      )
+    ) {
+      throw new BadRequestException(
+        'Only finalized prescriptions can be amended. Drafts can be edited directly.',
+      );
     }
 
-    // Mark existing version rows as Superseded
-    await this.supabase.admin
-      .from('prescriptions')
-      .update({ status: 'Superseded' })
-      .eq('group_id', groupId);
-
-    const prevVersion = existing[0].version || 1;
-    const newVersion = prevVersion + 1;
     const newGroupId = randomUUID();
 
     const amendedDto: CreatePrescriptionDto = {
       ...body,
       isDraft: false,
-      version: newVersion,
       amendedFromId: existing[0].id,
       amendmentReason: body.amendmentReason,
       idempotencyKey: newGroupId,
     };
 
-    return this.createPrescription(user, amendedDto);
+    // Save the replacement first. A failed replacement must not hide the
+    // patient's current signed prescription.
+    const replacement = await this.createPrescription(user, amendedDto, {
+      deferNotification: true,
+    });
+    const { data: supersededRows, error: supersedeError } =
+      await this.supabase.admin
+        .from('prescriptions')
+        .update({ status: 'Superseded' })
+        .eq('group_id', groupId)
+        .eq('doctor_id', user.id)
+        .eq('status', 'Finalized')
+        .select('id');
+    if (
+      supersedeError ||
+      !supersededRows ||
+      supersededRows.length !== existing.length
+    ) {
+      const replacementIds = (replacement || []).map((row: any) => row.id);
+      if (replacementIds.length) {
+        const { error: rollbackError } = await this.supabase.admin
+          .from('prescriptions')
+          .update({ status: 'Cancelled' })
+          .in('id', replacementIds)
+          .eq('doctor_id', user.id)
+          .eq('status', 'Finalized');
+        if (rollbackError)
+          this.logger.error(
+            `Failed to revoke incomplete amendment ${newGroupId}: ${rollbackError.message}`,
+          );
+      }
+      this.logger.error(
+        `Failed to supersede prescription ${groupId}: ${supersedeError?.message || 'concurrent status change'}`,
+      );
+      throw new InternalServerErrorException(
+        'The amendment could not be completed. The previous signed prescription remains available.',
+      );
+    }
+
+    const { data: patient } = await this.supabase.admin
+      .from('profiles')
+      .select()
+      .eq('id', existing[0].patient_id)
+      .maybeSingle();
+    if (patient)
+      await this.notifyPatientOfPrescription(
+        user,
+        patient,
+        amendedDto,
+        newGroupId,
+      );
+    return replacement;
   }
 
   private computeServerSignatureHash(
@@ -425,7 +640,7 @@ export class RecordsService implements OnModuleInit {
     doctorId: string,
     patientId: string,
     signedAt: string,
-    medicines: Array<{ med_name?: string; medName?: string; dosage?: string | null; schedule?: string | null }>,
+    medicines: Array<Record<string, any>>,
   ): string {
     const payload = JSON.stringify({
       groupId,
@@ -436,6 +651,15 @@ export class RecordsService implements OnModuleInit {
         name: (m.med_name || m.medName || '').trim(),
         dosage: m.dosage || '',
         schedule: m.schedule || '',
+        duration: m.duration || '',
+        dosageForm: m.dosage_form || m.dosageForm || '',
+        route: m.route || '',
+        foodRelation: m.food_relation || m.foodRelation || '',
+        indication: m.indication || '',
+        isSos: Boolean(m.is_sos ?? m.isSos),
+        quantity: m.quantity || '',
+        refills: Number(m.refills_authorized ?? m.refills ?? 0),
+        instructions: m.instructions || '',
       })),
     });
     return createHash('sha256').update(payload).digest('hex');
@@ -443,17 +667,29 @@ export class RecordsService implements OnModuleInit {
 
   async finalizePrescription(user: AuthUser, groupId: string) {
     this.requireVerifiedDoctor(user);
-    const { data: existing } = await this.supabase.admin
+    const { data: existing, error: existingError } = await this.supabase.admin
       .from('prescriptions')
       .select()
       .is('deleted_at', null)
       .eq('group_id', groupId);
 
-    if (!existing || existing.length === 0) throw new NotFoundException(ERROR_MESSAGES.PRESCRIPTION_NOT_FOUND);
-    if (existing[0].doctor_id !== user.id) throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
-    if (existing[0].status === 'Finalized') throw new BadRequestException('Prescription is already finalized.');
-    if (existing[0].status === 'Superseded' || existing[0].status === 'Cancelled') {
-      throw new BadRequestException(`Cannot finalize a prescription with status "${existing[0].status}".`);
+    if (existingError) {
+      this.logger.error(
+        `Failed to load prescription ${groupId} for finalization: ${existingError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to verify prescription. Please retry.',
+      );
+    }
+
+    if (!existing || existing.length === 0)
+      throw new NotFoundException(ERROR_MESSAGES.PRESCRIPTION_NOT_FOUND);
+    if (existing[0].doctor_id !== user.id)
+      throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+    if (existing.some((row) => row.status !== 'Draft')) {
+      throw new BadRequestException(
+        `Cannot finalize a prescription with status "${existing[0].status}".`,
+      );
     }
 
     const signedAt = new Date().toISOString();
@@ -465,7 +701,7 @@ export class RecordsService implements OnModuleInit {
       existing,
     );
 
-    const { data: updated } = await this.supabase.admin
+    const { data: updated, error: updateError } = await this.supabase.admin
       .from('prescriptions')
       .update({
         status: 'Finalized',
@@ -473,31 +709,40 @@ export class RecordsService implements OnModuleInit {
         signature_hash: signatureHash,
       })
       .eq('group_id', groupId)
+      .eq('status', 'Draft')
       .select()
       .is('deleted_at', null);
-
-    // Auto-advance appointment to Done if attached to an appointment
-    if (existing[0].appointment_id) {
-      await this.supabase.admin
-        .from('appointments')
-        .update({ status: 'Done' })
-        .eq('id', existing[0].appointment_id)
-        .in('status', ['In Progress', 'Waiting', 'Upcoming']);
+    if (updateError || !updated || updated.length !== existing.length) {
+      this.logger.error(
+        `Failed to finalize prescription ${groupId}: ${updateError?.message || 'concurrent status change'}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to finalize prescription. Please retry.',
+      );
     }
 
     // Notification requires patient profile
-    const { data: patient } = await this.supabase.admin
+    const { data: patient, error: patientError } = await this.supabase.admin
       .from('profiles')
       .select()
       .eq('id', existing[0].patient_id)
       .maybeSingle();
+    if (patientError)
+      this.logger.error(
+        `Prescription finalized but patient notification lookup failed: ${patientError.message}`,
+      );
 
     if (patient) {
-      await this.notifyPatientOfPrescription(user, patient, {
-        diagnosis: existing[0].diagnosis,
-        medicines: existing,
-        patientId: patient.id
-      } as any, groupId);
+      await this.notifyPatientOfPrescription(
+        user,
+        patient,
+        {
+          diagnosis: existing[0].diagnosis,
+          medicines: existing,
+          patientId: patient.id,
+        },
+        groupId,
+      );
     }
 
     return updated;
@@ -505,47 +750,84 @@ export class RecordsService implements OnModuleInit {
 
   async cancelPrescription(user: AuthUser, groupId: string) {
     this.requireVerifiedDoctor(user);
-    const { data: existing } = await this.supabase.admin
+    const { data: existing, error: existingError } = await this.supabase.admin
       .from('prescriptions')
       .select()
       .is('deleted_at', null)
       .eq('group_id', groupId);
 
-    if (!existing || existing.length === 0) throw new NotFoundException(ERROR_MESSAGES.PRESCRIPTION_NOT_FOUND);
-    if (existing[0].doctor_id !== user.id) throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
-    if (existing.some((r) => r.status === 'Superseded')) {
-      throw new BadRequestException('Superseded prescription versions are immutable and cannot be cancelled.');
+    if (existingError) {
+      this.logger.error(
+        `Failed to load prescription ${groupId} for cancellation: ${existingError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to verify prescription. Please retry.',
+      );
+    }
+    if (!existing || existing.length === 0)
+      throw new NotFoundException(ERROR_MESSAGES.PRESCRIPTION_NOT_FOUND);
+    if (existing[0].doctor_id !== user.id)
+      throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+    if (
+      existing.some(
+        (r) => r.status === 'Superseded' || r.status === 'Cancelled',
+      )
+    ) {
+      throw new BadRequestException(
+        'This prescription version is already superseded or cancelled.',
+      );
     }
 
-    const { data: updated } = await this.supabase.admin
+    const { data: updated, error } = await this.supabase.admin
       .from('prescriptions')
       .update({ status: 'Cancelled' })
       .eq('group_id', groupId)
       .select()
       .is('deleted_at', null);
+    if (error || !updated || updated.length !== existing.length) {
+      this.logger.error(
+        `Failed to cancel prescription ${groupId}: ${error?.message || 'no rows updated'}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to cancel prescription. Please retry.',
+      );
+    }
 
     return updated;
   }
 
   async deletePrescription(user: AuthUser, groupId: string) {
     this.requireVerifiedDoctor(user);
-    const { data: existing } = await this.supabase.admin
+    const { data: existing, error: existingError } = await this.supabase.admin
       .from('prescriptions')
       .select()
       .is('deleted_at', null)
       .eq('group_id', groupId);
 
-    if (!existing || existing.length === 0) throw new NotFoundException(ERROR_MESSAGES.PRESCRIPTION_NOT_FOUND);
+    if (existingError) {
+      this.logger.error(
+        `Failed to load prescription ${groupId} for deletion: ${existingError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to verify prescription. Please retry.',
+      );
+    }
+    if (!existing || existing.length === 0)
+      throw new NotFoundException(ERROR_MESSAGES.PRESCRIPTION_NOT_FOUND);
     if (existing[0].doctor_id !== user.id) {
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
     }
-    if (existing.some((r) => r.status === 'Finalized' || r.status === 'Superseded')) {
+    if (
+      existing.some(
+        (r) => r.status === 'Finalized' || r.status === 'Superseded',
+      )
+    ) {
       throw new BadRequestException(
         'Signed or superseded prescriptions cannot be deleted. Use Amend or Cancel to preserve the clinical audit trail.',
       );
     }
 
-    const { data: updated } = await this.supabase.admin
+    const { data: updated, error } = await this.supabase.admin
       .from('prescriptions')
       .update({
         deleted_at: new Date().toISOString(),
@@ -553,11 +835,25 @@ export class RecordsService implements OnModuleInit {
       })
       .eq('group_id', groupId)
       .select();
+    if (error || !updated || updated.length !== existing.length) {
+      this.logger.error(
+        `Failed to remove prescription draft ${groupId}: ${error?.message || 'no rows updated'}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to remove prescription draft. Please retry.',
+      );
+    }
 
     return updated;
   }
 
-  private async notifyPatientOfPrescription(user: AuthUser, patient: any, body: CreatePrescriptionDto, groupId: string) {
+  private async notifyPatientOfPrescription(
+    user: AuthUser,
+    patient: any,
+    body: CreatePrescriptionDto,
+    groupId: string,
+  ) {
+    const medicineCount = body.medicines?.length || 0;
     let isHolisticPlan = false;
     let isDietOnly = false;
     let isYogaOnly = false;
@@ -570,31 +866,38 @@ export class RecordsService implements OnModuleInit {
           if (parsed.exercisePlan && !parsed.dietPlan) isYogaOnly = true;
         }
       }
-    } catch {}
+    } catch {
+      // Legacy instructions may contain plain text rather than JSON.
+    }
 
     const isDietitian = /diet|nutrition/i.test(user.profile?.specialty || '');
-    const isYoga = /yoga|movement|exercise/i.test(user.profile?.specialty || '');
+    const isYoga = /yoga|movement|exercise/i.test(
+      user.profile?.specialty || '',
+    );
 
     const prefix = isDietitian ? 'Dt. ' : isYoga ? '' : 'Dr. ';
-    const providerTitle = `${prefix}${user.profile.full_name || 'Your Specialist'}`.trim();
+    const providerTitle =
+      `${prefix}${user.profile.full_name || 'Your Specialist'}`.trim();
 
-    const notifTitle = isDietOnly || isDietitian
-      ? 'Clinical Diet Plan Formulated'
-      : isYogaOnly || isYoga
-      ? 'Mindful Movement & Yoga Protocol Issued'
-      : isHolisticPlan
-      ? 'Personalized Care & Lifestyle Plan Issued'
-      : 'Prescription Issued';
+    const notifTitle =
+      isDietOnly || isDietitian
+        ? 'Clinical Diet Plan Formulated'
+        : isYogaOnly || isYoga
+          ? 'Mindful Movement & Yoga Protocol Issued'
+          : isHolisticPlan
+            ? 'Personalized Care & Lifestyle Plan Issued'
+            : 'Prescription Issued';
 
-    const notifMessage = isDietOnly || isDietitian
-      ? `${providerTitle} has created your personalized clinical diet chart. Tap to review meals and guidelines.`
-      : isYogaOnly || isYoga
-      ? `${providerTitle} has formulated your custom movement and yoga protocol. Tap to review your routine.`
-      : isHolisticPlan
-      ? `${providerTitle} has formulated your personalized care protocol. Tap to review.`
-      : `${providerTitle} has issued your prescription${body.diagnosis ? ` for ${body.diagnosis}` : ''} (${body.medicines.length} medication${body.medicines.length > 1 ? 's' : ''}). Tap to review directions and dosage.`;
+    const notifMessage =
+      isDietOnly || isDietitian
+        ? `${providerTitle} has created your personalized clinical diet chart. Tap to review meals and guidelines.`
+        : isYogaOnly || isYoga
+          ? `${providerTitle} has formulated your custom movement and yoga protocol. Tap to review your routine.`
+          : isHolisticPlan
+            ? `${providerTitle} has formulated your personalized care protocol. Tap to review.`
+            : `${providerTitle} has issued your prescription${body.diagnosis ? ` for ${body.diagnosis}` : ''}${medicineCount ? ` (${medicineCount} medication${medicineCount > 1 ? 's' : ''})` : ''}. Tap to review your instructions.`;
 
-    this.notifications
+    await this.notifications
       .create(body.patientId, {
         type: 'prescription_issued',
         title: notifTitle,
@@ -602,43 +905,88 @@ export class RecordsService implements OnModuleInit {
         idempotencyKey: `rx_issued_${groupId}`,
         data: { groupId, path: '/patient-dashboard/prescriptions' },
       })
-      .catch(() => {});
+      .catch((error) => {
+        this.logger.warn(
+          `Failed to notify patient about prescription ${groupId}: ${error?.message}`,
+        );
+      });
 
     if (patient?.email) {
-      this.email.sendTemplateEmail({
-        templateKey: 'prescription_issued',
-        to: patient.email,
-        variables: {
-          patientName: patient.full_name || 'Patient',
-          doctorName: providerTitle,
-          diagnosis: body.diagnosis || (isDietitian ? 'Clinical Nutrition Plan' : isYoga ? 'Yoga & Movement Protocol' : 'General Consultation Plan'),
-          medicineCount: body.medicines?.length || 1,
-          recordsUrl: this.email.getUrl('/patient-dashboard/prescriptions'),
-        },
-        entityType: 'prescription_group',
-        entityId: groupId,
-        event: 'prescription_issued',
-      });
+      await this.email
+        .sendTemplateEmail({
+          templateKey: 'prescription_issued',
+          to: patient.email,
+          variables: {
+            patientName: patient.full_name || 'Patient',
+            doctorName: providerTitle,
+            diagnosis:
+              body.diagnosis ||
+              (isDietitian
+                ? 'Clinical Nutrition Plan'
+                : isYoga
+                  ? 'Yoga & Movement Protocol'
+                  : 'General Consultation Plan'),
+            medicineCount: body.medicines?.length || 1,
+            recordsUrl: this.email.getUrl('/patient-dashboard/prescriptions'),
+          },
+          entityType: 'prescription_group',
+          entityId: groupId,
+          event: 'prescription_issued',
+        })
+        .catch((error) => {
+          this.logger.warn(
+            `Failed to email patient about prescription ${groupId}: ${error?.message}`,
+          );
+        });
     }
   }
 
   async requestRefill(user: AuthUser, id: string) {
-    const { data: rx } = await this.supabase.admin
+    if (user.profile.role !== ProfileRole.PATIENT) {
+      throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+    }
+    const { data: rx, error: readError } = await this.supabase.admin
       .from('prescriptions')
       .select()
       .is('deleted_at', null)
       .eq('id', id)
       .eq('patient_id', user.id)
       .maybeSingle();
+    if (readError) {
+      this.logger.error(
+        `Failed to load prescription ${id} for refill request: ${readError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to verify prescription refill eligibility. Please retry.',
+      );
+    }
     if (!rx) throw new NotFoundException(ERROR_MESSAGES.PRESCRIPTION_NOT_FOUND);
+    if (
+      !['Finalized', 'Active'].includes(rx.status) ||
+      rx.line_status === 'stopped' ||
+      rx.line_status === 'completed'
+    ) {
+      throw new BadRequestException(
+        'Only an active, finalized medication can be refilled.',
+      );
+    }
+    if (rx.refill_requested) return rx;
 
-    const { data: updated } = await this.supabase.admin
+    const { data: updated, error: updateError } = await this.supabase.admin
       .from('prescriptions')
       .update({ refill_requested: true })
       .eq('id', id)
       .select()
       .is('deleted_at', null)
       .maybeSingle();
+    if (updateError || !updated) {
+      this.logger.error(
+        `Failed to save refill request for prescription ${id}: ${updateError?.message || 'no row updated'}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to save refill request. Please retry.',
+      );
+    }
 
     if (rx.doctor_id) {
       this.notifications
@@ -662,18 +1010,41 @@ export class RecordsService implements OnModuleInit {
   async handleRefill(user: AuthUser, id: string, action: 'approve' | 'reject') {
     this.requireVerifiedDoctor(user);
 
-    const { data: rx } = await this.supabase.admin
+    const { data: rx, error: readError } = await this.supabase.admin
       .from('prescriptions')
       .select()
       .is('deleted_at', null)
       .eq('id', id)
       .maybeSingle();
+    if (readError) {
+      this.logger.error(
+        `Failed to load prescription ${id} for refill review: ${readError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to load refill request. Please retry.',
+      );
+    }
     if (!rx) throw new NotFoundException(ERROR_MESSAGES.PRESCRIPTION_NOT_FOUND);
     // Only the prescribing doctor may action a refill on their own line —
     // unassigned (legacy) prescriptions with no doctor_id remain open to any
     // verified doctor, matching prior behavior for those rows.
     if (rx.doctor_id && rx.doctor_id !== user.id)
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+    if (!rx.refill_requested) {
+      throw new BadRequestException(
+        'There is no pending refill request for this medication.',
+      );
+    }
+    if (
+      rx.status === 'Cancelled' ||
+      rx.status === 'Superseded' ||
+      rx.line_status === 'stopped' ||
+      rx.line_status === 'completed'
+    ) {
+      throw new BadRequestException(
+        'A cancelled, superseded, stopped, or completed medication cannot be refilled.',
+      );
+    }
 
     const patch: any = { refill_requested: false };
     if (action === 'approve') {
@@ -685,7 +1056,7 @@ export class RecordsService implements OnModuleInit {
         patch.refills_left = currentLeft - 1;
       } else {
         // Doctor explicitly granted an extra refill approval beyond original authorized count
-        patch.refills_left = 0;
+        patch.refills_left = 1;
         patch.refills_authorized = Number(rx.refills_authorized || 0) + 1;
       }
       const validTill = new Date();
@@ -693,13 +1064,22 @@ export class RecordsService implements OnModuleInit {
       patch.valid_till = validTill.toISOString().slice(0, 10);
     }
 
-    const { data: updated } = await this.supabase.admin
+    const { data: updated, error: updateError } = await this.supabase.admin
       .from('prescriptions')
       .update(patch)
       .eq('id', id)
+      .eq('refill_requested', true)
       .select()
       .is('deleted_at', null)
       .maybeSingle();
+    if (updateError || !updated) {
+      this.logger.error(
+        `Failed to process refill request ${id}: ${updateError?.message || 'no row updated'}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to process refill request. Please retry.',
+      );
+    }
     return updated;
   }
 
@@ -775,7 +1155,10 @@ export class RecordsService implements OnModuleInit {
       .from(LAB_REPORTS_BUCKET)
       .upload(path, file.buffer, { contentType: file.mimetype });
 
-    if (uploadError && uploadError.message?.toLowerCase().includes('bucket not found')) {
+    if (
+      uploadError &&
+      uploadError.message?.toLowerCase().includes('bucket not found')
+    ) {
       await this.ensureBucketExists();
       const retry = await this.supabase.admin.storage
         .from(LAB_REPORTS_BUCKET)
@@ -883,7 +1266,8 @@ export class RecordsService implements OnModuleInit {
       original_filename: report.results?.original_filename || file.originalname,
       file_type: report.results?.file_type || file.mimetype,
       report_date: report.results?.report_date || report.created_at,
-      notes: report.interpretation || report.results?.notes || body.notes || null,
+      notes:
+        report.interpretation || report.results?.notes || body.notes || null,
     };
   }
 
@@ -897,7 +1281,8 @@ export class RecordsService implements OnModuleInit {
     if (!report)
       throw new NotFoundException(ERROR_MESSAGES.LAB_RESULT_NOT_FOUND);
     await this.guardPatientAccess(user, report.patient_id);
-    const filePath = report.report_url || report.file_path || report.results?.file_path;
+    const filePath =
+      report.report_url || report.file_path || report.results?.file_path;
     if (!filePath)
       throw new NotFoundException(ERROR_MESSAGES.LAB_RESULT_NOT_FOUND);
 
@@ -910,14 +1295,19 @@ export class RecordsService implements OnModuleInit {
         error,
       );
       throw new InternalServerErrorException({
-        message: 'Unable to access document file at this time. Please try again.',
+        message:
+          'Unable to access document file at this time. Please try again.',
         errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
       });
     }
     return {
       url: data.signedUrl,
-      fileType: report.file_type || report.results?.file_type || 'application/pdf',
-      originalFilename: report.original_filename || report.results?.original_filename || 'document.pdf',
+      fileType:
+        report.file_type || report.results?.file_type || 'application/pdf',
+      originalFilename:
+        report.original_filename ||
+        report.results?.original_filename ||
+        'document.pdf',
     };
   }
 
@@ -939,7 +1329,8 @@ export class RecordsService implements OnModuleInit {
     if (report.status !== 'Report Available')
       throw new ForbiddenException(ERROR_MESSAGES.LAB_REPORT_ALREADY_REVIEWED);
 
-    const filePath = report.report_url || report.file_path || report.results?.file_path;
+    const filePath =
+      report.report_url || report.file_path || report.results?.file_path;
     if (filePath)
       await this.supabase.admin.storage
         .from(LAB_REPORTS_BUCKET)
@@ -970,8 +1361,14 @@ export class RecordsService implements OnModuleInit {
         .eq('id', body.appointmentId)
         .is('deleted_at', null)
         .maybeSingle();
-      if (!appt || appt.patient_id !== body.patientId || appt.doctor_id !== user.id) {
-        throw new BadRequestException('Invalid appointmentId for this patient and doctor order.');
+      if (
+        !appt ||
+        appt.patient_id !== body.patientId ||
+        appt.doctor_id !== user.id
+      ) {
+        throw new BadRequestException(
+          'Invalid appointmentId for this patient and doctor order.',
+        );
       }
     }
 
@@ -1069,6 +1466,24 @@ export class RecordsService implements OnModuleInit {
     if (!(await this.hasCareRelationship(user.id, body.patientId)))
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
 
+    if (body.appointmentId) {
+      const { data: appointment } = await this.supabase.admin
+        .from('appointments')
+        .select('id, patient_id, doctor_id')
+        .eq('id', body.appointmentId)
+        .is('deleted_at', null)
+        .maybeSingle();
+      if (
+        !appointment ||
+        appointment.patient_id !== body.patientId ||
+        appointment.doctor_id !== user.id
+      ) {
+        throw new BadRequestException(
+          'Invalid appointmentId for this patient and doctor consultation.',
+        );
+      }
+    }
+
     const { data: patient } = await this.supabase.admin
       .from('profiles')
       .select()
@@ -1082,6 +1497,7 @@ export class RecordsService implements OnModuleInit {
       .insert({
         patient_id: body.patientId,
         doctor_id: user.id,
+        appointment_id: body.appointmentId || null,
         note: body.note,
       })
       .select()
@@ -1099,7 +1515,8 @@ export class RecordsService implements OnModuleInit {
       .maybeSingle();
 
     if (!existing) throw new NotFoundException('Clinical note not found');
-    if (existing.doctor_id !== user.id) throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+    if (existing.doctor_id !== user.id)
+      throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
 
     const { data: updated } = await this.supabase.admin
       .from('clinical_notes')
@@ -1121,7 +1538,8 @@ export class RecordsService implements OnModuleInit {
       .maybeSingle();
 
     if (!existing) throw new NotFoundException('Clinical note not found');
-    if (existing.doctor_id !== user.id) throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+    if (existing.doctor_id !== user.id)
+      throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
 
     const { data: updated } = await this.supabase.admin
       .from('clinical_notes')
@@ -1192,43 +1610,167 @@ export class RecordsService implements OnModuleInit {
 
   async getDocuments(user: AuthUser, patientId: string) {
     await this.guardPatientAccess(user, patientId);
-    const { data } = await this.supabase.admin
+    const { data, error } = await this.supabase.admin
       .from('patient_documents')
-      .select()
+      .select(
+        'id, patient_id, uploaded_by, file_name, file_type, size_bytes, lab_name, file_url, created_at',
+      )
       .eq('patient_id', patientId)
       .order('created_at', { ascending: false });
-    return data || [];
+    if (error) {
+      this.logger.error(
+        `Failed to load documents for patient ${patientId}: ${error.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to load documents. Please retry.',
+      );
+    }
+    return (data || []).map(({ file_url, ...document }) => ({
+      ...document,
+      file_available: Boolean(file_url && !/^https?:\/\//i.test(file_url)),
+    }));
   }
 
-  async addDocument(user: AuthUser, body: AddDocumentDto) {
+  async uploadPatientDocument(
+    user: AuthUser,
+    file: Express.Multer.File,
+    body: Pick<UploadPatientDocumentDto, 'patientId' | 'labName'>,
+  ) {
     await this.guardPatientAccess(user, body.patientId);
-    const { data } = await this.supabase.admin
+    if (!file || !ALLOWED_LAB_REPORT_TYPES.includes(file.mimetype)) {
+      throw new BadRequestException(ERROR_MESSAGES.INVALID_FILE_TYPE);
+    }
+    const extensionByType: Record<string, string> = {
+      'application/pdf': 'pdf',
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+    };
+    const safeName =
+      (file.originalname || 'document')
+        .replace(/\.[^.]+$/, '')
+        .replace(/[^a-zA-Z0-9-_]/g, '_')
+        .slice(0, 60) || 'document';
+    const path = `${body.patientId}/${randomUUID()}-${safeName}.${extensionByType[file.mimetype]}`;
+    const { error: uploadError } = await this.supabase.admin.storage
+      .from(PATIENT_DOCUMENTS_BUCKET)
+      .upload(path, file.buffer, { contentType: file.mimetype, upsert: false });
+    if (uploadError) {
+      this.logger.error(
+        `Failed to upload patient document for ${body.patientId}: ${uploadError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to upload document. Please retry.',
+      );
+    }
+
+    const { data, error } = await this.supabase.admin
       .from('patient_documents')
       .insert({
         patient_id: body.patientId,
         uploaded_by: user.id,
-        file_name: body.fileName,
-        file_type: body.fileType || 'pdf',
-        size_bytes: body.sizeBytes || 0,
-        lab_name: body.labName,
-        file_url: body.fileUrl,
+        file_name: file.originalname,
+        file_type: file.mimetype === 'application/pdf' ? 'pdf' : 'image',
+        size_bytes: file.size,
+        lab_name: body.labName || null,
+        file_url: path,
       })
       .select()
+      .single();
+    if (error || !data) {
+      const { error: cleanupError } = await this.supabase.admin.storage
+        .from(PATIENT_DOCUMENTS_BUCKET)
+        .remove([path]);
+      if (cleanupError) {
+        this.logger.error(
+          `Failed to clean up unlinked patient document ${path}: ${cleanupError.message}`,
+        );
+      }
+      this.logger.error(
+        `Failed to save patient document metadata for ${body.patientId}: ${error?.message || 'no row returned'}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to save document details. Please retry.',
+      );
+    }
+    const { file_url: _fileUrl, ...document } = data;
+    return { ...document, file_available: true };
+  }
+
+  async getPatientDocumentUrl(user: AuthUser, id: string, download = false) {
+    const { data: document, error } = await this.supabase.admin
+      .from('patient_documents')
+      .select('id, patient_id, file_name, file_url')
+      .eq('id', id)
       .maybeSingle();
-    return data;
+    if (error) {
+      this.logger.error(
+        `Failed to load patient document ${id}: ${error.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to access document. Please retry.',
+      );
+    }
+    if (!document?.file_url)
+      throw new NotFoundException(ERROR_MESSAGES.DOCUMENT_NOT_FOUND);
+    await this.guardPatientAccess(user, document.patient_id);
+    const { data, error: signedUrlError } = await this.supabase.admin.storage
+      .from(PATIENT_DOCUMENTS_BUCKET)
+      .createSignedUrl(document.file_url, 300, {
+        download: download ? document.file_name : false,
+      });
+    if (signedUrlError || !data?.signedUrl) {
+      this.logger.error(
+        `Failed to create signed URL for patient document ${id}: ${signedUrlError?.message || 'no URL returned'}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to access document. Please retry.',
+      );
+    }
+    return { url: data.signedUrl };
   }
 
   async deleteDocument(user: AuthUser, id: string) {
-    const { data: doc } = await this.supabase.admin
+    const { data: doc, error: readError } = await this.supabase.admin
       .from('patient_documents')
       .select()
       .eq('id', id)
       .maybeSingle();
+    if (readError) {
+      this.logger.error(
+        `Failed to load patient document ${id} for deletion: ${readError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to delete document. Please retry.',
+      );
+    }
     if (!doc) throw new NotFoundException(ERROR_MESSAGES.DOCUMENT_NOT_FOUND);
     await this.guardPatientAccess(user, doc.patient_id);
 
-    await this.supabase.admin.from('patient_documents').delete().eq('id', id);
-    return { id };
+    const { error: deleteError } = await this.supabase.admin
+      .from('patient_documents')
+      .delete()
+      .eq('id', id);
+    if (deleteError) {
+      this.logger.error(
+        `Failed to delete patient document metadata ${id}: ${deleteError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to delete document. Please retry.',
+      );
+    }
+    let storageCleanupPending = false;
+    if (doc.file_url && !/^https?:\/\//i.test(doc.file_url)) {
+      const { error: storageError } = await this.supabase.admin.storage
+        .from(PATIENT_DOCUMENTS_BUCKET)
+        .remove([doc.file_url]);
+      if (storageError) {
+        storageCleanupPending = true;
+        this.logger.error(
+          `Document ${id} was removed from records, but its private storage object needs cleanup: ${storageError.message}`,
+        );
+      }
+    }
+    return { id, storageCleanupPending };
   }
 
   async getVaccinations(user: AuthUser, patientId: string) {
@@ -1461,7 +2003,8 @@ export class RecordsService implements OnModuleInit {
         error,
       );
       throw new BadRequestException({
-        message: 'Unable to create clinical protocol. Please check your parameters and try again.',
+        message:
+          'Unable to create clinical protocol. Please check your parameters and try again.',
         errorCode: ERROR_CODES.BAD_REQUEST,
       });
     }

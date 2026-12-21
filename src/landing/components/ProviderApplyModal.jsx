@@ -279,7 +279,7 @@ function ProviderApplyModal({ isOpen, onClose, onOpenLogin }) {
         country: formData.countryCode,
         experienceYears: formData.experienceYears,
       });
-      toast.success("Application submitted! Our credentialing team will review your details within 24 hours.", {
+      toast.success("Application submitted. Our credentialing team will review your details and notify you when a decision is made.", {
         icon: "fa-shield-halved",
         duration: 6000
       });
@@ -703,7 +703,7 @@ function ProviderApplyModal({ isOpen, onClose, onOpenLogin }) {
                     <div className="font-bold text-slate-800 flex items-center gap-1.5">
                       <i className="fas fa-shield-halved text-aubergine-600"></i> Strict Verification Protocol
                     </div>
-                    <p>HealNari operates as a licensed, HIPAA &amp; GDPR-compliant digital clinic network. We independently verify every provider's credentials with {formData.medicalCouncil} before activating live consultations.</p>
+                    <p>HealNari reviews provider credentials submitted to {formData.medicalCouncil} before activation. Verification status and applicable professional requirements depend on the provider's jurisdiction.</p>
                   </div>
                 </div>
               )}

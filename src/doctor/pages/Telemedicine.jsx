@@ -1346,7 +1346,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
               <div className="h-4 w-px bg-slate-200"></div>
               <div className="flex items-center gap-2 text-[#244C40]">
                 <i className="fas fa-shield-halved"></i>
-                <span>Encrypted</span>
+                <span>Private session</span>
               </div>
             </div>
 
@@ -1603,7 +1603,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                     {call.connectionState !== 'failed' && call.connectionState !== 'peer-left' && call.connectionState !== 'ended' && (
                       <i className="fas fa-circle-notch fa-spin text-[#789985]"></i>
                     )}
-                    {STATUS_COPY[call.connectionState] || 'Connecting Encrypted Stream...'}
+                    {STATUS_COPY[call.connectionState] || 'Connecting to consultation...'}
                   </p>
                 </div>
               )}
@@ -4027,9 +4027,9 @@ function DoctorTelemedicine() {
           attachmentUrl: imageAttachment || undefined,
           medicines: effectiveMeds.map(m => ({
             name: m.name || m.rawText || 'Medication',
-            dosage: m.dosage || 'Standard',
-            frequency: m.frequency || m.schedule || '1-0-1',
-            duration: m.duration || '30 Days',
+            dosage: m.dosage || '',
+            frequency: m.frequency || m.schedule || '',
+            duration: m.duration || '',
             instructions: m.instructions || m.timing || 'As prescribed',
           })),
         }).catch(err => {
@@ -4256,7 +4256,7 @@ function DoctorTelemedicine() {
                 <i className="fas fa-shield-halved text-emerald-500 text-xs"></i>
               </div>
               <div className="text-2xl font-black text-slate-800 mt-1">45 Mins</div>
-              <p className="text-[11px] text-slate-500 mt-0.5">Encrypted • NMC Compliant</p>
+              <p className="text-[11px] text-slate-500 mt-0.5">Consultation session</p>
             </div>
           </div>
 
@@ -4716,7 +4716,7 @@ function DoctorTelemedicine() {
             {[
               { icon: 'fa-shield-halved', title: 'Private Sessions', sub: 'Doctor-only access, no session recording.', gradient: 'from-aubergine-600 to-magenta-600' },
               { icon: 'fa-file-lines', title: 'Auto-SOAP Notes', sub: 'AI transcription & note generation.', gradient: 'from-blush-500 to-forest-500' },
-              { icon: 'fa-hospital', title: 'NMC Compliant', sub: 'Telemedicine practice guidelines met.', gradient: 'from-emerald-500 to-sage-500' },
+              { icon: 'fa-hospital', title: 'Telemedicine workflow', sub: 'Consultation tools for remote care.', gradient: 'from-emerald-500 to-sage-500' },
             ].map(tip => (
               <div key={tip.title} className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all hover:-translate-y-1 flex gap-4 group">
                 <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${tip.gradient} text-white flex items-center justify-center flex-shrink-0 shadow-lg shadow-slate-200 group-hover:scale-110 transition-transform`}>

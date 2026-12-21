@@ -269,7 +269,7 @@ export class LeadsController {
     const data = await this.leadsService.submitProviderApplication(body);
     return ResponseHelper.success(
       data,
-      'Application submitted successfully. Our credentialing team will review your details within 24 hours.',
+      'Application submitted successfully. Our credentialing team will review your details and notify you when a decision is made.',
     );
   }
 

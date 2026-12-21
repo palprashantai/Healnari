@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { apiFetch, getTokens, setTokens, clearTokens, API_URL } from '../lib/apiClient.js';
+import { readTokensFromIndexedDb } from '../lib/tokenStore.js';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePushSubscription } from '../hooks/usePushSubscription.js';
 
@@ -61,7 +62,6 @@ export function AuthProvider({ children }) {
         // iOS Safari PWA Mitigation: localStorage is cleared after 7 days of inactivity.
         // Recover the session from IndexedDB which survives the 7-day purge.
         try {
-          const { readTokensFromIndexedDb } = await import('../lib/tokenStore.js');
           const recoveredTokens = await readTokensFromIndexedDb();
           if (recoveredTokens?.accessToken) {
             setTokens(recoveredTokens);

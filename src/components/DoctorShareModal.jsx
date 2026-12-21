@@ -89,7 +89,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
   };
 
   const referralText = `Hi! I recommend consulting with ${docName} (${docSpecialty}) on HealNari. You can view their verified credentials, reviews, and book direct appointments here:\n\n${publicProfileUrl}\n\n• Verified Specialist • Digital Prescription & Follow-up`;
-  const doctorSelfText = `Hello! You can view my verified clinical profile and book a direct video consultation with me (${docName} — ${docSpecialty}) on HealNari here:\n\n${publicProfileUrl}\n\n• NMC Verified & HIPAA Compliant\n• Fee: ${formatCurrency(consultFee, docCurrency || 'INR')}\n• Direct digital prescription & follow-up care`;
+  const doctorSelfText = `Hello! You can view my clinical profile and book a direct video consultation with me (${docName} — ${docSpecialty}) on HealNari here:\n\n${publicProfileUrl}\n\n• Fee: ${formatCurrency(consultFee, docCurrency || 'INR')}\n• Digital prescription and follow-up care`;
 
   const shareText = isPatientView ? referralText : doctorSelfText;
   const whatsappMessage = encodeURIComponent(shareText);
@@ -176,8 +176,8 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
                 <span>Direct Specialist Care</span>
               </div>
               <div class="trust-item">
-                <strong>HIPAA Aligned</strong>
-                <span>256-Bit TLS Video</span>
+                <strong>Access Controls</strong>
+                <span>Secure video connection</span>
               </div>
               <div class="trust-item">
                 <strong>Instant Token</strong>
@@ -1097,8 +1097,8 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
                     <span className="text-[8.5px] text-slate-400">Direct Care</span>
                   </div>
                   <div>
-                    <strong className="text-[10px] text-slate-800 block font-bold">HIPAA Aligned</strong>
-                    <span className="text-[8.5px] text-slate-400">256-Bit Video</span>
+                    <strong className="text-[10px] text-slate-800 block font-bold">Access Controls</strong>
+                    <span className="text-[8.5px] text-slate-400">Secure video connection</span>
                   </div>
                   <div>
                     <strong className="text-[10px] text-slate-800 block font-bold">Instant Token</strong>
@@ -1213,7 +1213,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
 
 ${publicProfileUrl}
 
-• NMC Verified & HIPAA Compliant
+• Verified profile
 • Fee: ${formatCurrency(consultFee, docCurrency || 'INR')}
 • Direct digital prescription & follow-up care`}
               </div>

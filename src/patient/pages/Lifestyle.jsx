@@ -83,6 +83,7 @@ export default function PatientLifestyle() {
         const list = Array.isArray(res) ? res : (res?.data || []);
         const normalized = list.map((p) => ({
           id: p.id,
+          status: p.status,
           rxId: p.prescription_group_id || p.id,
           title: p.title,
           dietType: p.diet_type,
@@ -104,7 +105,10 @@ export default function PatientLifestyle() {
 
         const legacy = normalized.length === 0 ? await loadLegacyPlans() : [];
         if (active) {
-          setPlans([...normalized, ...legacy].sort((a, b) => new Date(b.sortDate || 0) - new Date(a.sortDate || 0)));
+          setPlans([...normalized, ...legacy].sort((a, b) => {
+            const activeRank = Number(b.status === 'active') - Number(a.status === 'active');
+            return activeRank || new Date(b.sortDate || 0) - new Date(a.sortDate || 0);
+          }));
         }
       })
       .catch(async () => {
@@ -230,7 +234,7 @@ export default function PatientLifestyle() {
                 <i className="fas fa-user-doctor"></i>
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 block">Active Lifestyle Protocol</span>
+                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 block">{activePlan.status === 'completed' ? 'Completed Lifestyle Protocol' : 'Active Lifestyle Protocol'}</span>
                 <p className="font-bold text-slate-900 text-sm">Prescribed by {activePlan.doctor}</p>
                 <p className="text-[11px] text-slate-500">Date: {activePlan.date}
                   {activePlan.dietType && <span className="ml-2 bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold">{activePlan.dietType}</span>}

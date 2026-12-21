@@ -604,6 +604,7 @@ function DailyMedicationChecklist({ meds, requestRefill, toast, discreet }) {
         </div>
         <button onClick={() => navigate('/patient-dashboard/prescriptions')} className="text-[10px] font-bold text-aubergine-600 hover:underline uppercase tracking-wide">All</button>
       </div>
+      <p className="mb-3 text-[10px] text-slate-500">Medication checkmarks are saved on this device only and are not added to your prescription record.</p>
 
       {list.length === 0 ? (
         <p className="text-xs text-slate-500 text-center py-4 bg-slate-50 rounded-xl">No active prescriptions.</p>
@@ -755,6 +756,7 @@ function PregnancyJourneyCard({ navigate, toast }) {
           Antenatal Visits
         </button>
       </div>
+      <p className="mb-3 text-[10px] text-amber-800">The LMP date and kick counter are saved on this device only. The kick counter is not a clinical assessment.</p>
 
       <div className="grid sm:grid-cols-3 gap-3 my-4">
         <div className="p-3.5 rounded-2xl bg-white border border-amber-100 shadow-sm flex items-center justify-between">
@@ -770,21 +772,17 @@ function PregnancyJourneyCard({ navigate, toast }) {
         <div className="p-3.5 rounded-2xl bg-white border border-amber-100 shadow-sm">
           <p className="text-[10px] font-bold text-slate-400 uppercase">Upcoming Screening</p>
           <p className="text-xs font-black text-slate-800 mt-1 flex items-center gap-1.5 text-amber-800">
-            <i className="fas fa-ultrasound"></i> Anatomy Ultrasound (18–22w)
+            <i className="fas fa-user-doctor"></i> Review timing with your clinician
           </p>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-white border border-amber-100 shadow-sm">
-          <p className="text-[10px] font-bold text-slate-400 uppercase">Daily Maternal Rx</p>
-          <p className="text-xs font-black text-slate-800 mt-1 flex items-center gap-1.5 text-emerald-700">
-            <i className="fas fa-pills"></i> Prenatal DHA + Folate
-          </p>
         </div>
       </div>
 
       <div className="bg-white/90 rounded-2xl p-3 text-xs text-slate-600 border border-amber-100 flex items-center gap-2">
         <i className="fas fa-lightbulb text-amber-500"></i>
-        <span><strong>Trimester 2 Tip:</strong> Hydrate consistently and sleep on your left side to maximize uteroplacental blood flow.</span>
+        <span>Discuss pregnancy questions, medications and screening timing with your clinician.</span>
       </div>
     </div>
   );
@@ -1093,8 +1091,9 @@ function HealthFocusGoalsWidget({ toast, discreet }) {
             <h3 className="font-bold text-slate-800 text-sm">My Health &amp; Hormone Goals</h3>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Evidence-based priorities tailored to your body.
+            Choose the health areas you want to focus on.
           </p>
+          <p className="text-[10px] text-slate-500 mt-1">Your selected focus goals are saved on this device and are not a clinician-authored care plan.</p>
         </div>
         <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full shrink-0">
           {selectedGoals.length} Active {selectedGoals.length === 1 ? 'Goal' : 'Goals'}
@@ -1183,6 +1182,7 @@ function PersonalizedNutritionWidget({ navigate, discreet }) {
           {isEditing ? 'Done' : 'Customize'}
         </button>
       </div>
+      <p className="mb-3 text-[10px] text-slate-500">These preferences are saved on this device and are not shared with your doctor.</p>
 
       {isEditing ? (
         <div className="space-y-3 p-3 bg-slate-50 rounded-2xl border border-slate-200/80 text-xs">
@@ -1257,9 +1257,9 @@ function MindfulMovementWidget({ toast, discreet }) {
   const [weeklyMinutes, setWeeklyMinutes] = useState(() => {
     try {
       const saved = localStorage.getItem('healnari_weekly_movement_mins');
-      return saved ? Number(saved) : 75;
+      return saved ? Number(saved) : 0;
     } catch {
-      return 75;
+      return 0;
     }
   });
 
@@ -1293,6 +1293,7 @@ function MindfulMovementWidget({ toast, discreet }) {
       </div>
 
       <div className="space-y-3">
+        <p className="text-[10px] text-slate-500">Movement minutes are saved on this device only.</p>
         {/* Progress Bar */}
         <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
           <div
@@ -1364,14 +1365,13 @@ function WellbeingCheckinWidget({ toast, discreet }) {
     try {
       const saved = localStorage.getItem('healnari_wellbeing_today');
       return saved ? JSON.parse(saved) : {
-        stress: 'Moderate',
-        sleep: 'Fair',
-        energy: 'Steady',
-        emotion: 'Calm',
-        shareWithDoctor: true,
+        stress: '',
+        sleep: '',
+        energy: '',
+        emotion: '',
       };
     } catch {
-      return { stress: 'Moderate', sleep: 'Fair', energy: 'Steady', emotion: 'Calm', shareWithDoctor: true };
+      return { stress: '', sleep: '', energy: '', emotion: '' };
     }
   });
 
@@ -1387,9 +1387,9 @@ function WellbeingCheckinWidget({ toast, discreet }) {
     try {
       localStorage.setItem('healnari_wellbeing_today', JSON.stringify(checkin));
       setIsSaved(true);
-      toast('Well-being check-in saved to your health profile', 'success');
+      toast('Check-in saved on this device', 'success');
     } catch {
-      toast('Saved locally', 'info');
+      toast('Could not save this check-in on the device', 'error');
     }
   };
 
@@ -1503,23 +1503,14 @@ function WellbeingCheckinWidget({ toast, discreet }) {
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-        <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700 select-none">
-          <input
-            type="checkbox"
-            checked={checkin.shareWithDoctor}
-            onChange={e => handleOptionChange('shareWithDoctor', e.target.checked)}
-            className="w-4 h-4 rounded text-aubergine-600 focus:ring-aubergine-500"
-          />
-          <span>Discuss my emotional well-being during next consultation</span>
-        </label>
-
         <button
           onClick={handleSave}
           className="bg-aubergine-600 hover:bg-aubergine-700 text-white font-bold text-xs px-5 py-2 rounded-xl transition-all shadow-xs shrink-0"
         >
-          {isSaved ? '✓ Saved for Doctor' : 'Save Check-in'}
+          {isSaved ? '✓ Saved on this device' : 'Save Check-in'}
         </button>
       </div>
+      <p className="mt-2 text-[10px] text-slate-500">This check-in stays on this device and is not shared with your doctor.</p>
     </div>
   );
 }

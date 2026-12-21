@@ -213,7 +213,7 @@ export class AppointmentsService {
     // No pagination here (queue/history tabs across both portals expect the
     // full list in memory) — this cap is just a safety bound against an
     // unbounded full scan for very long-tenured accounts.
-    const { data: appointments } = await this.supabase.admin
+    const { data: appointments, error } = await this.supabase.admin
       .from('appointments')
       .select(
         '*, patient:profiles!appointments_patient_id_fkey(full_name, avatar_url), doctor:profiles!appointments_doctor_id_fkey(full_name, avatar_url)',
@@ -223,6 +223,15 @@ export class AppointmentsService {
       .order('scheduled_date', { ascending: false })
       .limit(1000);
 
+    if (error) {
+      this.logger.error(
+        `Failed to list appointments for ${user.id}: ${error.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to load appointments. Please retry.',
+      );
+    }
+
     return this.withNames(appointments || []);
   }
 
@@ -230,19 +239,23 @@ export class AppointmentsService {
     if (user.profile.role !== ProfileRole.PATIENT) {
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
     }
-    const { data: doctor } = await this.supabase.admin
+    const { data: doctor, error: doctorError } = await this.supabase.admin
       .from('profiles')
       .select('specialty, kyc_verified, status, timezone, email, full_name, currency, country, consultation_fee')
       .eq('id', body.doctorId)
       .eq('role', ProfileRole.DOCTOR)
       .maybeSingle();
+    if (doctorError) {
+      this.logger.error(`Failed to validate doctor ${body.doctorId} for booking: ${doctorError.message}`);
+      throw new InternalServerErrorException('Unable to verify doctor booking eligibility. Please retry.');
+    }
     // DOCTOR_NOT_FOUND doubles as the message here rather than leaking which
     // doctor IDs exist but aren't verified yet.
     if (!doctor || !doctor.kyc_verified || doctor.status !== 'Active')
       throw new NotFoundException(ERROR_MESSAGES.DOCTOR_NOT_FOUND);
 
     // Prevent booking if the doctor is on an approved leave on this date (exclude staff leaves)
-    const { data: leaves } = await this.supabase.admin
+    const { data: leaves, error: leaveError } = await this.supabase.admin
       .from('leave_requests')
       .select('id')
       .eq('doctor_id', body.doctorId)
@@ -250,6 +263,10 @@ export class AppointmentsService {
       .eq('status', 'Approved')
       .lte('from_date', body.scheduledDate)
       .gte('to_date', body.scheduledDate);
+    if (leaveError) {
+      this.logger.error(`Failed to verify doctor leave for booking: ${leaveError.message}`);
+      throw new InternalServerErrorException('Unable to verify doctor availability. Please retry.');
+    }
 
     if (leaves && leaves.length > 0) {
       throw new ConflictException(
@@ -289,7 +306,7 @@ export class AppointmentsService {
     }
 
     // Prevent patient from double-booking themselves across doctors or tabs at the same time
-    const { data: patientConflict } = await this.supabase.admin
+    const { data: patientConflict, error: conflictReadError } = await this.supabase.admin
       .from('appointments')
       .select('id')
       .eq('patient_id', user.id)
@@ -298,6 +315,10 @@ export class AppointmentsService {
       .not('status', 'in', '("Cancelled","No Show")')
       .is('deleted_at', null)
       .maybeSingle();
+    if (conflictReadError) {
+      this.logger.error(`Failed to check patient booking conflict for ${user.id}: ${conflictReadError.message}`);
+      throw new InternalServerErrorException('Unable to verify appointment availability. Please retry.');
+    }
 
     if (patientConflict) {
       throw new ConflictException(
@@ -693,6 +714,34 @@ export class AppointmentsService {
     const isDoctor = user.id === appointment.doctor_id || user.profile.role === ProfileRole.DOCTOR;
     const isPatient = user.id === appointment.patient_id && !isDoctor;
 
+    // Keep the lifecycle closed: role checks below must not accidentally let
+    // callers move an appointment to a state that has no valid predecessor.
+    const patientTransitions: Partial<Record<AppointmentStatus, AppointmentStatus[]>> = {
+      [AppointmentStatus.CANCELLED]: [AppointmentStatus.REQUESTED, AppointmentStatus.APPROVED, AppointmentStatus.HOLD, AppointmentStatus.UPCOMING, AppointmentStatus.WAITING],
+      [AppointmentStatus.WAITING]: [AppointmentStatus.UPCOMING],
+    };
+    const doctorTransitions: Partial<Record<AppointmentStatus, AppointmentStatus[]>> = {
+      [AppointmentStatus.APPROVED]: [AppointmentStatus.REQUESTED, AppointmentStatus.HOLD],
+      [AppointmentStatus.UPCOMING]: [AppointmentStatus.REQUESTED, AppointmentStatus.APPROVED, AppointmentStatus.HOLD],
+      [AppointmentStatus.IN_PROGRESS]: [AppointmentStatus.UPCOMING, AppointmentStatus.WAITING],
+      [AppointmentStatus.DONE]: [AppointmentStatus.IN_PROGRESS],
+      [AppointmentStatus.NO_SHOW]: [AppointmentStatus.UPCOMING, AppointmentStatus.WAITING],
+      [AppointmentStatus.CANCELLED]: [AppointmentStatus.REQUESTED, AppointmentStatus.APPROVED, AppointmentStatus.HOLD, AppointmentStatus.UPCOMING, AppointmentStatus.WAITING],
+    };
+    const allowedFrom = isPatient ? patientTransitions[status] : isDoctor ? doctorTransitions[status] : undefined;
+    if (!allowedFrom?.includes(appointment.status)) {
+      if (isPatient && status === AppointmentStatus.APPROVED) {
+        throw new ForbiddenException('Patients cannot approve appointment requests.');
+      }
+      if (isPatient && (status === AppointmentStatus.DONE || status === AppointmentStatus.NO_SHOW)) {
+        throw new ForbiddenException('Only doctors can complete or mark appointments as no-show.');
+      }
+      if (isDoctor && status === AppointmentStatus.APPROVED) {
+        throw new BadRequestException(`Cannot approve an appointment that is already ${appointment.status.toLowerCase()}.`);
+      }
+      throw new BadRequestException(`Cannot change appointment from ${appointment.status} to ${status}.`);
+    }
+
     // Build the update payload — add cancellation tracking when relevant
     const updatePayload: Record<string, any> = { status };
 
@@ -817,17 +866,7 @@ export class AppointmentsService {
           updatePayload.payment_id = payment.id;
         }
       }
-      if (status === AppointmentStatus.DONE) {
-        if (
-          appointment.status !== AppointmentStatus.IN_PROGRESS &&
-          appointment.status !== AppointmentStatus.WAITING &&
-          appointment.status !== AppointmentStatus.UPCOMING
-        ) {
-          throw new BadRequestException(
-            `Cannot mark an appointment as Done from ${appointment.status.toLowerCase()} status.`,
-          );
-        }
-      }
+      // Completion is only valid after a consultation has actually started.
     }
 
     if (status === AppointmentStatus.IN_PROGRESS && !appointment.started_at) {
@@ -1519,35 +1558,8 @@ export class AppointmentsService {
 
     const candidate = waitingRows[0];
 
-    // 3. Atomically close any existing In Progress appointment if doctor is advancing
-    const { data: closedRows } = await this.supabase.admin
-      .from('appointments')
-      .update({
-        status: AppointmentStatus.DONE,
-        ended_at: now.toISOString(),
-      })
-      .eq('doctor_id', user.id)
-      .eq('scheduled_date', today)
-      .eq('status', AppointmentStatus.IN_PROGRESS)
-      .select('id, patient_id, type, started_at');
-
-    if (closedRows?.length) {
-      const closed = closedRows[0];
-      if (closed.type === AppointmentType.VIDEO) {
-        await this.notifications.create(closed.patient_id, {
-          type: 'call_cancelled',
-          title: 'Consultation Concluded',
-          message: 'Your consultation with the doctor has concluded.',
-          data: {
-            appointmentId: closed.id,
-            calleeRole: ProfileRole.PATIENT,
-            path: '/patient-dashboard/appointments',
-          },
-        });
-      }
-    }
-
-    // 4. Atomically transition candidate to IN_PROGRESS
+    // 3. Claim the candidate first. A stale queue must never end the active
+    // consultation if another request already claimed this patient.
     const { data: advancedRows } = await this.supabase.admin
       .from('appointments')
       .update({
@@ -1561,6 +1573,33 @@ export class AppointmentsService {
 
     if (!advancedRows?.length) {
       throw new ConflictException('Queue state changed concurrently. Please refresh the queue.');
+    }
+
+    // 4. Close the previous consultation only after the new candidate was
+    // successfully claimed. The row update is guarded so completed history is
+    // not overwritten by a stale concurrent request.
+    const { data: closedRows, error: closeError } = await this.supabase.admin
+      .from('appointments')
+      .update({ status: AppointmentStatus.DONE, ended_at: now.toISOString() })
+      .eq('doctor_id', user.id)
+      .eq('scheduled_date', today)
+      .eq('status', AppointmentStatus.IN_PROGRESS)
+      .neq('id', candidate.id)
+      .select('id, patient_id, type, started_at');
+    if (closeError) {
+      this.logger.error(`Failed to close previous consultation for doctor ${user.id}: ${closeError.message}`);
+      throw new InternalServerErrorException('The next patient was called, but the previous consultation could not be closed. Please contact support.');
+    }
+    if (closedRows?.length) {
+      const closed = closedRows[0];
+      if (closed.type === AppointmentType.VIDEO) {
+        await this.notifications.create(closed.patient_id, {
+          type: 'call_cancelled',
+          title: 'Consultation Concluded',
+          message: 'Your consultation with the doctor has concluded.',
+          data: { appointmentId: closed.id, calleeRole: ProfileRole.PATIENT, path: '/patient-dashboard/appointments' },
+        });
+      }
     }
 
     // 5. Notify patient that they are being called

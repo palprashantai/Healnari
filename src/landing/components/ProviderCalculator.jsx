@@ -92,7 +92,7 @@ function ProviderCalculator({ onApply, commissionRate }) {
           Calculate Your Practice Earnings
         </h2>
         <p className="text-slate-600 text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
-          You receive transparent net payouts on every completed consultation. The platform fee covers HIPAA video hosting, payment gateway processing, and AI EMR maintenance.
+          Your dashboard shows recorded earnings and payout status. Applicable commission and settlement details are shown in your account; tax and gateway-fee allocation remain subject to the approved finance policy.
         </p>
       </Reveal>
 

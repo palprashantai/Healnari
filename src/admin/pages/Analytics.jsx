@@ -200,7 +200,7 @@ function AdminAnalytics() {
         <KPITrendCard
           title="Video Consultation %"
           value={`${data?.consultTypeSplit?.video ? Math.round((data.consultTypeSplit.video / Math.max(1, (data.consultTypeSplit.video + data.consultTypeSplit.clinic))) * 100) : 0}%`}
-          period="Encrypted WebRTC Calls"
+          period="WebRTC Calls"
           icon="fa-video"
           colorScheme="magenta"
           loading={loading}
@@ -507,7 +507,7 @@ function AdminAnalytics() {
         {/* Consultation Delivery Modes */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
           <h2 className="font-black text-slate-900 text-sm mb-1">Delivery Modality</h2>
-          <p className="text-xs text-slate-500 mb-4">Encrypted WebRTC Video vs In-Person.</p>
+          <p className="text-xs text-slate-500 mb-4">WebRTC video vs in-person consultations.</p>
           {consultTypeData.length === 0 ? (
             <DashboardEmptyState
               icon="fa-video"

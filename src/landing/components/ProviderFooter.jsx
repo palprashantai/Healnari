@@ -22,16 +22,16 @@ function ProviderFooter({ onApply, onOpenAuth }) {
 
   const governanceLinks = [
     { label: 'NMC Telemedicine Guidelines' },
-    { label: 'Weekly Payout Terms (90/10)' },
+    { label: 'Payout terms' },
     { label: 'Provider Privacy & EMR Protection' },
     { label: 'Physician Code of Conduct' },
   ];
 
   const complianceBadges = [
-    { icon: 'fa-shield-halved', label: '256-Bit AES / TLS Encryption' },
-    { icon: 'fa-user-lock', label: 'HIPAA & GDPR Aligned' },
-    { icon: 'fa-certificate', label: 'NMC Verified Specialists' },
-    { icon: 'fa-server', label: 'ISO 27001 Cloud' },
+    { icon: 'fa-shield-halved', label: 'Authenticated access' },
+    { icon: 'fa-user-lock', label: 'Clinical access controls' },
+    { icon: 'fa-certificate', label: 'Credential review' },
+    { icon: 'fa-server', label: 'Private document storage' },
   ];
 
   return (

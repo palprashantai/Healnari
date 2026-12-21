@@ -549,7 +549,7 @@ export function AIUsageUpgradeModal({
         <div className="pt-2 px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[10.5px] text-slate-400 border-t border-slate-100">
           <span className="flex items-center gap-1">
             <i className="fas fa-shield-check text-emerald-500"></i>
-            Encrypted Cashfree payment • Cancel anytime with 1 click
+            Cashfree payment • Manage your subscription from account settings
           </span>
           <button
             onClick={onClose}

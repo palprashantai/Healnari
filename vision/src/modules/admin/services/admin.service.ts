@@ -987,7 +987,7 @@ export class AdminService {
         .eq('role', ProfileRole.DOCTOR)
         .order('created_at', { ascending: false });
 
-      if (!data) return [];
+      if (!data || data.length === 0) return [];
 
       const doctorIds = data.map((d) => d.id);
       const [{ data: apts }, { data: payments }, { data: doctorSubs }] =
@@ -1920,7 +1920,8 @@ export class AdminService {
       const { data } = await this.supabase.admin
         .from('support_tickets')
         .select()
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(500);
       return data || [];
     } catch (error) {
       throw new InternalServerErrorException(
@@ -1966,7 +1967,8 @@ export class AdminService {
       const { data } = await this.supabase.admin
         .from('refund_requests')
         .select()
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(500);
       return data || [];
     } catch (error) {
       throw new InternalServerErrorException(

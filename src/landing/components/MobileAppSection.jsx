@@ -51,7 +51,7 @@ export function MobileAppSection({ variant = 'patient' }) {
         { icon: CalendarCheck, label: 'Manage appointments on the go' },
         { icon: Bell, label: 'Instant booking & call alerts' },
         { icon: FileText, label: 'Review records & prescriptions' },
-        { icon: ShieldCheck, label: 'Encrypted clinician access' },
+        { icon: ShieldCheck, label: 'Authenticated clinician access' },
       ]
     : [
         { icon: CalendarCheck, label: 'Book & join video consults' },

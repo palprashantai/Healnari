@@ -173,8 +173,12 @@ describe('BillingService.reconcileCashfreeOrder — idempotency', () => {
 
     it('rejects payout when amount exceeds available doctor balance', async () => {
       const { supabase } = createSupabaseMock({
+        profiles: [{ data: { id: 'doc-1', currency: 'INR', country: 'IN' } }],
         payments: [{ data: [{ amount: 1000, provider_payout_amount: 900 }] }],
-        payouts: [{ data: [{ amount: 500, status: 'Paid' }] }],
+        payouts: [
+          { data: null }, // no payout currently processing
+          { data: [{ amount: 500, status: 'Paid' }] }, // settled balance reduction
+        ],
       });
 
       const service = new BillingService(
@@ -197,6 +201,34 @@ describe('BillingService.reconcileCashfreeOrder — idempotency', () => {
       await expect(
         service.requestPayout(doctorUser, { amount: 600 }),
       ).rejects.toThrow();
+    });
+
+    it('fails closed when the ledger cannot be read for payout balance verification', async () => {
+      const { supabase } = createSupabaseMock({
+        profiles: [{ data: { id: 'doc-1', currency: 'INR', country: 'IN' } }],
+        payments: [{ data: null, error: { message: 'ledger unavailable' } }],
+        payouts: [
+          { data: null, error: null }, // active payout pre-check
+          { data: null, error: null }, // outgoing payout balance query
+        ],
+      });
+      const service = new BillingService(
+        supabase as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        mockFXRateService as any,
+        { getGlobalCommissionRate: jest.fn().mockResolvedValue(10), calculatePayout: jest.fn() } as any,
+      );
+
+      await expect(
+        service.requestPayout(
+          { id: 'doc-1', profile: { role: 'doctor', status: 'Active', currency: 'INR' } } as any,
+          { amount: 500 },
+        ),
+      ).rejects.toThrow('Unable to verify payout balance. Please retry.');
     });
   });
 });

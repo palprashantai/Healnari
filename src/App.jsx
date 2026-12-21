@@ -155,7 +155,6 @@ function RootRoute() {
 import CookieBanner from './landing/components/CookieBanner.jsx';
 import PWASplashScreen from './components/PWASplashScreen.jsx';
 import { NetworkStatusIndicator } from './components/NetworkStatusIndicator.jsx';
-import { GlobalNotificationPrompt } from './components/GlobalNotificationPrompt.jsx';
 
 function DoubleConditionsRedirect() {
   const { slug } = useParams();

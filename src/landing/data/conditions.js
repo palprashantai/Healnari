@@ -111,7 +111,7 @@ export const conditionsData = {
       },
       {
         q: "Is my consultation private and confidential?",
-        a: "100%. All consultations take place in encrypted, HIPAA-aligned 256-bit WebRTC video rooms. Your records are protected with bank-grade security."
+        a: "Consultations are available online where clinically appropriate. A clinician may recommend in-person care or additional tests when a remote visit is not sufficient."
       }
     ],
     relatedGuides: ['pcos-vs-pcod-terminology', 'cortisol-balance', 'sleep-hormonal-health'],

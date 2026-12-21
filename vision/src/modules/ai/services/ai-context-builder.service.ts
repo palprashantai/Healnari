@@ -31,7 +31,7 @@ ${specialtyGuidance}
 Safety Invariants:
 1. Always alert the clinician to potential drug-allergy or drug-drug contraindications.
 2. Flag out-of-range critical lab panic values for urgent clinical review.
-3. Maintain patient privacy and HIPAA/NDHM data protection standards.`;
+3. Minimize patient data in generated text and follow the platform's access controls.`;
     }
 
     if (context.role === ProfileRole.PATIENT) {
@@ -103,7 +103,11 @@ Guidance:
 • Present insulin and oral hypoglycemic titrations as structured drafts for explicit doctor confirmation.`;
     }
 
-    if (spec.includes('gyn') || spec.includes('obste') || spec.includes('women')) {
+    if (
+      spec.includes('gyn') ||
+      spec.includes('obste') ||
+      spec.includes('women')
+    ) {
       return `• Detail menstrual cycle regularity, LMP, cycle duration, flow characteristics, and obstetric history (G_P_L_A_).
 • Incorporate Rotterdam criteria for PCOS, endocrine consensus, and contraception/fertility considerations where appropriate.
 • Flag red flags: post-menopausal bleeding, acute pelvic pain, or pregnancy complications.`;
@@ -115,7 +119,11 @@ Guidance:
 • Propose structured meal swaps and evidence-based micronutrient repletion.`;
     }
 
-    if (spec.includes('yoga') || spec.includes('life') || spec.includes('well')) {
+    if (
+      spec.includes('yoga') ||
+      spec.includes('life') ||
+      spec.includes('well')
+    ) {
       return `• Document biomechanical alignment, musculoskeletal pain scores, breathing patterns, and stress resilience.
 • Tailor restorative Asana, Pranayama, and sleep hygiene protocols while honoring physical contraindications (e.g., spinal precautions, hypertension).`;
     }

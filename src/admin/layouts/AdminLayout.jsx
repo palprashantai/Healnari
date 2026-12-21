@@ -162,7 +162,6 @@ function AdminLayoutInner() {
     });
   };
   const [notifOpen, setNotifOpen]         = useState(false);
-  const [hoveredColor, setHoveredColor]   = useState(null);
   const [dynamicCrumbs, setDynamicCrumbs] = useState({});
 
   const handleLogout = () => {
@@ -203,7 +202,7 @@ function AdminLayoutInner() {
 
       {/* Main */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-        <ModuleAccentBar color={hoveredColor || DEFAULT_ACCENT} className="rounded-none" />
+        <ModuleAccentBar color={DEFAULT_ACCENT} className="rounded-none" />
         {/* Topbar */}
         <header className="h-16 border-b border-[#E5E9E3] flex items-center justify-between px-3 sm:px-4 md:px-6 shrink-0 bg-white/95 backdrop-blur-md">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">

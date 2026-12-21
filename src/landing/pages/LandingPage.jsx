@@ -9,6 +9,7 @@ import PromoBanner from '../components/PromoBanner.jsx';
 import LazyRender from '../../components/LazyRender.jsx';
 import AppInstallToast from '../components/AppInstallToast.jsx';
 import { apiFetch } from '../../lib/apiClient.js';
+import { trackEvent, AnalyticsEvents } from '../../lib/analytics.js';
 
 // Lazy load modals and heavy tools to drastically reduce main thread blocking (INP)
 const BookingModal = lazy(() => import('../../tools/BookingModal.jsx'));
@@ -52,11 +53,7 @@ function LandingPage() {
 
   useEffect(() => {
     // Analytics
-    
-    // Analytics
-    import('../../lib/analytics.js').then(({ trackEvent, AnalyticsEvents }) => {
-      trackEvent(AnalyticsEvents.LANDING_VIEWED, { funnel: 'patient' });
-    });
+    trackEvent(AnalyticsEvents.LANDING_VIEWED, { funnel: 'patient' });
 
     // Dynamic SEO, OpenGraph & Structured Data Schema Injection
     const originalTitle = document.title;
@@ -196,9 +193,7 @@ function LandingPage() {
   }, [adminSettings]);
 
   const openBooking = (docName = '') => {
-    import('../../lib/analytics.js').then(({ trackEvent, AnalyticsEvents }) => {
-      trackEvent(AnalyticsEvents.BOOKING_MODAL_OPENED, { doctor: docName, source: 'patient_landing' });
-    });
+    trackEvent(AnalyticsEvents.BOOKING_MODAL_OPENED, { doctor: docName, source: 'patient_landing' });
     setSelectedDoctor(docName);
     setIsBookingOpen(true);
   };
@@ -209,9 +204,7 @@ function LandingPage() {
   };
 
   const handleBookingSuccess = (details) => {
-    import('../../lib/analytics.js').then(({ trackEvent, AnalyticsEvents }) => {
-      trackEvent(AnalyticsEvents.BOOKING_SUCCESS, { doctor: details?.doctor, appointmentId: details?.id });
-    });
+    trackEvent(AnalyticsEvents.BOOKING_SUCCESS, { doctor: details?.doctor, appointmentId: details?.id });
     setConfirmedDetails(details);
     setIsBookingOpen(false);
     setIsSuccessOpen(true);
@@ -363,7 +356,7 @@ function LandingPage() {
 
                     <div className="flex flex-wrap justify-center gap-5 pt-3 text-xs font-medium text-[#C8D9CE]">
                       <span className="flex items-center gap-1.5"><i className="fas fa-video"></i> Online Video Consult</span>
-                      <span className="flex items-center gap-1.5"><i className="fas fa-shield-halved"></i> Private &amp; Encrypted</span>
+                      <span className="flex items-center gap-1.5"><i className="fas fa-shield-halved"></i> Account-protected access</span>
                       <span className="flex items-center gap-1.5"><i className="fas fa-file-prescription"></i> Digital Prescription</span>
                     </div>
                   </div>

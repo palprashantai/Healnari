@@ -126,7 +126,7 @@ function AppInstallToast() {
               </li>
               <li className="flex items-center gap-2">
                 <i className="fas fa-shield-halved text-aubergine-500 w-4 text-center"></i>
-                Same secure, DPDP Act-compliant experience
+                Same account-protected experience
               </li>
             </ul>
 

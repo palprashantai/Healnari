@@ -184,10 +184,10 @@ function Footer() {
         {/* Global Compliance Badges */}
         <div className="pt-6 pb-4 flex flex-wrap items-center justify-between gap-4 text-xs text-aubergine-300">
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-            <span className="flex items-center gap-1.5"><i className="fas fa-shield-virus text-emerald-400"></i> HIPAA Aligned</span>
-            <span className="flex items-center gap-1.5"><i className="fas fa-user-lock text-emerald-400"></i> GDPR Compliant</span>
-            <span className="flex items-center gap-1.5"><i className="fas fa-certificate text-emerald-400"></i> DHA &amp; GCC Aligned</span>
-            <span className="flex items-center gap-1.5"><i className="fas fa-lock text-emerald-400"></i> 256-Bit Encrypted WebRTC</span>
+            <span className="flex items-center gap-1.5"><i className="fas fa-shield-virus text-emerald-400"></i> Clinician access controls</span>
+            <span className="flex items-center gap-1.5"><i className="fas fa-user-lock text-emerald-400"></i> Private document access</span>
+            <span className="flex items-center gap-1.5"><i className="fas fa-certificate text-emerald-400"></i> Provider credential review</span>
+            <span className="flex items-center gap-1.5"><i className="fas fa-lock text-emerald-400"></i> Secure video connections</span>
           </div>
           <span className="text-[11px] text-aubergine-400">Available across India, UAE, UK, US, Germany &amp; Worldwide</span>
         </div>

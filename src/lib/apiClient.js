@@ -98,21 +98,36 @@ async function refreshTokens() {
  * token, retries once through a silent refresh on 401, and unwraps vision's
  * `{ success, data, message }` response envelope.
  */
-export async function apiFetch(path, { method = 'GET', body, skipAuth = false, retry = true } = {}) {
+export async function apiFetch(path, { method = 'GET', body, skipAuth = false, retry = true, signal, timeoutMs = 25000 } = {}) {
   const tokens = getTokens();
   const isFormData = body instanceof FormData;
   const headers = isFormData ? {} : { 'Content-Type': 'application/json' };
   if (!skipAuth && tokens?.accessToken) headers.Authorization = `Bearer ${tokens.accessToken}`;
 
-  const res = await fetch(`${API_URL}${path}`, {
-    method,
-    headers,
-    body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
-  });
+  const controller = new AbortController();
+  const timeoutId = timeoutMs > 0 ? setTimeout(() => controller.abort(new Error('Request timed out')), timeoutMs) : null;
+  const onExternalAbort = () => controller.abort(signal?.reason);
+  if (signal) {
+    if (signal.aborted) controller.abort(signal.reason);
+    else signal.addEventListener('abort', onExternalAbort, { once: true });
+  }
+
+  let res;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      method,
+      headers,
+      signal: controller.signal,
+      body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
+    });
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+    if (signal) signal.removeEventListener('abort', onExternalAbort);
+  }
 
   if (res.status === 401 && !skipAuth && retry) {
     const refreshed = await refreshTokens();
-    if (refreshed) return apiFetch(path, { method, body, skipAuth, retry: false });
+    if (refreshed) return apiFetch(path, { method, body, skipAuth, retry: false, signal, timeoutMs });
   }
 
   const payload = await res.json().catch(() => null);

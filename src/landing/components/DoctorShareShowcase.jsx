@@ -197,7 +197,7 @@ function QRMockup() {
 
       {/* Trust row */}
       <div className="px-5 pb-3 grid grid-cols-3 gap-2">
-        {['NMC Verified', 'HIPAA Aligned', 'Mon Payouts'].map(t => (
+        {['Credential review', 'Access controls', 'Payout tracking'].map(t => (
           <div key={t} className="text-center bg-slate-50 border border-slate-100 rounded-xl py-1.5 px-1">
             <i className="fas fa-check-circle text-emerald-500 text-xs mb-0.5 block" />
             <span className="text-[9px] font-semibold text-slate-600 leading-tight block">{t}</span>
@@ -387,7 +387,7 @@ const TAB_DETAILS = {
       { icon: 'fa-message', color: 'text-emerald-600', text: 'Pre-written professional message with your name, specialty, fee & profile link' },
       { icon: 'fa-users', color: 'text-aubergine-600', text: 'Works for direct patient referrals — send to existing patients for follow-ups' },
       { icon: 'fa-share', color: 'text-forest-600', text: 'Also share via Email, Twitter, Instagram — all with a single button tap' },
-      { icon: 'fa-shield-halved', color: 'text-emerald-600', text: 'Message includes NMC Verified & HIPAA compliance badges automatically' },
+      { icon: 'fa-shield-halved', color: 'text-emerald-600', text: 'Message includes your profile and appointment details' },
     ],
     cta: 'Share on WhatsApp',
     ctaIcon: 'fa-whatsapp',

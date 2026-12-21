@@ -38,7 +38,7 @@ export function AuditLogs() {
             <i className="fas fa-shield-halved text-aubergine-600"></i> PHI Audit Logs
           </h1>
           <p className="text-slate-500 mt-2 font-medium">
-            HIPAA Compliance trail for Patient Health Information (PHI) access.
+            Audit trail for sensitive patient record access.
           </p>
         </div>
         <button onClick={fetchLogs} className="px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition-all flex items-center gap-2">

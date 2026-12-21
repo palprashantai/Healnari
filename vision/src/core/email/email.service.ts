@@ -682,7 +682,7 @@ export class EmailService implements OnModuleInit {
                 HealNari — Women's Holistic Health & Clinical Telemedicine
               </p>
               <p style="margin: 0 0 12px 0; color: #94A3B8; font-size: 11px;">
-                DPDP Act, 2023 Compliant &bull; End-to-End Encrypted Telemedicine &bull; Certified Specialists
+                Account-protected access &bull; Credential review &bull; Patient privacy controls
               </p>
               <p style="margin: 0; font-size: 11px; color: #94A3B8;">
                 &copy; ${year} HealNari. All rights reserved. &bull; <a href="${this.frontendUrl}/legal/privacy" style="color: #6B46C1; text-decoration: underline;">Privacy Policy</a> &bull; <a href="${this.frontendUrl}/legal/terms" style="color: #6B46C1; text-decoration: underline;">Terms of Service</a>

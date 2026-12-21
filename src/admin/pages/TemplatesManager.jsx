@@ -487,7 +487,7 @@ function AdminTemplates() {
                           {/* Master Footer */}
                           <div className="bg-slate-50 p-6 text-center border-t border-slate-200 text-xs text-slate-500 space-y-1.5">
                             <p className="font-bold text-slate-700 m-0">HealNari Women's Healthcare Network</p>
-                            <p className="text-[11px] text-slate-400 m-0">DPDP Act, 2023 Compliant &bull; End-to-End Encrypted Telemedicine &bull; Certified Specialists</p>
+                            <p className="text-[11px] text-slate-400 m-0">Account-protected access &bull; Credential review &bull; Patient privacy controls</p>
                             <p className="text-[11px] text-slate-400 m-0">&copy; {new Date().getFullYear()} HealNari. All rights reserved.</p>
                           </div>
                         </div>

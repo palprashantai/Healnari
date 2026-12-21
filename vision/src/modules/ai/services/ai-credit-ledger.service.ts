@@ -1,19 +1,10 @@
-import { Injectable, Logger, BadRequestException } from '@nestjs/common';
+import { Injectable, Logger, BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { SupabaseService } from '@/core/supabase/supabase.service';
 import { AiCreditLedgerEntry } from '../interfaces/ai-globalization.interface';
 
 @Injectable()
 export class AiCreditLedgerService {
   private readonly logger = new Logger(AiCreditLedgerService.name);
-
-  // In-memory fallback balance store: userId -> { balance, granted, consumed }
-  private inMemoryAccounts: Map<
-    string,
-    { balance: number; granted: number; consumed: number }
-  > = new Map();
-
-  // In-memory fallback ledger logs: userId -> AiCreditLedgerEntry[]
-  private inMemoryLedger: Map<string, AiCreditLedgerEntry[]> = new Map();
 
   constructor(private readonly supabase: SupabaseService) {}
 
@@ -32,25 +23,19 @@ export class AiCreditLedgerService {
         .eq('user_id', userId)
         .maybeSingle();
 
-      if (!error && data) {
+      if (error) throw error;
+      if (data) {
         return {
           balance: data.balance,
           lifetimeGranted: data.lifetime_granted,
           lifetimeConsumed: data.lifetime_consumed,
         };
       }
-    } catch {}
-
-    const mem = this.inMemoryAccounts.get(userId) || {
-      balance: 5,
-      granted: 5,
-      consumed: 0,
-    };
-    return {
-      balance: mem.balance,
-      lifetimeGranted: mem.granted,
-      lifetimeConsumed: mem.consumed,
-    };
+      return { balance: 5, lifetimeGranted: 5, lifetimeConsumed: 0 };
+    } catch (err: any) {
+      this.logger.error(`Failed to read AI credit account for ${userId}: ${err?.message}`);
+      throw new InternalServerErrorException('Unable to verify AI credit balance. Please retry.');
+    }
   }
 
   /**
@@ -64,60 +49,21 @@ export class AiCreditLedgerService {
     entryType: 'GRANT' | 'BONUS' | 'REFUND' = 'GRANT',
     metadata?: Record<string, any>,
   ): Promise<{ balance: number }> {
-    const account = await this.getAccount(userId);
-    const newBalance = account.balance + amount;
-    const newGranted = account.lifetimeGranted + amount;
-
-    // Update in-memory state
-    this.inMemoryAccounts.set(userId, {
-      balance: newBalance,
-      granted: newGranted,
-      consumed: account.lifetimeConsumed,
-    });
-
-    const entry: AiCreditLedgerEntry = {
-      user_id: userId,
-      entry_type: entryType,
-      amount,
-      balance_after: newBalance,
-      reference_id: referenceId,
-      reason,
-      metadata: metadata || {},
-      created_at: new Date().toISOString(),
-    };
-
-    const userLedger = this.inMemoryLedger.get(userId) || [];
-    userLedger.unshift(entry);
-    this.inMemoryLedger.set(userId, userLedger);
-
-    try {
-      // Upsert account
-      await this.supabase.admin.from('ai_credit_accounts').upsert(
-        {
-          user_id: userId,
-          balance: newBalance,
-          lifetime_granted: newGranted,
-          lifetime_consumed: account.lifetimeConsumed,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'user_id' },
-      );
-
-      // Insert immutable ledger log
-      await this.supabase.admin.from('ai_credit_ledger').insert({
-        user_id: userId,
-        entry_type: entryType,
-        amount,
-        balance_after: newBalance,
-        reference_id: referenceId || null,
-        reason,
-        metadata: metadata || {},
-      });
-    } catch (err: any) {
-      this.logger.warn(`Credit ledger database write fallback for ${userId}: ${err?.message}`);
+    if (!Number.isInteger(amount) || amount <= 0) {
+      throw new BadRequestException('Credit grant amount must be a positive integer.');
     }
-
-    return { balance: newBalance };
+    try {
+      const { data, error } = await this.supabase.admin.rpc('apply_ai_credit_delta', {
+        p_user_id: userId, p_amount: amount, p_entry_type: entryType,
+        p_feature: null, p_reference_id: referenceId || null,
+        p_reason: reason, p_metadata: metadata || {},
+      });
+      if (error || !data?.success) throw error || new Error('Credit grant rejected');
+      return { balance: data.balance };
+    } catch (err: any) {
+      this.logger.error(`AI credit grant failed for ${userId}: ${err?.message}`);
+      throw new InternalServerErrorException('Unable to apply AI credits. Please retry.');
+    }
   }
 
   /**
@@ -130,89 +76,21 @@ export class AiCreditLedgerService {
     referenceId?: string,
     metadata?: Record<string, any>,
   ): Promise<{ balance: number; success: boolean }> {
-    const account = await this.getAccount(userId);
-
-    if (account.balance < amount) {
-      return { balance: account.balance, success: false };
+    if (!Number.isInteger(amount) || amount <= 0) {
+      throw new BadRequestException('Credit consumption amount must be a positive integer.');
     }
-
-    const newBalance = account.balance - amount;
-    const newConsumed = account.lifetimeConsumed + amount;
-
-    this.inMemoryAccounts.set(userId, {
-      balance: newBalance,
-      granted: account.lifetimeGranted,
-      consumed: newConsumed,
-    });
-
-    const entry: AiCreditLedgerEntry = {
-      user_id: userId,
-      entry_type: 'CONSUME',
-      amount: -amount,
-      balance_after: newBalance,
-      feature: featureKey,
-      reference_id: referenceId,
-      reason: `AI Invocation: ${featureKey}`,
-      metadata: metadata || {},
-      created_at: new Date().toISOString(),
-    };
-
-    const userLedger = this.inMemoryLedger.get(userId) || [];
-    userLedger.unshift(entry);
-    this.inMemoryLedger.set(userId, userLedger);
-
     try {
-      const { data: updatedAccount, error: upsertError } = await this.supabase.admin
-        .from('ai_credit_accounts')
-        .upsert(
-          {
-            user_id: userId,
-            balance: newBalance,
-            lifetime_granted: account.lifetimeGranted,
-            lifetime_consumed: newConsumed,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'user_id' },
-        )
-        .select('balance')
-        .maybeSingle();
-
-      if (upsertError) {
-        this.logger.warn(
-          `Credit consumption DB write rejected for ${userId}: ${upsertError.message}`,
-        );
-        // Revert in-memory balance to previous state
-        this.inMemoryAccounts.set(userId, {
-          balance: account.balance,
-          granted: account.lifetimeGranted,
-          consumed: account.lifetimeConsumed,
-        });
-        return { balance: account.balance, success: false };
-      }
-
-      await this.supabase.admin.from('ai_credit_ledger').insert({
-        user_id: userId,
-        entry_type: 'CONSUME',
-        amount: -amount,
-        balance_after: updatedAccount?.balance ?? newBalance,
-        feature: featureKey,
-        reference_id: referenceId || null,
-        reason: `AI Invocation: ${featureKey}`,
-        metadata: metadata || {},
+      const { data, error } = await this.supabase.admin.rpc('apply_ai_credit_delta', {
+        p_user_id: userId, p_amount: -amount, p_entry_type: 'CONSUME',
+        p_feature: featureKey, p_reference_id: referenceId || null,
+        p_reason: `AI Invocation: ${featureKey}`, p_metadata: metadata || {},
       });
+      if (error) throw error;
+      return { balance: Number(data?.balance || 0), success: Boolean(data?.success) };
     } catch (err: any) {
-      this.logger.warn(
-        `Credit consumption exception for ${userId}: ${err?.message}`,
-      );
-      this.inMemoryAccounts.set(userId, {
-        balance: account.balance,
-        granted: account.lifetimeGranted,
-        consumed: account.lifetimeConsumed,
-      });
-      return { balance: account.balance, success: false };
+      this.logger.error(`AI credit consumption failed for ${userId}: ${err?.message}`);
+      throw new InternalServerErrorException('Unable to verify or consume AI credits. Please retry.');
     }
-
-    return { balance: newBalance, success: true };
   }
 
   /**
@@ -230,11 +108,14 @@ export class AiCreditLedgerService {
         .order('created_at', { ascending: false })
         .limit(limit);
 
-      if (!error && data && data.length > 0) {
+      if (error) throw error;
+      if (data) {
         return data as AiCreditLedgerEntry[];
       }
-    } catch {}
-
-    return (this.inMemoryLedger.get(userId) || []).slice(0, limit);
+    } catch (err: any) {
+      this.logger.error(`Failed to read AI credit ledger for ${userId}: ${err?.message}`);
+      throw new InternalServerErrorException('Unable to load AI credit history. Please retry.');
+    }
+    return [];
   }
 }

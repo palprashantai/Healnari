@@ -276,7 +276,7 @@ export function AIPaywallModal({
             )}
           </button>
           <p className="text-center text-[10px] text-slate-400 mt-2">
-            🔒 Bank-grade encrypted multi-currency billing • Cancel anytime with 1-click
+            Multi-currency billing • Manage your plan from account settings
           </p>
         </div>
       </div>

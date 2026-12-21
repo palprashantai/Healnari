@@ -11,69 +11,12 @@ import { trackEvent, AnalyticsEvents } from '../../lib/analytics.js';
 import BookingModal from '../../tools/BookingModal.jsx';
 import SuccessModal from '../../tools/SuccessModal.jsx';
 
-const FALLBACK_DOCTORS = {
-  'demo-1': {
-    id: 'demo-1',
-    name: 'Dr. Ananya Mehta',
-    full_name: 'Dr. Ananya Mehta',
-    specialty: 'Reproductive Endocrinologist & Gynaecologist',
-    qualification: 'MBBS, MD (OBG), Fellowship in Reproductive Endocrinology (AIIMS)',
-    regNo: 'NMC / MCI-15201',
-    experience: '15+ Years Clinical Experience',
-    languages: 'English, Hindi, Marathi',
-    clinicName: 'HealNari Clinical Care Network',
-    clinicAddress: 'Online Video Consultations (Global) & Mumbai Partner Center',
-    bio: 'Senior Reproductive Endocrinologist specializing in root-cause reversal of complex PCOS phenotypes, insulin resistance, ovulation induction, and hormonal hair loss. Practicing evidence-based medicine with cycle-synced protocols.',
-    avatar_url: '/generated/doc1.webp',
-    rating: '4.98',
-    reviewsCount: 214,
-    consultFee: 899,
-    isDemo: true,
-  },
-  'demo-2': {
-    id: 'demo-2',
-    name: 'Dr. Ritu Khanna',
-    full_name: 'Dr. Ritu Khanna',
-    specialty: 'Endocrinologist & Metabolic Health Lead',
-    qualification: 'MBBS, MD (Medicine), DM (Endocrinology)',
-    regNo: 'DMC-92810',
-    experience: '12+ Years Clinical Experience',
-    languages: 'English, Hindi, Punjabi',
-    clinicName: 'HealNari Endocrine Center',
-    clinicAddress: 'Online Telehealth & New Delhi Partner Center',
-    bio: 'Specialist in endocrine diagnostics, thyroid disorders, and metabolic syndrome associated with PCOS. Focused on biomarker restoration and sustainable lifestyle pharmacology.',
-    avatar_url: '/generated/doc2.webp',
-    rating: '4.95',
-    reviewsCount: 168,
-    consultFee: 799,
-    isDemo: true,
-  },
-  'demo-3': {
-    id: 'demo-3',
-    name: 'Dr. Shreya Verma',
-    full_name: 'Dr. Shreya Verma',
-    specialty: 'Trichologist & Clinical Dermatologist',
-    qualification: 'MBBS, MD (Dermatology, Venereology & Leprosy)',
-    regNo: 'KMC-33821',
-    experience: '10+ Years Clinical Experience',
-    languages: 'English, Hindi, Kannada',
-    clinicName: 'HealNari Hair & Skin Clinic',
-    clinicAddress: 'Online Telehealth & Bangalore Clinical Wing',
-    bio: 'Dedicated to treating androgenic alopecia, female pattern hair thinning, hirsutism, and hormonal acne through integrated dermatological and systemic endocrine care.',
-    avatar_url: '/generated/doc3.webp',
-    rating: '4.96',
-    reviewsCount: 142,
-    consultFee: 799,
-    isDemo: true,
-  },
-};
-
 function DoctorPublicProfile() {
   const { doctorId } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
 
-  const { data: searchList = [], isLoading: queryLoading } = useQuery({
+  const { data: searchList = [], isLoading: queryLoading, isError: queryError, refetch } = useQuery({
     queryKey: ['doctors', 'search'],
     queryFn: () => apiFetch('/doctors/search', { skipAuth: true }),
     staleTime: 5 * 60 * 1000,
@@ -81,14 +24,11 @@ function DoctorPublicProfile() {
 
   const doctor = useMemo(() => {
     const list = Array.isArray(searchList) ? searchList : [];
-    let found = list.find(d => 
+    const found = list.find(d => 
       String(d.id) === String(doctorId) || 
       (d.full_name || d.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-') === String(doctorId).toLowerCase() ||
       (d.full_name || d.name || '').toLowerCase().includes(String(doctorId).toLowerCase().replace(/-/g, ' '))
     );
-    if (!found) {
-      found = FALLBACK_DOCTORS[doctorId] || Object.values(FALLBACK_DOCTORS)[0];
-    }
     return found;
   }, [searchList, doctorId]);
 
@@ -142,9 +82,9 @@ function DoctorPublicProfile() {
 
     const docName = doctor.full_name || doctor.name || 'Specialist Doctor';
     const originalTitle = document.title;
-    const locationSuffix = doctor.isDemo ? ' India' : '';
+    const locationSuffix = '';
     const pageTitle = `${docName} - ${doctor.specialty}${locationSuffix} | Book Consultation | HealNari`;
-    const pageDesc = `Book a 45-minute video consultation with ${docName}, ${doctor.specialty}${locationSuffix}. Credentials: ${doctor.qualification}. Reg: ${doctor.regNo || 'NMC Verified'}. Root-cause care for PCOS, thyroid & hormonal health.`;
+    const pageDesc = `View ${docName}'s HealNari clinician profile and available consultation details.`;
     const canonicalUrl = `https://healnari.vercel.app/dr/${doctor.id || doctorId}`;
 
     document.title = pageTitle;
@@ -329,9 +269,22 @@ function DoctorPublicProfile() {
     );
   }
 
-  const doc = doctor || Object.values(FALLBACK_DOCTORS)[0];
-  const docName = doc.full_name || doc.name || 'Dr. Sarah Mitchell';
-  const consultFee = doc.consultFee || doc.fee || 799;
+  if (queryError || !doctor) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-[#F6F4EC] px-4">
+        <section className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <h1 className="text-xl font-bold text-slate-900">{queryError ? 'Profile could not be loaded' : 'Clinician profile unavailable'}</h1>
+          <p className="mt-2 text-sm text-slate-600">{queryError ? 'Try loading the profile again.' : 'This clinician may no longer be listed. Browse current profiles to find care.'}</p>
+          {queryError && <button type="button" onClick={() => refetch()} className="mt-5 rounded-xl bg-aubergine-700 px-4 py-2 text-sm font-bold text-white">Retry</button>}
+          <NavLink to="/" className="mt-5 inline-block text-sm font-bold text-aubergine-700 hover:underline">Browse HealNari</NavLink>
+        </section>
+      </main>
+    );
+  }
+
+  const doc = doctor;
+  const docName = doc.full_name || doc.name || 'Clinician';
+  const consultFee = doc.consultation_fee || doc.consultFee || doc.fee;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F4EC] font-sans selection:bg-aubergine-100 selection:text-aubergine-900">
@@ -452,7 +405,7 @@ function DoctorPublicProfile() {
                 <i className="fas fa-location-dot text-aubergine-600 text-sm mt-0.5 shrink-0"></i>
                 <div>
                   <strong className="font-bold text-aubergine-900 block">{doc.clinicName || 'HealNari Clinical Practice'}</strong>
-                  <span className="text-slate-600">{doc.clinicAddress || 'Encrypted HIPAA Video Consultations & Partner Diagnostic Centers'}</span>
+                  <span className="text-slate-600">{doc.clinicAddress || 'Online consultations and follow-up care'}</span>
                 </div>
               </div>
 
@@ -467,7 +420,7 @@ function DoctorPublicProfile() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div className="p-3 bg-white/10 rounded-xl border border-white/10 flex items-center gap-2.5">
                   <i className="fas fa-video text-forest-300 text-sm shrink-0"></i>
-                  <span>256-Bit Encrypted HIPAA Video Room</span>
+                  <span>Secure video consultation</span>
                 </div>
                 <div className="p-3 bg-white/10 rounded-xl border border-white/10 flex items-center gap-2.5">
                   <i className="fas fa-file-prescription text-emerald-300 text-sm shrink-0"></i>
@@ -655,7 +608,7 @@ function DoctorPublicProfile() {
                 </button>
 
                 <p className="text-[10px] text-slate-400 text-center">
-                  Instant confirmation • You will receive the encrypted video call link on WhatsApp &amp; Email.
+                  Appointment updates are sent through the contact channels available for your account.
                 </p>
 
               </form>

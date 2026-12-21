@@ -555,7 +555,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
         {
           id: `err-${Date.now()}`,
           role: 'assistant',
-          text: 'Temporary network disconnect. Our encrypted clinical AI engine will reconnect automatically.',
+          text: 'Temporary network disconnect. The assistant will reconnect automatically.',
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
@@ -812,7 +812,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
             <div className="px-4 py-2 bg-aubergine-50/80 border-b border-aubergine-100 shrink-0 flex items-center gap-2">
               <i className="fas fa-shield-heart text-aubergine-600 text-xs flex-shrink-0" />
               <p className="hn-body text-[10.5px] font-medium text-aubergine-900 leading-snug">
-                Encrypted educational care assistant. Not a substitute for direct medical diagnosis or emergency care.
+                Educational care assistant. Not a substitute for direct medical diagnosis or emergency care.
               </p>
             </div>
           )}
@@ -1136,7 +1136,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
             </form>
             <div className="flex items-center justify-between px-2 mt-2">
               <span className="hn-body text-[9.5px] font-medium text-slate-400 flex items-center gap-1">
-                <Lock size={10} className="text-emerald-500" /> Private &amp; encrypted
+                <Lock size={10} className="text-emerald-500" /> Account-protected access
               </span>
               <span className="text-[9.5px] font-bold text-slate-400">Press Enter ↵</span>
             </div>

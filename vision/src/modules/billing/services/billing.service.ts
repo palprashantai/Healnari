@@ -92,12 +92,16 @@ export class BillingService {
   async getTransactions(user: AuthUser) {
     const col =
       user.profile.role === ProfileRole.DOCTOR ? 'doctor_id' : 'patient_id';
-    const { data } = await this.supabase.admin
+    const { data, error } = await this.supabase.admin
       .from('payments')
       .select()
       .eq(col, user.id)
       .order('created_at', { ascending: false })
       .limit(500);
+    if (error) {
+      this.logger.error(`Failed to load transactions for user ${user.id}: ${error.message}`);
+      throw new InternalServerErrorException('Unable to load billing history. Please retry.');
+    }
     return this.withNames(data || []);
   }
 
@@ -149,20 +153,24 @@ export class BillingService {
       const converted = this.fxRateService.convertAmount(rawAmt, payCurr, target);
       return converted.convertedAmount;
     } catch {
-      return rawAmt;
+      throw new InternalServerErrorException(`Unable to convert payout ledger amount from ${payCurr} to ${target}.`);
     }
   }
 
   /** What a doctor can actually request as a payout in their currency */
   private async getAvailableBalance(doctorId: string): Promise<number> {
-    const { data: docProfile } = await this.supabase.admin
+    const { data: docProfile, error: profileError } = await this.supabase.admin
       .from('profiles')
       .select('currency, country')
       .eq('id', doctorId)
       .maybeSingle();
+    if (profileError || !docProfile) {
+      this.logger.error(`Failed to load payout currency for doctor ${doctorId}: ${profileError?.message || 'profile missing'}`);
+      throw new InternalServerErrorException('Unable to verify payout balance. Please retry.');
+    }
     const docCurrency = resolveCountryCurrency(docProfile?.currency || docProfile?.country).currency;
 
-    const [{ data: paid }, { data: outgoing }] = await Promise.all([
+    const [paidResult, outgoingResult] = await Promise.all([
       this.supabase.admin
         .from('payments')
         .select('amount, currency, base_amount, base_currency, doctor_payout_amount, doctor_payout_currency, provider_payout_amount, provider_payout_currency')
@@ -177,6 +185,14 @@ export class BillingService {
         .eq('doctor_id', doctorId)
         .in('status', ['Processing', 'Paid']),
     ]);
+    if (paidResult.error || outgoingResult.error) {
+      this.logger.error(
+        `Failed to calculate payout balance for doctor ${doctorId}: ${paidResult.error?.message || outgoingResult.error?.message}`,
+      );
+      throw new InternalServerErrorException('Unable to verify payout balance. Please retry.');
+    }
+    const paid = paidResult.data;
+    const outgoing = outgoingResult.data;
 
     const totalEarned = DecimalMath.sum(
       (paid || []).map((p) => this.getPayoutInCurrency(p, docCurrency)),
@@ -189,7 +205,7 @@ export class BillingService {
         try {
           return this.fxRateService.convertAmount(amt, curr, docCurrency).convertedAmount;
         } catch {
-          return amt;
+          throw new InternalServerErrorException(`Unable to convert payout amount from ${curr} to ${docCurrency}.`);
         }
       }),
     );
@@ -202,8 +218,7 @@ export class BillingService {
 
     const docCurrency = resolveCountryCurrency(user.profile.currency || user.profile.country).currency;
 
-    const [{ data: paid }, { data: pending }, { data: outgoing }] =
-      await Promise.all([
+    const [paidResult, pendingResult, outgoingResult] = await Promise.all([
         this.supabase.admin
           .from('payments')
           .select('amount, currency, base_amount, base_currency, doctor_payout_amount, doctor_payout_currency, provider_payout_amount, provider_payout_currency, created_at')
@@ -220,6 +235,13 @@ export class BillingService {
           .eq('doctor_id', user.id)
           .in('status', ['Processing', 'Paid']),
       ]);
+    if (paidResult.error || pendingResult.error || outgoingResult.error) {
+      this.logger.error(`Failed to load earnings data for doctor ${user.id}: ${paidResult.error?.message || pendingResult.error?.message || outgoingResult.error?.message}`);
+      throw new InternalServerErrorException('Unable to load earnings summary. Please retry.');
+    }
+    const paid = paidResult.data;
+    const pending = pendingResult.data;
+    const outgoing = outgoingResult.data;
 
     const paidRows = paid || [];
     const pendingRows = pending || [];
@@ -236,7 +258,7 @@ export class BillingService {
         try {
           return this.fxRateService.convertAmount(amt, curr, docCurrency).convertedAmount;
         } catch {
-          return amt;
+          throw new InternalServerErrorException(`Unable to convert payout amount from ${curr} to ${docCurrency}.`);
         }
       }),
     );
@@ -850,6 +872,11 @@ export class BillingService {
       throw new BadRequestException(ERROR_MESSAGES.NOTHING_TO_CHARGE);
 
     const currency = (user.profile.currency || 'INR').toUpperCase() === 'USD' ? 'USD' : 'INR';
+    if (body.currency && body.currency !== currency) {
+      throw new BadRequestException(
+        `Payout currency must match your verified payout currency (${currency}).`,
+      );
+    }
     const minPayout = currency === 'USD' ? 10 : 500;
     if (amount < minPayout) {
       throw new BadRequestException(
@@ -862,12 +889,16 @@ export class BillingService {
     // The balance check and insert are not in a single DB transaction, so
     // two concurrent requests could both pass the balance check and both
     // insert. One Processing payout at a time per doctor is the practical lock.
-    const { data: processingPayout } = await this.supabase.admin
+    const { data: processingPayout, error: processingLookupError } = await this.supabase.admin
       .from('payouts')
       .select('id')
       .eq('doctor_id', user.id)
       .eq('status', 'Processing')
       .maybeSingle();
+    if (processingLookupError) {
+      this.logger.error(`Failed to check active payout for doctor ${user.id}: ${processingLookupError.message}`);
+      throw new InternalServerErrorException('Unable to verify active payouts. Please retry.');
+    }
     if (processingPayout) {
       throw new ConflictException(
         'A payout request is already being processed. Please wait for it to complete before submitting another.',
@@ -920,7 +951,18 @@ export class BillingService {
           .select()
           .eq('idempotency_key', idempotencyKey)
           .maybeSingle();
-        if (existing) return existing;
+        if (existing && existing.idempotency_key === idempotencyKey) return existing;
+        const { data: activePayout } = await this.supabase.admin
+          .from('payouts')
+          .select()
+          .eq('doctor_id', user.id)
+          .eq('status', 'Processing')
+          .maybeSingle();
+        if (activePayout) {
+          throw new ConflictException(
+            'A payout request is already being processed. Please wait for it to complete before submitting another.',
+          );
+        }
       }
       this.logger.error(
         `Failed to create payout for doctor ${user.id}: ${error.message}`,

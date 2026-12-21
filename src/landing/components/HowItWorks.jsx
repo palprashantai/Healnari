@@ -25,7 +25,7 @@ const steps = [
     bullets: [
       'Simple online slot booking with instant confirmation',
       'Pre-visit intake notes reviewed by doctor in advance',
-      'Bank-grade encrypted & confidential patient health data',
+      'Authenticated access to patient health records',
     ],
     image: '/generated/step2.webp',
     imageAlt: 'Patient booking a telemedicine consultation slot',

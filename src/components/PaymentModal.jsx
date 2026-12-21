@@ -36,6 +36,9 @@ export function PaymentModal({
   const [currency, setCurrency] = useState(initialCurrency);
   const [completedResult, setCompletedResult] = useState(null);
   const [downloadingInvoice, setDownloadingInvoice] = useState(false);
+  const [paymentOrderId, setPaymentOrderId] = useState(null);
+  const [statusCheckPending, setStatusCheckPending] = useState(false);
+  const [checkingStatus, setCheckingStatus] = useState(false);
   const startedRef = useRef(false);
 
   useEffect(() => {
@@ -46,6 +49,9 @@ export function PaymentModal({
       setCurrency(initialCurrency);
       setCompletedResult(null);
       setDownloadingInvoice(false);
+      setPaymentOrderId(null);
+      setStatusCheckPending(false);
+      setCheckingStatus(false);
       startedRef.current = false;
     }
   }, [isOpen, amount, initialCurrency]);
@@ -59,6 +65,7 @@ export function PaymentModal({
   const startCheckout = async () => {
     if (startedRef.current) return;
     startedRef.current = true;
+    let checkoutOrderId = null;
     setError(null);
     setPhase('creating-order');
     try {
@@ -66,6 +73,7 @@ export function PaymentModal({
         method: 'POST',
         body: { appointmentId },
       });
+      checkoutOrderId = order.orderId || null;
 
       if (order.alreadyPaid) {
         setSettledAmount(Number(order.payment.amount));
@@ -77,6 +85,8 @@ export function PaymentModal({
 
       setSettledAmount(order.amount);
       setCurrency(order.currency || initialCurrency);
+      setPaymentOrderId(order.orderId);
+      setStatusCheckPending(false);
       setPhase('checkout');
 
       const cashfree = await getCashfree();
@@ -105,18 +115,46 @@ export function PaymentModal({
         setPhase('paid');
         handleSuccess(result);
       } else {
+        setStatusCheckPending(result.status !== 'Failed');
         setError(
           result.status === 'Failed'
             ? 'The payment was not approved by your bank or wallet provider.'
-            : 'Payment was not completed. You can try again safely.',
+            : 'The payment provider has not confirmed the final status yet. Check the payment status before trying again.',
         );
         setPhase('failed');
       }
     } catch (err) {
+      if (checkoutOrderId || paymentOrderId) setStatusCheckPending(true);
       setError(err.message || 'Payment failed. Please try again.');
       setPhase('failed');
     } finally {
       startedRef.current = false;
+    }
+  };
+
+  const checkPaymentStatus = async () => {
+    if (!paymentOrderId || checkingStatus) return;
+    setCheckingStatus(true);
+    try {
+      const result = await apiFetch(`/billing/pay/status/${paymentOrderId}`);
+      if (result.status === 'Paid') {
+        setSettledAmount(Number(result.amount));
+        setCurrency(result.currency || initialCurrency);
+        setStatusCheckPending(false);
+        setPhase('paid');
+        handleSuccess(result);
+      } else if (result.status === 'Failed') {
+        setStatusCheckPending(false);
+        setError('The payment was not approved by your bank or wallet provider.');
+      } else {
+        setStatusCheckPending(true);
+        setError('Payment is still pending. Check again later before attempting another payment.');
+      }
+    } catch (err) {
+      setStatusCheckPending(true);
+      setError(err.message || 'Unable to confirm payment status. Please check again before retrying.');
+    } finally {
+      setCheckingStatus(false);
     }
   };
 
@@ -255,11 +293,11 @@ export function PaymentModal({
             <h4 className="font-bold text-sm text-slate-800">Payment Could Not Be Completed</h4>
             <p className="text-xs text-rose-700 font-medium leading-relaxed">{error}</p>
             <div className="bg-white/80 rounded-xl p-2.5 border border-rose-150 text-[11px] text-slate-600 text-left space-y-1">
-              <p className="font-semibold text-emerald-700 flex items-center gap-1.5">
-                <i className="fas fa-shield-check"></i> <strong>No amount was charged.</strong>
+              <p className="font-semibold text-amber-700 flex items-center gap-1.5">
+                <i className="fas fa-triangle-exclamation"></i> <strong>Payment status must be confirmed.</strong>
               </p>
               <p className="text-slate-500">
-                If your bank placed a temporary hold, it will automatically reverse in 24–48 hours. Your consultation slot remains reserved.
+                Check your transaction history before retrying. If your bank placed a temporary hold, its release timing depends on your bank.
               </p>
             </div>
           </div>
@@ -267,8 +305,13 @@ export function PaymentModal({
             <button onClick={onClose} className="crm-btn-secondary flex-1 font-semibold text-xs py-3">
               Cancel
             </button>
-            <button onClick={retry} className="crm-btn-primary flex-1 font-bold text-xs py-3">
-              Try Another Payment Method
+            {paymentOrderId && (
+              <button onClick={checkPaymentStatus} disabled={checkingStatus} className="crm-btn-secondary flex-1 font-semibold text-xs py-3 disabled:opacity-60">
+                {checkingStatus ? 'Checking…' : 'Check Status'}
+              </button>
+            )}
+            <button onClick={retry} disabled={statusCheckPending} className="crm-btn-primary flex-1 font-bold text-xs py-3 disabled:opacity-50" title={statusCheckPending ? 'Confirm the current payment before retrying.' : undefined}>
+              Retry Payment
             </button>
           </div>
         </div>

@@ -475,7 +475,7 @@ function DoctorProfile() {
                   </h4>
                   <a
                     href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
-                      `Hello! You can view my verified clinical profile and book a direct video consultation with me (${form.name} — ${form.specialty}) on HealNari here:\n\n${window.location.origin}/dr/${doc.id || 'sarah-mitchell'}\n\n• NMC Verified & HIPAA Compliant\n• Direct digital prescription & follow-up care`
+                      `Hello! You can view my clinical profile and book a direct video consultation with me (${form.name} — ${form.specialty}) on HealNari here:\n\n${window.location.origin}/dr/${doc.id || 'sarah-mitchell'}\n\n• Digital prescription and follow-up care`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -485,7 +485,7 @@ function DoctorProfile() {
                   </a>
                 </div>
                 <div className="bg-white border border-emerald-100 rounded-xl p-3.5 text-xs text-slate-700 leading-relaxed font-sans whitespace-pre-line shadow-xs">
-                  {`Hello! You can view my verified clinical profile and book a direct video consultation with me (${form.name} — ${form.specialty}) on HealNari here:\n\n${window.location.origin}/dr/${doc.id || 'sarah-mitchell'}\n\n• NMC Verified & HIPAA Compliant\n• Direct digital prescription & follow-up care`}
+              {`Hello! You can view my clinical profile and book a direct video consultation with me (${form.name} — ${form.specialty}) on HealNari here:\n\n${window.location.origin}/dr/${doc.id || 'sarah-mitchell'}\n\n• Digital prescription and follow-up care`}
                 </div>
               </div>
             </div>

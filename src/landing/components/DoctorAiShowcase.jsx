@@ -156,7 +156,7 @@ export default function DoctorAiShowcase({ onApply, onOpenLogin }) {
                         </strong>
                       </div>
                       <span className="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
-                        HIPAA &amp; EMR Aligned
+                        Clinician-reviewed records
                       </span>
                     </div>
 
@@ -288,7 +288,7 @@ export default function DoctorAiShowcase({ onApply, onOpenLogin }) {
                         <div>
                           <strong className="text-slate-800 block text-xs">Instant Digital Signature &amp; WhatsApp Rx</strong>
                           <span className="text-[11px] text-slate-500">
-                            Delivers encrypted PDF Rx directly to patient with your council reg number and QR code.
+                            Creates a prescription document for delivery through the patient's authenticated account.
                           </span>
                         </div>
                       </div>
@@ -337,7 +337,7 @@ export default function DoctorAiShowcase({ onApply, onOpenLogin }) {
                 </div>
 
                 <div className="flex items-center justify-between text-xs text-slate-500 px-1">
-                  <span><i className="fas fa-video text-aubergine-600 mr-1.5"></i> One click to launch encrypted HD telehealth room</span>
+                  <span><i className="fas fa-video text-aubergine-600 mr-1.5"></i> One click to launch the telehealth room</span>
                   <button
                     onClick={onApply}
                     className="bg-aubergine-700 hover:bg-aubergine-800 text-white font-bold px-4 py-2 rounded-xl transition-all"

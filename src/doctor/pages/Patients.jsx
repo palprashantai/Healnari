@@ -1623,7 +1623,7 @@ function ViewRxDocModal({ rx, patient, labRequests, isOpen, onClose }) {
         {/* Signature & Footer */}
         <div className="flex justify-between items-end pt-4 border-t border-slate-200">
           <div>
-            <p className="text-[10px] text-slate-500">Digitally signed &amp; stored in EMR encrypted registry.</p>
+            <p className="text-[10px] text-slate-500">Digitally signed and stored in the clinical record.</p>
             <p className="text-[10px] text-slate-500">Valid until: {rx.duration}</p>
           </div>
           <div className="text-center">
@@ -2359,9 +2359,9 @@ function PatientEMRFullPage({ patient, onBack, toast, onUpdatePatient }) {
         isDraft: newRx.isDraft !== undefined ? newRx.isDraft : false,
         medicines: medsArray.map(m => ({
           name: m.name || m.medName,
-          dosage: m.dosage || m.strength || 'Standard',
-          frequency: m.frequency || m.schedule || '1-0-1',
-          duration: m.duration || '30 Days',
+          dosage: m.dosage || m.strength || '',
+          frequency: m.frequency || m.schedule || '',
+          duration: m.duration || '',
         })),
       });
       toast(`Prescription with ${medsArray.length} medicine(s) ${newRx.isDraft ? 'saved as draft' : 'finalized & signed'} for ${patient.name}.`, 'success');

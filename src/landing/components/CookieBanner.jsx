@@ -53,7 +53,7 @@ function CookieBanner() {
             </h3>
             <p className="text-sm text-slate-500 leading-relaxed pr-4">
               We use strictly necessary cookies to ensure the core functionality of our clinical platform. 
-              With your consent, we also use performance cookies to understand usage and securely improve your telemedicine experience in compliance with global privacy laws (GDPR, HIPAA, DPDP).
+              With your consent, we also use performance cookies to understand usage and improve the service. See our Privacy Policy for details.
               <a href="#" className="text-aubergine-600 hover:underline font-semibold ml-1">Read our Privacy Policy</a>.
             </p>
           </div>

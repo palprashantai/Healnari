@@ -22,7 +22,7 @@ const PERMISSION_CONFIG = [
   {
     key: 'detailedRx',
     label: 'Share Medical EMR & Prescriptions',
-    sub: 'Off by default for absolute privacy.',
+    sub: 'Off by default. You control whether sharing is enabled.',
     icon: 'fa-file-medical',
     color: 'text-slate-500',
     sensitive: true,
@@ -101,7 +101,7 @@ function PatientFamily() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-800">Partner & Care Circle Support</h1>
-          <p className="text-sm text-slate-500">Securely sync cycle phases with a partner while maintaining complete medical privacy.</p>
+          <p className="text-sm text-slate-500">Choose whether to share cycle phase information with a connected family member. Other clinical records are managed separately.</p>
         </div>
         <button onClick={() => setShowInviteForm(!showInviteForm)}
           className="bg-aubergine-700 hover:bg-aubergine-800 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm transition-colors flex items-center gap-2 text-sm">

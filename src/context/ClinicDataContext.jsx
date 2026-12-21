@@ -209,10 +209,14 @@ export function ClinicDataProvider({ children }) {
       // together instead of one-by-one; on every page load this used to add
       // up to 8-9 sequential round trips before the loading spinner cleared.
       if (user.role === 'doctor') {
-        const pts = await apiFetch('/patients');
+        const [pts, apts] = await Promise.all([
+          apiFetch('/patients'),
+          apiFetch('/appointments'),
+        ]);
         setPatients(Array.isArray(pts) ? pts.map(adaptPatient).filter(Boolean) : []);
+        setAppointments(Array.isArray(apts) ? apts.map(adaptAppointment) : []);
       } else if (user.role === 'patient') {
-        const [me, rxRes, logs, vitalsData, lifestyle, connections, favs, wait, txns] = await Promise.all([
+        const [me, rxRes, logs, vitalsData, lifestyle, connections, favs, wait, txns, apts] = await Promise.all([
           apiFetch('/patients/me'),
           apiFetch('/records/prescriptions?limit=100'),
           apiFetch('/patients/me/cycle-logs'),
@@ -222,6 +226,7 @@ export function ClinicDataProvider({ children }) {
           apiFetch('/patients/me/favorites'),
           apiFetch('/patients/me/waitlist'),
           apiFetch('/billing/transactions'),
+          apiFetch('/appointments'),
         ]);
 
         if (me) {
@@ -248,11 +253,7 @@ export function ClinicDataProvider({ children }) {
         setFavorites(favs.map(f => f.doctor_id));
         setWaitlist(wait);
         setTransactions(txns);
-      }
-
-      if (user.role === 'doctor' || user.role === 'patient') {
-        const apts = await apiFetch('/appointments');
-        setAppointments(apts.map(adaptAppointment));
+        setAppointments(Array.isArray(apts) ? apts.map(adaptAppointment) : []);
       }
     } catch (err) {
       console.error('Failed to fetch clinic data:', err);
@@ -410,11 +411,11 @@ export function ClinicDataProvider({ children }) {
           signatureHash: rx.signatureHash,
           medicines: (rx.medicines || []).map(m => ({
             medName: (m.name || m.medName || '').trim(),
-            dosage: m.dosage || m.strength || 'Standard',
-            schedule: m.frequency || m.schedule || '1-0-1',
-            duration: m.duration || '30 Days',
+            dosage: m.dosage || m.strength || '',
+            schedule: m.frequency || m.schedule || '',
+            duration: m.duration || '',
             dosageForm: m.dosageForm || m.form || '',
-            route: m.route || 'Oral',
+            route: m.route || '',
             foodRelation: m.foodRelation || m.foodTiming || '',
             indication: m.indication || m.purpose || '',
             isSos: Boolean(m.isSos),
@@ -448,11 +449,11 @@ export function ClinicDataProvider({ children }) {
           signatureHash: rx.signatureHash,
           medicines: (rx.medicines || []).map(m => ({
             medName: (m.name || m.medName || '').trim(),
-            dosage: m.dosage || m.strength || 'Standard',
-            schedule: m.frequency || m.schedule || '1-0-1',
-            duration: m.duration || '30 Days',
+            dosage: m.dosage || m.strength || '',
+            schedule: m.frequency || m.schedule || '',
+            duration: m.duration || '',
             dosageForm: m.dosageForm || m.form || '',
-            route: m.route || 'Oral',
+            route: m.route || '',
             foodRelation: m.foodRelation || m.foodTiming || '',
             indication: m.indication || m.purpose || '',
             isSos: Boolean(m.isSos),

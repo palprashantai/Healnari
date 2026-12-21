@@ -38,30 +38,27 @@ const policies = {
   },
   'privacy': {
     title: 'Privacy Policy',
-    seoTitle: 'Privacy Policy & HIPAA/GDPR Compliance | HealNari',
-    seoDescription: 'Learn how HealNari protects your sensitive Protected Health Information (PHI) with 256-bit AES encryption, HIPAA compliance, and GDPR data isolation.',
-    updated: 'August 18, 2026',
+    seoTitle: 'Privacy Policy | HealNari',
+    seoDescription: 'Learn what account, appointment, health record, payment, and service information HealNari uses to provide its platform.',
+    updated: 'December 21, 2026',
     content: (
       <div className="space-y-6 text-slate-700 leading-relaxed">
-        <p>Your privacy is our highest priority. This policy outlines how HealNari collects, uses, and protects your personal and medical information in strict accordance with global compliance standards including HIPAA (USA), GDPR (EU/UK), and DHA (UAE).</p>
-        
-        <h3 className="text-xl font-bold text-slate-900 mt-8 border-b pb-2">1. Patient Health Information (PHI) & HIPAA Compliance</h3>
-        <p>We treat all medical data, lab reports, and consultation notes as Protected Health Information (PHI). Your PHI is heavily siloed. Doctors are strictly prohibited from viewing your records unless they have a verified, active care relationship with you (e.g., an upcoming or past appointment). This is enforced via cryptographic boundaries in our backend.</p>
-        
-        <h3 className="text-xl font-bold text-slate-900 mt-8 border-b pb-2">2. GDPR Compliance & Your Rights</h3>
-        <p>If you reside in the UK or EU, you have the right to access, rectify, or request the erasure of your personal data ("Right to be Forgotten"). We implement Row-Level Security (RLS) and soft-deletion protocols to ensure your data is permanently inaccessible when requested, without corrupting clinical integrity.</p>
-        
-        <h3 className="text-xl font-bold text-slate-900 mt-8 border-b pb-2">3. Data Security & Encryption</h3>
-        <p>All data is encrypted both in transit and at rest. We utilize AES-256 bit encryption for our databases. For live telemedicine sessions, we use WebRTC with mandatory DTLS (Datagram Transport Layer Security) and SRTP (Secure Real-time Transport Protocol) to ensure your video streams cannot be intercepted.</p>
-        
-        <h3 className="text-xl font-bold text-slate-900 mt-8 border-b pb-2">4. Audit Trails & Accountability</h3>
-        <p>Every time a clinician or administrator accesses your medical records, the action is immutably recorded in our PHI Audit Logs. This ledger tracks who accessed what data and when, ensuring full medical compliance and traceability.</p>
-        
-        <h3 className="text-xl font-bold text-slate-900 mt-8 border-b pb-2">5. Third-Party Sharing</h3>
-        <p>We do not sell your data. We only share necessary information with verified third-party partners (like diagnostic laboratories or payment gateways) strictly for the purpose of fulfilling your clinical care or processing your payments.</p>
-        
-        <h3 className="text-xl font-bold text-slate-900 mt-8 border-b pb-2">6. Passwords & Authentication</h3>
-        <p>We use Cryptographically Secure Pseudo-Random Number Generators (CSPRNG) for temporary password generation and employ strict brute-force rate-limiting on all authentication endpoints to protect your account from unauthorized access.</p>
+        <p>This notice describes information used by HealNari's website and patient, doctor, and administration services. Applicable privacy requirements and individual rights depend on where you live and which services you use.</p>
+
+        <h3 className="text-xl font-bold text-slate-900 mt-8 border-b pb-2">1. Information used by the platform</h3>
+        <p>Depending on the features you use, HealNari processes account and profile details, appointment and payment records, health information you submit, clinician-authored records, uploaded documents, and service settings such as notification preferences. Do not submit information that is not needed for your care or account.</p>
+
+        <h3 className="text-xl font-bold text-slate-900 mt-8 border-b pb-2">2. How information is used</h3>
+        <p>Information is used to authenticate accounts, support doctor discovery and appointments, provide consultations and clinical records, process payments and refunds, deliver notifications, and operate features you request. AI features may send the information needed for a request to the configured AI service provider; avoid entering unnecessary identifying or sensitive details in AI prompts.</p>
+
+        <h3 className="text-xl font-bold text-slate-900 mt-8 border-b pb-2">3. Access and security controls</h3>
+        <p>The platform uses authenticated accounts, server-side role and care-relationship checks in supported clinical workflows, audit records, and private storage with short-lived links for uploaded patient documents. These controls do not mean that every service is end-to-end encrypted. HealNari does not make a security certification claim on this page.</p>
+
+        <h3 className="text-xl font-bold text-slate-900 mt-8 border-b pb-2">4. Service providers</h3>
+        <p>Specialist providers may process information to operate infrastructure and authentication, payment checkout, email and push notifications, video connections, or AI features. Their processing is governed by the applicable service configuration and provider terms. Information shared with a provider should be limited to what is needed for the feature.</p>
+
+        <h3 className="text-xl font-bold text-slate-900 mt-8 border-b pb-2">5. Records, retention, and requests</h3>
+        <p>Clinical and financial records may be retained to support care, account operations, audits, and applicable requirements. If you need access to, correction of, or deletion of information, contact HealNari support with your account details and request; some records may require clinician or administrator review before action.</p>
       </div>
     )
   },
@@ -72,65 +69,64 @@ const policies = {
     updated: 'August 18, 2026',
     content: (
       <div className="space-y-6 text-slate-700 leading-relaxed">
-        <p>We strive to provide excellent and timely clinical service. This policy covers patient-initiated cancellations, doctor no-shows, and refund eligibility.</p>
+        <p>Patient reschedule and refund requests are handled through the platform's appointment and administration workflows. An appointment cancellation does not mean that a payment has already been refunded.</p>
         
         <h3 className="text-xl font-bold text-slate-900 mt-8 border-b pb-2">1. Patient-Initiated Cancellations</h3>
         <ul className="list-disc pl-5 space-y-2">
-          <li><strong>More than 24 hours in advance:</strong> You may cancel or reschedule your appointment at no cost. A full 100% refund will be issued.</li>
-          <li><strong>Between 12 to 24 hours in advance:</strong> Cancellations are subject to a 50% cancellation fee to compensate the clinician for the blocked time.</li>
-          <li><strong>Less than 12 hours in advance (or No-Show):</strong> No refunds will be issued for last-minute cancellations or failure to join the consultation room.</li>
+          <li>Patients may request a reschedule at least <strong>8 hours before</strong> the scheduled appointment. The request must be confirmed in the patient dashboard.</li>
+          <li>Paid cancellation requests are sent to an administrator for refund review. A refund is not complete until the admin review and payment processing finish.</li>
+          <li><strong>No-shows are not refundable.</strong></li>
         </ul>
         
         <h3 className="text-xl font-bold text-slate-900 mt-8 border-b pb-2">2. Doctor No-Shows & Platform Cancellations</h3>
-        <p>If a doctor fails to attend a scheduled appointment, our system will automatically flag the session as a "No-Show" by the provider. In this scenario, a <strong>full 100% refund</strong> will be immediately and automatically initiated to your original payment method. You will also be offered priority rescheduling.</p>
+        <p>If a doctor does not attend, contact HealNari support so the appointment can be reviewed. Do not treat an appointment status change as confirmation of a refund; any paid refund must be reviewed and processed by an administrator.</p>
         
         <h3 className="text-xl font-bold text-slate-900 mt-8 border-b pb-2">3. Technical Issues</h3>
-        <p>If your consultation cannot be completed due to severe technical difficulties on our platform's end (e.g., video server outage), you are eligible for a full refund or a free reschedule. Issues caused by the patient's local internet connection do not qualify for a refund.</p>
+        <p>If technical problems prevent a consultation, contact HealNari support with the appointment reference. Any paid cancellation or refund request follows the admin review workflow.</p>
         
         <h3 className="text-xl font-bold text-slate-900 mt-8 border-b pb-2">4. Lab Tests & Prescriptions</h3>
-        <p>Once a lab test has been dispatched or a sample has been collected, the fee is entirely non-refundable. Prescription fees are for the consultation time, not the medication itself, and are non-refundable once the consultation has concluded.</p>
+        <p>Any separate lab, medication, or service charges should be reviewed with the provider and support team. This page does not make a refund promise for third-party charges.</p>
         
         <h3 className="text-xl font-bold text-slate-900 mt-8 border-b pb-2">5. Refund Processing Timelines</h3>
-        <p>Approved refunds are processed instantly by our system but may take <strong>5 to 7 business days</strong> to reflect on your bank or credit card statement, depending on your financial institution.</p>
+        <p>After approval, the refund is submitted for processing. Timing depends on the payment provider and financial institution; the platform does not promise an exact settlement date.</p>
       </div>
     )
   },
   'compliance': {
-    title: 'Global Compliance & Data Security',
-    seoTitle: 'Global Healthcare Compliance & Security Standards | HealNari',
-    seoDescription: 'Learn how HealNari adheres to HIPAA, GDPR, DHA (UAE), and NHS telemedicine data protection and encryption standards.',
-    updated: 'August 18, 2026',
+    title: 'Security Practices',
+    seoTitle: 'Security Practices | HealNari',
+    seoDescription: 'A summary of HealNari account, clinical-record, audit, and document-access controls.',
+    updated: 'December 21, 2026',
     content: (
       <div className="space-y-8 text-slate-700 leading-relaxed">
-        <p className="text-lg">HealNari is architected from the ground up to meet the most stringent global healthcare data security standards. We employ cryptographic boundaries, immutable audit trails, and end-to-end encryption to protect your medical data.</p>
-        
+        <p className="text-lg">HealNari uses technical and operational controls to protect accounts and healthcare workflows. This page describes selected product controls; it does not claim regulatory certification or replace the Privacy Policy.</p>
         <div className="grid gap-6 sm:grid-cols-2 mt-8">
           <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-6">
             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-3">
-              <i className="fas fa-shield-virus text-emerald-600 text-xl"></i> HIPAA Compliant (USA)
+              <i className="fas fa-shield-virus text-emerald-600 text-xl"></i> Account authorization
             </h3>
-            <p className="text-sm">We strictly enforce the "Minimum Necessary" rule. Doctors are cryptographically prevented from querying your Patient Health Information (PHI) unless a verified care relationship (appointment) exists. All data accesses are logged in an immutable PHI audit ledger.</p>
+            <p className="text-sm">The API authenticates requests and applies role and care-relationship checks in clinical record workflows. Access decisions are enforced server-side.</p>
           </div>
 
           <div className="bg-forest-50 border border-forest-100 rounded-2xl p-6">
             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-3">
-              <i className="fas fa-user-lock text-forest-600 text-xl"></i> GDPR Ready (UK & EU)
+              <i className="fas fa-user-lock text-forest-600 text-xl"></i> Private document links
             </h3>
-            <p className="text-sm">We implement comprehensive Row-Level Security (RLS) to ensure absolute data isolation. You maintain full control over your data, including the right to erasure (soft-deletes) and the ability to selectively grant or revoke access via Care Connections.</p>
+            <p className="text-sm">Uploaded patient documents are held in private storage. Authorized users receive a short-lived link after the API checks their access.</p>
           </div>
 
           <div className="bg-amber-50 border border-amber-100 rounded-2xl p-6">
             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-3">
-              <i className="fas fa-certificate text-amber-600 text-xl"></i> DHA & GCC Aligned
+              <i className="fas fa-clipboard-list text-amber-600 text-xl"></i> Audit records
             </h3>
-            <p className="text-sm">Aligned with the Dubai Health Authority (DHA) and GCC standards for telemedicine. Authentication is hardened against brute-force attacks, and auto-generated patient passwords utilize Cryptographically Secure Pseudo-Random Number Generators (CSPRNG).</p>
+            <p className="text-sm">The platform records selected administrative and patient-record access events to support operational review.</p>
           </div>
 
           <div className="bg-forest-50 border border-forest-100 rounded-2xl p-6">
             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-3">
-              <i className="fas fa-lock text-forest-600 text-xl"></i> 256-Bit Encrypted Video
+              <i className="fas fa-video text-forest-600 text-xl"></i> Telemedicine connections
             </h3>
-            <p className="text-sm">Your live telemedicine consultations are fiercely protected. We leverage WebRTC with mandatory DTLS (Datagram Transport Layer Security) and SRTP (Secure Real-time Transport Protocol) to guarantee end-to-end 256-bit encryption for all audio and video streams.</p>
+            <p className="text-sm">HealNari uses WebRTC signaling for video consultations. Connection availability and media security also depend on the configured connection providers and the user's network.</p>
           </div>
         </div>
       </div>

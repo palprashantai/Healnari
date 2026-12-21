@@ -390,7 +390,7 @@ function StylusHandwritingPad({ patient, diagnosis, doctorName, doctorReg, onExp
 
         {/* Pad Footer */}
         <div className="absolute bottom-3 left-6 right-6 flex justify-between items-end border-t border-[#E5E0D6] pt-2 text-[10px] text-slate-400 font-sans pointer-events-none select-none">
-          <span>Digitally Hand-Authored via Stylus Pad • Encrypted Telehealth Record</span>
+          <span>Digitally hand-authored via stylus pad • Saved to the clinical record</span>
           <span className="font-serif italic text-slate-600 font-bold">Doctor Signature Stamp / Verified</span>
         </div>
       </div>
@@ -1139,7 +1139,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
               </div>
               <div>
                 <h4 className="font-bold text-slate-800 text-sm">
-                  {form.handwrittenImage ? 'Digital Ink Captured & Encrypted' : 'Please draw your prescription above'}
+                  {form.handwrittenImage ? 'Digital ink captured' : 'Please draw your prescription above'}
                 </h4>
                 <p className="text-xs text-slate-500">The handwritten canvas will be saved as a signed medical document sent to the patient.</p>
               </div>
@@ -2530,6 +2530,7 @@ function DoctorPrescriptions() {
         await addRx(form.patientId, {
           diagnosis: form.diagnosis,
           instructions,
+          isDraft: false,
           medicines,
           followUpAdvice: form.followUpAdvice || '',
           handwrittenImage: form.handwrittenImage,

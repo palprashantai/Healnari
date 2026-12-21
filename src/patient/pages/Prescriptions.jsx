@@ -568,8 +568,6 @@ function PatientPrescriptions() {
     });
   };
 
-  const handleShare = () => toast('Sharing prescriptions is coming soon.', 'info');
-
   // actual prescriptions.
   const doseSlots = useMemo(() => {
     const bySlot = { morning: [], afternoon: [], night: [] };
@@ -834,10 +832,6 @@ function PatientPrescriptions() {
                         } catch(e) {}
                         return null;
                       })()}
-                      <button onClick={handleShare}
-                        className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-sm shadow-sm transition-colors border border-slate-200 flex items-center gap-1.5">
-                        <i className="fas fa-share-nodes"></i> Share
-                      </button>
                       {canRefill && rx.refillRequested && (
                         <span className="bg-amber-50 text-amber-700 font-bold px-4 py-2 rounded-xl text-sm border border-amber-200 flex items-center gap-1.5">
                           <i className="fas fa-clock"></i> Refill Requested

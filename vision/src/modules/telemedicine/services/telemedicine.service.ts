@@ -1,5 +1,6 @@
 import {
   ForbiddenException,
+  InternalServerErrorException,
   Injectable,
   Logger,
   NotFoundException,
@@ -23,7 +24,7 @@ export class TelemedicineService {
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
 
     const today = new Date().toISOString().slice(0, 10);
-    const { data: sessions } = await this.supabase.admin
+    const { data: sessions, error } = await this.supabase.admin
       .from('appointments')
       .select()
       .is('deleted_at', null)
@@ -34,6 +35,11 @@ export class TelemedicineService {
       .not('payment_id', 'is', null)
       .order('scheduled_date', { ascending: true })
       .order('scheduled_time', { ascending: true });
+
+    if (error) {
+      this.logger.error(`Failed to load telemedicine queue for doctor ${user.id}: ${error.message}`);
+      throw new InternalServerErrorException('Unable to load the consultation queue. Please retry.');
+    }
 
     if (!sessions || !sessions.length) return [];
 
@@ -71,7 +77,7 @@ export class TelemedicineService {
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
 
     const today = new Date().toISOString().slice(0, 10);
-    const { data: sessions } = await this.supabase.admin
+    const { data: sessions, error } = await this.supabase.admin
       .from('appointments')
       .select()
       .is('deleted_at', null)
@@ -80,6 +86,11 @@ export class TelemedicineService {
       .or(`status.in.(Done,Completed,Finished),scheduled_date.lt.${today}`)
       .order('scheduled_date', { ascending: false })
       .order('scheduled_time', { ascending: false });
+
+    if (error) {
+      this.logger.error(`Failed to load telemedicine history for doctor ${user.id}: ${error.message}`);
+      throw new InternalServerErrorException('Unable to load consultation history. Please retry.');
+    }
 
     if (!sessions || !sessions.length) return [];
 
@@ -128,12 +139,17 @@ export class TelemedicineService {
 
   async getNotes(user: AuthUser, appointmentId: string) {
     const appointment = await this.guardAppointmentAccess(user, appointmentId);
-    const { data } = await this.supabase.admin
+    const { data, error } = await this.supabase.admin
       .from('clinical_notes')
       .select()
+      .eq('appointment_id', appointmentId)
       .eq('patient_id', appointment.patient_id)
       .eq('doctor_id', appointment.doctor_id)
       .order('created_at', { ascending: false });
+    if (error) {
+      this.logger.error(`Failed to load consultation notes for appointment ${appointmentId}: ${error.message}`);
+      throw new InternalServerErrorException('Unable to load consultation notes. Please retry.');
+    }
     return data || [];
   }
 
@@ -142,15 +158,20 @@ export class TelemedicineService {
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
     const appointment = await this.guardAppointmentAccess(user, appointmentId);
 
-    const { data } = await this.supabase.admin
+    const { data, error } = await this.supabase.admin
       .from('clinical_notes')
       .insert({
         patient_id: appointment.patient_id,
         doctor_id: user.id,
+        appointment_id: appointmentId,
         note,
       })
       .select()
       .maybeSingle();
+    if (error || !data) {
+      this.logger.error(`Failed to save consultation note for appointment ${appointmentId}: ${error?.message || 'no row returned'}`);
+      throw new InternalServerErrorException('The consultation note could not be saved. Please retry.');
+    }
     return data;
   }
 
@@ -242,7 +263,7 @@ export class TelemedicineService {
     // Upsert session row if table exists
     const now = new Date().toISOString();
     try {
-      const { data: session } = await this.supabase.admin
+      const { data: session, error } = await this.supabase.admin
         .from('consultation_sessions')
         .upsert(
           {
@@ -256,6 +277,9 @@ export class TelemedicineService {
         )
         .select()
         .maybeSingle();
+      if (error || !session) {
+        throw error || new Error('No consultation session was returned after saving the draft.');
+      }
 
       await this.recordSessionEvent(
         appointmentId,
@@ -264,10 +288,10 @@ export class TelemedicineService {
         { hasMeds: !!draftData?.draftMeds?.length, hasNotes: !!draftData?.clinicalNotes },
       );
 
-      return session || { draft_notes: draftData, updated_at: now };
+      return session;
     } catch (err) {
       this.logger.warn(`Could not save draft to consultation_sessions: ${err.message}`);
-      return { draft_notes: draftData, updated_at: now };
+      throw new InternalServerErrorException('The consultation draft could not be saved. Please retry.');
     }
   }
 
@@ -277,14 +301,18 @@ export class TelemedicineService {
   async getDraft(user: AuthUser, appointmentId: string) {
     const appointment = await this.guardAppointmentAccess(user, appointmentId);
     try {
-      const { data } = await this.supabase.admin
+      const { data, error } = await this.supabase.admin
         .from('consultation_sessions')
         .select('draft_notes, updated_at')
         .eq('appointment_id', appointmentId)
         .maybeSingle();
+      if (error) {
+        this.logger.error(`Failed to load consultation draft for appointment ${appointmentId}: ${error.message}`);
+        throw new InternalServerErrorException('Unable to load the consultation draft. Please retry.');
+      }
       return data?.draft_notes || null;
     } catch {
-      return null;
+      throw new InternalServerErrorException('Unable to load the consultation draft. Please retry.');
     }
   }
 
@@ -343,11 +371,15 @@ export class TelemedicineService {
     const now = new Date().toISOString();
 
     try {
-      const { data: session } = await this.supabase.admin
+      const { data: session, error } = await this.supabase.admin
         .from('consultation_sessions')
         .select()
         .eq('appointment_id', appointmentId)
         .maybeSingle();
+      if (error) {
+        this.logger.error(`Failed to load consultation session for appointment ${appointmentId}: ${error.message}`);
+        throw new InternalServerErrorException('Unable to load consultation connection status. Please retry.');
+      }
 
       return {
         appointmentId,
@@ -360,15 +392,10 @@ export class TelemedicineService {
         lastConnectedAt: session?.last_connected_at || null,
         serverNow: now,
       };
-    } catch {
-      return {
-        appointmentId,
-        appointmentStatus: appointment.status,
-        sessionStatus: 'waiting',
-        startedAt: appointment.started_at || null,
-        totalConnectedSeconds: appointment.consultation_duration_seconds || 0,
-        serverNow: now,
-      };
+    } catch (error) {
+      if (error instanceof InternalServerErrorException) throw error;
+      this.logger.error(`Failed to load consultation session for appointment ${appointmentId}: ${error?.message || error}`);
+      throw new InternalServerErrorException('Unable to load consultation connection status. Please retry.');
     }
   }
 

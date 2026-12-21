@@ -239,8 +239,8 @@ function Hero({ onStartConsult, onOpenChecker, title, subtitle }) {
             <div className="flex items-start gap-2">
               <i className="fas fa-shield-halved text-aubergine-600 text-sm mt-0.5 shrink-0" aria-hidden="true" />
               <div>
-                <p className="text-xs font-bold text-slate-800">100% Private</p>
-                <p className="text-[11px] text-slate-500 font-medium">Encrypted video &amp; records</p>
+                <p className="text-xs font-bold text-slate-800">Privacy controls</p>
+                <p className="text-[11px] text-slate-500 font-medium">Private video &amp; records access</p>
               </div>
             </div>
 

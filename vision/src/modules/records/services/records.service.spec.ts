@@ -1,4 +1,4 @@
-import { ForbiddenException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { RecordsService } from '@/modules/records/services/records.service';
 import { ProfileRole } from '@/shared/interfaces/profile.interface';
 import { createSupabaseMock } from '@/test-utils/supabase-mock';
@@ -54,7 +54,28 @@ describe('RecordsService — doctor/patient access boundary', () => {
     const service = new RecordsService(supabase as any, notifications as any, {} as any);
 
     const docs = await service.getDocuments(verifiedDoctor, 'patient-1');
-    expect(docs).toEqual([{ id: 'doc-1', patient_id: 'patient-1' }]);
+    expect(docs).toEqual([
+      { id: 'doc-1', patient_id: 'patient-1', file_available: false },
+    ]);
+  });
+
+  it('rejects a clinical note linked to another patient or doctor appointment', async () => {
+    const { supabase } = createSupabaseMock({
+      appointments: [
+        { count: 1 },
+        { data: { id: 'appointment-2', patient_id: 'patient-2', doctor_id: 'doctor-1' } },
+      ],
+      patient_records: [{ data: null }],
+    });
+    const service = new RecordsService(supabase as any, notifications as any, {} as any);
+
+    await expect(
+      service.addClinicalNote(verifiedDoctor, {
+        patientId: 'patient-1',
+        appointmentId: 'appointment-2',
+        note: 'Consultation note',
+      } as any),
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 
   it('allows the doctor who registered this patient as a walk-in, even with zero appointments', async () => {
@@ -87,7 +108,7 @@ describe('RecordsService — doctor/patient access boundary', () => {
     const service = new RecordsService(supabase as any, notifications as any, {} as any);
 
     const docs = await service.getDocuments(patient, 'patient-1');
-    expect(docs).toEqual([{ id: 'doc-1' }]);
+    expect(docs).toEqual([{ id: 'doc-1', file_available: false }]);
     // Only the actual data fetch — no appointments/patient_records lookup,
     // confirming a patient's own-record path never touches the doctor check.
     expect(from).toHaveBeenCalledTimes(1);

@@ -56,6 +56,19 @@ export const FALLBACK_EMAIL_TEMPLATES: Record<string, FallbackTemplate> = {
     `.trim(),
   },
 
+  patient_account_setup: {
+    subject: 'Set up your HealNari patient account',
+    preheader: 'Choose a password to access your secure patient portal.',
+    content: `
+      <div style="margin-bottom: 20px;">
+        <h2 style="color: #2A1647; font-size: 21px; font-weight: 800; margin: 0 0 12px 0;">Your HealNari account is ready</h2>
+        <p style="color: #475569; font-size: 14px; line-height: 1.6;">Hello <strong>{{patientName}}</strong>, a clinician created your patient portal account. Use the secure link below to choose your password.</p>
+        <div style="text-align: center; margin: 26px 0;"><a href="{{setupUrl}}" style="background-color: #245347; color: #FFFFFF; text-decoration: none; padding: 14px 32px; border-radius: 10px; font-weight: 700; display: inline-block;">Set your password</a></div>
+        <p style="color: #94A3B8; font-size: 12px; line-height: 1.5;">This one-time link expires. If it has expired, use Forgot Password on the HealNari sign-in page.</p>
+      </div>
+    `.trim(),
+  },
+
   patient_welcome: {
     subject: 'Welcome to HealNari — Your Patient Portal Credentials',
     preheader: 'Your secure HealNari patient portal account is ready.',

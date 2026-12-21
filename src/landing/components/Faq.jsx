@@ -26,11 +26,11 @@ function Faq({ faqs: customFaqs }) {
     },
     {
       q: "Is the video consultation completely secure & confidential?",
-      a: "Yes — completely. All consultations, health records, and lab documents are end-to-end encrypted. We are built on patient-first privacy principles and never share your health information with any third party without your explicit consent."
+      a: "HealNari uses account access controls, clinician authorization checks, private document storage, and audit logging in supported workflows. Some services use specialist technology providers to deliver payments, communication, video, and AI features. See our Privacy Policy for the information involved in those services."
     },
     {
       q: "What if I need to cancel or reschedule my booking?",
-      a: "No problem at all. We offer completely free, hassle-free rescheduling or cancellation up to 4 hours before your appointment. You can modify your slot directly from your patient dashboard or by messaging our support team anytime."
+      a: "You can request a reschedule from your patient dashboard at least 8 hours before the appointment. Paid cancellations are sent to our admin team for refund review; a refund is not complete until it is approved and processed. No-shows are not refundable."
     }
   ];
 

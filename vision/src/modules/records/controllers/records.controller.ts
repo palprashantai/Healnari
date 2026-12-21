@@ -23,7 +23,6 @@ import {
 } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
-  ArrayMinSize,
   IsArray,
   IsBoolean,
   IsIn,
@@ -33,6 +32,7 @@ import {
   IsUUID,
   Matches,
   MaxLength,
+  Max,
   Min,
   MinLength,
   ValidateNested,
@@ -108,6 +108,10 @@ export class MedicineLineDto {
 
   @ApiProperty({ required: false, default: 0 })
   @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(20)
   refills?: number;
 
   @ApiProperty({ required: false })
@@ -175,27 +179,14 @@ export class CreatePrescriptionDto {
   @MaxLength(500)
   amendmentReason?: string;
 
-  @ApiProperty({ required: false, default: 1 })
-  @IsOptional()
-  version?: number;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  signedAt?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  signatureHash?: string;
-
   @ApiProperty({
     type: [MedicineLineDto],
+    required: false,
     description:
       'Every medicine written in this visit — all saved as one prescription (shared group_id), not as separate unrelated prescriptions.',
   })
+  @IsOptional()
   @IsArray()
-  @ArrayMinSize(1)
   @ArrayMaxSize(30)
   @ValidateNested({ each: true })
   @Type(() => MedicineLineDto)
@@ -331,6 +322,11 @@ export class CreateClinicalNoteDto {
   @IsUUID()
   patientId: string;
 
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsUUID()
+  appointmentId?: string;
+
   @ApiProperty()
   @IsString()
   @MinLength(1)
@@ -338,40 +334,16 @@ export class CreateClinicalNoteDto {
   note: string;
 }
 
-export class AddDocumentDto {
+export class UploadPatientDocumentDto {
   @ApiProperty()
   @IsUUID()
   patientId: string;
-
-  @ApiProperty()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(255)
-  fileName: string;
-
-  @ApiProperty({ required: false, default: 'pdf' })
-  @IsOptional()
-  @IsString()
-  @MaxLength(20)
-  fileType?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  sizeBytes?: number;
 
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
   @MaxLength(200)
   labName?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(2048)
-  fileUrl?: string;
 }
 
 export class AddVaccinationDto {
@@ -590,7 +562,9 @@ export class CreateProtocolDto {
 export class RecordsController {
   constructor(private readonly recordsService: RecordsService) {}
 
-  @ApiOperation({ summary: 'List prescriptions (patient: own; doctor: written by them)' })
+  @ApiOperation({
+    summary: 'List prescriptions (patient: own; doctor: written by them)',
+  })
   @Get('prescriptions')
   async getPrescriptions(@CurrentUser() user: AuthUser) {
     const data = await this.recordsService.getPrescriptions(user);
@@ -605,7 +579,10 @@ export class RecordsController {
     @Param('groupId', ParseUUIDPipe) groupId: string,
     @Query('hash') hash?: string,
   ) {
-    const data = await this.recordsService.verifyPrescriptionPublic(groupId, hash);
+    const data = await this.recordsService.verifyPrescriptionPublic(
+      groupId,
+      hash,
+    );
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
@@ -618,7 +595,9 @@ export class RecordsController {
     const rx = await this.recordsService.createPrescription(user, body);
     return ResponseHelper.success(
       rx,
-      body.isDraft ? 'Prescription draft saved successfully' : 'Prescription finalized successfully',
+      body.isDraft
+        ? 'Prescription draft saved successfully'
+        : 'Prescription finalized successfully',
     );
   }
 
@@ -646,7 +625,10 @@ export class RecordsController {
 
   @Delete('prescriptions/:groupId')
   @ApiOperation({ summary: 'Delete (soft-delete) a prescription group' })
-  @ApiParam({ name: 'groupId', description: 'Group ID of the prescription to delete' })
+  @ApiParam({
+    name: 'groupId',
+    description: 'Group ID of the prescription to delete',
+  })
   async deletePrescription(
     @CurrentUser() user: AuthUser,
     @Param('groupId', ParseUUIDPipe) groupId: string,
@@ -656,15 +638,23 @@ export class RecordsController {
   }
 
   @Post('prescriptions/:groupId/amend')
-  @ApiOperation({ summary: 'Amend an existing finalized prescription with a new revision' })
-  @ApiParam({ name: 'groupId', description: 'Group ID of the finalized prescription to amend' })
+  @ApiOperation({
+    summary: 'Amend an existing finalized prescription with a new revision',
+  })
+  @ApiParam({
+    name: 'groupId',
+    description: 'Group ID of the finalized prescription to amend',
+  })
   async amendPrescription(
     @CurrentUser() user: AuthUser,
     @Param('groupId', ParseUUIDPipe) groupId: string,
     @Body() body: AmendPrescriptionDto,
   ) {
     const rx = await this.recordsService.amendPrescription(user, groupId, body);
-    return ResponseHelper.success(rx, 'Prescription amended successfully with new revision');
+    return ResponseHelper.success(
+      rx,
+      'Prescription amended successfully with new revision',
+    );
   }
 
   @ApiOperation({
@@ -861,17 +851,45 @@ export class RecordsController {
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
-  @ApiOperation({
-    summary:
-      "Add a document to a patient's records vault (metadata only — no file storage yet)",
-  })
-  @Post('documents')
-  async addDocument(
+  @ApiOperation({ summary: 'Upload a patient document to private storage' })
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: memoryStorage(),
+      limits: { fileSize: 15 * 1024 * 1024 },
+    }),
+  )
+  @Post('documents/upload')
+  async uploadPatientDocument(
     @CurrentUser() user: AuthUser,
-    @Body() body: AddDocumentDto,
+    @UploadedFile() file: Express.Multer.File,
+    @Body() body: UploadPatientDocumentDto,
   ) {
-    const data = await this.recordsService.addDocument(user, body);
+    if (!file) throw new BadRequestException(ERROR_MESSAGES.FILE_REQUIRED);
+    const data = await this.recordsService.uploadPatientDocument(
+      user,
+      file,
+      body,
+    );
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DOCUMENT_UPLOADED);
+  }
+
+  @ApiOperation({
+    summary: 'Get a short-lived URL for an authorized patient document',
+  })
+  @ApiParam({ name: 'id' })
+  @Get('documents/:id/url')
+  async getPatientDocumentUrl(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Query('download') download?: string,
+  ) {
+    const data = await this.recordsService.getPatientDocumentUrl(
+      user,
+      id,
+      download === 'true',
+    );
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   @ApiOperation({ summary: 'Remove a document from the records vault' })

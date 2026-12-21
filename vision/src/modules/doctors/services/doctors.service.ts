@@ -28,6 +28,7 @@ export class DoctorsService {
     { timestamp: number; data: any[] }
   >();
   private readonly CACHE_TTL_MS = 60_000; // 60 seconds
+  private readonly MAX_CACHE_ENTRIES = 150;
 
   constructor(
     private readonly supabase: SupabaseService,
@@ -36,6 +37,20 @@ export class DoctorsService {
 
   public invalidateSearchCache() {
     this.searchCache.clear();
+  }
+
+  private setSearchCache(key: string, data: any[]) {
+    const now = Date.now();
+    for (const [k, entry] of this.searchCache.entries()) {
+      if (now - entry.timestamp >= this.CACHE_TTL_MS) {
+        this.searchCache.delete(k);
+      }
+    }
+    if (this.searchCache.size >= this.MAX_CACHE_ENTRIES) {
+      const oldestKey = this.searchCache.keys().next().value;
+      if (oldestKey !== undefined) this.searchCache.delete(oldestKey);
+    }
+    this.searchCache.set(key, { timestamp: now, data });
   }
 
   private requireDoctor(user: AuthUser) {
@@ -77,7 +92,7 @@ export class DoctorsService {
     query = query.order('full_name', { ascending: true });
     const { data } = await query;
     const result = data || [];
-    this.searchCache.set(cacheKey, { timestamp: Date.now(), data: result });
+    this.setSearchCache(cacheKey, result);
     return result;
   }
 

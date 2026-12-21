@@ -717,7 +717,7 @@ function VideoCallModal({ isOpen, onClose, doctor, appointmentId, toast, autoJoi
           <PreJoinCheck />
           <div className="bg-slate-50 rounded-xl p-4 text-xs space-y-1.5 text-left">
             <div className="flex items-center gap-2 text-slate-600"><i className="fas fa-shield-halved text-emerald-500"></i> Private, doctor-only session</div>
-            <div className="flex items-center gap-2 text-slate-600"><i className="fas fa-lock text-emerald-500"></i> DPDP Act, 2023 compliant</div>
+            <div className="flex items-center gap-2 text-slate-600"><i className="fas fa-lock text-emerald-500"></i> Appointment access is account protected</div>
           </div>
           <button onClick={join} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-4 rounded-2xl text-base transition-all flex items-center justify-center gap-3 shadow-lg">
             <i className="fas fa-video"></i> Join Now

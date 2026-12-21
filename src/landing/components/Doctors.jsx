@@ -5,163 +5,8 @@ import { formatCurrency } from '../../lib/currency.js';
 import { DoctorDetailModal } from '../../components/DoctorDetailModal.jsx';
 import { trackEvent, AnalyticsEvents } from '../../lib/analytics.js';
 
-/* ─── Fallback Demo Doctors ─── */
-const DEMO_DOCTORS = [
-  {
-    id: 'demo-0',
-    full_name: 'Dr. Rajesh Mehta',
-    specialty: 'General Physician & Internal Medicine',
-    qualifications: 'MBBS, MD (General Medicine)',
-    registration_no: 'NMC-83921',
-    avatar_url: '/generated/doc4.webp',
-    experience_years: 18,
-    consultation_fee: 699,
-    currency: 'INR',
-    rating: 4.95,
-    reviews_count: 189,
-    languages: 'English, Hindi, Gujarati',
-    location: 'Global Telemedicine',
-    clinic_name: 'Apex Health Clinic & Virtual Care',
-    clinic_address: 'Apollo Medical Complex, Mumbai',
-    medical_council: 'Maharashtra Medical Council',
-    ethos: 'Evidence-Based Preventative & Acute Primary Care',
-    bio: 'Senior Internal Medicine specialist with 18+ years experience in chronic lifestyle disease management, persistent fatigue, fever triage, hypertension, and preventative health.',
-    availability: 'online',
-    tags: ['General Physician'],
-  },
-  {
-    id: 'demo-1',
-    full_name: 'Dr. Ananya Mehta',
-    specialty: 'Obstetrician & Gynaecologist, PCOS Specialist',
-    qualifications: 'MBBS, MS (OBG), DRM (Germany)',
-    registration_no: 'NMC / MCI-15201',
-    avatar_url: '/generated/doc1.webp',
-    experience_years: 15,
-    consultation_fee: 799,
-    currency: 'INR',
-    rating: 4.9,
-    reviews_count: 142,
-    languages: 'English, Hindi, Spanish',
-    location: 'Global Telemedicine',
-    clinic_name: 'HealNari Reproductive Health Center',
-    clinic_address: 'Metro Wellness Hub & Virtual Clinic, New Delhi',
-    medical_council: 'Delhi Medical Council',
-    ethos: 'Root-Cause Hormonal & Cycle Regulation',
-    bio: 'Senior Obstetrician and Gynaecologist with 15+ years of clinical excellence in reproductive endocrinology, polycystic ovarian syndrome (PCOS), and adolescent menstrual health.',
-    availability: 'online',
-    tags: ['Gynaecologist', 'PCOS Specialist'],
-  },
-  {
-    id: 'demo-2',
-    full_name: 'Dr. Ritu Khanna',
-    specialty: 'Clinical Endocrinologist & Thyroid Lead',
-    qualifications: 'MBBS, MD (Med), DM (Endo)',
-    registration_no: 'DMC-92810',
-    avatar_url: '/generated/doc2.webp',
-    experience_years: 12,
-    consultation_fee: 999,
-    currency: 'INR',
-    rating: 4.8,
-    reviews_count: 98,
-    languages: 'English, Hindi, Arabic',
-    location: 'Global Telemedicine',
-    clinic_name: 'Metabolic & Endocrine Institute',
-    clinic_address: 'Apollo Cradle & Virtual Clinic, Gurugram',
-    medical_council: 'Delhi Medical Council',
-    ethos: 'Insulin Sensitivity & Metabolic Health',
-    bio: 'Endocrinology consultant specializing in thyroid dysfunctions, insulin resistance in PCOS, gestational diabetes, and hyperandrogenism.',
-    availability: 'busy',
-    tags: ['Endocrinologist'],
-  },
-  {
-    id: 'demo-3',
-    full_name: 'Dr. Shreya Verma',
-    specialty: 'Trichologist & Clinical Dermatologist',
-    qualifications: 'MBBS, MD (Dermatology)',
-    registration_no: 'KMC-33821',
-    avatar_url: '/generated/doc3.webp',
-    experience_years: 10,
-    consultation_fee: 799,
-    currency: 'INR',
-    rating: 4.9,
-    reviews_count: 116,
-    languages: 'English, Hindi, Tamil',
-    location: 'Global Telemedicine',
-    clinic_name: 'Aesthetic & Trichology Care',
-    clinic_address: 'Koramangala Health Hub & Telehealth, Bengaluru',
-    medical_council: 'Karnataka Medical Council',
-    ethos: 'Hormonal Acne & Hair Restoration Lead',
-    bio: 'Specialist in hormonal acne, androgenic alopecia, hirsutism, and clinical scalp treatments tailored for women with endocrine imbalances.',
-    availability: 'online',
-    tags: ['Dermatologist', 'Trichologist'],
-  },
-  {
-    id: 'demo-4',
-    full_name: 'Dt. Pooja Sen',
-    specialty: 'Clinical Dietitian & Metabolic Nutritionist',
-    qualifications: 'M.Sc. Clinical Nutrition, RD',
-    registration_no: 'IDA-88412',
-    avatar_url: '/generated/doc4.webp',
-    experience_years: 9,
-    consultation_fee: 599,
-    currency: 'INR',
-    rating: 4.9,
-    reviews_count: 87,
-    languages: 'English, Hindi, Bengali',
-    location: 'Global Telemedicine',
-    clinic_name: 'NutriFem Integrative Health',
-    clinic_address: 'Salt Lake Care Suite & Online Care, Kolkata',
-    medical_council: 'Indian Dietetic Association',
-    ethos: 'Anti-Inflammatory & Gut-Hormone Nutrition',
-    bio: 'Specialized clinical dietitian creating culturally customized, low-glycemic, gut-healing meal strategies to reverse insulin resistance.',
-    availability: 'online',
-    tags: ['Nutritionist'],
-  },
-  {
-    id: 'demo-5',
-    full_name: 'Dr. Priya Nair',
-    specialty: 'Integrative Women’s Health & Yoga Therapist',
-    qualifications: 'BAMS, MD (Ayurveda), C-IAYT',
-    registration_no: 'NMC / MCI-77290',
-    avatar_url: '/generated/doc1.webp',
-    experience_years: 14,
-    consultation_fee: 699,
-    currency: 'INR',
-    rating: 4.9,
-    reviews_count: 104,
-    languages: 'English, Malayalam, Tamil',
-    location: 'Global Telemedicine',
-    clinic_name: 'Somatic Pelvic & Ayur Care Center',
-    clinic_address: 'Indiranagar Wellness Center, Bengaluru',
-    medical_council: 'Central Council of Indian Medicine',
-    ethos: 'Pelvic Floor Rehabilitation & Somatic Yoga',
-    bio: 'Integrative specialist combining evidence-based pelvic rehabilitation, herbal therapies, and neuro-somatic breathwork for endometriosis and PCOS.',
-    availability: 'online',
-    tags: ['Yoga & Movement', 'Gynaecologist'],
-  },
-  {
-    id: 'demo-6',
-    full_name: 'Dr. Maya Krishnan',
-    specialty: 'Reproductive Medicine & Fertility Consultant',
-    qualifications: 'MBBS, MS, Fellowship Reproductive Medicine',
-    registration_no: 'TMC-44910',
-    avatar_url: '/generated/doc2.webp',
-    experience_years: 16,
-    consultation_fee: 1199,
-    currency: 'INR',
-    rating: 5.0,
-    reviews_count: 156,
-    languages: 'English, Hindi, Telugu',
-    location: 'Global Telemedicine',
-    clinic_name: 'Nova Hope Fertility & Women’s Hospital',
-    clinic_address: 'Banjara Hills & Virtual Telehealth, Hyderabad',
-    medical_council: 'Telangana Medical Council',
-    ethos: 'Preconception Planning & Ovulation Care',
-    bio: 'Consultant in reproductive endocrinology focusing on fertility preservation, ovulation induction in resistant PCOS, and recurrent pregnancy loss.',
-    availability: 'online',
-    tags: ['Fertility Specialist', 'Gynaecologist'],
-  },
-];
+/* ─── Fallback Demo Doctors (retained for local design references only) ─── */
+
 
 const AVAIL = {
   online:  { dot: 'bg-emerald-400', label: 'Available Now',    pulse: true  },
@@ -434,14 +279,14 @@ function Doctors({ onSelectDoctor }) {
     ]).then(([docRes, spRes]) => {
       const docs = Array.isArray(docRes?.data) ? docRes.data
         : Array.isArray(docRes) ? docRes : [];
-      // Use DB doctors. If none exist in DB, fallback to demo doctors.
-      setDoctors(docs.length > 0 ? docs : DEMO_DOCTORS);
+      // Never present demo clinicians as real, verified, bookable providers.
+      setDoctors(docs);
 
       const sps = Array.isArray(spRes?.data) ? spRes.data
         : Array.isArray(spRes) ? spRes : [];
       setSpecialties(sps);
     }).catch(() => {
-      setDoctors(DEMO_DOCTORS);
+      setDoctors([]);
     }).finally(() => setLoading(false));
   }, []);
 
@@ -542,7 +387,7 @@ function Doctors({ onSelectDoctor }) {
       <Reveal className="text-center mt-10">
         <p className="text-xs text-slate-400 font-semibold">
           <i className="fas fa-shield-halved text-emerald-500 mr-1.5" />
-          All doctors NMC / State Medical Council verified &amp; credentialed.
+          Provider credential status is shown on each profile when verified by HealNari.
         </p>
       </Reveal>
 

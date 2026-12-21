@@ -85,6 +85,7 @@ describe('LifestylePlansService — RBAC, lifecycle & goal tracking', () => {
         { data: { id: 'plan-1', doctor_id: 'doctor-1', patient_id: 'patient-1', title: 'PCOS Reset', status: 'draft' } },
         { data: { id: 'plan-1', doctor_id: 'doctor-1', patient_id: 'patient-1', title: 'PCOS Reset', status: 'active' } },
       ],
+      wellness_goals: [{ count: 1 }],
     });
     const service = new LifestylePlansService(supabase as any, notifications as any);
 
@@ -122,6 +123,7 @@ describe('LifestylePlansService — RBAC, lifecycle & goal tracking', () => {
   it('allows the assigned patient to log goal completion', async () => {
     const { supabase } = createSupabaseMock({
       wellness_goals: [{ data: { id: 'goal-1', lifestyle_plan_id: 'plan-1', patient_id: 'patient-1' } }],
+      lifestyle_plans: [{ data: { id: 'plan-1', patient_id: 'patient-1', status: 'active' } }],
       wellness_goal_logs: [{ data: { goal_id: 'goal-1', patient_id: 'patient-1', completed: true } }],
     });
     const service = new LifestylePlansService(supabase as any, notifications as any);

@@ -213,7 +213,6 @@ function DoctorLayout() {
   const [notifOpen, setNotifOpen]         = useState(false);
   const [search, setSearch]               = useState('');
   const [searchResults, setSearchResults] = useState([]);
-  const [hoveredColor, setHoveredColor]   = useState(null);
 
   const doctorSidebarCategories = useMemo(() => (
     capabilities.navCategories.map((cat) => ({
@@ -344,7 +343,7 @@ function DoctorLayout() {
 
       {/* Main */}
       <div className="flex-1 flex flex-col overflow-hidden relative min-w-0">
-        <ModuleAccentBar color={hoveredColor || DEFAULT_ACCENT} className="rounded-none" />
+        <ModuleAccentBar color={DEFAULT_ACCENT} className="rounded-none" />
         {/* Topbar */}
         <header className="h-16 border-b border-[#E5E9E3] flex items-center justify-between px-4 md:px-6 shrink-0 bg-white/95 backdrop-blur-md z-40 relative">
           <div className="flex items-center gap-3">

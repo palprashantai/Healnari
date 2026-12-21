@@ -9,6 +9,7 @@ import AuthModal from '../../tools/AuthModal.jsx';
 import Reveal from '../../components/Reveal.jsx';
 import PromoBanner from '../components/PromoBanner.jsx';
 import { apiFetch } from '../../lib/apiClient.js';
+import { trackEvent, AnalyticsEvents } from '../../lib/analytics.js';
 
 // Lazy load below-the-fold components
 const ProviderBenefits = lazy(() => import('../components/ProviderBenefits.jsx'));
@@ -38,9 +39,7 @@ function DoctorLandingPage() {
 
   // Dynamic SEO, OpenGraph & Structured Data Schema Injection
   useEffect(() => {
-    import('../../lib/analytics.js').then(({ trackEvent, AnalyticsEvents }) => {
-      trackEvent(AnalyticsEvents.DOCTOR_LANDING_VIEWED, { funnel: 'provider' });
-    });
+    trackEvent(AnalyticsEvents.DOCTOR_LANDING_VIEWED, { funnel: 'provider' });
 
     // Scroll listener for mobile sticky CTA
     const handleScroll = () => {
@@ -167,7 +166,7 @@ function DoctorLandingPage() {
     },
     {
       q: "How much can I earn and how does the payout model work?",
-      a: "You set your own consultation fee (starting ₹799). You retain your net earnings from every completed consultation — the platform fee covers HIPAA-compliant video servers, payment gateway processing, and EMR/AI infrastructure. Earnings are tracked in real-time in your dashboard and paid directly to your registered bank account every Monday. There are no hidden deductions or caps."
+      a: "Set your consultation fee according to the platform's current onboarding terms. Your dashboard shows recorded earnings and payout status. Commission, currency conversion, and payout processing follow the values displayed for your account; tax and gateway-fee allocation are not represented as a separate platform rule here."
     },
     {
       q: "Are there any upfront fees, monthly software subscriptions, or lock-in contracts?",
@@ -191,7 +190,7 @@ function DoctorLandingPage() {
     },
     {
       q: "What documents do I need to get verified?",
-      a: "The verification process is simple and completed within 48 hours. You'll need: your Medical Registration Certificate (NMC, State Medical Council, IDA, or relevant professional council), degree credentials, and a valid government photo ID. Our clinical credentialing team reviews and activates your account."
+      a: "Submit your professional registration certificate, degree credentials, and government photo ID. Our credentialing team reviews the submitted documents and notifies you when a decision is made."
     }
   ];
 
@@ -318,13 +317,13 @@ function DoctorLandingPage() {
                       Engineered to the Highest Global Telemedicine Standards
                     </h2>
                     <p className="text-slate-300 text-sm md:text-base leading-relaxed font-normal">
-                      Patient confidentiality and medical compliance are non-negotiable. All telemedicine sessions, electronic health records, and laboratory data are protected with bank-grade 256-bit encryption.
+                      Patient confidentiality matters. HealNari uses authenticated access, clinician authorization checks, audit records, and private storage for supported clinical documents.
                     </p>
                     
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-6 text-xs font-semibold text-slate-200">
                       <div className="p-4 bg-white/5 border border-white/10 rounded-2xl">
                         <i className="fas fa-lock text-emerald-400 text-xl mb-2 block"></i>
-                        <span>256-Bit TLS & AES Encryption</span>
+                        <span>Authenticated access controls</span>
                       </div>
                       <div className="p-4 bg-white/5 border border-white/10 rounded-2xl">
                         <i className="fas fa-certificate text-forest-400 text-xl mb-2 block"></i>
@@ -332,7 +331,7 @@ function DoctorLandingPage() {
                       </div>
                       <div className="p-4 bg-white/5 border border-white/10 rounded-2xl">
                         <i className="fas fa-file-shield text-amber-400 text-xl mb-2 block"></i>
-                        <span>HIPAA & GDPR Aligned</span>
+                        <span>Clinical access auditing</span>
                       </div>
                       <div className="p-4 bg-white/5 border border-white/10 rounded-2xl">
                         <i className="fas fa-headset text-rose-400 text-xl mb-2 block"></i>

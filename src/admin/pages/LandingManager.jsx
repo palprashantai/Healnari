@@ -26,7 +26,7 @@ const DEFAULT_PATIENT_FAQS = [
   },
   {
     q: "Is the video consultation completely secure & confidential?",
-    a: "Yes — all consultations, health records, and laboratory data are 256-bit end-to-end encrypted and HIPAA compliant."
+    a: "HealNari uses account access controls and clinician authorization checks in supported workflows. Payment, communication, video, and AI features may use specialist service providers. See the Privacy Policy for details."
   }
 ];
 
@@ -425,7 +425,7 @@ function AdminLandingManager() {
     { key: 'showProviderCalculator', label: 'Interactive Earnings Calculator', desc: 'Real-time slider calculating monthly physician take-home' },
     { key: 'showProviderComparison', label: 'Physical Clinic vs HealNari Matrix', desc: 'Detailed side-by-side overhead & schedule comparison' },
     { key: 'showProviderTestimonials', label: 'Peer Physician Testimonials', desc: 'Quotes and reviews from verified registered doctors' },
-    { key: 'showProviderSecurity', label: 'Clinical Standards & Data Security', desc: '256-bit encryption, NMC board compliance badges' },
+    { key: 'showProviderSecurity', label: 'Clinical Standards & Data Security', desc: 'Credential review, access controls, and audit practices' },
     { key: 'showProviderFaq', label: 'Provider Frequently Asked Questions', desc: 'Doctor credentialing, payout, and malpractice FAQs' },
   ];
 

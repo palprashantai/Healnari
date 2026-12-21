@@ -57,7 +57,7 @@ function DocumentViewerModal({ isOpen, onClose, doctor, onResolve }) {
           </div>
           <div className="w-full sm:w-2/3 bg-slate-900 rounded-2xl flex flex-col items-center justify-center relative min-h-[240px] border border-slate-800 p-6 text-center">
             <i className="fas fa-user-shield text-aubergine-400 text-3xl mb-3"></i>
-            <span className="text-slate-200 text-sm font-extrabold">Encrypted Telehealth Credential Sandbox</span>
+            <span className="text-slate-200 text-sm font-extrabold">Telehealth Credential Sandbox</span>
             <span className="text-slate-400 text-xs mt-1">Verified against {doctor.medical_council || 'National Medical Registry'}</span>
             <span className="text-[10px] text-emerald-400 mt-3 font-mono bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-800/60">
               ✓ Digital Signature Valid

@@ -170,7 +170,7 @@ export default function PatientAiShowcase({ onStartConsult, onOpenChecker }) {
                   </div>
 
                   <div className="pt-2 text-[11px] text-slate-400 flex items-center gap-1.5">
-                    <i className="fas fa-lock text-emerald-500"></i> 100% HIPAA-compliant end-to-end encrypted processing
+                    <i className="fas fa-lock text-emerald-500"></i> Educational AI support, not a clinical diagnosis
                   </div>
                 </div>
 
@@ -344,7 +344,7 @@ export default function PatientAiShowcase({ onStartConsult, onOpenChecker }) {
 
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 pt-1">
                   <span className="flex items-center gap-1.5">
-                    <i className="fas fa-shield-halved text-emerald-500"></i> 100% Private, encrypted, and HIPAA-compliant patient communication.
+                    <i className="fas fa-shield-halved text-emerald-500"></i> Patient communication uses account access controls.
                   </span>
                   <button
                     onClick={onOpenChecker}
