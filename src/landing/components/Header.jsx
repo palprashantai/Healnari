@@ -78,13 +78,13 @@ function Header({ onStartConsult, onOpenAuth }) {
   };
 
   return (
-    <header 
-      className={`sticky top-0 z-50 transition-all duration-300 ${
+    <header
+      className={`sticky top-0 z-50 transition-all duration-200 ${
         isScrolled
-          ? 'border-b border-sand-200/80 shadow-md py-2.5'
-          : 'border-b border-transparent py-3'
+          ? 'border-b border-[#E5E9E3] shadow-sm py-2.5'
+          : 'border-b border-[#E5E9E3]/60 py-3'
       }`}
-      style={{ backgroundColor: isScrolled ? 'rgba(253,251,247,0.93)' : 'rgba(253,251,247,0.98)', backdropFilter: 'blur(12px)' }}
+      style={{ backgroundColor: isScrolled ? 'rgba(246,244,236,0.94)' : 'rgba(246,244,236,0.98)', backdropFilter: 'blur(12px)' }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 lg:gap-4">
         
@@ -111,20 +111,20 @@ function Header({ onStartConsult, onOpenAuth }) {
                 );
               }
               return (
-                <a 
+                <a
                   key={link.label}
-                  href={link.href} 
+                  href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  className={`text-xs 2xl:text-[13px] font-semibold transition-colors relative py-1 px-1 whitespace-nowrap shrink-0 after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:transition-all hover:after:w-full flex items-center gap-1 ${
+                  className={`text-xs 2xl:text-[13px] font-medium transition-colors relative py-1 px-1 whitespace-nowrap shrink-0 after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:transition-all hover:after:w-full flex items-center gap-1 ${
                     link.isAi
-                      ? 'text-magenta-600 hover:text-magenta-700 font-bold after:bg-magenta-500'
-                      : 'text-slate-600 hover:text-aubergine-600 after:bg-aubergine-500'
+                      ? 'text-[#244C40] hover:text-[#1B3B31] font-semibold after:bg-[#244C40]'
+                      : 'text-[#58685F] hover:text-[#244C40] after:bg-[#244C40]'
                   }`}
                 >
-                  {link.isAi && <i className="fas fa-wand-magic-sparkles text-[10px] text-magenta-500 animate-pulse"></i>}
+                  {link.isAi && <i className="fas fa-wand-magic-sparkles text-[10px] text-[#789985]"></i>}
                   <span>{link.label}</span>
                   {link.isAi && (
-                    <span className="text-[9px] font-black uppercase tracking-wider bg-magenta-100 text-magenta-700 px-1.5 py-0.2 rounded-full">
+                    <span className="text-[9px] font-semibold uppercase tracking-wider bg-[#FBF2F1] text-[#824B45] border border-[#EED4D0] px-1.5 py-0.5 rounded-full leading-none">
                       AI
                     </span>
                   )}

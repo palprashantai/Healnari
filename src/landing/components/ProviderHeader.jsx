@@ -28,13 +28,13 @@ function ProviderHeader({ onApply, onOpenAuth }) {
   ];
 
   return (
-    <header 
-      className={`sticky top-0 z-50 transition-all duration-300 ${
+    <header
+      className={`sticky top-0 z-50 transition-all duration-200 ${
         isScrolled
-          ? 'border-b border-sand-200/80 shadow-md py-2.5'
-          : 'border-b border-sand-200/40 py-3.5'
+          ? 'border-b border-[#E5E9E3] shadow-sm py-2.5'
+          : 'border-b border-[#E5E9E3]/70 py-3.5'
       }`}
-      style={{ backgroundColor: isScrolled ? 'rgba(253,251,247,0.96)' : 'rgba(253,251,247,0.98)', backdropFilter: 'blur(12px)' }}
+      style={{ backgroundColor: isScrolled ? 'rgba(246,244,236,0.94)' : 'rgba(246,244,236,0.98)', backdropFilter: 'blur(12px)' }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-6">
         
@@ -43,7 +43,7 @@ function ProviderHeader({ onApply, onOpenAuth }) {
           <NavLink to="/" className="shrink-0 flex items-center">
             <HealNariLogo size="sm" />
           </NavLink>
-          <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-aubergine-100/80 text-aubergine-800 border border-aubergine-200/80 px-2 sm:px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs">
+          <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider bg-[#EBF1EE] text-[#244C40] border border-[#C8D9CE] px-2.5 py-0.5 rounded-full shrink-0">
             For Doctors
           </span>
         </div>
@@ -60,10 +60,10 @@ function ProviderHeader({ onApply, onOpenAuth }) {
                   : 'text-slate-600 hover:text-aubergine-700 after:bg-aubergine-600'
               }`}
             >
-              {link.isAi && <i className="fas fa-wand-magic-sparkles text-[10px] text-magenta-500 animate-pulse"></i>}
+              {link.isAi && <i className="fas fa-wand-magic-sparkles text-[10px] text-[#789985]"></i>}
               <span>{link.label}</span>
               {link.isAi && (
-                <span className="text-[9px] font-black uppercase tracking-wider bg-aubergine-100 text-aubergine-700 border border-aubergine-200 px-1.5 py-0.2 rounded-full">
+                <span className="text-[9px] font-semibold uppercase tracking-wider bg-[#FBF2F1] text-[#824B45] border border-[#EED4D0] px-1.5 py-0.5 rounded-full leading-none">
                   AI
                 </span>
               )}

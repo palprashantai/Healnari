@@ -84,11 +84,7 @@ function ProviderHero({ onApply, onOpenLogin, title, subtitle }) {
   };
 
   return (
-    <section className="relative overflow-hidden pt-6 pb-12 sm:pt-8 sm:pb-16 md:pt-14 md:pb-24 bg-gradient-to-b from-aubergine-50/50 via-[#FDFBF7] to-white">
-      {/* Decorative Warm Highlights */}
-      <div className="absolute top-12 left-1/10 w-96 h-96 rounded-full bg-aubergine-200/30 blur-3xl -z-10"></div>
-      <div className="absolute top-24 right-1/10 w-96 h-96 rounded-full bg-blush-100/40 blur-3xl -z-10"></div>
-
+    <section className="relative overflow-hidden pt-8 pb-14 sm:pt-10 sm:pb-18 md:pt-14 md:pb-24 bg-[#F6F4EC] border-b border-[#E5E9E3]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
         
         {/* Main Hero Header */}
@@ -104,45 +100,45 @@ function ProviderHero({ onApply, onOpenLogin, title, subtitle }) {
 
             <a
               href="#ai-clinical-suite"
-              className="inline-flex items-center gap-1.5 bg-forest-50/90 hover:bg-forest-100 border border-forest-200/90 shadow-xs text-forest-900 text-[11px] sm:text-xs font-bold px-3 sm:px-4 py-1.5 rounded-full transition-all hover:scale-[1.02]"
+              className="inline-flex items-center gap-1.5 bg-[#FBF2F1] hover:bg-[#F6E4E1] border border-[#EED4D0] text-[#824B45] text-[11px] sm:text-xs font-semibold px-3 sm:px-4 py-1.5 rounded-full transition-colors"
             >
-              <i className="fas fa-wand-magic-sparkles text-forest-600 text-[10px] animate-pulse" aria-hidden="true" />
-              <span>✨ <strong>AI Clinical Scribe:</strong> Automated SOAP Notes &amp; Smart Rx</span>
-              <i className="fas fa-arrow-down text-[9px] text-forest-500 ml-0.5" aria-hidden="true" />
+              <i className="fas fa-wand-magic-sparkles text-[#A3635C] text-[10px]" aria-hidden="true" />
+              <span>AI Clinical Scribe: Automated SOAP Notes &amp; Smart Rx</span>
+              <i className="fas fa-arrow-down text-[9px] ml-0.5" aria-hidden="true" />
             </a>
           </div>
 
           {/* Typography Section */}
           <div className="space-y-4 sm:space-y-5 relative z-10">
-            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 font-display leading-[1.2] sm:leading-[1.14]">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#26352F] font-display leading-[1.2] sm:leading-[1.14]">
               {title || (
                 <>
                   Expand Your Clinical Practice with <br className="hidden sm:block" />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-aubergine-700 via-magenta-600 to-forest-700 inline-block min-h-[1.15em]">
+                  <span className="text-[#244C40] inline-block min-h-[1.15em]">
                     {displayedText}
                   </span>
-                  <span className="inline-block w-[3px] sm:w-[3.5px] h-[0.85em] bg-magenta-600 align-middle ml-1 animate-pulse rounded-full shadow-xs"></span>
+                  <span className="inline-block w-[3px] h-[0.82em] bg-[#789985] align-middle ml-1 animate-pulse rounded-full"></span>
                 </>
               )}
             </h1>
-            <p className="text-slate-600 text-sm sm:text-lg md:text-xl leading-relaxed max-w-2xl mx-auto font-normal px-1">
-              {subtitle || "Launch your independent digital practice on HealNari with zero overhead. Treat high-intent patients across primary care, dermatology, endocrinology, women’s health, and nutrition—with automated AI SOAP notes, real-time drug interaction safety checks, and transparent weekly payouts."}
+            <p className="text-[#58685F] text-sm sm:text-lg leading-relaxed max-w-2xl mx-auto font-normal px-1">
+              {subtitle || "Launch your independent digital practice on HealNari with zero onboarding fee. Connect with patients seeking women's healthcare, primary care, dermatology, endocrinology, and nutrition—with clinical notes, digital prescriptions, and transparent weekly payouts."}
             </p>
           </div>
 
           {/* Specialties Ribbon */}
           <div className="pt-1 pb-1 flex flex-wrap justify-center gap-1.5 sm:gap-2 max-w-4xl mx-auto">
             {[
-              { icon: 'fa-user-doctor', label: 'General Medicine', color: 'text-forest-700 bg-forest-50/80 border-forest-200' },
-              { icon: 'fa-wand-magic-sparkles', label: 'Dermatology & Skin', color: 'text-amber-700 bg-amber-50/80 border-amber-200' },
-              { icon: 'fa-dna', label: 'Endocrinology & Thyroid', color: 'text-forest-700 bg-forest-50/80 border-forest-200' },
-              { icon: 'fa-venus', label: 'Gynaecology & PCOS', color: 'text-rose-700 bg-rose-50/80 border-rose-200' },
-              { icon: 'fa-apple-whole', label: 'Clinical Nutrition', color: 'text-sage-700 bg-sage-50/80 border-sage-200' },
-              { icon: 'fa-brain', label: 'Mental Health', color: 'text-forest-700 bg-forest-50/80 border-forest-200' },
-              { icon: 'fa-seedling', label: 'Trichology & Scalp', color: 'text-emerald-700 bg-emerald-50/80 border-emerald-200' },
+              { icon: 'fa-user-doctor', label: 'General Medicine' },
+              { icon: 'fa-wand-magic-sparkles', label: 'Dermatology & Skin' },
+              { icon: 'fa-dna', label: 'Endocrinology & Thyroid' },
+              { icon: 'fa-venus', label: 'Gynaecology & PCOS' },
+              { icon: 'fa-apple-whole', label: 'Clinical Nutrition' },
+              { icon: 'fa-brain', label: 'Mental Health' },
+              { icon: 'fa-seedling', label: 'Trichology & Scalp' },
             ].map(s => (
-              <span key={s.label} className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold border shadow-2xs ${s.color}`}>
-                <i className={`fas ${s.icon} text-[10px]`} />
+              <span key={s.label} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium bg-white text-[#26352F] border border-[#E5E9E3]">
+                <i className={`fas ${s.icon} text-[10px] text-[#244C40]`} />
                 {s.label}
               </span>
             ))}
@@ -194,9 +190,9 @@ function ProviderHero({ onApply, onOpenLogin, title, subtitle }) {
               <div className="w-9 h-9 rounded-xl bg-aubergine-50 text-aubergine-700 flex items-center justify-center text-sm font-black mb-2.5 group-hover:scale-105 transition-transform">
                 <i className="fas fa-hand-holding-dollar" />
               </div>
-              <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">Zero Platform Rent</h3>
-              <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                Set your own consult fees. 100% net earnings deposited weekly into your registered bank account.
+              <h3 className="text-xs sm:text-sm font-bold text-[#26352F] leading-snug">Transparent 10% Commission</h3>
+              <p className="text-[11px] text-[#58685F] mt-1 leading-relaxed">
+                No onboarding fee or mandatory monthly subscription. Set your own fees with transparent payouts per completed consultation.
               </p>
             </div>
 

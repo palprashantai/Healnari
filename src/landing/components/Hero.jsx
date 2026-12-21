@@ -70,17 +70,7 @@ function Hero({ onStartConsult, onOpenChecker, title, subtitle }) {
   };
 
   return (
-    <section className="relative pt-6 pb-8 md:pt-10 md:pb-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-hidden">
-      {/* Subtle ambient lighting backdrops */}
-      <div 
-        aria-hidden="true" 
-        className="absolute top-1/4 left-1/10 w-80 h-80 rounded-full bg-aubergine-200/30 blur-3xl -z-10 pointer-events-none"
-      />
-      <div 
-        aria-hidden="true" 
-        className="absolute top-1/3 right-1/10 w-96 h-96 rounded-full bg-forest-200/25 blur-3xl -z-10 pointer-events-none"
-      />
-
+    <section className="relative pt-8 pb-10 md:pt-12 md:pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-hidden">
       <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         
         {/* Left Column: Multi-Specialty Positioning & Triage Gateway */}
@@ -88,43 +78,43 @@ function Hero({ onStartConsult, onOpenChecker, title, subtitle }) {
           
           {/* Eyebrow & AI Feature Announcement Pills */}
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
-            <div className="inline-flex items-center gap-2 bg-aubergine-50/90 border border-aubergine-200/80 px-3.5 py-1.5 rounded-full shadow-2xs text-xs font-semibold text-aubergine-900">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
-              <span className="font-bold">Multi-Specialty Telehealth</span>
-              <span className="text-slate-400">•</span>
-              <span className="text-slate-600">Verified Specialists</span>
+            <div className="inline-flex items-center gap-2 bg-white border border-[#E5E9E3] px-3.5 py-1.5 rounded-full text-xs font-medium text-[#26352F]">
+              <span className="w-2 h-2 rounded-full bg-[#2E7D5B]" />
+              <span className="font-semibold">Healthcare, with care</span>
+              <span className="text-[#C8D9CE]">•</span>
+              <span className="text-[#58685F]">Verified Specialists</span>
             </div>
 
             <a
               href="#ai-features"
-              className="inline-flex items-center gap-1.5 bg-gradient-to-r from-magenta-50 via-forest-50 to-forest-50 hover:from-magenta-100 hover:via-forest-100 hover:to-forest-100 border border-magenta-200/90 px-3.5 py-1.5 rounded-full shadow-2xs text-xs font-bold text-magenta-900 transition-all hover:scale-[1.02]"
+              className="inline-flex items-center gap-1.5 bg-[#FBF2F1] hover:bg-[#F6E4E1] border border-[#EED4D0] px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#824B45] transition-colors"
             >
-              <i className="fas fa-wand-magic-sparkles text-magenta-600 text-[11px] animate-pulse" aria-hidden="true" />
-              <span>✨ <strong>AI Health Suite:</strong> Lab Analyzer &amp; 24/7 Triage</span>
-              <i className="fas fa-arrow-right text-[10px] text-magenta-600 ml-0.5" aria-hidden="true" />
+              <i className="fas fa-wand-magic-sparkles text-[#A3635C] text-[10px]" aria-hidden="true" />
+              <span>AI Lab Analyzer &amp; 24/7 Triage</span>
+              <i className="fas fa-arrow-right text-[10px] ml-0.5" aria-hidden="true" />
             </a>
           </div>
 
           {/* H1 Heading */}
           <div className="space-y-3">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 font-display leading-[1.15]">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#26352F] font-display leading-[1.14]">
               {title && !title.toLowerCase().includes("women") ? (
                 title
               ) : (
                 <>
                   Specialized Medical Care, <br className="hidden sm:inline" />
-                  <span className="text-aubergine-600">Delivered with Precision.</span>
+                  <span className="text-[#244C40]">Delivered with Care.</span>
                 </>
               )}
             </h1>
 
-            {/* Subheadline (Concise, multi-specialty, scannable, featuring AI capability) */}
-            <p className="text-slate-600 text-base sm:text-lg lg:text-xl font-normal leading-relaxed max-w-2xl mx-auto lg:mx-0">
+            {/* Subheadline */}
+            <p className="text-[#58685F] text-base sm:text-lg font-normal leading-relaxed max-w-2xl mx-auto lg:mx-0">
               {subtitle && subtitle.toLowerCase().includes("ai") ? (
                 subtitle
               ) : (
                 <>
-                  Consult verified <strong>General Physicians, Dermatologists, Gynecologists, Endocrinologists, and Nutritionists</strong> with built-in <strong>AI Lab Report Analysis</strong> and 24/7 symptom triage. Comprehensive 45-minute video consultations, digital prescriptions, and free 14-day follow-up.
+                  Consult verified <strong className="text-[#26352F] font-semibold">Gynaecologists, General Physicians, Dermatologists, Endocrinologists, and Nutritionists</strong> with built-in AI Lab Report Analysis and 24/7 symptom triage. Personalized video consultations, digital prescriptions, and follow-up support.
                 </>
               )}
             </p>
@@ -168,9 +158,9 @@ function Hero({ onStartConsult, onOpenChecker, title, subtitle }) {
                 triggerHaptic('medium');
                 trackEvent(AnalyticsEvents.CHECK_SYMPTOMS_CLICKED, { source: 'hero_primary' });
               }}
-              className="bg-gradient-to-r from-aubergine-600 via-healnari-purple to-magenta-600 hover:from-aubergine-700 hover:to-magenta-700 text-white font-extrabold px-6 py-3.5 rounded-xl shadow-lg shadow-aubergine-500/25 transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2.5 text-base"
+              className="bg-[#244C40] hover:bg-[#1B3B31] text-white font-semibold px-6 py-3.5 rounded-xl shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-2.5 text-sm sm:text-base"
             >
-              <i className="fas fa-notes-medical text-base" aria-hidden="true" />
+              <i className="fas fa-notes-medical text-sm" aria-hidden="true" />
               <span>Check My Symptoms</span>
               <i className="fas fa-arrow-right text-xs ml-0.5" />
             </NavLink>
@@ -186,9 +176,9 @@ function Hero({ onStartConsult, onOpenChecker, title, subtitle }) {
                   onStartConsult('');
                 }
               }}
-              className="bg-white hover:bg-slate-50 text-slate-800 font-bold px-6 py-3.5 rounded-xl border border-sand-300 shadow-xs transition-all hover:border-aubergine-300 flex items-center justify-center gap-2 text-base"
+              className="bg-white hover:bg-[#F2F6F4] text-[#26352F] font-semibold px-6 py-3.5 rounded-xl border border-[#E5E9E3] hover:border-[#C8D9CE] transition-all flex items-center justify-center gap-2 text-sm sm:text-base"
             >
-              <i className="fas fa-list-check text-sm text-aubergine-600" aria-hidden="true" />
+              <i className="fas fa-list-check text-sm text-[#244C40]" aria-hidden="true" />
               <span>Explore All Concerns</span>
             </button>
           </div>

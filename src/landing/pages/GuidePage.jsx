@@ -188,7 +188,7 @@ function GuidePage() {
 
   if (loadingGuide && !guide) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FDFBF7]">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F6F4EC]">
         <div className="w-16 h-16 rounded-2xl bg-aubergine-100 flex items-center justify-center text-aubergine-600 text-2xl shadow-soft animate-pulse">
           <i className="fas fa-book-medical fa-spin"></i>
         </div>

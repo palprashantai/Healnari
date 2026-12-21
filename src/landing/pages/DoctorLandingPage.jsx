@@ -202,7 +202,7 @@ function DoctorLandingPage() {
   })).filter(f => f.q && f.a);
 
   return (
-    <div className="min-h-screen flex flex-col font-sans selection:bg-aubergine-100 selection:text-aubergine-900 min-w-0 w-full max-w-[100vw] bg-[#FDFBF7]">
+    <div className="min-h-screen flex flex-col font-sans selection:bg-aubergine-100 selection:text-aubergine-900 min-w-0 w-full max-w-[100vw] bg-[#F6F4EC]">
       <Helmet>
         <title>{adminSettings?.seoMetadata?.provider?.metaTitle || "Start Your Online Clinic & Digital Practice | HealNari For Doctors"}</title>
         <meta name="description" content={adminSettings?.seoMetadata?.provider?.metaDesc || "Launch your online clinic and digital practice with zero overhead. HealNari connects verified doctors with high-intent patients. Built-in AI EMR & direct payouts."} />

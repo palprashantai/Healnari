@@ -320,7 +320,7 @@ function DoctorPublicProfile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FDFBF7]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F6F4EC]">
         <div className="text-center space-y-3">
           <div className="w-12 h-12 border-4 border-aubergine-200 border-t-aubergine-700 rounded-full animate-spin mx-auto"></div>
           <p className="text-sm font-bold text-slate-600">Loading Doctor Profile...</p>
@@ -334,7 +334,7 @@ function DoctorPublicProfile() {
   const consultFee = doc.consultFee || doc.fee || 799;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FDFBF7] font-sans selection:bg-aubergine-100 selection:text-aubergine-900">
+    <div className="min-h-screen flex flex-col bg-[#F6F4EC] font-sans selection:bg-aubergine-100 selection:text-aubergine-900">
       
       {/* Top Navigation */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-sand-200 py-3 px-4 sm:px-8">
