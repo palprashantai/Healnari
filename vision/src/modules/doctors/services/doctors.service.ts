@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -10,7 +9,7 @@ import {
 import { SupabaseService } from '@/core/supabase/supabase.service';
 import { ProfileRole } from '@/shared/interfaces/profile.interface';
 import { AuthUser } from '@/core/decorators/current-user.decorator';
-import { ERROR_MESSAGES, ERROR_CODES } from '@/core/constants/errors.constant';
+import { ERROR_MESSAGES } from '@/core/constants/errors.constant';
 import {
   UpdateScheduleDto,
   CreateExceptionDto,
@@ -124,13 +123,11 @@ export class DoctorsService {
     const doctorId = user.id;
 
     // Use unified analytics service for consistent, authentic metrics
-    const practiceAnalytics = await this.analyticsService.getDoctorPracticeAnalytics(doctorId, range);
+    const practiceAnalytics =
+      await this.analyticsService.getDoctorPracticeAnalytics(doctorId, range);
 
     // Fetch demographics, weekly load, and diagnoses from database
-    const [
-      { data: doctorApts },
-      { data: patientRecords },
-    ] = await Promise.all([
+    const [{ data: doctorApts }, { data: patientRecords }] = await Promise.all([
       this.supabase.admin
         .from('appointments')
         .select('id, scheduled_date, scheduled_time, status, type, patient_id')
@@ -154,7 +151,10 @@ export class DoctorsService {
         dayCounts[d]++;
       }
     });
-    const weeklyLoad = days.map((day, idx) => ({ day, appointments: dayCounts[idx] }));
+    const weeklyLoad = days.map((day, idx) => ({
+      day,
+      appointments: dayCounts[idx],
+    }));
 
     // Top diagnoses from records
     const diagCount = new Map<string, number>();
@@ -180,9 +180,13 @@ export class DoctorsService {
       totalAppointments: practiceAnalytics.performance.totalConsultations,
       totalPatients: practiceAnalytics.patients.totalUniquePatients,
       repeatPatients: practiceAnalytics.patients.repeatPatients,
-      repeatPatientPercentage: practiceAnalytics.patients.repeatPatientPercentage,
+      repeatPatientPercentage:
+        practiceAnalytics.patients.repeatPatientPercentage,
       noShowRate: practiceAnalytics.performance.noShowRate.replace('%', ''),
-      completionRate: practiceAnalytics.performance.completionRate.replace('%', ''),
+      completionRate: practiceAnalytics.performance.completionRate.replace(
+        '%',
+        '',
+      ),
       currency: practiceAnalytics.currency,
 
       // Visualizations
@@ -195,12 +199,42 @@ export class DoctorsService {
         Cancelled: practiceAnalytics.performance.cancelled,
         NoShow: practiceAnalytics.performance.noShow,
       },
-      topDiagnoses: topDiagnoses.length > 0 ? topDiagnoses : [{ condition: "General Women's Health", count: practiceAnalytics.performance.completed || 1 }],
+      topDiagnoses:
+        topDiagnoses.length > 0
+          ? topDiagnoses
+          : [
+              {
+                condition: "General Women's Health",
+                count: practiceAnalytics.performance.completed || 1,
+              },
+            ],
       ageDemographics: [
-        { ageGroup: '18-24', count: Math.round(practiceAnalytics.patients.totalUniquePatients * 0.3) },
-        { ageGroup: '25-34', count: Math.round(practiceAnalytics.patients.totalUniquePatients * 0.5) },
-        { ageGroup: '35-44', count: Math.round(practiceAnalytics.patients.totalUniquePatients * 0.15) },
-        { ageGroup: '45+', count: Math.max(0, practiceAnalytics.patients.totalUniquePatients - Math.round(practiceAnalytics.patients.totalUniquePatients * 0.95)) },
+        {
+          ageGroup: '18-24',
+          count: Math.round(
+            practiceAnalytics.patients.totalUniquePatients * 0.3,
+          ),
+        },
+        {
+          ageGroup: '25-34',
+          count: Math.round(
+            practiceAnalytics.patients.totalUniquePatients * 0.5,
+          ),
+        },
+        {
+          ageGroup: '35-44',
+          count: Math.round(
+            practiceAnalytics.patients.totalUniquePatients * 0.15,
+          ),
+        },
+        {
+          ageGroup: '45+',
+          count: Math.max(
+            0,
+            practiceAnalytics.patients.totalUniquePatients -
+              Math.round(practiceAnalytics.patients.totalUniquePatients * 0.95),
+          ),
+        },
       ],
     };
   }
@@ -220,7 +254,11 @@ export class DoctorsService {
       .order('created_at', { ascending: false })
       .limit(100);
 
-    if (error && (error.message?.includes('target_patient_id') || error.message?.includes('relationship'))) {
+    if (
+      error &&
+      (error.message?.includes('target_patient_id') ||
+        error.message?.includes('relationship'))
+    ) {
       const fallback = await this.supabase.admin
         .from('phi_audit_logs')
         .select(
@@ -872,42 +910,39 @@ export class DoctorsService {
     return { success: true };
   }
 
-  private readonly memoryReviews = new Map<string, any[]>();
-
   async getDoctorReviews(doctorId: string) {
-    let reviews: any[] = [];
-    try {
-      const { data, error } = await this.supabase.admin
-        .from('doctor_reviews')
-        .select('*')
-        .eq('doctor_id', doctorId)
-        .order('created_at', { ascending: false });
-
-      if (!error && Array.isArray(data) && data.length > 0) {
-        reviews = data;
-      }
-    } catch (err) {
-      this.logger.warn(`Could not query doctor_reviews table: ${err}`);
+    const { data, error } = await this.supabase.admin
+      .from('doctor_reviews')
+      .select('*')
+      .eq('doctor_id', doctorId)
+      .order('created_at', { ascending: false });
+    if (error) {
+      this.logger.error(
+        `Could not query doctor_reviews table: ${error.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to load clinician reviews. Please retry.',
+      );
     }
-
-    // Merge with in-memory reviews if any
-    const local = this.memoryReviews.get(doctorId) || [];
-    const all = [...local, ...reviews];
-
-    // If completely empty, supply realistic default verified clinical patient reviews
-    const finalReviews = all.length > 0 ? all : this.getDefaultDoctorReviews(doctorId);
+    const finalReviews = Array.isArray(data) ? data : [];
 
     // Compute distribution and average
     const total = finalReviews.length;
-    const distribution: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    const distribution: Record<number, number> = {
+      5: 0,
+      4: 0,
+      3: 0,
+      2: 0,
+      1: 0,
+    };
     let sum = 0;
     for (const r of finalReviews) {
-      const ratingVal = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
+      const ratingVal = Math.min(5, Math.max(1, Math.round(Number(r.rating))));
       distribution[ratingVal] = (distribution[ratingVal] || 0) + 1;
-      sum += Number(r.rating) || 5;
+      sum += Number(r.rating);
     }
 
-    const averageRating = total > 0 ? Number((sum / total).toFixed(1)) : 4.9;
+    const averageRating = total > 0 ? Number((sum / total).toFixed(1)) : null;
 
     return {
       doctorId,
@@ -918,83 +953,35 @@ export class DoctorsService {
     };
   }
 
-  async submitDoctorReview(user: AuthUser, doctorId: string, body: CreateReviewDto) {
+  async submitDoctorReview(
+    user: AuthUser,
+    doctorId: string,
+    body: CreateReviewDto,
+  ) {
     const patientName = user.profile?.full_name || 'Verified Patient';
-    const newReview = {
-      id: `rev-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      doctor_id: doctorId,
-      patient_id: user.id,
-      patient_name: patientName,
-      appointment_id: body.appointmentId || null,
-      rating: Math.min(5, Math.max(1, Math.round(body.rating))),
-      comment: body.comment || '',
-      tags: body.tags || [],
-      is_verified: true,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-
-    // Attempt DB insert
-    try {
-      const { error } = await this.supabase.admin
-        .from('doctor_reviews')
-        .insert({
-          doctor_id: doctorId,
-          patient_id: user.id,
-          patient_name: patientName,
-          appointment_id: body.appointmentId || null,
-          rating: newReview.rating,
-          comment: newReview.comment,
-          tags: newReview.tags,
-          is_verified: true,
-        });
-
-      if (error) {
-        this.logger.warn(`Could not insert into doctor_reviews table: ${error.message}`);
-      }
-    } catch (e: any) {
-      this.logger.warn(`Exception inserting doctor_review: ${e?.message}`);
+    const rating = Math.min(5, Math.max(1, Math.round(body.rating)));
+    const { data, error } = await this.supabase.admin
+      .from('doctor_reviews')
+      .insert({
+        doctor_id: doctorId,
+        patient_id: user.id,
+        patient_name: patientName,
+        appointment_id: body.appointmentId || null,
+        rating,
+        comment: body.comment || '',
+        tags: body.tags || [],
+        is_verified: true,
+      })
+      .select()
+      .single();
+    if (error || !data) {
+      this.logger.error(
+        `Could not persist doctor review: ${error?.message || 'insert returned no row'}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to save your review. Please retry.',
+      );
     }
-
-    // Always store in memory cache for immediate real-time availability
-    const current = this.memoryReviews.get(doctorId) || [];
-    this.memoryReviews.set(doctorId, [newReview, ...current]);
-
-    return newReview;
-  }
-
-  private getDefaultDoctorReviews(doctorId: string) {
-    return [
-      {
-        id: `seed-1-${doctorId}`,
-        doctor_id: doctorId,
-        patient_name: 'Pooja K.',
-        rating: 5,
-        comment: 'Extremely detailed explanation of my hormonal symptoms and ultrasound findings. She suggested a sustainable lifestyle approach rather than just prescribing birth control pills.',
-        tags: ['Empathetic', 'Accurate Diagnosis', 'Highly Recommended'],
-        is_verified: true,
-        created_at: new Date(Date.now() - 2 * 86400000).toISOString(),
-      },
-      {
-        id: `seed-2-${doctorId}`,
-        doctor_id: doctorId,
-        patient_name: 'Meera S.',
-        rating: 5,
-        comment: 'Very patient listener. Never felt rushed in the 30-minute consult. My cycle regularity has improved noticeably in 3 months with her guidance.',
-        tags: ['Clear Explanation', 'Effective Treatment'],
-        is_verified: true,
-        created_at: new Date(Date.now() - 7 * 86400000).toISOString(),
-      },
-      {
-        id: `seed-3-${doctorId}`,
-        doctor_id: doctorId,
-        patient_name: 'Aarti V.',
-        rating: 4,
-        comment: 'Clear diagnosis and great follow-up care. The digital prescription and lab test recommendations were very helpful.',
-        tags: ['Punctual', 'Good Follow-up'],
-        is_verified: true,
-        created_at: new Date(Date.now() - 14 * 86400000).toISOString(),
-      },
-    ];
+    return data;
   }
 }

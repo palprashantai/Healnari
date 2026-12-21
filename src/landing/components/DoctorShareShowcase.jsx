@@ -6,7 +6,7 @@ const MOCK_DOCTOR = {
   name: 'Dr. Ananya Mehta',
   specialty: 'Gynaecologist & Endocrinologist',
   qual: 'MBBS, MD (OBG)',
-  reg: 'NMC Verified • Reg: 12305',
+  reg: 'Illustrative credential field',
   fee: '₹799',
   photo: '/generated/doc1.webp',
   slug: 'dr-ananya-mehta',
@@ -260,7 +260,7 @@ function DirectLinkMockup() {
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-2 text-center text-[10px]">
-          {[['Public', 'Patients can find you'], ['Verified', 'NMC badge displayed'], ['Bookable', '1-click appointment']].map(([h, s]) => (
+          {[['Public', 'Patients can find you'], ['Reviewed', 'Credential status shown'], ['Bookable', 'Appointment access']].map(([h, s]) => (
             <div key={h} className="bg-aubergine-50 border border-aubergine-100 rounded-xl py-2 px-1">
               <i className="fas fa-check text-emerald-500 mb-0.5 block text-[9px]" />
               <p className="font-bold text-aubergine-800 text-[9px]">{h}</p>
@@ -363,7 +363,7 @@ const TAB_DETAILS = {
       { icon: 'fa-print', color: 'text-aubergine-600', text: '3 professional print templates — Desk Stand, Wall Poster & Business Cards' },
       { icon: 'fa-qrcode', color: 'text-forest-600', text: 'QR auto-links to your verified live profile for instant 1-click booking' },
       { icon: 'fa-camera', color: 'text-emerald-600', text: 'Works with any phone camera — no app required for patients to scan' },
-      { icon: 'fa-palette', color: 'text-rose-600', text: 'Your photo, credentials & NMC badge auto-included on every template' },
+      { icon: 'fa-palette', color: 'text-rose-600', text: 'Your photo and available credentials can appear on profile templates' },
     ],
     cta: 'Print Clinic Materials',
     ctaIcon: 'fa-print',
@@ -373,7 +373,7 @@ const TAB_DETAILS = {
     sub: 'One shareable link. Hundreds of patients. Zero middlemen.',
     bullets: [
       { icon: 'fa-link', color: 'text-forest-600', text: 'Unique URL: healnari.care/dr/your-name — yours forever, fully branded' },
-      { icon: 'fa-id-card-clip', color: 'text-aubergine-600', text: 'Auto-displays your photo, NMC badge, ratings, specialties & live slot availability' },
+      { icon: 'fa-id-card-clip', color: 'text-aubergine-600', text: 'Can display your photo, credential status, ratings, specialties and slot availability' },
       { icon: 'fa-bolt', color: 'text-amber-500', text: '1-click booking directly from your link — patients pay & confirm instantly' },
       { icon: 'fa-share-nodes', color: 'text-emerald-600', text: 'Share on Instagram bio, email signatures, business cards or clinic website' },
     ],
@@ -426,7 +426,7 @@ function DoctorShareShowcase({ onApply }) {
             <span className="bg-gradient-to-r from-aubergine-600 to-forest-600 bg-clip-text text-transparent">Your Patients Can Find You</span>
           </h2>
           <p className="text-slate-600 text-base md:text-lg leading-relaxed font-normal">
-            HealNari gives every verified doctor a complete <strong>Digital Marketing Toolkit</strong> — a scannable QR code, a shareable booking URL, a WhatsApp referral message, and a website embed button. No developer required.
+            The clinician profile can provide a <strong>Digital Marketing Toolkit</strong> — a scannable QR code, a shareable booking URL, a WhatsApp referral message, and a website embed button, when those profile features are available.
           </p>
         </Reveal>
 

@@ -505,7 +505,7 @@ export class AiToolRegistry {
           specialty: d.specialty || 'Gynecology & Women Health',
           experienceYears: d.experience_years,
           consultationFee: d.consultation_fee,
-          rating: d.rating || 4.9,
+          rating: d.rating ?? null,
           languages: d.languages || ['English', 'Hindi'],
         }));
       },

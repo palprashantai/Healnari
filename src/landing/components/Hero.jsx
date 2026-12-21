@@ -232,7 +232,7 @@ function Hero({ onStartConsult, onOpenChecker, title, subtitle }) {
               <i className="fas fa-wand-magic-sparkles text-magenta-600 text-sm mt-0.5 shrink-0" aria-hidden="true" />
               <div>
                 <p className="text-xs font-bold text-slate-800">AI Diagnostic Suite</p>
-                <p className="text-[11px] text-slate-500 font-medium">Lab reports &amp; biomarker analysis</p>
+                <p className="text-[11px] text-slate-500 font-medium">Tools to organize health information</p>
               </div>
             </div>
 

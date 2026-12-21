@@ -570,7 +570,7 @@ export const conditionsData = {
       },
       {
         q: "Will I receive a valid digital prescription?",
-        a: "Yes. All prescriptions issued on HealNari are signed by council-verified MD doctors and are compliant with national telemedicine regulations, valid at all certified pharmacies."
+        a: "Prescription availability and requirements depend on the clinician, your location, and the care provided. A clinician decides whether a prescription is appropriate after consultation."
       }
     ],
     relatedGuides: ['anti-inflammatory-foods', 'cortisol-balance', 'sleep-hormonal-health'],
