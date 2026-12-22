@@ -11,8 +11,11 @@ function AdminSpecialties() {
   
   // Modals state
   const [editModalOpen, setEditModalOpen] = useState(false);
-  const [editingSpecialty, setEditingSpecialty] = useState(null); // null means adding a new one
+  const [editingSpecialty, setEditingSpecialty] = useState(null);
   const [specialtyName, setSpecialtyName] = useState('');
+  const [category, setCategory] = useState("Women's Healthcare");
+  const [description, setDescription] = useState('');
+  const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
   
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -35,12 +38,18 @@ function AdminSpecialties() {
   const handleOpenAdd = () => {
     setEditingSpecialty(null);
     setSpecialtyName('');
+    setCategory("Women's Healthcare");
+    setDescription('');
+    setIsActive(true);
     setEditModalOpen(true);
   };
 
   const handleOpenEdit = (spec) => {
     setEditingSpecialty(spec);
     setSpecialtyName(spec.name);
+    setCategory(spec.category || "Women's Healthcare");
+    setDescription(spec.description || '');
+    setIsActive(spec.is_active !== false);
     setEditModalOpen(true);
   };
 
@@ -52,18 +61,22 @@ function AdminSpecialties() {
     }
     setSaving(true);
     try {
+      const payload = {
+        name: specialtyName.trim(),
+        category: category.trim() || "Women's Healthcare",
+        description: description.trim(),
+        isActive,
+      };
       if (editingSpecialty) {
-        // Update
         await apiFetch(`/admin/specialties/${editingSpecialty.id}`, {
           method: 'PUT',
-          body: { name: specialtyName.trim() }
+          body: payload,
         });
         toast('Specialty updated successfully!', 'success');
       } else {
-        // Create
         await apiFetch('/admin/specialties', {
           method: 'POST',
-          body: { name: specialtyName.trim() }
+          body: payload,
         });
         toast('Specialty added successfully!', 'success');
       }
@@ -126,8 +139,10 @@ function AdminSpecialties() {
           <table className="w-full text-left text-sm border-collapse">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-100 text-xs text-slate-500 uppercase tracking-wider">
-                <th className="px-6 py-4 font-bold">Specialty Name</th>
-                <th className="px-6 py-4 font-bold">Date Created</th>
+                <th className="px-6 py-4 font-bold">Specialty</th>
+                <th className="px-6 py-4 font-bold">Category</th>
+                <th className="px-6 py-4 font-bold">Verified Doctors</th>
+                <th className="px-6 py-4 font-bold">Status</th>
                 <th className="px-6 py-4 font-bold text-right">Actions</th>
               </tr>
             </thead>
@@ -142,27 +157,32 @@ function AdminSpecialties() {
                 ))
               ) : filteredSpecialties.length === 0 ? (
                 <tr>
-                  <td colSpan="3" className="px-6 py-8 text-center text-slate-400 font-semibold">
+                  <td colSpan="5" className="px-6 py-8 text-center text-slate-400 font-semibold">
                     No specialties found.
                   </td>
                 </tr>
               ) : (
                 filteredSpecialties.map(spec => (
                   <tr key={spec.id} className="hover:bg-slate-50/50 transition-colors">
-                    <td className="px-6 py-4 font-bold text-slate-800">
-                      {spec.name}
+                    <td className="px-6 py-4">
+                      <p className="font-bold text-[#26352F]">{spec.name}</p>
+                      {spec.description && <p className="text-xs text-[#58685F] line-clamp-1">{spec.description}</p>}
                     </td>
-                    <td className="px-6 py-4 text-slate-500 font-medium">
-                      {new Date(spec.created_at).toLocaleDateString(undefined, {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric'
-                      })}
+                    <td className="px-6 py-4 text-xs text-[#58685F] font-medium">
+                      {spec.category || "Women's Healthcare"}
+                    </td>
+                    <td className="px-6 py-4 text-xs font-bold text-[#244C40]">
+                      {spec.doctorCount ?? 0} verified
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${spec.is_active !== false ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
+                        {spec.is_active !== false ? 'Active' : 'Hidden'}
+                      </span>
                     </td>
                     <td className="px-6 py-4 text-right space-x-3">
                       <button 
                         onClick={() => handleOpenEdit(spec)} 
-                        className="text-aubergine-600 hover:text-aubergine-800 font-bold text-sm btn-interactive"
+                        className="text-[#244C40] hover:underline font-bold text-sm btn-interactive"
                       >
                         Edit
                       </button>
@@ -199,10 +219,33 @@ function AdminSpecialties() {
               required 
             />
           </div>
+          <div>
+            <label className="text-xs font-bold text-slate-500 mb-1.5 block">Category</label>
+            <input
+              value={category}
+              onChange={e => setCategory(e.target.value)}
+              placeholder="e.g. Women's Healthcare, Hormonal Care"
+              className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-bold text-slate-500 mb-1.5 block">Description</label>
+            <textarea
+              rows={2}
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+              placeholder="Brief overview displayed to patients..."
+              className="w-full border border-slate-200 rounded-xl px-4 py-2 text-sm"
+            />
+          </div>
+          <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+            <span className="text-xs font-bold text-slate-700">Visible in Patient Booking Filters</span>
+            <input type="checkbox" checked={isActive} onChange={e => setIsActive(e.target.checked)} className="w-4 h-4 accent-[#244C40]" />
+          </label>
           <button 
             type="submit" 
             disabled={saving}
-            className="w-full bg-aubergine-600 hover:bg-aubergine-700 disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2"
+            className="w-full bg-[#244C40] hover:bg-[#1b3a30] disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2"
           >
             <i className="fas fa-save"></i> {saving ? 'Saving...' : 'Save Specialty'}
           </button>

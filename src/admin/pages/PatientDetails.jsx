@@ -48,6 +48,37 @@ function AdminPatientDetails() {
   const [messageText, setMessageText] = useState('');
   const [sendingMessage, setSendingMessage] = useState(false);
 
+  // Break-glass audited clinical metadata summary state
+  const [bgModalOpen, setBgModalOpen] = useState(false);
+  const [bgJustification, setBgJustification] = useState('');
+  const [bgTicketRef, setBgTicketRef] = useState('');
+  const [bgLoading, setBgLoading] = useState(false);
+  const [bgResult, setBgResult] = useState(null);
+
+  const handleRequestBreakGlass = async (e) => {
+    e.preventDefault();
+    if (bgJustification.trim().length < 10) {
+      toast('Enter a justification of at least 10 characters.', 'warning');
+      return;
+    }
+    setBgLoading(true);
+    try {
+      const res = await apiFetch(`/admin/users/${id}/break-glass`, {
+        method: 'POST',
+        body: {
+          justification: bgJustification.trim(),
+          ticketReference: bgTicketRef.trim() || undefined,
+        },
+      });
+      setBgResult(res);
+      toast('Break-glass access logged and time-bounded summary granted.', 'info');
+    } catch (err) {
+      toast(err?.message || 'Break-glass request rejected', 'error');
+    } finally {
+      setBgLoading(false);
+    }
+  };
+
   useEffect(() => {
     setLoading(true);
     setError(false);
@@ -176,6 +207,9 @@ function AdminPatientDetails() {
               </div>
             )}
           </div>
+          <button onClick={() => setBgModalOpen(true)} className="bg-amber-50 border border-amber-200 text-amber-900 hover:bg-amber-100 font-bold px-4 py-2.5 rounded-xl text-sm transition-colors shadow-sm">
+            Break-Glass Clinical Check
+          </button>
           <button onClick={() => setActiveModal('billing')} className="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold px-4 py-2.5 rounded-xl text-sm transition-colors shadow-sm hidden sm:block">
             Billing History
           </button>
@@ -494,6 +528,61 @@ function AdminPatientDetails() {
              <p className="text-sm text-emerald-700 mt-2">{selectedInvoice?.doctor} • {selectedInvoice?.date}</p>
           </div>
           <button onClick={() => { toast('Downloading PDF...', 'success'); setActiveModal(null); }} className="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-xl transition-colors"><i className="fas fa-file-pdf mr-2"></i>Download PDF</button>
+        </div>
+      </Modal>
+
+      {/* Controlled Break-Glass Clinical Summary Access */}
+      <Modal isOpen={bgModalOpen} onClose={() => setBgModalOpen(false)} title="Break-Glass Clinical Metadata Access" size="md">
+        <div className="space-y-4">
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900">
+            <strong>HIPAA / Clinical Privacy Governance:</strong> Administrators do not have routine access to clinical notes or prescriptions. Continuing logs your Admin ID, timestamp, ticket ID, and written justification to immutable audit logs (`break_glass_access_logs` + `phi_audit_logs`) and exposes high-level counts only for 15 minutes.
+          </div>
+
+          {!bgResult ? (
+            <form onSubmit={handleRequestBreakGlass} className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-[#26352F] mb-1">Support / Dispute Ticket Reference (Optional)</label>
+                <input
+                  value={bgTicketRef}
+                  onChange={(e) => setBgTicketRef(e.target.value)}
+                  placeholder="e.g. TCK-412"
+                  className="w-full border border-[#E5E9E3] rounded-xl px-3 py-2 text-sm text-[#26352F]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-[#26352F] mb-1">Written Justification (min 10 characters)</label>
+                <textarea
+                  rows={3}
+                  required
+                  value={bgJustification}
+                  onChange={(e) => setBgJustification(e.target.value)}
+                  placeholder="Explain why metadata review is needed to resolve a billing dispute or safety escalation..."
+                  className="w-full border border-[#E5E9E3] rounded-xl px-3 py-2 text-sm text-[#26352F]"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setBgModalOpen(false)} className="px-4 py-2 rounded-xl border border-[#E5E9E3] text-xs font-semibold text-[#58685F]">Cancel</button>
+                <button type="submit" disabled={bgLoading} className="px-5 py-2 rounded-xl bg-[#244C40] text-white text-xs font-semibold hover:bg-[#1b3a30] disabled:opacity-60">
+                  {bgLoading ? 'Logging & Fetching...' : 'Log & View Limited Summary'}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="space-y-3 text-xs">
+              <div className="bg-[#F6F4EC] border border-[#E5E9E3] rounded-xl p-4 space-y-2">
+                <p className="font-bold text-[#244C40]">Audited Summary Active Until {new Date(bgResult.expiresAt).toLocaleTimeString()}</p>
+                <div className="grid grid-cols-2 gap-2 text-[#26352F]">
+                  <p>Blood Group: <strong>{bgResult.clinicalSummary?.bloodGroup}</strong></p>
+                  <p>Allergies Flagged: <strong>{bgResult.clinicalSummary?.allergyCount ?? 0}</strong></p>
+                  <p>Consultations: <strong>{bgResult.clinicalSummary?.consultationRecordsCount ?? 0}</strong></p>
+                  <p>Prescriptions Issued: <strong>{bgResult.clinicalSummary?.prescriptionsCount ?? 0}</strong></p>
+                </div>
+              </div>
+              <button onClick={() => { setBgModalOpen(false); setBgResult(null); setBgJustification(''); }} className="w-full py-2.5 rounded-xl bg-[#244C40] text-white font-semibold">
+                Close &amp; Clear View
+              </button>
+            </div>
+          )}
         </div>
       </Modal>
 

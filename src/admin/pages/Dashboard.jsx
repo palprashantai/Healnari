@@ -24,53 +24,82 @@ const COUNTRY_NAMES = {
 
 /* ─── Modals ─────────────────────────────────── */
 function DocumentViewerModal({ isOpen, onClose, doctor, onResolve }) {
+  const [reason, setReason] = useState('');
   if (!doctor) return null;
-  const docs = doctor.docs || ['Medical_License.pdf', 'Board_Certification.pdf'];
-  const countryCode = doctor.country || 'US';
+  const docs = doctor.docs || [];
+  const primaryDoc = docs[0];
+  const docUrl = doctor.licenseFileUrl || (typeof primaryDoc === 'object' ? primaryDoc?.url : null);
+  const countryCode = doctor.country || 'IN';
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={`Verify Medical Credentials — ${doctor.full_name || doctor.name}`} size="lg">
       <div className="space-y-4">
-        {/* Country & Licensing Banner */}
-        <div className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+        <div className="flex items-center justify-between p-3.5 bg-[#F6F4EC] border border-[#E5E9E3] rounded-xl">
           <div className="flex items-center gap-2.5">
             <span className="text-2xl">{COUNTRY_FLAGS[countryCode] || '🌍'}</span>
             <div>
-              <p className="text-xs font-bold text-slate-800">{COUNTRY_NAMES[countryCode] || 'International Practice'}</p>
-              <p className="text-[11px] text-aubergine-700 font-semibold">Council: {doctor.medical_council || 'State Medical Licensing Board'}</p>
+              <p className="text-xs font-bold text-[#26352F]">{COUNTRY_NAMES[countryCode] || 'Clinical Practice'}</p>
+              <p className="text-[11px] text-[#244C40] font-semibold">Council: {doctor.medical_council || 'State Medical Licensing Board'}</p>
             </div>
           </div>
-          <span className="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-aubergine-50 text-aubergine-700 border border-aubergine-100">
-            {doctor.currency || 'INR'} Settlement
+          <span className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-white text-[#244C40] border border-[#E5E9E3]">
+            {doctor.verificationStatus || 'Submitted'}
           </span>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="w-full sm:w-1/3 space-y-2">
-            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Submitted Credentials</h4>
-            {docs.map((d, i) => (
-              <div key={i} className="p-3 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:border-aubergine-300 transition-colors">
-                <i className="fas fa-file-pdf text-rose-500 mr-2"></i>
-                <span className="text-xs font-bold text-slate-700">{d}</span>
-              </div>
-            ))}
+            <h4 className="text-xs font-bold text-[#58685F] uppercase tracking-wider mb-2">Submitted Credentials</h4>
+            {docs.length === 0 ? (
+              <p className="text-xs text-[#58685F]">No files attached.</p>
+            ) : (
+              docs.map((d, i) => {
+                const label = typeof d === 'string' ? d : d.name || 'Credential Document';
+                return (
+                  <div key={i} className="p-3 bg-[#F6F4EC] border border-[#E5E9E3] rounded-xl">
+                    <i className="fas fa-file-pdf text-rose-500 mr-2"></i>
+                    <span className="text-xs font-bold text-[#26352F]">{label}</span>
+                  </div>
+                );
+              })
+            )}
           </div>
-          <div className="w-full sm:w-2/3 bg-slate-900 rounded-2xl flex flex-col items-center justify-center relative min-h-[240px] border border-slate-800 p-6 text-center">
-            <i className="fas fa-user-shield text-aubergine-400 text-3xl mb-3"></i>
-            <span className="text-slate-200 text-sm font-extrabold">Telehealth Credential Sandbox</span>
-            <span className="text-slate-400 text-xs mt-1">Verified against {doctor.medical_council || 'National Medical Registry'}</span>
-            <span className="text-[10px] text-emerald-400 mt-3 font-mono bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-800/60">
-              ✓ Digital Signature Valid
-            </span>
+          <div className="w-full sm:w-2/3 bg-[#F6F4EC] rounded-2xl flex flex-col items-center justify-center min-h-[220px] border border-[#E5E9E3] p-6 text-center">
+            {docUrl && docUrl.startsWith('http') ? (
+              <a href={docUrl} target="_blank" rel="noreferrer" className="px-4 py-2.5 rounded-xl bg-[#244C40] text-white text-xs font-semibold hover:bg-[#1b3a30]">
+                Open Uploaded Credential Document
+              </a>
+            ) : (
+              <>
+                <i className="fas fa-id-card text-[#244C40] text-3xl mb-3"></i>
+                <span className="text-[#26352F] text-sm font-bold">Manual Registry Verification Required</span>
+                <span className="text-[#58685F] text-xs mt-1">
+                  Reg No: {doctor.registration_no || doctor.regNo || 'Not provided'} • {doctor.medical_council || 'State Medical Council'}
+                </span>
+              </>
+            )}
           </div>
         </div>
 
-        <div className="flex gap-3 pt-4 border-t border-slate-100">
-          <button onClick={() => onResolve(doctor.id, 'rejected')} className="flex-1 bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold py-2.5 rounded-xl text-sm border border-rose-200 transition-colors">
+        <div>
+          <label className="text-xs font-bold text-[#26352F] mb-1 block">Review Note / Rejection Reason</label>
+          <input
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder="Optional approval note or mandatory explanation if rejecting / requesting info..."
+            className="w-full border border-[#E5E9E3] rounded-xl px-3.5 py-2 text-xs text-[#26352F]"
+          />
+        </div>
+
+        <div className="flex flex-wrap gap-2.5 pt-3 border-t border-[#E5E9E3]">
+          <button onClick={() => onResolve(doctor.id, 'needs_info', reason)} className="px-4 bg-amber-50 text-amber-800 hover:bg-amber-100 font-bold py-2.5 rounded-xl text-xs border border-amber-200 transition-colors">
+            Request Info
+          </button>
+          <button onClick={() => onResolve(doctor.id, 'rejected', reason)} className="flex-1 bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold py-2.5 rounded-xl text-xs border border-rose-200 transition-colors">
             Reject Credentials
           </button>
-          <button onClick={() => onResolve(doctor.id, 'approved')} className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow-sm">
-            <i className="fas fa-check-circle"></i> Approve &amp; Activate Physician
+          <button onClick={() => onResolve(doctor.id, 'approved', reason)} className="flex-1 bg-[#244C40] hover:bg-[#1b3a30] text-white font-bold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2">
+            <i className="fas fa-check-circle"></i> Approve &amp; Verify Doctor
           </button>
         </div>
       </div>
@@ -228,12 +257,17 @@ function AdminDashboard() {
     toast('Global telemetry refreshed from backend API.', 'success');
   };
 
-  const handleResolveVerification = async (id, status) => {
+  const handleResolveVerification = async (id, status, reason) => {
     try {
-      await apiFetch(`/admin/verifications/${id}`, { method: 'PUT', body: { status } });
-      toast(`Specialist ${status === 'approved' ? 'credentialed & verified' : 'declined'} successfully`, 'success');
+      await apiFetch(`/admin/verifications/${id}`, {
+        method: 'PUT',
+        body: reason?.trim() ? { status, reason: reason.trim() } : { status },
+      });
+      toast(`Doctor verification updated (${status})`, 'success');
       setSelectedDoc(null);
-      setVerifications(prev => prev.filter(v => v.id !== id));
+      if (status === 'approved' || status === 'rejected') {
+        setVerifications(prev => prev.filter(v => v.id !== id));
+      }
       fetchDashboardData();
     } catch {
       toast('Failed to update verification', 'error');
@@ -622,6 +656,30 @@ function AdminDashboard() {
           onDrillDown={() => navigate('/admin-dashboard/revenue')}
           loading={loading}
         />
+      </div>
+
+      {/* Real-Time Operational & Settlement Strip */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        {[
+          { label: "Today's Appts", value: stats?.todayAppointments ?? 0, link: '/admin-dashboard/appointments' },
+          { label: 'Verified Doctors', value: `${stats?.verifiedDoctors ?? 0} / ${stats?.registeredDoctors ?? stats?.activeDoctors ?? 0}`, link: '/admin-dashboard/doctors' },
+          { label: 'Doctor Payable', value: formatCurrency(stats?.doctorPayableTotal ?? 0, stats?.platformRevenueCurrency || reportingCurrency, { hideCode: true }), link: '/admin-dashboard/revenue' },
+          { label: 'Pending Payouts', value: `${stats?.pendingPayoutsCount ?? 0} (${formatCurrency(stats?.pendingPayoutsAmount ?? 0, stats?.platformRevenueCurrency || reportingCurrency, { hideCode: true })})`, link: '/admin-dashboard/revenue' },
+          { label: 'Cancelled / No-Show', value: `${stats?.cancelledAppointments ?? 0} / ${stats?.noShowAppointments ?? 0}`, link: '/admin-dashboard/appointments' },
+          { label: 'Failed Payments', value: stats?.failedPaymentsCount ?? 0, link: '/admin-dashboard/reports', warn: (stats?.failedPaymentsCount ?? 0) > 0 },
+        ].map((item) => (
+          <button
+            key={item.label}
+            type="button"
+            onClick={() => navigate(item.link)}
+            className="text-left bg-white border border-[#E5E9E3] hover:border-[#244C40] rounded-2xl p-3.5 transition-colors"
+          >
+            <p className="text-[11px] font-medium text-[#58685F]">{item.label}</p>
+            <p className={`text-base font-bold mt-0.5 ${item.warn ? 'text-rose-600' : 'text-[#26352F]'}`}>
+              {item.value}
+            </p>
+          </button>
+        ))}
       </div>
 
       {/* Level 2: Real-time Telemetry Trend & SLA Health */}

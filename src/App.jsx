@@ -117,6 +117,11 @@ const AdminDoctorPayouts = lazy(() => import('./admin/pages/AdminDoctorPayouts.j
 const AdminLedgerDetail = lazy(() => import('./admin/pages/AdminLedgerDetail.jsx'));
 const AdminPayoutDetail = lazy(() => import('./admin/pages/AdminPayoutDetail.jsx'));
 const AdminAIControl = lazy(() => import('./admin/pages/AIControl.jsx'));
+const AdminAppointments = lazy(() => import('./admin/pages/Appointments.jsx'));
+const AdminSupportDesk = lazy(() => import('./admin/pages/SupportDesk.jsx'));
+const AdminStaffOversight = lazy(() => import('./admin/pages/StaffOversight.jsx'));
+const AdminPlatformSettings = lazy(() => import('./admin/pages/PlatformSettings.jsx'));
+const AdminTeamRoles = lazy(() => import('./admin/pages/AdminTeamRoles.jsx'));
 
 
 function dashboardPathFor(role) {
@@ -344,6 +349,11 @@ function App() {
                   <Route path="crons" element={<AdminCronManager />} />
                   <Route path="specialties" element={<AdminSpecialties />} />
                   <Route path="ai" element={<AdminAIControl />} />
+                  <Route path="appointments" element={<AdminAppointments />} />
+                  <Route path="support" element={<AdminSupportDesk />} />
+                  <Route path="staff-oversight" element={<AdminStaffOversight />} />
+                  <Route path="settings" element={<AdminPlatformSettings />} />
+                  <Route path="admins" element={<AdminTeamRoles />} />
                 </Route>
                 </Route>
                 <Route path="*" element={<NotFound />} />

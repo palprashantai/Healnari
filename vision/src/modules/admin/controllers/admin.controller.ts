@@ -6,7 +6,6 @@ import {
   Delete,
   Param,
   Body,
-  ForbiddenException,
   BadRequestException,
   Query,
   ParseUUIDPipe,
@@ -16,9 +15,7 @@ import {
 import {
   ApiTags,
   ApiOperation,
-  ApiResponse,
   ApiProperty,
-  ApiParam,
   ApiQuery,
   ApiPropertyOptional,
 } from '@nestjs/swagger';
@@ -34,20 +31,47 @@ import {
   MinLength,
   MaxLength,
   IsUUID,
+  IsObject,
 } from 'class-validator';
 import { AdminService } from '@/modules/admin/services/admin.service';
 import { AnalyticsService } from '@/modules/admin/services/analytics.service';
+import type {
+  AdminPermissionsMap,
+  AdminRoleKey,
+} from '@/modules/admin/admin-rbac';
 import { ResponseHelper } from '@/core/helpers/response.helper';
 import { SUCCESS_MESSAGES } from '@/core/constants/messages.constant';
-import { ERROR_MESSAGES } from '@/core/constants/errors.constant';
 import { CurrentUser } from '@/core/decorators/current-user.decorator';
 import type { AuthUser } from '@/core/decorators/current-user.decorator';
-import { ProfileRole } from '@/shared/interfaces/profile.interface';
 import { Public } from '@/core/decorators/public.decorator';
 
 export class UpdateVerificationDto {
-  @ApiProperty({ enum: ['approved', 'rejected'] })
-  @IsIn(['approved', 'rejected'])
+  @ApiProperty({
+    enum: [
+      'approved',
+      'rejected',
+      'under_review',
+      'needs_info',
+      'suspended',
+      'Verified',
+      'Rejected',
+      'Under Review',
+      'Needs Info',
+      'Suspended',
+    ],
+  })
+  @IsIn([
+    'approved',
+    'rejected',
+    'under_review',
+    'needs_info',
+    'suspended',
+    'Verified',
+    'Rejected',
+    'Under Review',
+    'Needs Info',
+    'Suspended',
+  ])
   status: string;
 
   @ApiProperty({ required: false })
@@ -55,6 +79,129 @@ export class UpdateVerificationDto {
   @IsString()
   @MaxLength(1000)
   reason?: string;
+}
+
+export class UpdateTicketDto {
+  @ApiPropertyOptional({
+    enum: [
+      'Open',
+      'Investigating',
+      'In Progress',
+      'Waiting for User',
+      'Escalated',
+      'Resolved',
+      'Closed',
+    ],
+  })
+  @IsOptional()
+  @IsIn([
+    'Open',
+    'Investigating',
+    'In Progress',
+    'Waiting for User',
+    'Escalated',
+    'Resolved',
+    'Closed',
+  ])
+  status?: string;
+
+  @ApiPropertyOptional({ enum: ['Low', 'Medium', 'High', 'Critical'] })
+  @IsOptional()
+  @IsIn(['Low', 'Medium', 'High', 'Critical'])
+  priority?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  category?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  assignedAdminId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  internalNote?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  replyMessage?: string;
+}
+
+export class AssignAdminRoleDto {
+  @ApiProperty({
+    enum: [
+      'super_admin',
+      'operations_admin',
+      'verification_admin',
+      'finance_admin',
+      'support_admin',
+      'content_admin',
+      'technical_admin',
+      'custom',
+    ],
+  })
+  @IsIn([
+    'super_admin',
+    'operations_admin',
+    'verification_admin',
+    'finance_admin',
+    'support_admin',
+    'content_admin',
+    'technical_admin',
+    'custom',
+  ])
+  roleKey: AdminRoleKey;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  roleName?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsObject()
+  permissionsMap?: AdminPermissionsMap;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  notes?: string;
+}
+
+export class BreakGlassRequestDto {
+  @ApiProperty()
+  @IsString()
+  @MinLength(10)
+  @MaxLength(1000)
+  justification: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  ticketReference?: string;
+}
+
+export class SuspendStaffDto {
+  @ApiProperty()
+  @IsString()
+  @MinLength(10)
+  @MaxLength(1000)
+  reason: string;
 }
 
 export class ResolveTicketDto {
@@ -339,6 +486,41 @@ export class SpecialtyDto {
   @MinLength(1)
   @MaxLength(100)
   name: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  description?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  category?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  icon?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  seoTitle?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  seoDescription?: string;
 }
 
 export class ProcessPayoutDto {
@@ -555,6 +737,16 @@ export class GenerateReportDto {
   @MinLength(1)
   @MaxLength(50)
   type: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  from?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  to?: string;
 }
 
 export class NotifyUserDto {
@@ -684,9 +876,33 @@ export class AdminController {
     private readonly analyticsService: AnalyticsService,
   ) {}
 
-  private checkAdmin(user: AuthUser) {
-    if (user.profile.role !== ProfileRole.ADMIN)
-      throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+  // ─── Admin RBAC & Roles ───────────────────────────────────────────
+  @Get('me/access')
+  @ApiOperation({
+    summary: 'Current admin role and effective module permissions',
+  })
+  async getMyAccess(@CurrentUser() user: AuthUser) {
+    const data = await this.adminService.getMyAdminAccess(user);
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
+  }
+
+  @Get('admins')
+  @ApiOperation({ summary: 'List platform administrators & RBAC assignments' })
+  async listAdmins(@CurrentUser() user: AuthUser) {
+    await this.adminService.requireAdminPermission(user, 'admin_roles', 'view');
+    const data = await this.adminService.listAdminUsers();
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
+  }
+
+  @Put('admins/:id/role')
+  @ApiOperation({ summary: 'Assign sub-admin role or module permissions' })
+  async assignAdminRole(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: AssignAdminRoleDto,
+  ) {
+    const data = await this.adminService.assignAdminRole(user, id, body);
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
   }
 
   // ─── Dashboard ────────────────────────────────────────────────────
@@ -697,13 +913,22 @@ export class AdminController {
     required: false,
     enum: ['USD', 'INR'],
   })
+  @ApiQuery({ name: 'range', required: false })
+  @ApiQuery({ name: 'from', required: false })
+  @ApiQuery({ name: 'to', required: false })
   async getStats(
     @CurrentUser() user: AuthUser,
     @Query('reportingCurrency') reportingCurrency?: string,
+    @Query('range') range?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'dashboard', 'view');
     const data = await this.adminService.getDashboardStats(
       reportingCurrency || 'INR',
+      range,
+      from,
+      to,
     );
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -711,7 +936,7 @@ export class AdminController {
   @Get('system-health')
   @ApiOperation({ summary: 'System health status' })
   async getSystemHealth(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'audit_logs', 'view');
     const data = await this.adminService.getSystemHealth();
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -720,7 +945,7 @@ export class AdminController {
   @Get('audit-logs')
   @ApiOperation({ summary: 'PHI access audit logs' })
   async getAuditLogs(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'audit_logs', 'view');
     const data = await this.adminService.getPhiAuditLogs();
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -739,7 +964,7 @@ export class AdminController {
     @Query('limit') limitRaw?: string,
     @Query('search') search?: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'patients', 'view');
     const page = Math.max(1, parseInt(pageRaw ?? '1', 10) || 1);
     const limit = Math.min(
       200,
@@ -766,8 +991,28 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'patients', 'view');
     const data = await this.adminService.getUserById(id);
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
+  }
+
+  @Post('users/:id/break-glass')
+  @ApiOperation({
+    summary:
+      'Justified, audited break-glass request to inspect limited clinical summary metadata',
+  })
+  async requestPatientBreakGlass(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: BreakGlassRequestDto,
+  ) {
+    await this.adminService.requireAdminPermission(user, 'patients', 'manage');
+    const data = await this.adminService.requestPatientBreakGlassAccess(
+      user,
+      id,
+      body.justification,
+      body.ticketReference,
+    );
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
@@ -778,8 +1023,12 @@ export class AdminController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() body: UpdateUserStatusDto,
   ) {
-    this.checkAdmin(user);
-    const data = await this.adminService.updateUserStatus(id, body.status);
+    await this.adminService.requireAdminPermission(user, 'patients', 'manage');
+    const data = await this.adminService.updateUserStatus(
+      id,
+      body.status,
+      user,
+    );
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
   }
 
@@ -790,7 +1039,7 @@ export class AdminController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() body: UpdateUserAiPlanDto,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'patients', 'manage');
     const data = await this.adminService.updateUserAiPlan(
       user,
       id,
@@ -798,6 +1047,45 @@ export class AdminController {
       body.resetCredits,
     );
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
+  }
+
+  @Get('appointments')
+  @ApiOperation({ summary: 'Platform-wide appointments monitor' })
+  async getPlatformAppointments(
+    @CurrentUser() user: AuthUser,
+    @Query('range') range?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+    @Query('status') status?: string,
+    @Query('paymentStatus') paymentStatus?: string,
+    @Query('doctorId') doctorId?: string,
+    @Query('patientId') patientId?: string,
+    @Query('specialty') specialty?: string,
+    @Query('type') type?: string,
+    @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    await this.adminService.requireAdminPermission(
+      user,
+      'appointments',
+      'view',
+    );
+    const data = await this.adminService.getPlatformAppointments({
+      range,
+      from,
+      to,
+      status,
+      paymentStatus,
+      doctorId,
+      patientId,
+      specialty,
+      type,
+      search,
+      page: page ? Number(page) : 1,
+      limit: limit ? Number(limit) : 50,
+    });
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   @Put('appointments/:id/status')
@@ -809,7 +1097,11 @@ export class AdminController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() body: AdminUpdateAppointmentStatusDto,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(
+      user,
+      'appointments',
+      'manage',
+    );
     const data = await this.adminService.updateAppointmentStatus(
       user,
       id,
@@ -823,7 +1115,7 @@ export class AdminController {
   @Get('clinics')
   @ApiOperation({ summary: 'All registered doctors / clinics' })
   async getClinics(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'doctors', 'view');
     const data = await this.adminService.getDoctorsAndClinics();
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -834,7 +1126,7 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'doctors', 'view');
     const data = await this.adminService.getDoctorDetail(id);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -845,7 +1137,7 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'finance', 'view');
     const data = await this.adminService.getDoctorLedger(id);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -856,7 +1148,7 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'finance', 'view');
     const data = await this.adminService.getDoctorPayouts(id);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -867,7 +1159,7 @@ export class AdminController {
     summary: 'Get current global platform commission and audit history',
   })
   async getGlobalCommission(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'finance', 'view');
     const data = await this.adminService.getGlobalCommission();
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -880,7 +1172,7 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Body() body: UpdateGlobalCommissionDto,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'finance', 'manage');
     const data = await this.adminService.updateGlobalCommission(
       user,
       body.commissionRate,
@@ -896,7 +1188,7 @@ export class AdminController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() body: UpdateCommissionDto,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'finance', 'manage');
     const data = await this.adminService.updateDoctorCommission(
       user,
       id,
@@ -911,47 +1203,104 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'finance', 'view');
     const data = await this.adminService.getDoctorCommissionHistory(id);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   // ─── Verifications ────────────────────────────────────────────────
   @Get('verifications')
-  @ApiOperation({ summary: 'Pending doctor KYC verifications' })
-  async getPendingVerifications(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
-    const data = await this.adminService.getPendingVerifications();
+  @ApiOperation({ summary: 'Doctor KYC verification queue' })
+  async getPendingVerifications(
+    @CurrentUser() user: AuthUser,
+    @Query('status') status?: string,
+  ) {
+    await this.adminService.requireAdminPermission(
+      user,
+      'verification',
+      'view',
+    );
+    const data = await this.adminService.getPendingVerifications(status);
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
+  }
+
+  @Get('verifications/:id/history')
+  @ApiOperation({ summary: 'Doctor KYC verification review history' })
+  async getVerificationHistory(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    await this.adminService.requireAdminPermission(
+      user,
+      'verification',
+      'view',
+    );
+    const data = await this.adminService.getDoctorVerificationHistory(id);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   @Put('verifications/:id')
-  @ApiOperation({ summary: 'Approve or reject a doctor verification' })
+  @ApiOperation({
+    summary:
+      'Update doctor verification stage (Under Review, Needs Info, Verified, Rejected, Suspended)',
+  })
   async updateVerification(
     @CurrentUser() user: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() body: UpdateVerificationDto,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(
+      user,
+      'verification',
+      'approve',
+    );
     const data = await this.adminService.updateDoctorVerification(
       user,
       id,
       body.status,
+      body.reason,
     );
     const msg =
-      body.status === 'approved'
+      body.status === 'approved' || body.status === 'Verified'
         ? SUCCESS_MESSAGES.VERIFICATION_APPROVED
         : SUCCESS_MESSAGES.VERIFICATION_REJECTED;
     return ResponseHelper.success(data, msg);
   }
 
-  // ─── Tickets ──────────────────────────────────────────────────────
+  // ─── Tickets & Disputes ───────────────────────────────────────────
   @Get('tickets')
-  @ApiOperation({ summary: 'All support tickets' })
-  async getTickets(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
-    const data = await this.adminService.getSupportTickets();
+  @ApiOperation({ summary: 'Support tickets & disputes' })
+  async getTickets(
+    @CurrentUser() user: AuthUser,
+    @Query('status') status?: string,
+    @Query('priority') priority?: string,
+    @Query('category') category?: string,
+    @Query('assignedAdminId') assignedAdminId?: string,
+    @Query('search') search?: string,
+  ) {
+    await this.adminService.requireAdminPermission(user, 'support', 'view');
+    const data = await this.adminService.getSupportTickets({
+      status,
+      priority,
+      category,
+      assignedAdminId,
+      search,
+    });
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
+  }
+
+  @Put('tickets/:id')
+  @ApiOperation({
+    summary: 'Update ticket workflow, notes, assignment, or send user reply',
+  })
+  async updateTicket(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseIntPipe()) id: number,
+    @Body() body: UpdateTicketDto,
+  ) {
+    await this.adminService.requireAdminPermission(user, 'support', 'manage');
+    const data = await this.adminService.updateSupportTicket(user, id, body);
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
   }
 
   @Put('tickets/:id/resolve')
@@ -960,16 +1309,63 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Param('id', new ParseIntPipe()) id: number,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'support', 'manage');
     const data = await this.adminService.resolveTicket(user, id);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.TICKET_RESOLVED);
+  }
+
+  // ─── Doctor-Owned Staff Oversight ─────────────────────────────────
+  @Get('staff-oversight')
+  @ApiOperation({
+    summary:
+      'Read-only oversight of clinic staff memberships and RBAC security events',
+  })
+  async getStaffOversight(
+    @CurrentUser() user: AuthUser,
+    @Query('status') status?: string,
+    @Query('doctorId') doctorId?: string,
+    @Query('search') search?: string,
+  ) {
+    await this.adminService.requireAdminPermission(
+      user,
+      'staff_oversight',
+      'view',
+    );
+    const data = await this.adminService.getStaffOversight({
+      status,
+      doctorId,
+      search,
+    });
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
+  }
+
+  @Put('staff-oversight/:id/suspend')
+  @ApiOperation({
+    summary: 'Emergency security suspension of a compromised staff account',
+  })
+  async suspendCompromisedStaff(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: SuspendStaffDto,
+  ) {
+    await this.adminService.requireAdminPermission(
+      user,
+      'staff_oversight',
+      'manage',
+    );
+    const data = await this.adminService.suspendCompromisedStaff(
+      user,
+      id,
+      body.reason,
+    );
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
   }
 
   // ─── Refunds ──────────────────────────────────────────────────────
   @Get('refunds')
   @ApiOperation({ summary: 'All refund requests' })
   async getRefunds(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'finance', 'view');
     const data = await this.adminService.getRefundRequests();
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -980,7 +1376,7 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Param('id', new ParseIntPipe()) id: number,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'finance', 'approve');
     const data = await this.adminService.processRefund(user, id);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.REFUND_INITIATED);
   }
@@ -997,7 +1393,7 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Query('reportingCurrency') reportingCurrency?: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'finance', 'view');
     const data = await this.adminService.getRevenueData(
       reportingCurrency || 'INR',
     );
@@ -1007,7 +1403,7 @@ export class AdminController {
   @Get('revenue/payouts')
   @ApiOperation({ summary: 'Doctor payout requests' })
   async getPayouts(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'finance', 'view');
     const data = await this.adminService.getPayoutRequests();
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -1017,7 +1413,7 @@ export class AdminController {
     summary: 'Fintech-grade payout settlement reconciliation report',
   })
   async getPayoutReconciliation(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'finance', 'view');
     const data = await this.adminService.reconcileDoctorPayouts();
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -1029,7 +1425,7 @@ export class AdminController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() body: ProcessPayoutDto,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'finance', 'approve');
     const data = await this.adminService.processPayout(
       user,
       id,
@@ -1042,19 +1438,25 @@ export class AdminController {
   @Get('reports')
   @ApiOperation({ summary: 'Platform analytics & generated reports history' })
   async getReports(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'reports', 'view');
     const data = await this.adminService.getPlatformReports();
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   @Post('reports/generate')
-  @ApiOperation({ summary: 'Generate a new report' })
+  @ApiOperation({ summary: 'Generate a real CSV/data financial or ops report' })
   async generateReport(
     @CurrentUser() user: AuthUser,
     @Body() body: GenerateReportDto,
   ) {
-    this.checkAdmin(user);
-    const data = await this.adminService.generateReport(body.name, body.type);
+    await this.adminService.requireAdminPermission(user, 'reports', 'export');
+    const data = await this.adminService.generateReport(
+      body.name,
+      body.type,
+      user,
+      body.from,
+      body.to,
+    );
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
@@ -1062,7 +1464,7 @@ export class AdminController {
   @Get('cms')
   @ApiOperation({ summary: 'All CMS articles / content' })
   async getCmsContent(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'cms', 'view');
     const data = await this.adminService.getCmsArticles();
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -1073,7 +1475,7 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Body() body: CmsArticleDto,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'cms', 'manage');
     const data = await this.adminService.createCmsArticle(body);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
   }
@@ -1085,7 +1487,7 @@ export class AdminController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() body: UpdateCmsStatusDto,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'cms', 'manage');
     const data = await this.adminService.updateCmsArticleStatus(
       id,
       body.status,
@@ -1100,7 +1502,7 @@ export class AdminController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() body: UpdateCmsArticleDto,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'cms', 'manage');
     const data = await this.adminService.updateCmsArticle(id, body);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
   }
@@ -1111,16 +1513,35 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'cms', 'manage');
     await this.adminService.deleteCmsArticle(id);
     return ResponseHelper.success(null, SUCCESS_MESSAGES.DATA_UPDATED);
   }
 
-  // ─── Landing Settings ─────────────────────────────────────────────
+  // ─── Platform Policies & Landing Settings ─────────────────────────
+  @Get('settings/policies')
+  @ApiOperation({ summary: 'Get centralized non-secret platform policies' })
+  async getPlatformPolicies(@CurrentUser() user: AuthUser) {
+    await this.adminService.requireAdminPermission(user, 'settings', 'view');
+    const data = await this.adminService.getPlatformPolicies();
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
+  }
+
+  @Put('settings/policies')
+  @ApiOperation({ summary: 'Update non-secret platform policies (audited)' })
+  async updatePlatformPolicies(
+    @CurrentUser() user: AuthUser,
+    @Body() body: Record<string, any>,
+  ) {
+    await this.adminService.requireAdminPermission(user, 'settings', 'manage');
+    const data = await this.adminService.updatePlatformPolicies(user, body);
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
+  }
+
   @Get('landing-settings')
   @ApiOperation({ summary: 'Get landing page settings' })
   async getLandingSettings(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'cms', 'view');
     const data = await this.adminService.getLandingSettings();
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -1131,7 +1552,7 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Body() dto: UpdateLandingSettingsDto,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'cms', 'manage');
     const data = await this.adminService.updateLandingSettings(dto, user);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
   }
@@ -1172,7 +1593,11 @@ export class AdminController {
   @Get('communications/templates')
   @ApiOperation({ summary: 'All message templates' })
   async getTemplates(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'view',
+    );
     const data = await this.adminService.getMessageTemplates();
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -1182,11 +1607,15 @@ export class AdminController {
     summary:
       'Render any email template with sample variables into HealNari HTML and plain-text preview without sending',
   })
-  previewTemplate(
+  async previewTemplate(
     @CurrentUser() user: AuthUser,
     @Body() body: PreviewEmailTemplateDto,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'view',
+    );
     const data = this.adminService.previewEmailTemplate(body);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -1200,7 +1629,7 @@ export class AdminController {
     @Query('status') status?: string,
     @Query('limit') limit?: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'audit_logs', 'view');
     const data = await this.adminService.getEmailLogs(
       status,
       limit ? Number(limit) : 50,
@@ -1214,7 +1643,11 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Body() body: MessageTemplateDto,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'manage',
+    );
     const data = await this.adminService.createMessageTemplate(body);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
   }
@@ -1226,7 +1659,11 @@ export class AdminController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() body: MessageTemplateDto,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'manage',
+    );
     const data = await this.adminService.updateMessageTemplate(id, body);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
   }
@@ -1237,7 +1674,11 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'manage',
+    );
     await this.adminService.deleteMessageTemplate(id);
     return ResponseHelper.success(null, SUCCESS_MESSAGES.DATA_UPDATED);
   }
@@ -1263,7 +1704,7 @@ export class AdminController {
   @Get('specialties')
   @ApiOperation({ summary: 'Get all specialties' })
   async getSpecialties(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'cms', 'view');
     const data = await this.adminService.getSpecialties();
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -1274,8 +1715,8 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Body() body: SpecialtyDto,
   ) {
-    this.checkAdmin(user);
-    const data = await this.adminService.createSpecialty(body.name);
+    await this.adminService.requireAdminPermission(user, 'cms', 'manage');
+    const data = await this.adminService.createSpecialty(body);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
   }
 
@@ -1286,8 +1727,8 @@ export class AdminController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() body: SpecialtyDto,
   ) {
-    this.checkAdmin(user);
-    const data = await this.adminService.updateSpecialty(id, body.name);
+    await this.adminService.requireAdminPermission(user, 'cms', 'manage');
+    const data = await this.adminService.updateSpecialty(id, body);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
   }
 
@@ -1297,7 +1738,7 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'cms', 'manage');
     await this.adminService.deleteSpecialty(id);
     return ResponseHelper.success(null, SUCCESS_MESSAGES.DATA_UPDATED);
   }
@@ -1306,7 +1747,11 @@ export class AdminController {
   @Get('communications/broadcasts')
   @ApiOperation({ summary: 'Broadcast history' })
   async getBroadcasts(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'view',
+    );
     const data = await this.adminService.getBroadcastHistory();
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -1317,7 +1762,11 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Body() body: BroadcastDto,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'manage',
+    );
     const data = await this.adminService.sendBroadcast(user, body);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
   }
@@ -1328,7 +1777,11 @@ export class AdminController {
       'Send a single real push notification to one user (e.g. from a Doctor/Patient detail page)',
   })
   async notifyUser(@CurrentUser() user: AuthUser, @Body() body: NotifyUserDto) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'manage',
+    );
     const data = await this.adminService.notifyUser(
       body.userId,
       body.title,
@@ -1342,7 +1795,11 @@ export class AdminController {
   @Get('leads/newsletter')
   @ApiOperation({ summary: 'All newsletter subscribers' })
   async getNewsletterSubscribers(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'view',
+    );
     const data = await this.adminService.getNewsletterSubscribers();
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -1353,7 +1810,11 @@ export class AdminController {
       'All consultation requests from the public symptom-checker / booking flow',
   })
   async getConsultationRequests(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'view',
+    );
     const data = await this.adminService.getConsultationRequests();
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -1367,7 +1828,11 @@ export class AdminController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() body: UpdateLeadStatusDto,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'manage',
+    );
     const data = await this.adminService.updateConsultationRequestStatus(
       id,
       body.status,
@@ -1387,7 +1852,7 @@ export class AdminController {
     @Query('range') range?: string,
     @Query('reportingCurrency') reportingCurrency?: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'analytics', 'view');
     const data = await this.analyticsService.getAdminOverview(
       range,
       reportingCurrency,
@@ -1406,7 +1871,7 @@ export class AdminController {
     @Query('range') range?: string,
     @Query('reportingCurrency') reportingCurrency?: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'analytics', 'view');
     const data = await this.analyticsService.getAdminRevenue(
       range,
       reportingCurrency,
@@ -1423,7 +1888,7 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Query('range') range?: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'analytics', 'view');
     const data = await this.analyticsService.getMarketplaceFunnel(range);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -1437,7 +1902,7 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Query('reportingCurrency') reportingCurrency?: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'finance', 'view');
     const data =
       await this.analyticsService.getRevenueReconciliation(reportingCurrency);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
@@ -1452,7 +1917,7 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Query('reportingCurrency') reportingCurrency?: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'analytics', 'view');
     const data =
       await this.analyticsService.getProductHealthScorecard(reportingCurrency);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
@@ -1469,7 +1934,7 @@ export class AdminController {
     @Query('range') range?: string,
     @Query('reportingCurrency') reportingCurrency?: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'analytics', 'view');
     const [baseData, funnelData, revData] = await Promise.all([
       this.adminService.getAnalytics(),
       this.analyticsService.getMarketplaceFunnel(range),
@@ -1520,7 +1985,7 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Body('recipient') recipient?: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'settings', 'edit');
     const targetEmail = recipient || user.email;
     if (!targetEmail) {
       throw new BadRequestException('Recipient email is required');
@@ -1535,7 +2000,7 @@ export class AdminController {
       'Verify SMTP connection, TLS handshake, and authentication without sending email',
   })
   async verifySmtp(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'audit_logs', 'view');
     const result = await this.adminService.verifySmtp();
     return ResponseHelper.success(result, 'SMTP health check executed');
   }

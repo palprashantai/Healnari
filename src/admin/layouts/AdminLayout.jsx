@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useNotifications, NOTIFICATION_STYLE, DEFAULT_NOTIFICATION_STYLE } from '../../context/NotificationsContext.jsx';
@@ -7,6 +7,7 @@ import { PageTransition } from '../../components/PageTransition.jsx';
 import { ModuleAccentBar } from '../../components/ModuleAccentBar.jsx';
 import { AppSidebar } from '../../components/AppSidebar.jsx';
 import { AdminScopeProvider } from '../../context/AdminScopeContext.jsx';
+import { AdminAccessProvider, useAdminAccess } from '../../context/AdminAccessContext.jsx';
 import { FacilityScopeSelector } from '../components/FacilityScopeSelector.jsx';
 import {
   LayoutDashboard,
@@ -15,6 +16,9 @@ import {
   Stethoscope,
   UserCheck,
   Users,
+  CalendarClock,
+  ShieldAlert,
+  LifeBuoy,
   Wallet,
   FileBarChart2,
   Globe,
@@ -25,6 +29,8 @@ import {
   BookUser,
   ShieldCheck,
   Clock,
+  Settings,
+  KeyRound,
 } from 'lucide-react';
 
 import { triggerHaptic } from '../../lib/haptics.js';
@@ -55,37 +61,42 @@ const ADMIN_NAV_CATEGORIES = [
   {
     title: 'Overview',
     items: [
-      { name: 'Dashboard',          icon: LayoutDashboard, path: '/admin-dashboard',           end: true },
-      { name: 'Analytics',          icon: TrendingUp,      path: '/admin-dashboard/analytics' },
-      { name: 'AI Product Control', icon: Sparkles,        path: '/admin-dashboard/ai',        badge: 'AI', badgeVariant: 'accent' },
+      { name: 'Dashboard',          icon: LayoutDashboard, path: '/admin-dashboard',           end: true, moduleKey: 'dashboard' },
+      { name: 'Analytics',          icon: TrendingUp,      path: '/admin-dashboard/analytics', moduleKey: 'analytics' },
+      { name: 'AI Product Control', icon: Sparkles,        path: '/admin-dashboard/ai',        badge: 'AI', badgeVariant: 'accent', moduleKey: 'settings' },
     ],
   },
   {
     title: 'Management',
     items: [
-      { name: 'Doctors',             icon: Stethoscope, path: '/admin-dashboard/doctors' },
-      { name: 'Doctor Verification', icon: UserCheck,   path: '/admin-dashboard/verification' },
-      { name: 'Patients',            icon: Users,       path: '/admin-dashboard/users' },
+      { name: 'Doctors',              icon: Stethoscope,   path: '/admin-dashboard/doctors',         moduleKey: 'doctors' },
+      { name: 'Doctor Verification',  icon: UserCheck,     path: '/admin-dashboard/verification',    moduleKey: 'verification' },
+      { name: 'Patients',             icon: Users,         path: '/admin-dashboard/users',           moduleKey: 'patients' },
+      { name: 'Appointments',         icon: CalendarClock, path: '/admin-dashboard/appointments',    moduleKey: 'appointments' },
+      { name: 'Staff Oversight',      icon: ShieldAlert,   path: '/admin-dashboard/staff-oversight', moduleKey: 'staff_oversight' },
+      { name: 'Support & Disputes',   icon: LifeBuoy,      path: '/admin-dashboard/support',         moduleKey: 'support' },
     ],
   },
   {
     title: 'Finance',
     items: [
-      { name: 'Revenue & Payouts', icon: Wallet,        path: '/admin-dashboard/revenue' },
-      { name: 'Reports',           icon: FileBarChart2, path: '/admin-dashboard/reports' },
+      { name: 'Revenue & Payouts', icon: Wallet,        path: '/admin-dashboard/revenue', moduleKey: 'finance' },
+      { name: 'Reports',           icon: FileBarChart2, path: '/admin-dashboard/reports', moduleKey: 'reports' },
     ],
   },
   {
     title: 'Platform',
     items: [
-      { name: 'Landing Page',       icon: Globe,       path: '/admin-dashboard/landing' },
-      { name: 'Content Management', icon: FileEdit,    path: '/admin-dashboard/cms' },
-      { name: 'Specialties',        icon: Tag,         path: '/admin-dashboard/specialties' },
-      { name: 'Notifications',      icon: Megaphone,   path: '/admin-dashboard/communications' },
-      { name: 'Message Templates',  icon: FileCode2,   path: '/admin-dashboard/templates' },
-      { name: 'Leads',              icon: BookUser,    path: '/admin-dashboard/leads' },
-      { name: 'Audit Logs',         icon: ShieldCheck, path: '/admin-dashboard/audit-logs' },
-      { name: 'Automations',        icon: Clock,       path: '/admin-dashboard/crons' },
+      { name: 'Content Management', icon: FileEdit,    path: '/admin-dashboard/cms',            moduleKey: 'cms' },
+      { name: 'Specialties',        icon: Tag,         path: '/admin-dashboard/specialties',    moduleKey: 'specialties' },
+      { name: 'Landing Page',       icon: Globe,       path: '/admin-dashboard/landing',        moduleKey: 'cms' },
+      { name: 'Notifications',      icon: Megaphone,   path: '/admin-dashboard/communications', moduleKey: 'notifications' },
+      { name: 'Message Templates',  icon: FileCode2,   path: '/admin-dashboard/templates',      moduleKey: 'notifications' },
+      { name: 'Leads',              icon: BookUser,    path: '/admin-dashboard/leads',          moduleKey: 'notifications' },
+      { name: 'Audit Logs',         icon: ShieldCheck, path: '/admin-dashboard/audit-logs',     moduleKey: 'audit_logs' },
+      { name: 'Automations',        icon: Clock,       path: '/admin-dashboard/crons',          moduleKey: 'crons' },
+      { name: 'Admin Roles',        icon: KeyRound,    path: '/admin-dashboard/admins',         moduleKey: 'admin_roles' },
+      { name: 'Platform Settings',  icon: Settings,    path: '/admin-dashboard/settings',       moduleKey: 'settings' },
     ],
   },
 ];
@@ -147,10 +158,18 @@ function NotificationPanel({ isOpen, onClose, notifications, onMarkAllRead, onMa
 /* ─── Sidebar Content ────────────────────────── */
 function AdminLayoutInner() {
   const { user, logout } = useAuth();
+  const { access, can } = useAdminAccess();
   const navigate  = useNavigate();
   const location  = useLocation();
   const toast     = useToast();
   const { notifications, unreadCount, markAllRead: markAllReadRemote, markRead, hasMore, loadMore } = useNotifications();
+
+  const visibleNavCategories = useMemo(() => {
+    return ADMIN_NAV_CATEGORIES.map((cat) => ({
+      ...cat,
+      items: cat.items.filter((item) => !item.moduleKey || can(item.moduleKey, 'view')),
+    })).filter((cat) => cat.items.length > 0);
+  }, [can]);
 
   const [drawerOpen, setDrawerOpen]       = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem('healnari_sidebar_collapsed') === 'true');
@@ -189,15 +208,15 @@ function AdminLayoutInner() {
       <AppSidebar
         homePath="/admin-dashboard"
         roleLabel="Admin Console"
-        categories={ADMIN_NAV_CATEGORIES}
+        categories={visibleNavCategories}
         collapsed={sidebarCollapsed}
         onToggleCollapse={toggleSidebarCollapse}
         mobileOpen={drawerOpen}
         onCloseMobile={() => setDrawerOpen(false)}
         user={{ name: user?.name || 'System Admin' }}
-        userSubtitle={user?.accessLevel || 'Super Admin'}
+        userSubtitle={access?.roleName || user?.accessLevel || 'Super Admin'}
         onLogout={handleLogout}
-        helpPath="/admin-dashboard/communications"
+        helpPath="/admin-dashboard/support"
       />
 
       {/* Main */}
@@ -259,7 +278,7 @@ function AdminLayoutInner() {
               </div>
               <div className="hidden lg:block text-xs">
                 <p className="font-bold text-slate-800 leading-tight">{user?.name || 'Admin'}</p>
-                <p className="text-slate-500">{user?.accessLevel || 'System'}</p>
+                <p className="text-[#244C40] font-semibold">{access?.roleName || user?.accessLevel || 'System'}</p>
               </div>
             </div>
           </div>
@@ -301,7 +320,9 @@ function AdminLayoutInner() {
 function AdminLayout() {
   return (
     <AdminScopeProvider>
-      <AdminLayoutInner />
+      <AdminAccessProvider>
+        <AdminLayoutInner />
+      </AdminAccessProvider>
     </AdminScopeProvider>
   );
 }

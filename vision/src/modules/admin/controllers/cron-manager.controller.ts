@@ -1,47 +1,35 @@
-import {
-  Body,
-  Controller,
-  ForbiddenException,
-  Get,
-  Param,
-  Post,
-  Put,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
 import { CronManagerService } from '@/modules/admin/services/cron-manager.service';
+import { AdminService } from '@/modules/admin/services/admin.service';
 import { CurrentUser } from '@/core/decorators/current-user.decorator';
 import type { AuthUser } from '@/core/decorators/current-user.decorator';
-import { ProfileRole } from '@/shared/interfaces/profile.interface';
-import { ERROR_MESSAGES } from '@/core/constants/errors.constant';
 import { SUCCESS_MESSAGES } from '@/core/constants/messages.constant';
 import { ResponseHelper } from '@/core/helpers/response.helper';
 
 @Controller('api/admin/crons')
 export class CronManagerController {
-  constructor(private readonly cronManager: CronManagerService) {}
-
-  private checkAdmin(user: AuthUser) {
-    if (user.profile.role !== ProfileRole.ADMIN) {
-      throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
-    }
-  }
+  constructor(
+    private readonly cronManager: CronManagerService,
+    private readonly adminService: AdminService,
+  ) {}
 
   @Get()
-  listAllCrons(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+  async listAllCrons(@CurrentUser() user: AuthUser) {
+    await this.adminService.requireAdminPermission(user, 'crons', 'view');
     const data = this.cronManager.listAllCrons();
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   @Get('logs')
   async getRecentLogs(@CurrentUser() user: AuthUser) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'crons', 'view');
     const data = await this.cronManager.getExecutionLogs(undefined, 100);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   @Get(':name/logs')
   async getJobLogs(@CurrentUser() user: AuthUser, @Param('name') name: string) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'crons', 'view');
     const data = await this.cronManager.getExecutionLogs(name, 50);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -52,14 +40,14 @@ export class CronManagerController {
     @Param('name') name: string,
     @Body('running') running?: boolean,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'crons', 'manage');
     const data = await this.cronManager.toggleCron(name, running);
     return ResponseHelper.success(data, data.message);
   }
 
   @Post(':name/run')
   async runCronNow(@CurrentUser() user: AuthUser, @Param('name') name: string) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'crons', 'manage');
     const data = await this.cronManager.runCronNow(name);
     return ResponseHelper.success(data, data.message);
   }
@@ -70,7 +58,7 @@ export class CronManagerController {
     @Param('name') name: string,
     @Body('expression') expression: string,
   ) {
-    this.checkAdmin(user);
+    await this.adminService.requireAdminPermission(user, 'crons', 'manage');
     const data = await this.cronManager.updateCronSchedule(name, expression);
     return ResponseHelper.success(data, data.message);
   }

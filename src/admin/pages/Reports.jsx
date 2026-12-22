@@ -33,10 +33,13 @@ function buildWeeklyTrend(history, weeks = 8) {
 }
 
 const REPORT_CATALOG = [
-  { id: 'REP-001', name: 'Monthly Revenue Summary', desc: 'Detailed breakdown of platform earnings, multi-currency take-rates, doctor payouts, and tax logs.', type: 'Financial', freq: 'Monthly' },
-  { id: 'REP-002', name: 'Patient Demographics & Prevalence', desc: 'Cross-border patient analysis by age, country, and clinical condition distribution.', type: 'Clinical', freq: 'Quarterly' },
-  { id: 'REP-003', name: 'Doctor Capacity & Performance', desc: 'Consultation completion rate, patient review score, and average video session duration.', type: 'Operations', freq: 'Monthly' },
-  { id: 'REP-004', name: 'WebRTC Telehealth SLA Logs', desc: 'Call duration, packet loss telemetry, and server node relay availability.', type: 'System', freq: 'Weekly' },
+  { id: 'REP-001', name: 'Platform Revenue & Collections', desc: 'Actual paid consultation transactions, gross charges, platform commission, and net doctor payable.', type: 'revenue', category: 'Financial', freq: 'Monthly' },
+  { id: 'REP-002', name: 'Platform Commission Breakdown', desc: 'Itemized platform take-rate deductions across consultations.', type: 'commission', category: 'Financial', freq: 'Monthly' },
+  { id: 'REP-003', name: 'Doctor Earnings & Ledger Summary', desc: 'Per-doctor gross revenue, platform commission deducted, and net settlement balances.', type: 'doctor_earnings', category: 'Financial', freq: 'Monthly' },
+  { id: 'REP-004', name: 'Refunds & Disputes Audit', desc: 'Complete refund requests, amounts, cancellation reasons, and settlement states.', type: 'refunds', category: 'Financial', freq: 'Weekly' },
+  { id: 'REP-005', name: 'Failed Payment Diagnostics', desc: 'Payment gateway failures requiring patient recovery or billing follow-up.', type: 'failed_payments', category: 'Financial', freq: 'Weekly' },
+  { id: 'REP-006', name: 'Doctor Payout Settlements', desc: 'Transfer references, payout timestamps, and status reconciliation.', type: 'settlements', category: 'Operations', freq: 'Weekly' },
+  { id: 'REP-007', name: 'Platform Appointments Export', desc: 'Appointments across online, in-clinic, and walk-in queues with fulfillment status.', type: 'appointments', category: 'Operations', freq: 'Daily' },
 ];
 
 function AdminReports() {
@@ -61,16 +64,33 @@ function AdminReports() {
       .finally(() => setLoading(false));
   }, [toast]);
 
-  const handleGenerate = async (report) => {
+  const triggerCsvDownload = (fileName, csvContent) => {
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `${fileName.replace(/\s+/g, '_').toLowerCase()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleGenerate = async (report, downloadImmediately = false) => {
     setGenerating(report.id);
-    toast(`Compiling data for ${report.name}...`, 'info');
+    toast(`Querying live database for ${report.name}...`, 'info');
     try {
       const res = await apiFetch('/admin/reports/generate', {
         method: 'POST',
         body: { name: report.name, type: report.type },
       });
       setHistory(prev => [res, ...prev]);
-      toast(`${report.name} generated successfully!`, 'success');
+      if (downloadImmediately && res?.csvContent) {
+        triggerCsvDownload(res.name || report.name, res.csvContent);
+        toast(`${report.name} (${res.rowCount ?? 0} rows) downloaded!`, 'success');
+      } else {
+        toast(`${report.name} compiled (${res?.rowCount ?? 0} rows, ${res?.size || '1 KB'})!`, 'success');
+      }
     } catch {
       toast('Report generation failed', 'error');
     } finally {
@@ -78,27 +98,18 @@ function AdminReports() {
     }
   };
 
-  const handleExportCsv = (r) => {
-    const headers = ['Report_ID', 'Report_Name', 'Category', 'Frequency', 'Generated_Date', 'Status'];
-    const rows = [
-      [r.report_id || r.id, `"${r.name}"`, r.type, r.freq || 'On Demand', r.created_at || new Date().toISOString(), r.status || 'Generated'].join(',')
-    ];
-    
-    const csvContent = [headers.join(','), ...rows].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `${r.name.replace(/\s+/g, '_').toLowerCase()}_dossier.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast(`${r.name} downloaded`, 'success');
+  const handleExportCsv = async (r) => {
+    if (r?.csvContent) {
+      triggerCsvDownload(r.name, r.csvContent);
+      toast(`${r.name} downloaded`, 'success');
+      return;
+    }
+    await handleGenerate({ id: r.id || r.type, name: r.name, type: r.type || 'revenue' }, true);
   };
 
   const filteredCatalog = useMemo(() => {
     return REPORT_CATALOG.filter(r => {
-      const matchType = selectedType === 'ALL' || r.type === selectedType;
+      const matchType = selectedType === 'ALL' || r.category === selectedType;
       const matchSearch = !searchQuery || r.name.toLowerCase().includes(searchQuery.toLowerCase()) || r.desc.toLowerCase().includes(searchQuery.toLowerCase());
       return matchType && matchSearch;
     });

@@ -154,14 +154,22 @@ function ReviewModal({ doctor, isOpen, onClose, onAction, loading }) {
           <span>{new Date().toLocaleString()}</span>
         </div>
 
-        <div className="flex gap-3 pt-2">
+        <div className="flex flex-wrap gap-2 pt-2">
+          <button onClick={() => { onAction(doctor.id, 'under_review', reason); onClose(); }} disabled={loading}
+            className="border border-[#E5E9E3] text-[#26352F] font-bold px-3.5 py-2.5 rounded-xl text-xs hover:bg-[#F6F4EC] transition-colors disabled:opacity-70">
+            Mark Under Review
+          </button>
+          <button onClick={() => { onAction(doctor.id, 'needs_info', reason); onClose(); }} disabled={loading}
+            className="border border-amber-200 bg-amber-50 text-amber-800 font-bold px-3.5 py-2.5 rounded-xl text-xs hover:bg-amber-100 transition-colors disabled:opacity-70">
+            Request Info
+          </button>
           <button onClick={() => { onAction(doctor.id, 'rejected', reason); onClose(); }} disabled={loading}
             className="flex-1 border border-rose-200 text-rose-600 font-bold py-2.5 rounded-xl text-sm hover:bg-rose-50 transition-colors disabled:opacity-70">
             Reject Profile
           </button>
           <button onClick={() => { onAction(doctor.id, 'approved', reason.trim() || 'Verified by Admin'); onClose(); }} disabled={loading}
-            className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-70">
-            <i className="fas fa-check-circle"></i> Approve & Issue Credentials
+            className="flex-1 bg-[#244C40] hover:bg-[#1b3a30] text-white font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-70">
+            <i className="fas fa-check-circle"></i> Approve &amp; Verify
           </button>
         </div>
       </div>
@@ -188,20 +196,18 @@ function ReviewModal({ doctor, isOpen, onClose, onAction, loading }) {
               ) : docUrl && docUrl.startsWith('data:application/pdf') ? (
                 <iframe src={docUrl} title={activeDocName} className="w-full h-[480px] rounded-xl border-0" />
               ) : (
-                <div className="w-full h-[450px] bg-white rounded-xl p-8 border border-slate-200 shadow-sm flex flex-col items-center justify-center text-center space-y-4">
-                  <div className="w-20 h-20 rounded-full bg-aubergine-50 border border-aubergine-200 text-aubergine-700 flex items-center justify-center text-3xl">
-                    <i className="fas fa-award"></i>
+                <div className="w-full h-[380px] bg-white rounded-xl p-8 border border-[#E5E9E3] shadow-sm flex flex-col items-center justify-center text-center space-y-4">
+                  <div className="w-16 h-16 rounded-full bg-[#F6F4EC] border border-[#E5E9E3] text-[#244C40] flex items-center justify-center text-2xl">
+                    <i className="fas fa-file-circle-question"></i>
                   </div>
                   <div>
-                    <h3 className="font-black text-slate-800 text-lg">Medical Council Registration Certificate</h3>
-                    <p className="text-xs text-slate-500 mt-1 font-mono">Reg No: {doctor.regNo || doctor.registration_no || 'MCI-88421-DELHI'}</p>
-                    <p className="text-xs text-slate-500 font-semibold mt-0.5">{doctor.medical_council || 'State Medical Council Board'}</p>
+                    <h3 className="font-bold text-[#26352F] text-lg">No Binary Document Uploaded for Preview</h3>
+                    <p className="text-xs text-[#58685F] mt-1 font-mono">Reg No: {doctor.regNo || doctor.registration_no || 'Not provided'}</p>
+                    <p className="text-xs text-[#58685F] font-semibold mt-0.5">{doctor.medical_council || 'State Medical Council Board'}</p>
                   </div>
-                  <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs font-bold space-y-1 w-full max-w-sm">
-                    <p><i className="fas fa-circle-check text-emerald-600 mr-1.5"></i> State Medical Council Active Status Verified</p>
-                    <p><i className="fas fa-circle-check text-emerald-600 mr-1.5"></i> Doctor: Dr. {doctor.name}</p>
-                    <p><i className="fas fa-circle-check text-emerald-600 mr-1.5"></i> Specialty: {doctor.specialty}</p>
-                  </div>
+                  <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 max-w-md">
+                    Verify the registration number directly against the issuing State Medical Council registry or click <strong>Request Info</strong> to ask Dr. {doctor.name} to upload a clear PDF/image copy.
+                  </p>
                 </div>
               )}
             </div>

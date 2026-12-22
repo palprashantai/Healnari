@@ -4,6 +4,7 @@ import {
   NotFoundException,
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
@@ -21,6 +22,48 @@ import { CommissionCalculator } from '@/core/utils/commission.util';
 import type { AuthUser } from '@/core/decorators/current-user.decorator';
 
 import { CommissionService } from '@/core/commission/commission.service';
+import {
+  ADMIN_ROLE_TEMPLATES,
+  AdminPermissionsMap,
+  AdminRbacAction,
+  AdminRbacModule,
+  AdminRoleKey,
+  hasAdminPermission,
+  resolveEffectiveAdminPermissions,
+  sanitizeAdminPermissionsMap,
+} from '@/modules/admin/admin-rbac';
+
+const DEFAULT_PLATFORM_POLICIES = {
+  supportEmail: 'support@healnari.app',
+  supportPhone: '',
+  defaultCurrency: 'INR',
+  defaultTimezone: 'Asia/Kolkata',
+  rescheduleCutoffHours: 8,
+  refundWindowHours: 24,
+  allowWalkInQueue: true,
+  maintenanceMode: false,
+  featureFlags: {
+    aiHubEnabled: true,
+    videoConsultationsEnabled: true,
+    staffPortalEnabled: true,
+  },
+};
+
+function csvEscapeCell(val: unknown): string {
+  let raw = '';
+  if (
+    typeof val === 'string' ||
+    typeof val === 'number' ||
+    typeof val === 'boolean'
+  ) {
+    raw = String(val);
+  } else if (val !== null && val !== undefined) {
+    raw = JSON.stringify(val);
+  }
+  // Mitigate CSV spreadsheet formula injection
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
 
 @Injectable()
 export class AdminService {
@@ -85,27 +128,329 @@ export class AdminService {
       });
   }
 
+  private isMissingSchemaError(error: any): boolean {
+    const code = String(error?.code || '');
+    const msg = String(error?.message || '').toLowerCase();
+    return (
+      code === '42P01' ||
+      code === '42703' ||
+      code === 'PGRST204' ||
+      code === 'PGRST205' ||
+      msg.includes('does not exist') ||
+      msg.includes('could not find the table') ||
+      msg.includes('schema cache')
+    );
+  }
+
+  public async getMyAdminAccess(user: AuthUser) {
+    if (!user?.profile || user.profile.role !== ProfileRole.ADMIN) {
+      throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+    }
+    const { data, error } = await this.supabase.admin
+      .from('admin_role_assignments')
+      .select('user_id, role_key, role_name, permissions_map, is_active, notes')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (error && !this.isMissingSchemaError(error)) {
+      this.logger.warn(
+        `Failed reading admin_role_assignments: ${error.message}`,
+      );
+    }
+
+    if (data && data.is_active === false) {
+      throw new ForbiddenException(
+        'Your administrator access has been suspended. Contact a Super Admin.',
+      );
+    }
+
+    const roleKey = (data?.role_key as AdminRoleKey) || 'super_admin';
+    const permissionsMap = resolveEffectiveAdminPermissions(
+      roleKey,
+      (data?.permissions_map as AdminPermissionsMap) || null,
+    );
+    const tpl =
+      roleKey === 'custom'
+        ? null
+        : ADMIN_ROLE_TEMPLATES[roleKey] || ADMIN_ROLE_TEMPLATES.super_admin;
+
+    return {
+      userId: user.id,
+      roleKey,
+      roleName: data?.role_name || tpl?.name || 'Custom Admin',
+      description: tpl?.description || 'Custom RBAC permissions',
+      isSuperAdmin: roleKey === 'super_admin',
+      permissionsMap,
+    };
+  }
+
+  public async requireAdminPermission(
+    user: AuthUser,
+    module: AdminRbacModule,
+    action: AdminRbacAction = 'view',
+  ) {
+    const access = await this.getMyAdminAccess(user);
+    if (!hasAdminPermission(access.permissionsMap, module, action)) {
+      throw new ForbiddenException(
+        `Missing required administrator permission: ${module}:${action}`,
+      );
+    }
+    return access;
+  }
+
+  async listAdminUsers() {
+    const [{ data: admins, error }, { data: assignments, error: aErr }] =
+      await Promise.all([
+        this.supabase.admin
+          .from('profiles')
+          .select('id, full_name, email, phone, status, created_at')
+          .eq('role', ProfileRole.ADMIN)
+          .order('created_at', { ascending: true }),
+        this.supabase.admin.from('admin_role_assignments').select('*'),
+      ]);
+
+    if (error) {
+      throw new InternalServerErrorException(
+        ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+      );
+    }
+    if (aErr && !this.isMissingSchemaError(aErr)) {
+      this.logger.warn(
+        `Could not list admin_role_assignments: ${aErr.message}`,
+      );
+    }
+
+    const assignMap = new Map(
+      (assignments || []).map((a: any) => [a.user_id, a]),
+    );
+
+    return {
+      roleTemplates: ADMIN_ROLE_TEMPLATES,
+      admins: (admins || []).map((p: any) => {
+        const assigned: any = assignMap.get(p.id);
+        const roleKey = (assigned?.role_key as AdminRoleKey) || 'super_admin';
+        const tpl =
+          roleKey === 'custom'
+            ? null
+            : ADMIN_ROLE_TEMPLATES[roleKey] || ADMIN_ROLE_TEMPLATES.super_admin;
+        return {
+          id: p.id,
+          fullName: p.full_name || 'Administrator',
+          email: p.email,
+          phone: p.phone,
+          accountStatus: p.status || 'Active',
+          createdAt: p.created_at,
+          roleKey,
+          roleName: assigned?.role_name || tpl?.name || 'Custom Admin',
+          isActive: assigned ? assigned.is_active !== false : true,
+          notes: assigned?.notes || '',
+          permissionsMap: resolveEffectiveAdminPermissions(
+            roleKey,
+            assigned?.permissions_map || null,
+          ),
+        };
+      }),
+    };
+  }
+
+  async assignAdminRole(
+    actor: AuthUser,
+    targetUserId: string,
+    body: {
+      roleKey: AdminRoleKey;
+      roleName?: string;
+      permissionsMap?: AdminPermissionsMap;
+      isActive?: boolean;
+      notes?: string;
+    },
+  ) {
+    const actorAccess = await this.requireAdminPermission(
+      actor,
+      'admin_roles',
+      'manage',
+    );
+    const desiredKey = body.roleKey || 'support_admin';
+
+    if (desiredKey === 'super_admin' && !actorAccess.isSuperAdmin) {
+      throw new ForbiddenException(
+        'Only a Super Admin can grant or elevate a Super Admin role.',
+      );
+    }
+
+    if (actor.id === targetUserId && body.isActive === false) {
+      throw new BadRequestException(
+        'You cannot deactivate your own administrator role.',
+      );
+    }
+
+    const { data: targetProfile } = await this.supabase.admin
+      .from('profiles')
+      .select('id, role, full_name, email')
+      .eq('id', targetUserId)
+      .maybeSingle();
+
+    if (!targetProfile || targetProfile.role !== ProfileRole.ADMIN) {
+      throw new NotFoundException('Target administrator profile not found.');
+    }
+
+    const { data: prior } = await this.supabase.admin
+      .from('admin_role_assignments')
+      .select('*')
+      .eq('user_id', targetUserId)
+      .maybeSingle();
+
+    if (prior?.role_key === 'super_admin' && !actorAccess.isSuperAdmin) {
+      throw new ForbiddenException(
+        'Only a Super Admin can modify an existing Super Admin account.',
+      );
+    }
+
+    const tpl =
+      desiredKey === 'custom'
+        ? ADMIN_ROLE_TEMPLATES.support_admin
+        : ADMIN_ROLE_TEMPLATES[desiredKey] ||
+          ADMIN_ROLE_TEMPLATES.support_admin;
+    const sanitizedMap =
+      desiredKey === 'custom'
+        ? sanitizeAdminPermissionsMap(body.permissionsMap)
+        : body.permissionsMap
+          ? sanitizeAdminPermissionsMap(body.permissionsMap)
+          : tpl.permissionsMap;
+
+    const payload = {
+      user_id: targetUserId,
+      role_key: desiredKey,
+      role_name:
+        body.roleName?.trim() ||
+        (desiredKey === 'custom' ? 'Custom Admin' : tpl.name),
+      permissions_map: sanitizedMap,
+      is_active: body.isActive !== undefined ? Boolean(body.isActive) : true,
+      assigned_by: actor.id,
+      notes: body.notes || null,
+    };
+
+    const { data: saved, error } = await this.supabase.admin
+      .from('admin_role_assignments')
+      .upsert(payload)
+      .select()
+      .maybeSingle();
+
+    if (error) {
+      if (this.isMissingSchemaError(error)) {
+        throw new BadRequestException(
+          'Admin RBAC schema (migration 0105) must be applied before modifying sub-admin roles.',
+        );
+      }
+      throw new InternalServerErrorException(
+        ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+      );
+    }
+
+    this.writeAudit(
+      actor,
+      'admin.role.assign',
+      'admin_role_assignments',
+      targetUserId,
+      prior || null,
+      saved,
+    );
+
+    return saved;
+  }
+
+  private parseDashboardDateRange(
+    range?: string,
+    customFrom?: string,
+    customTo?: string,
+  ): { start: Date | null; end: Date | null; label: string } {
+    const clean = (range || '').toLowerCase().trim();
+    if (!clean && !customFrom && !customTo) {
+      return { start: null, end: null, label: 'All Time' };
+    }
+    const now = new Date();
+    if (customFrom && customTo) {
+      const start = new Date(customFrom);
+      const end = new Date(customTo);
+      if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime())) {
+        end.setHours(23, 59, 59, 999);
+        return { start, end, label: `${customFrom} to ${customTo}` };
+      }
+    }
+    if (clean === 'all') return { start: null, end: null, label: 'All Time' };
+    if (clean === 'today') {
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return { start, end: now, label: 'Today' };
+    }
+    if (clean === 'yesterday') {
+      const end = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const start = new Date(end.getTime() - 24 * 60 * 60 * 1000);
+      return { start, end, label: 'Yesterday' };
+    }
+    const daysMap: Record<string, { days: number; label: string }> = {
+      '7d': { days: 7, label: 'Last 7 Days' },
+      '30d': { days: 30, label: 'Last 30 Days' },
+      '90d': { days: 90, label: 'Last 90 Days' },
+      '1y': { days: 365, label: 'This Year' },
+    };
+    const preset = daysMap[clean];
+    if (preset) {
+      const start = new Date(now.getTime() - preset.days * 24 * 60 * 60 * 1000);
+      return { start, end: now, label: preset.label };
+    }
+    return { start: null, end: null, label: 'All Time' };
+  }
+
   // ─── Dashboard ───────────────────────────────────────────────────
-  async getDashboardStats(reportingCurrency = 'INR') {
+  async getDashboardStats(
+    reportingCurrency = 'INR',
+    range?: string,
+    customFrom?: string,
+    customTo?: string,
+  ) {
     try {
       const repCurr = (reportingCurrency || 'INR').toUpperCase();
-      const cacheKey = repCurr;
+      const windowFilter = this.parseDashboardDateRange(
+        range,
+        customFrom,
+        customTo,
+      );
+      const cacheKey = `${repCurr}|${range || 'all'}|${customFrom || ''}|${customTo || ''}`;
       const cached = this.statsCache.get(cacheKey);
       if (cached && Date.now() - cached.timestamp < this.STATS_CACHE_TTL_MS) {
         return cached.data;
       }
 
+      const todayStr = new Date().toISOString().split('T')[0];
+      const windowStartIso = windowFilter.start?.toISOString();
+      const windowEndIso = windowFilter.end?.toISOString();
+
+      const applyWindow = <T>(query: T, col = 'created_at'): T => {
+        let q: any = query;
+        if (windowStartIso) q = q.gte(col, windowStartIso);
+        if (windowEndIso) q = q.lte(col, windowEndIso);
+        return q;
+      };
+
       const [
         { count: totalUsers },
         { count: totalDoctors },
+        { count: verifiedDoctors },
         { count: totalPatients },
         { count: totalAppointments },
+        { count: todayAppointments },
         { count: completedAppointments },
+        { count: cancelledAppointments },
+        { count: noShowAppointments },
         { count: pendingVerifications },
         { count: openTickets },
         { count: pendingRefunds },
         { data: paidPayments },
+        { data: failedPayments },
         { data: paidAiTransactions },
+        { data: pendingPayoutRows },
+        { data: refundRows },
+        { count: newPatientRegistrations },
+        { count: newDoctorRegistrations },
       ] = await Promise.all([
         this.supabase.admin
           .from('profiles')
@@ -117,16 +462,44 @@ export class AdminService {
         this.supabase.admin
           .from('profiles')
           .select('*', { count: 'exact', head: true })
-          .eq('role', ProfileRole.PATIENT),
+          .eq('role', ProfileRole.DOCTOR)
+          .eq('kyc_verified', true),
         this.supabase.admin
-          .from('appointments')
+          .from('profiles')
           .select('*', { count: 'exact', head: true })
-          .is('deleted_at', null),
+          .eq('role', ProfileRole.PATIENT),
+        applyWindow(
+          this.supabase.admin
+            .from('appointments')
+            .select('*', { count: 'exact', head: true })
+            .is('deleted_at', null),
+        ),
         this.supabase.admin
           .from('appointments')
           .select('*', { count: 'exact', head: true })
           .is('deleted_at', null)
-          .eq('status', AppointmentStatus.DONE),
+          .eq('scheduled_date', todayStr),
+        applyWindow(
+          this.supabase.admin
+            .from('appointments')
+            .select('*', { count: 'exact', head: true })
+            .is('deleted_at', null)
+            .eq('status', AppointmentStatus.DONE),
+        ),
+        applyWindow(
+          this.supabase.admin
+            .from('appointments')
+            .select('*', { count: 'exact', head: true })
+            .is('deleted_at', null)
+            .eq('status', AppointmentStatus.CANCELLED),
+        ),
+        applyWindow(
+          this.supabase.admin
+            .from('appointments')
+            .select('*', { count: 'exact', head: true })
+            .is('deleted_at', null)
+            .eq('status', 'No-Show'),
+        ),
         this.supabase.admin
           .from('profiles')
           .select('*', { count: 'exact', head: true })
@@ -135,30 +508,66 @@ export class AdminService {
         this.supabase.admin
           .from('support_tickets')
           .select('*', { count: 'exact', head: true })
-          .eq('status', 'Open'),
+          .in('status', ['Open', 'Investigating', 'In Progress', 'Escalated']),
         this.supabase.admin
           .from('refund_requests')
           .select('*', { count: 'exact', head: true })
           .eq('status', 'Pending'),
+        applyWindow(
+          this.supabase.admin
+            .from('payments')
+            .select(
+              'amount, original_amount, currency, original_currency, reporting_amount, reporting_currency, fx_rate, platform_fee_amount, doctor_payout_amount',
+            )
+            .eq('status', 'Paid'),
+        ),
+        applyWindow(
+          this.supabase.admin
+            .from('payments')
+            .select(
+              'amount, original_amount, currency, original_currency, reporting_amount, reporting_currency, fx_rate',
+            )
+            .eq('status', 'Failed'),
+        ),
+        applyWindow(
+          this.supabase.admin
+            .from('ai_transactions')
+            .select(
+              'final_amount, base_amount, original_currency, reporting_currency, fx_rate_applied, status',
+            )
+            .in('status', ['Paid', 'paid', 'success', 'Success', 'active']),
+        ),
         this.supabase.admin
-          .from('payments')
-          .select(
-            'amount, original_amount, currency, original_currency, reporting_amount, reporting_currency, fx_rate, platform_fee_amount',
-          )
-          .eq('status', 'Paid'),
-        this.supabase.admin
-          .from('ai_transactions')
-          .select(
-            'final_amount, base_amount, original_currency, reporting_currency, fx_rate_applied, status',
-          )
-          .in('status', ['Paid', 'paid', 'success', 'Success', 'active']),
+          .from('doctor_payouts')
+          .select('amount, currency')
+          .eq('status', 'Pending'),
+        applyWindow(
+          this.supabase.admin
+            .from('refund_requests')
+            .select('amount, status')
+            .eq('status', 'Processed'),
+        ),
+        applyWindow(
+          this.supabase.admin
+            .from('profiles')
+            .select('*', { count: 'exact', head: true })
+            .eq('role', ProfileRole.PATIENT),
+        ),
+        applyWindow(
+          this.supabase.admin
+            .from('profiles')
+            .select('*', { count: 'exact', head: true })
+            .eq('role', ProfileRole.DOCTOR),
+        ),
       ]);
 
       let normalizedPlatformRevenue = 0;
       let normalizedGrossVolume = 0;
       let normalizedAiRevenue = 0;
+      let normalizedDoctorPayable = 0;
+      let normalizedFailedAmount = 0;
 
-      (paidPayments || []).forEach((p) => {
+      (paidPayments || []).forEach((p: any) => {
         const origAmt = Number(p.original_amount || p.amount || 0);
         const origCurr = (
           p.original_currency ||
@@ -169,8 +578,10 @@ export class AdminService {
           p.platform_fee_amount ||
             CommissionCalculator.fromStoredPayment(p).commissionAmount,
         );
+        const docPayable = Number(
+          p.doctor_payout_amount ?? Math.max(0, origAmt - feeAmt),
+        );
 
-        // Convert gross and platform fee to requested reporting currency
         const convertedGross = this.fxRateService.reproduceReportingValue(
           origAmt,
           origCurr,
@@ -186,6 +597,13 @@ export class AdminService {
           p.fx_rate,
           p.reporting_currency,
         );
+        const convertedDocPayable = this.fxRateService.reproduceReportingValue(
+          docPayable,
+          origCurr,
+          repCurr,
+          p.fx_rate,
+          p.reporting_currency,
+        );
 
         normalizedGrossVolume = DecimalMath.add(
           normalizedGrossVolume,
@@ -195,10 +613,34 @@ export class AdminService {
           normalizedPlatformRevenue,
           convertedFee,
         );
+        normalizedDoctorPayable = DecimalMath.add(
+          normalizedDoctorPayable,
+          convertedDocPayable,
+        );
+      });
+
+      (failedPayments || []).forEach((p: any) => {
+        const origAmt = Number(p.original_amount || p.amount || 0);
+        const origCurr = (
+          p.original_currency ||
+          p.currency ||
+          'INR'
+        ).toUpperCase();
+        const converted = this.fxRateService.reproduceReportingValue(
+          origAmt,
+          origCurr,
+          repCurr,
+          p.fx_rate,
+          p.reporting_currency,
+        );
+        normalizedFailedAmount = DecimalMath.add(
+          normalizedFailedAmount,
+          converted,
+        );
       });
 
       // Integrate paid AI Plan Subscriptions (100% platform revenue)
-      (paidAiTransactions || []).forEach((t) => {
+      (paidAiTransactions || []).forEach((t: any) => {
         const origAmt = Number(t.final_amount || t.base_amount || 0);
         const origCurr = (t.original_currency || 'INR').toUpperCase();
         const convertedGross = this.fxRateService.reproduceReportingValue(
@@ -222,20 +664,53 @@ export class AdminService {
         );
       });
 
+      const pendingPayoutsAmount = (pendingPayoutRows || []).reduce(
+        (sum: number, p: any) =>
+          DecimalMath.add(
+            sum,
+            this.fxRateService.reproduceReportingValue(
+              Number(p.amount || 0),
+              (p.currency || 'INR').toUpperCase(),
+              repCurr,
+            ),
+          ),
+        0,
+      );
+      const refundedAmount = (refundRows || []).reduce(
+        (sum: number, r: any) => sum + Number(r.amount || 0),
+        0,
+      );
+
       const result = {
         totalUsers: totalUsers || 0,
         activeDoctors: totalDoctors || 0,
+        registeredDoctors: totalDoctors || 0,
+        verifiedDoctors: verifiedDoctors || 0,
         totalPatients: totalPatients || 0,
         platformRevenue: normalizedPlatformRevenue,
         platformRevenueCurrency: repCurr,
         grossVolume: normalizedGrossVolume,
         grossVolumeCurrency: repCurr,
         aiSubscriptionRevenue: normalizedAiRevenue,
+        doctorPayableTotal: normalizedDoctorPayable,
         pendingVerifications: pendingVerifications || 0,
         totalAppointments: totalAppointments || 0,
+        todayAppointments: todayAppointments || 0,
         completedConsultations: completedAppointments || 0,
+        cancelledAppointments: cancelledAppointments || 0,
+        noShowAppointments: noShowAppointments || 0,
         openTickets: openTickets || 0,
         pendingRefunds: pendingRefunds || 0,
+        refundedAmount,
+        failedPaymentsCount: (failedPayments || []).length,
+        failedPaymentsAmount: normalizedFailedAmount,
+        pendingPayoutsCount: (pendingPayoutRows || []).length,
+        pendingPayoutsAmount,
+        newPatientRegistrations: newPatientRegistrations || 0,
+        newDoctorRegistrations: newDoctorRegistrations || 0,
+        dateRange: windowFilter.label,
+        startDate: windowStartIso || null,
+        endDate: windowEndIso || null,
       };
 
       this.statsCache.set(cacheKey, { timestamp: Date.now(), data: result });
@@ -250,25 +725,32 @@ export class AdminService {
 
   async getSystemHealth() {
     try {
-      const { count: dbCheck } = await this.supabase.admin
+      const dbStart = Date.now();
+      const { count: dbCheck, error } = await this.supabase.admin
         .from('profiles')
         .select('*', { count: 'exact', head: true });
+      const dbLatencyMs = Date.now() - dbStart;
+      const smtpStatus = await this.email.verifyConnection().catch(() => null);
       return [
         {
           name: 'API Services',
           status: 'Operational',
-          ping: `${Math.floor(Math.random() * 50) + 10}ms`,
+          ping: `${dbLatencyMs}ms`,
         },
         {
           name: 'Database',
-          status: dbCheck !== null && dbCheck >= 0 ? 'Operational' : 'Down',
-          ping: `${dbCheck} records`,
+          status:
+            !error && dbCheck !== null && dbCheck >= 0
+              ? 'Operational'
+              : 'Degraded',
+          ping: `${dbCheck ?? 0} profiles (${dbLatencyMs}ms)`,
         },
-        { name: 'SMS Gateway', status: 'Operational', ping: 'OK' },
         {
-          name: 'Video Servers',
-          status: 'Operational',
-          ping: `${Math.floor(Math.random() * 60) + 20}ms`,
+          name: 'Email Delivery (SMTP)',
+          status:
+            smtpStatus?.status === 'CONNECTED' ? 'Operational' : 'Standby',
+          ping:
+            smtpStatus?.status === 'CONNECTED' ? 'Connected' : 'Not Configured',
         },
       ];
     } catch (error) {
@@ -847,8 +1329,20 @@ export class AdminService {
     }
   }
 
-  async updateUserStatus(id: string, status: string) {
+  async updateUserStatus(
+    id: string,
+    status: string,
+    admin?: AuthUser,
+    reason?: string,
+  ) {
     try {
+      const { data: before } = await this.supabase.admin
+        .from('profiles')
+        .select('id, status')
+        .eq('id', id)
+        .maybeSingle();
+      if (!before) throw new NotFoundException(ERROR_MESSAGES.USER_NOT_FOUND);
+
       const { data: updated, error } = await this.supabase.admin
         .from('profiles')
         .update({ status })
@@ -857,6 +1351,18 @@ export class AdminService {
         .maybeSingle();
       if (error || !updated)
         throw new NotFoundException(ERROR_MESSAGES.USER_NOT_FOUND);
+
+      if (admin) {
+        this.writeAudit(
+          admin,
+          'user.status.update',
+          'profiles',
+          id,
+          { status: before.status },
+          { status: updated.status, reason: reason || null },
+        );
+      }
+      this.invalidateStatsCache();
       return {
         userId: updated.id,
         status: updated.status,
@@ -864,6 +1370,321 @@ export class AdminService {
       };
     } catch (error) {
       if (error instanceof NotFoundException) throw error;
+      throw new InternalServerErrorException(
+        ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
+  /** Controlled Break-Glass Clinical Summary Access — requires written
+   * justification & optional support ticket reference; records an immutable audit
+   * + break_glass_access_logs entry and returns high-level metadata only. */
+  async requestPatientBreakGlassAccess(
+    admin: AuthUser,
+    patientId: string,
+    justification: string,
+    ticketReference?: string,
+  ) {
+    const cleanReason = (justification || '').trim();
+    if (cleanReason.length < 10) {
+      throw new BadRequestException(
+        'Break-glass clinical access requires a written justification of at least 10 characters.',
+      );
+    }
+
+    const { data: patient } = await this.supabase.admin
+      .from('profiles')
+      .select('id, full_name, role')
+      .eq('id', patientId)
+      .maybeSingle();
+    if (!patient) throw new NotFoundException(ERROR_MESSAGES.USER_NOT_FOUND);
+
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + 15 * 60 * 1000).toISOString();
+
+    const { error: bgErr } = await this.supabase.admin
+      .from('break_glass_access_logs')
+      .insert({
+        admin_id: admin.id,
+        admin_email: admin.email || null,
+        target_patient_id: patientId,
+        justification: cleanReason,
+        scope: 'clinical_summary_view',
+        ticket_reference: ticketReference?.trim() || null,
+        expires_at: expiresAt,
+      });
+
+    if (bgErr && !this.isMissingSchemaError(bgErr)) {
+      this.logger.warn(`Break-glass log insert warning: ${bgErr.message}`);
+    }
+
+    this.supabase.admin
+      .from('phi_audit_logs')
+      .insert({
+        actor_id: admin.id,
+        actor_role: 'admin',
+        target_patient_id: patientId,
+        action: 'BREAK_GLASS_CLINICAL_SUMMARY',
+        resource: `patients/${patientId}/clinical-summary`,
+        status: 'GRANTED',
+        details: {
+          justification: cleanReason,
+          ticketReference: ticketReference || null,
+          expiresAt,
+        },
+      })
+      .then(({ error }: any) => {
+        if (error)
+          this.logger.warn(
+            `phi_audit_logs break-glass warning: ${error.message}`,
+          );
+      });
+
+    this.writeAudit(
+      admin,
+      'patient.break_glass_access',
+      'profiles',
+      patientId,
+      null,
+      {
+        justification: cleanReason,
+        ticketReference: ticketReference || null,
+        expiresAt,
+      },
+    );
+
+    const [
+      { data: consultations },
+      { data: prescriptions },
+      { data: healthProfile },
+    ] = await Promise.all([
+      this.supabase.admin
+        .from('consultations')
+        .select('id, status, scheduled_date, doctor_id, created_at')
+        .eq('patient_id', patientId)
+        .order('created_at', { ascending: false })
+        .limit(15),
+      this.supabase.admin
+        .from('prescriptions')
+        .select('id, created_at, doctor_id, status')
+        .eq('patient_id', patientId)
+        .order('created_at', { ascending: false })
+        .limit(15),
+      this.supabase.admin
+        .from('patient_health_profiles')
+        .select('blood_group, allergies, chronic_conditions, updated_at')
+        .eq('patient_id', patientId)
+        .maybeSingle(),
+    ]);
+
+    return {
+      grantedAt: now.toISOString(),
+      expiresAt,
+      patientId,
+      patientName: patient.full_name,
+      justification: cleanReason,
+      ticketReference: ticketReference || null,
+      clinicalSummary: {
+        bloodGroup: healthProfile?.blood_group || 'Not recorded',
+        allergyCount: Array.isArray(healthProfile?.allergies)
+          ? healthProfile.allergies.length
+          : healthProfile?.allergies
+            ? 1
+            : 0,
+        chronicConditionCount: Array.isArray(healthProfile?.chronic_conditions)
+          ? healthProfile.chronic_conditions.length
+          : healthProfile?.chronic_conditions
+            ? 1
+            : 0,
+        consultationRecordsCount: (consultations || []).length,
+        recentConsultationStatuses: (consultations || [])
+          .slice(0, 5)
+          .map((c: any) => ({
+            id: c.id,
+            status: c.status,
+            createdAt: c.created_at,
+          })),
+        prescriptionsCount: (prescriptions || []).length,
+        recentPrescriptionDates: (prescriptions || [])
+          .slice(0, 5)
+          .map((rx: any) => ({
+            id: rx.id,
+            status: rx.status,
+            createdAt: rx.created_at,
+          })),
+      },
+    };
+  }
+
+  /** Platform Appointments Monitor across all patients, doctors, and clinics */
+  async getPlatformAppointments(filters: {
+    range?: string;
+    from?: string;
+    to?: string;
+    status?: string;
+    paymentStatus?: string;
+    doctorId?: string;
+    patientId?: string;
+    specialty?: string;
+    type?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+  }) {
+    try {
+      const page = Math.max(1, Number(filters.page) || 1);
+      const limit = Math.min(200, Math.max(1, Number(filters.limit) || 50));
+      const rangeWindow = this.parseDashboardDateRange(
+        filters.range,
+        filters.from,
+        filters.to,
+      );
+
+      let query = this.supabase.admin
+        .from('appointments')
+        .select(
+          'id, patient_id, doctor_id, specialty, type, status, scheduled_date, scheduled_time, reason, cancellation_reason, cancelled_by, booking_source, created_at',
+          { count: 'exact' },
+        )
+        .is('deleted_at', null);
+
+      if (rangeWindow.start) {
+        query = query.gte(
+          'scheduled_date',
+          rangeWindow.start.toISOString().split('T')[0],
+        );
+      }
+      if (rangeWindow.end) {
+        query = query.lte(
+          'scheduled_date',
+          rangeWindow.end.toISOString().split('T')[0],
+        );
+      }
+      if (filters.status && filters.status !== 'All') {
+        query = query.eq('status', filters.status);
+      }
+      if (filters.doctorId) {
+        query = query.eq('doctor_id', filters.doctorId);
+      }
+      if (filters.patientId) {
+        query = query.eq('patient_id', filters.patientId);
+      }
+      if (filters.specialty && filters.specialty !== 'All') {
+        query = query.eq('specialty', filters.specialty);
+      }
+      if (filters.type && filters.type !== 'All') {
+        query = query.eq('type', filters.type);
+      }
+
+      const {
+        data: rows,
+        count,
+        error,
+      } = await query
+        .order('scheduled_date', { ascending: false })
+        .order('scheduled_time', { ascending: false })
+        .range((page - 1) * limit, page * limit - 1);
+
+      if (error) {
+        throw new InternalServerErrorException(
+          ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+        );
+      }
+
+      const apts = rows || [];
+      const profileIds = [
+        ...new Set(
+          apts.flatMap((a: any) => [a.patient_id, a.doctor_id]).filter(Boolean),
+        ),
+      ];
+      const aptIds = apts.map((a: any) => a.id);
+
+      const [{ data: profiles }, { data: payments }, { data: refunds }] =
+        await Promise.all([
+          profileIds.length
+            ? this.supabase.admin
+                .from('profiles')
+                .select('id, full_name, email, phone, specialty, role')
+                .in('id', profileIds)
+            : Promise.resolve({ data: [] as any[] }),
+          aptIds.length
+            ? this.supabase.admin
+                .from('payments')
+                .select(
+                  'id, appointment_id, amount, currency, status, platform_fee_amount, doctor_payout_amount, created_at',
+                )
+                .in('appointment_id', aptIds)
+            : Promise.resolve({ data: [] as any[] }),
+          aptIds.length
+            ? this.supabase.admin
+                .from('refund_requests')
+                .select('id, appointment_id, status, amount, reason')
+                .in('appointment_id', aptIds)
+            : Promise.resolve({ data: [] as any[] }),
+        ]);
+
+      const profileById = new Map((profiles || []).map((p: any) => [p.id, p]));
+      const payByAptId = new Map<string, any>();
+      for (const p of payments || []) {
+        const existing = payByAptId.get(p.appointment_id);
+        if (!existing || p.status === 'Paid')
+          payByAptId.set(p.appointment_id, p);
+      }
+      const refundByAptId = new Map(
+        (refunds || []).map((r: any) => [r.appointment_id, r]),
+      );
+
+      let enriched = apts.map((a: any) => {
+        const pat = profileById.get(a.patient_id);
+        const doc = profileById.get(a.doctor_id);
+        const pay = payByAptId.get(a.id);
+        const refund = refundByAptId.get(a.id);
+        return {
+          ...a,
+          patientName: pat?.full_name || 'Patient',
+          patientEmail: pat?.email || null,
+          patientPhone: pat?.phone || null,
+          doctorName: doc?.full_name || 'Doctor',
+          doctorSpecialty: doc?.specialty || a.specialty || null,
+          paymentStatus: pay?.status || 'Unpaid',
+          amount: pay ? Number(pay.amount || 0) : 0,
+          currency: pay?.currency || 'INR',
+          platformFee: pay ? Number(pay.platform_fee_amount || 0) : 0,
+          refundStatus: refund?.status || null,
+          refundAmount: refund ? Number(refund.amount || 0) : null,
+        };
+      });
+
+      if (filters.paymentStatus && filters.paymentStatus !== 'All') {
+        enriched = enriched.filter(
+          (a) =>
+            a.paymentStatus.toLowerCase() ===
+            filters.paymentStatus!.toLowerCase(),
+        );
+      }
+
+      if (filters.search && filters.search.trim()) {
+        const q = filters.search.trim().toLowerCase();
+        enriched = enriched.filter(
+          (a) =>
+            a.patientName.toLowerCase().includes(q) ||
+            a.doctorName.toLowerCase().includes(q) ||
+            String(a.id).toLowerCase().includes(q) ||
+            String(a.specialty || '')
+              .toLowerCase()
+              .includes(q),
+        );
+      }
+
+      return {
+        appointments: enriched,
+        total: count || enriched.length,
+        page,
+        limit,
+      };
+    } catch (error) {
+      if (error instanceof InternalServerErrorException) throw error;
+      this.logger.error('Failed loading platform appointments:', error);
       throw new InternalServerErrorException(
         ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
       );
@@ -1565,18 +2386,17 @@ export class AdminService {
     return data || [];
   }
 
-  async getPendingVerifications() {
+  async getPendingVerifications(statusFilter?: string) {
     try {
       const [{ data: profiles }, { data: applications }] = await Promise.all([
         this.supabase.admin
           .from('profiles')
           .select(
-            'id, full_name, email, specialty, created_at, registration_no, avatar_url',
+            'id, full_name, email, specialty, created_at, registration_no, avatar_url, kyc_verified, status, verification_status, verification_notes, verified_at',
           )
           .eq('role', ProfileRole.DOCTOR)
-          .eq('kyc_verified', false)
           .order('created_at', { ascending: false })
-          .limit(50),
+          .limit(100),
         this.supabase.admin
           .from('provider_applications')
           .select(
@@ -1587,78 +2407,113 @@ export class AdminService {
           .limit(50),
       ]);
 
-      const fromProfiles = (profiles || []).map((d) => ({
-        id: d.id,
-        name: d.full_name || 'Unknown',
-        email: d.email || '',
-        specialty: d.specialty || 'General',
-        country: 'IN',
-        medical_council: 'State Medical Licensing Board',
-        registration_no: d.registration_no,
-        regNo: d.registration_no,
-        appliedOn: d.created_at
-          ? new Date(d.created_at).toLocaleDateString('en-IN', {
-              day: '2-digit',
-              month: 'short',
-              year: 'numeric',
-            })
-          : '',
-        source: 'registered', // already has an account
-        licenseFileUrl: d.avatar_url || null,
-        docs: d.avatar_url
-          ? [
-              {
-                name: 'Medical_Registration_Certificate.pdf',
-                url: d.avatar_url,
-                type: 'pdf',
-              },
-            ]
-          : [
-              {
-                name: 'Medical_Registration_Certificate.pdf',
-                url: '',
-                type: 'pdf',
-              },
-            ],
-      }));
+      const fromProfiles = (profiles || [])
+        .map((d: any) => {
+          const vStatus =
+            d.verification_status ||
+            (d.kyc_verified
+              ? d.status === 'Suspended'
+                ? 'Suspended'
+                : 'Verified'
+              : 'Submitted');
+          return {
+            id: d.id,
+            name: d.full_name || 'Unknown',
+            email: d.email || '',
+            specialty: d.specialty || 'General',
+            country: 'IN',
+            medical_council: 'State Medical Licensing Board',
+            registration_no: d.registration_no,
+            regNo: d.registration_no,
+            kycVerified: Boolean(d.kyc_verified),
+            verificationStatus: vStatus,
+            verificationNotes: d.verification_notes || null,
+            verifiedAt: d.verified_at || null,
+            appliedOn: d.created_at
+              ? new Date(d.created_at).toLocaleDateString('en-IN', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                })
+              : '',
+            source: 'registered',
+            licenseFileUrl: d.avatar_url || null,
+            docs: d.avatar_url
+              ? [
+                  {
+                    name: 'Medical_Registration_Certificate.pdf',
+                    url: d.avatar_url,
+                    type: 'pdf',
+                  },
+                ]
+              : [
+                  {
+                    name: 'Medical_Registration_Certificate.pdf',
+                    url: '',
+                    type: 'pdf',
+                  },
+                ],
+          };
+        })
+        .filter((d) => {
+          if (!statusFilter || statusFilter === 'All') {
+            return d.verificationStatus !== 'Verified';
+          }
+          if (statusFilter === 'Pending') {
+            return ['Submitted', 'Under Review', 'Needs Info'].includes(
+              d.verificationStatus,
+            );
+          }
+          return (
+            d.verificationStatus.toLowerCase() === statusFilter.toLowerCase()
+          );
+        });
 
-      const fromApplications = (applications || []).map((a) => ({
-        id: a.id,
-        name: a.full_name || 'Unknown',
-        email: a.email || '',
-        specialty: a.specialty || 'General',
-        appliedOn: a.submitted_at
-          ? new Date(a.submitted_at).toLocaleDateString('en-IN', {
-              day: '2-digit',
-              month: 'short',
-              year: 'numeric',
-            })
-          : '',
-        source: 'application', // submitted from landing page
-        phone: a.phone,
-        country: a.country_code || 'IN',
-        country_code: a.country_code || 'IN',
-        registration_no: a.registration_no,
-        regNo: a.registration_no,
-        medical_council: a.medical_council || 'State Licensing Board',
-        medicalCouncil: a.medical_council,
-        experienceYears: a.experience_years,
-        clinicName: a.clinic_name,
-        licenseFileName: a.license_file_name,
-        licenseFileUrl: a.license_file_url,
-        licenseFileType: a.license_file_type,
-        docs: a.license_file_url
-          ? [
-              {
-                name: a.license_file_name || 'Medical_License.pdf',
-                url: a.license_file_url,
-                type: a.license_file_type || 'pdf',
-              },
-            ]
-          : a.license_file_name
-            ? [{ name: a.license_file_name, url: '', type: 'pdf' }]
-            : [],
-      }));
+      const fromApplications =
+        !statusFilter ||
+        statusFilter === 'All' ||
+        statusFilter === 'Pending' ||
+        statusFilter === 'Submitted'
+          ? (applications || []).map((a) => ({
+              id: a.id,
+              name: a.full_name || 'Unknown',
+              email: a.email || '',
+              specialty: a.specialty || 'General',
+              verificationStatus: 'Submitted',
+              kycVerified: false,
+              appliedOn: a.submitted_at
+                ? new Date(a.submitted_at).toLocaleDateString('en-IN', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                  })
+                : '',
+              source: 'application',
+              phone: a.phone,
+              country: a.country_code || 'IN',
+              country_code: a.country_code || 'IN',
+              registration_no: a.registration_no,
+              regNo: a.registration_no,
+              medical_council: a.medical_council || 'State Licensing Board',
+              medicalCouncil: a.medical_council,
+              experienceYears: a.experience_years,
+              clinicName: a.clinic_name,
+              licenseFileName: a.license_file_name,
+              licenseFileUrl: a.license_file_url,
+              licenseFileType: a.license_file_type,
+              docs: a.license_file_url
+                ? [
+                    {
+                      name: a.license_file_name || 'Medical_License.pdf',
+                      url: a.license_file_url,
+                      type: a.license_file_type || 'pdf',
+                    },
+                  ]
+                : a.license_file_name
+                  ? [{ name: a.license_file_name, url: '', type: 'pdf' }]
+                  : [],
+            }))
+          : [];
 
       return [...fromApplications, ...fromProfiles];
     } catch (error) {
@@ -1668,8 +2523,74 @@ export class AdminService {
     }
   }
 
-  async updateDoctorVerification(admin: AuthUser, id: string, status: string) {
+  async getDoctorVerificationHistory(doctorId: string) {
+    const { data, error } = await this.supabase.admin
+      .from('doctor_verification_history')
+      .select('*')
+      .eq('doctor_id', doctorId)
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (error) {
+      if (this.isMissingSchemaError(error)) return [];
+      throw new InternalServerErrorException(
+        ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+      );
+    }
+    return data || [];
+  }
+
+  async updateDoctorVerification(
+    admin: AuthUser,
+    id: string,
+    status: string,
+    reason?: string,
+  ) {
     try {
+      const normalizedMap: Record<string, string> = {
+        approved: 'Verified',
+        verified: 'Verified',
+        rejected: 'Rejected',
+        under_review: 'Under Review',
+        'under review': 'Under Review',
+        needs_info: 'Needs Info',
+        'needs info': 'Needs Info',
+        suspended: 'Suspended',
+        submitted: 'Submitted',
+      };
+      const canonicalStatus =
+        normalizedMap[(status || '').toLowerCase().trim()] || 'Rejected';
+      const isApproved = canonicalStatus === 'Verified';
+      const cleanReason =
+        reason?.trim() ||
+        (canonicalStatus === 'Needs Info'
+          ? 'Additional documentation or clearer medical council registration proof is required.'
+          : 'Please review registration certificate requirements and resubmit.');
+
+      const recordVerificationHistory = (
+        source: string,
+        prevStatus: string | null,
+      ) => {
+        this.supabase.admin
+          .from('doctor_verification_history')
+          .insert({
+            doctor_id: id,
+            source,
+            previous_status: prevStatus,
+            new_status: canonicalStatus,
+            reason: cleanReason,
+            reviewed_by: admin.id,
+            reviewer_name: admin.profile?.full_name || admin.email || 'Admin',
+          })
+          .then(({ error }: any) => {
+            if (error && !this.isMissingSchemaError(error)) {
+              this.logger.warn(
+                `Failed inserting doctor_verification_history: ${error.message}`,
+              );
+            }
+          });
+      };
+
       const { data: doctor } = await this.supabase.admin
         .from('profiles')
         .select()
@@ -1678,7 +2599,6 @@ export class AdminService {
         .maybeSingle();
 
       if (!doctor) {
-        // Check if this is a pre-registration provider application
         const { data: app } = await this.supabase.admin
           .from('provider_applications')
           .select()
@@ -1686,8 +2606,11 @@ export class AdminService {
           .maybeSingle();
 
         if (app) {
-          const isApproved = status === 'approved';
-          const appStatus = isApproved ? 'approved' : 'rejected';
+          const appStatus = isApproved
+            ? 'approved'
+            : canonicalStatus === 'Rejected'
+              ? 'rejected'
+              : 'pending';
           const { data: updatedApp } = await this.supabase.admin
             .from('provider_applications')
             .update({
@@ -1704,12 +2627,12 @@ export class AdminService {
             'provider_applications',
             id,
             { status: app.status },
-            { status: appStatus },
+            { status: canonicalStatus, reason: cleanReason },
           );
+          recordVerificationHistory('application', app.status);
 
           if (isApproved && app.email) {
             const normalizedEmail = app.email.trim().toLowerCase();
-            // Cryptographically random initial password (never predictable 4-digit Math.random)
             const tempPassword = `HealNari-${randomBytes(9).toString('base64url')}`;
 
             let doctorUserId: string | undefined;
@@ -1764,11 +2687,12 @@ export class AdminService {
                 specialty: app.specialty,
                 registration_no: app.registration_no,
                 kyc_verified: true,
+                verification_status: 'Verified',
+                verified_by: admin.id,
+                verified_at: new Date().toISOString(),
               });
             }
 
-            // New accounts receive a one-time password setup link. Never email
-            // the generated bootstrap password or any reusable credential.
             let credentialUrl = this.email.getUrl(
               `/for-doctors?auth=login&email=${encodeURIComponent(normalizedEmail)}`,
             );
@@ -1818,8 +2742,7 @@ export class AdminService {
                 to: app.email,
                 variables: {
                   doctorName: app.full_name || 'Doctor',
-                  reason:
-                    'Please review registration certificate requirements and resubmit.',
+                  reason: cleanReason,
                   dashboardUrl: this.email.getUrl('/for-doctors'),
                 },
                 entityType: 'provider_application',
@@ -1834,32 +2757,76 @@ export class AdminService {
 
         throw new NotFoundException(ERROR_MESSAGES.DOCTOR_NOT_FOUND);
       }
-      const isApproved = status === 'approved';
-      const { data: updated } = await this.supabase.admin
+
+      const prevVerifStatus =
+        doctor.verification_status ||
+        (doctor.kyc_verified ? 'Verified' : 'Submitted');
+      const profilePatch: Record<string, any> = {
+        kyc_verified: isApproved,
+        verification_status: canonicalStatus,
+        verification_notes: cleanReason,
+        verified_by: admin.id,
+        verified_at: isApproved ? new Date().toISOString() : doctor.verified_at,
+      };
+      if (canonicalStatus === 'Suspended') {
+        profilePatch.status = 'Suspended';
+      } else if (isApproved && doctor.status === 'Suspended') {
+        profilePatch.status = 'Active';
+      }
+
+      let updateRes = await this.supabase.admin
         .from('profiles')
-        .update({ kyc_verified: isApproved })
+        .update(profilePatch)
         .eq('id', id)
         .select()
         .maybeSingle();
+
+      if (updateRes.error && this.isMissingSchemaError(updateRes.error)) {
+        updateRes = await this.supabase.admin
+          .from('profiles')
+          .update({
+            kyc_verified: isApproved,
+            ...(canonicalStatus === 'Suspended' ? { status: 'Suspended' } : {}),
+          })
+          .eq('id', id)
+          .select()
+          .maybeSingle();
+      }
+
+      const updated = updateRes.data || doctor;
       this.writeAudit(
         admin,
         'verification.update',
         'profiles',
         id,
-        { kyc_verified: doctor.kyc_verified },
-        { kyc_verified: updated.kyc_verified },
+        {
+          kyc_verified: doctor.kyc_verified,
+          verification_status: prevVerifStatus,
+        },
+        {
+          kyc_verified: isApproved,
+          verification_status: canonicalStatus,
+          reason: cleanReason,
+        },
       );
+      recordVerificationHistory('registered', prevVerifStatus);
+      this.invalidateStatsCache();
 
-      // 1. In-App & Web Push Notification
       this.notifications
         .create(id, {
           type: 'doctor_kyc_status',
           title: isApproved
             ? 'Medical Credentials Verified'
-            : 'Verification Update Required',
+            : canonicalStatus === 'Under Review'
+              ? 'Credential Review In Progress'
+              : canonicalStatus === 'Needs Info'
+                ? 'Verification Information Requested'
+                : canonicalStatus === 'Suspended'
+                  ? 'Practice Verification Suspended'
+                  : 'Verification Update Required',
           message: isApproved
             ? 'Your medical credentials and registration details have been verified. You can now publish your schedule and accept consultations.'
-            : 'Your medical credential submission requires additional documentation. Please review the feedback and update your profile.',
+            : `${canonicalStatus}: ${cleanReason}`,
           data: {
             path: isApproved
               ? '/doctor-dashboard/schedule'
@@ -1868,7 +2835,6 @@ export class AdminService {
         })
         .catch(() => {});
 
-      // 2. Transactional Email via database-managed template
       if (doctor.email) {
         if (isApproved) {
           this.email
@@ -1891,8 +2857,7 @@ export class AdminService {
               to: doctor.email,
               variables: {
                 doctorName: doctor.full_name || 'Doctor',
-                reason:
-                  'Please review and re-upload your valid state medical council registration certificate.',
+                reason: cleanReason,
                 dashboardUrl: this.email.getUrl('/doctor-dashboard/profile'),
               },
               entityType: 'doctor_kyc',
@@ -1905,34 +2870,102 @@ export class AdminService {
 
       return {
         doctorId: updated.id,
-        statusUpdated: status,
+        statusUpdated: canonicalStatus,
+        reason: cleanReason,
         processedAt: new Date().toISOString(),
       };
     } catch (error) {
-      if (error instanceof NotFoundException) throw error;
+      if (
+        error instanceof NotFoundException ||
+        error instanceof ConflictException
+      )
+        throw error;
       throw new InternalServerErrorException(
         ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
       );
     }
   }
 
-  // ─── Tickets ─────────────────────────────────────────────────────
-  async getSupportTickets() {
+  // ─── Tickets & Disputes Desk ───────────────────────────────────────
+  async getSupportTickets(filters?: {
+    status?: string;
+    priority?: string;
+    category?: string;
+    assignedAdminId?: string;
+    search?: string;
+  }) {
     try {
-      const { data } = await this.supabase.admin
+      let query = this.supabase.admin
         .from('support_tickets')
         .select()
         .order('created_at', { ascending: false })
         .limit(500);
-      return data || [];
+
+      if (filters?.status && filters.status !== 'All') {
+        query = query.eq('status', filters.status);
+      }
+      if (filters?.priority && filters.priority !== 'All') {
+        query = query.eq('priority', filters.priority);
+      }
+      if (filters?.category && filters.category !== 'All') {
+        query = query.eq('category', filters.category);
+      }
+      if (filters?.assignedAdminId) {
+        query = query.eq('assigned_admin_id', filters.assignedAdminId);
+      }
+
+      const { data, error } = await query;
+      if (error) {
+        if (this.isMissingSchemaError(error)) {
+          const fallback = await this.supabase.admin
+            .from('support_tickets')
+            .select()
+            .order('created_at', { ascending: false })
+            .limit(500);
+          return fallback.data || [];
+        }
+        throw new InternalServerErrorException(
+          ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+        );
+      }
+
+      let rows = data || [];
+      if (filters?.search && filters.search.trim()) {
+        const q = filters.search.trim().toLowerCase();
+        rows = rows.filter(
+          (t: any) =>
+            String(t.subject || '')
+              .toLowerCase()
+              .includes(q) ||
+            String(t.user_name || '')
+              .toLowerCase()
+              .includes(q) ||
+            String(t.ticket_code || `TCK-${t.id}`)
+              .toLowerCase()
+              .includes(q),
+        );
+      }
+      return rows;
     } catch (error) {
+      if (error instanceof InternalServerErrorException) throw error;
       throw new InternalServerErrorException(
         ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
       );
     }
   }
 
-  async resolveTicket(admin: AuthUser, ticketId: number) {
+  async updateSupportTicket(
+    admin: AuthUser,
+    ticketId: number,
+    patch: {
+      status?: string;
+      priority?: string;
+      category?: string;
+      assignedAdminId?: string | null;
+      internalNote?: string;
+      replyMessage?: string;
+    },
+  ) {
     try {
       const { data: ticket } = await this.supabase.admin
         .from('support_tickets')
@@ -1940,20 +2973,114 @@ export class AdminService {
         .eq('id', ticketId)
         .maybeSingle();
       if (!ticket) throw new NotFoundException('Ticket not found');
-      const { data: updated } = await this.supabase.admin
+
+      const nowIso = new Date().toISOString();
+      const updatePayload: Record<string, any> = {};
+      if (patch.status) updatePayload.status = patch.status;
+      if (patch.priority) updatePayload.priority = patch.priority;
+      if (patch.category) updatePayload.category = patch.category;
+      if (patch.assignedAdminId !== undefined) {
+        updatePayload.assigned_admin_id = patch.assignedAdminId || null;
+      }
+
+      if (patch.status === 'Escalated' && !ticket.escalated_at) {
+        updatePayload.escalated_at = nowIso;
+      }
+      if (patch.status === 'Resolved' || patch.status === 'Closed') {
+        updatePayload.resolved_at = nowIso;
+        updatePayload.resolved_by = admin.id;
+      }
+
+      if (patch.internalNote && patch.internalNote.trim()) {
+        const existingNotes = Array.isArray(ticket.internal_notes)
+          ? ticket.internal_notes
+          : [];
+        updatePayload.internal_notes = [
+          ...existingNotes,
+          {
+            id: randomUUID(),
+            authorId: admin.id,
+            authorName: admin.profile?.full_name || admin.email || 'Admin',
+            note: patch.internalNote.trim(),
+            createdAt: nowIso,
+          },
+        ];
+      }
+
+      if (patch.replyMessage && patch.replyMessage.trim()) {
+        const existingReplies = Array.isArray(ticket.replies)
+          ? ticket.replies
+          : [];
+        updatePayload.replies = [
+          ...existingReplies,
+          {
+            id: randomUUID(),
+            sender: 'admin',
+            senderId: admin.id,
+            senderName: admin.profile?.full_name || 'HealNari Support',
+            message: patch.replyMessage.trim(),
+            createdAt: nowIso,
+          },
+        ];
+      }
+
+      let res = await this.supabase.admin
         .from('support_tickets')
-        .update({ status: 'Resolved' })
+        .update(updatePayload)
         .eq('id', ticketId)
         .select()
         .maybeSingle();
+
+      if (res.error && this.isMissingSchemaError(res.error)) {
+        const minimalPatch: Record<string, any> = {};
+        if (patch.status) minimalPatch.status = patch.status;
+        if (patch.priority) minimalPatch.priority = patch.priority;
+        res = await this.supabase.admin
+          .from('support_tickets')
+          .update(minimalPatch)
+          .eq('id', ticketId)
+          .select()
+          .maybeSingle();
+      }
+
+      const updated = res.data || ticket;
       this.writeAudit(
         admin,
-        'ticket.resolve',
+        'ticket.update',
         'support_tickets',
         String(ticketId),
-        { status: ticket.status },
-        { status: updated.status },
+        {
+          status: ticket.status,
+          priority: ticket.priority,
+          assigned_admin_id: ticket.assigned_admin_id || null,
+        },
+        updatePayload,
       );
+      this.invalidateStatsCache();
+
+      if (patch.replyMessage?.trim()) {
+        if (ticket.user_id) {
+          this.notifications
+            .create(ticket.user_id, {
+              type: 'support_reply',
+              title: `Support Update: ${ticket.subject}`,
+              message: patch.replyMessage.trim(),
+              data: { ticketId },
+            })
+            .catch(() => {});
+        }
+        if (ticket.user_email) {
+          this.email
+            .sendMail({
+              to: ticket.user_email,
+              subject: `[HealNari Support #${ticket.ticket_code || ticket.id}] ${ticket.subject}`,
+              html: `<p>Hello ${ticket.user_name || 'there'},</p><p>${patch.replyMessage.trim()}</p>`,
+              event: 'support_ticket_reply',
+            })
+            .catch(() => {});
+        }
+      }
+
       return updated;
     } catch (error) {
       if (error instanceof NotFoundException) throw error;
@@ -1961,6 +3088,191 @@ export class AdminService {
         ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
       );
     }
+  }
+
+  async resolveTicket(admin: AuthUser, ticketId: number) {
+    return this.updateSupportTicket(admin, ticketId, { status: 'Resolved' });
+  }
+
+  // ─── Doctor-Owned Staff Oversight (Governance & Security Only) ───
+  async getStaffOversight(filters?: {
+    status?: string;
+    doctorId?: string;
+    search?: string;
+  }) {
+    const { data: memberships, error } = await this.supabase.admin
+      .from('doctor_staff_memberships')
+      .select(
+        'id, doctor_id, staff_user_id, employee_code, name, email, phone, role, role_key, department, status, invitation_status, last_login_at, created_at',
+      )
+      .order('created_at', { ascending: false })
+      .limit(200);
+
+    if (error && !this.isMissingSchemaError(error)) {
+      throw new InternalServerErrorException(
+        ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+      );
+    }
+
+    const { data: securityEvents, error: actErr } = await this.supabase.admin
+      .from('doctor_staff_activity')
+      .select(
+        'id, doctor_id, membership_id, actor_user_id, action, module, metadata, created_at',
+      )
+      .in('action', [
+        'unauthorized_access_attempt',
+        'staff.suspended',
+        'admin_emergency_suspend',
+        'role.changed',
+      ])
+      .order('created_at', { ascending: false })
+      .limit(100);
+
+    if (actErr && !this.isMissingSchemaError(actErr)) {
+      this.logger.warn(
+        `Staff oversight activity query warning: ${actErr.message}`,
+      );
+    }
+
+    const rows = memberships || [];
+    const doctorIds = [
+      ...new Set(rows.map((m: any) => m.doctor_id).filter(Boolean)),
+    ];
+    const { data: doctors } = doctorIds.length
+      ? await this.supabase.admin
+          .from('profiles')
+          .select('id, full_name, specialty, clinic_name')
+          .in('id', doctorIds)
+      : { data: [] as any[] };
+    const doctorById = new Map((doctors || []).map((d: any) => [d.id, d]));
+
+    let enriched = rows.map((m: any) => {
+      const doc = doctorById.get(m.doctor_id);
+      return {
+        ...m,
+        doctorName: doc?.full_name || 'Clinic Doctor',
+        doctorSpecialty: doc?.specialty || '',
+        clinicName: doc?.clinic_name || '',
+      };
+    });
+
+    if (filters?.status && filters.status !== 'All') {
+      enriched = enriched.filter(
+        (m: any) =>
+          String(m.status || '').toLowerCase() ===
+          filters.status!.toLowerCase(),
+      );
+    }
+    if (filters?.doctorId) {
+      enriched = enriched.filter((m: any) => m.doctor_id === filters.doctorId);
+    }
+    if (filters?.search?.trim()) {
+      const q = filters.search.trim().toLowerCase();
+      enriched = enriched.filter(
+        (m: any) =>
+          String(m.name || '')
+            .toLowerCase()
+            .includes(q) ||
+          String(m.email || '')
+            .toLowerCase()
+            .includes(q) ||
+          String(m.doctorName || '')
+            .toLowerCase()
+            .includes(q) ||
+          String(m.employee_code || '')
+            .toLowerCase()
+            .includes(q),
+      );
+    }
+
+    return {
+      memberships: enriched,
+      securityEvents: securityEvents || [],
+      summary: {
+        totalMemberships: rows.length,
+        activeMemberships: rows.filter((r: any) => r.status === 'active')
+          .length,
+        suspendedMemberships: rows.filter((r: any) => r.status === 'suspended')
+          .length,
+        pendingInvites: rows.filter(
+          (r: any) =>
+            r.invitation_status === 'pending' || r.invitation_status === 'sent',
+        ).length,
+        unauthorizedAttemptCount: (securityEvents || []).filter(
+          (e: any) => e.action === 'unauthorized_access_attempt',
+        ).length,
+      },
+    };
+  }
+
+  async suspendCompromisedStaff(
+    admin: AuthUser,
+    membershipId: string,
+    reason: string,
+  ) {
+    const cleanReason = (reason || '').trim();
+    if (cleanReason.length < 10) {
+      throw new BadRequestException(
+        'Emergency suspension requires a security justification of at least 10 characters.',
+      );
+    }
+
+    const { data: membership } = await this.supabase.admin
+      .from('doctor_staff_memberships')
+      .select('id, doctor_id, staff_user_id, name, email, status')
+      .eq('id', membershipId)
+      .maybeSingle();
+
+    if (!membership) {
+      throw new NotFoundException('Clinic staff membership not found.');
+    }
+
+    const { data: updated, error } = await this.supabase.admin
+      .from('doctor_staff_memberships')
+      .update({ status: 'suspended' })
+      .eq('id', membershipId)
+      .select()
+      .maybeSingle();
+
+    if (error) {
+      throw new InternalServerErrorException(
+        ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+      );
+    }
+
+    this.supabase.admin
+      .from('doctor_staff_activity')
+      .insert({
+        doctor_id: membership.doctor_id,
+        membership_id: membershipId,
+        actor_user_id: admin.id,
+        action: 'admin_emergency_suspend',
+        module: 'staff_oversight',
+        metadata: { reason: cleanReason, suspendedByAdminId: admin.id },
+      })
+      .then(() => {});
+
+    this.writeAudit(
+      admin,
+      'staff.emergency_suspend',
+      'doctor_staff_memberships',
+      membershipId,
+      { status: membership.status },
+      { status: 'suspended', reason: cleanReason },
+    );
+
+    if (membership.doctor_id) {
+      this.notifications
+        .create(membership.doctor_id, {
+          type: 'security_alert',
+          title: 'Clinic Staff Access Suspended by Platform Security',
+          message: `${membership.name} (${membership.email}) was suspended for security review: ${cleanReason}`,
+          data: { path: '/doctor-dashboard/staff' },
+        })
+        .catch(() => {});
+    }
+
+    return updated;
   }
 
   // ─── Refunds ─────────────────────────────────────────────────────
@@ -2999,21 +4311,346 @@ export class AdminService {
     }
   }
 
-  async generateReport(name: string, type: string) {
+  async buildPlatformReportDataset(
+    type: string,
+    from?: string,
+    to?: string,
+  ): Promise<{
+    headers: string[];
+    rows: unknown[][];
+    summary: Record<string, any>;
+  }> {
+    const cleanType = (type || 'revenue').toLowerCase().trim();
+    const fromIso = from ? new Date(from).toISOString() : null;
+    const toDate = to ? new Date(to) : null;
+    if (toDate) toDate.setHours(23, 59, 59, 999);
+    const toIso = toDate ? toDate.toISOString() : null;
+
+    const applyDate = <T>(q: T, col = 'created_at'): T => {
+      let query: any = q;
+      if (fromIso) query = query.gte(col, fromIso);
+      if (toIso) query = query.lte(col, toIso);
+      return query;
+    };
+
+    if (
+      cleanType === 'revenue' ||
+      cleanType === 'commission' ||
+      cleanType === 'failed_payments'
+    ) {
+      let pq = applyDate(
+        this.supabase.admin
+          .from('payments')
+          .select(
+            'id, appointment_id, patient_id, doctor_id, amount, currency, status, category, platform_fee_amount, doctor_payout_amount, created_at',
+          )
+          .order('created_at', { ascending: false })
+          .limit(2000),
+      );
+      if (cleanType === 'failed_payments') {
+        pq = pq.eq('status', 'Failed');
+      } else {
+        pq = pq.eq('status', 'Paid');
+      }
+      const { data: payments } = await pq;
+      const rowsList = payments || [];
+      const docIds = [
+        ...new Set(rowsList.map((r: any) => r.doctor_id).filter(Boolean)),
+      ];
+      const { data: docs } = docIds.length
+        ? await this.supabase.admin
+            .from('profiles')
+            .select('id, full_name, specialty')
+            .in('id', docIds)
+        : { data: [] as any[] };
+      const docMap = new Map((docs || []).map((d: any) => [d.id, d]));
+
+      const headers = [
+        'Payment ID',
+        'Date',
+        'Doctor',
+        'Specialty',
+        'Category',
+        'Currency',
+        'Gross Amount',
+        'Platform Commission',
+        'Doctor Payable',
+        'Status',
+      ];
+      const rows = rowsList.map((p: any) => {
+        const doc = docMap.get(p.doctor_id);
+        const gross = Number(p.amount || 0);
+        const fee = Number(p.platform_fee_amount || 0);
+        const docPay = Number(
+          p.doctor_payout_amount ?? Math.max(0, gross - fee),
+        );
+        return [
+          p.id,
+          p.created_at,
+          doc?.full_name || p.doctor_id || 'Platform',
+          doc?.specialty || '',
+          p.category || 'Consultation',
+          p.currency || 'INR',
+          gross.toFixed(2),
+          fee.toFixed(2),
+          docPay.toFixed(2),
+          p.status,
+        ];
+      });
+      return {
+        headers,
+        rows,
+        summary: {
+          recordCount: rows.length,
+          grossTotal: rowsList.reduce(
+            (s: number, p: any) => s + Number(p.amount || 0),
+            0,
+          ),
+          commissionTotal: rowsList.reduce(
+            (s: number, p: any) => s + Number(p.platform_fee_amount || 0),
+            0,
+          ),
+        },
+      };
+    }
+
+    if (cleanType === 'doctor_earnings') {
+      const [{ data: payments }, { data: docs }] = await Promise.all([
+        applyDate(
+          this.supabase.admin
+            .from('payments')
+            .select(
+              'doctor_id, amount, platform_fee_amount, doctor_payout_amount, currency',
+            )
+            .eq('status', 'Paid')
+            .limit(2000),
+        ),
+        this.supabase.admin
+          .from('profiles')
+          .select('id, full_name, email, specialty, kyc_verified')
+          .eq('role', ProfileRole.DOCTOR),
+      ]);
+      const agg = new Map<
+        string,
+        { count: number; gross: number; fee: number; net: number }
+      >();
+      for (const p of payments || []) {
+        if (!p.doctor_id) continue;
+        const cur = agg.get(p.doctor_id) || {
+          count: 0,
+          gross: 0,
+          fee: 0,
+          net: 0,
+        };
+        const g = Number(p.amount || 0);
+        const f = Number(p.platform_fee_amount || 0);
+        const n = Number(p.doctor_payout_amount ?? Math.max(0, g - f));
+        cur.count += 1;
+        cur.gross += g;
+        cur.fee += f;
+        cur.net += n;
+        agg.set(p.doctor_id, cur);
+      }
+      const headers = [
+        'Doctor ID',
+        'Doctor Name',
+        'Email',
+        'Specialty',
+        'KYC Verified',
+        'Paid Consultations',
+        'Gross Earnings',
+        'Platform Commission',
+        'Net Doctor Payable',
+      ];
+      const rows = (docs || []).map((d: any) => {
+        const s = agg.get(d.id) || { count: 0, gross: 0, fee: 0, net: 0 };
+        return [
+          d.id,
+          d.full_name,
+          d.email,
+          d.specialty || '',
+          d.kyc_verified ? 'Yes' : 'No',
+          s.count,
+          s.gross.toFixed(2),
+          s.fee.toFixed(2),
+          s.net.toFixed(2),
+        ];
+      });
+      return { headers, rows, summary: { recordCount: rows.length } };
+    }
+
+    if (cleanType === 'refunds') {
+      const { data: refunds } = await applyDate(
+        this.supabase.admin
+          .from('refund_requests')
+          .select(
+            'id, payment_id, appointment_id, amount, reason, status, created_at',
+          )
+          .order('created_at', { ascending: false })
+          .limit(1000),
+      );
+      const list = refunds || [];
+      return {
+        headers: [
+          'Refund ID',
+          'Payment ID',
+          'Appointment ID',
+          'Amount',
+          'Reason',
+          'Status',
+          'Created At',
+        ],
+        rows: list.map((r: any) => [
+          r.id,
+          r.payment_id || '',
+          r.appointment_id || '',
+          Number(r.amount || 0).toFixed(2),
+          r.reason || '',
+          r.status,
+          r.created_at,
+        ]),
+        summary: {
+          recordCount: list.length,
+          totalRefundAmount: list.reduce(
+            (s: number, r: any) => s + Number(r.amount || 0),
+            0,
+          ),
+        },
+      };
+    }
+
+    if (cleanType === 'settlements' || cleanType === 'payouts') {
+      const { data: payouts } = await applyDate(
+        this.supabase.admin
+          .from('doctor_payouts')
+          .select(
+            'id, doctor_id, amount, currency, status, reference_id, processed_at, created_at',
+          )
+          .order('created_at', { ascending: false })
+          .limit(1000),
+      );
+      const list = payouts || [];
+      return {
+        headers: [
+          'Payout ID',
+          'Doctor ID',
+          'Currency',
+          'Amount',
+          'Status',
+          'Reference ID',
+          'Processed At',
+          'Requested At',
+        ],
+        rows: list.map((p: any) => [
+          p.id,
+          p.doctor_id,
+          p.currency || 'INR',
+          Number(p.amount || 0).toFixed(2),
+          p.status,
+          p.reference_id || '',
+          p.processed_at || '',
+          p.created_at,
+        ]),
+        summary: { recordCount: list.length },
+      };
+    }
+
+    // Default / Appointments / Operational Audit
+    const { data: appts } = await applyDate(
+      this.supabase.admin
+        .from('appointments')
+        .select(
+          'id, patient_id, doctor_id, specialty, type, status, scheduled_date, scheduled_time, booking_source, created_at',
+        )
+        .is('deleted_at', null)
+        .order('scheduled_date', { ascending: false })
+        .limit(2000),
+    );
+    const list = appts || [];
+    return {
+      headers: [
+        'Appointment ID',
+        'Scheduled Date',
+        'Scheduled Time',
+        'Specialty',
+        'Type',
+        'Booking Source',
+        'Status',
+        'Patient ID',
+        'Doctor ID',
+      ],
+      rows: list.map((a: any) => [
+        a.id,
+        a.scheduled_date,
+        a.scheduled_time,
+        a.specialty || '',
+        a.type || '',
+        a.booking_source || 'online',
+        a.status,
+        a.patient_id,
+        a.doctor_id,
+      ]),
+      summary: { recordCount: list.length },
+    };
+  }
+
+  async generateReport(
+    name: string,
+    type: string,
+    admin?: AuthUser,
+    from?: string,
+    to?: string,
+  ) {
     try {
-      const reportId = `RPT-${Math.floor(Math.random() * 9000) + 1000}`;
+      const dataset = await this.buildPlatformReportDataset(type, from, to);
+      const csvLines = [
+        dataset.headers.map(csvEscapeCell).join(','),
+        ...dataset.rows.map((r) => r.map(csvEscapeCell).join(',')),
+      ];
+      const csvContent = csvLines.join('\r\n');
+      const byteLength = Buffer.byteLength(csvContent, 'utf8');
+      const sizeStr =
+        byteLength >= 1024 * 1024
+          ? `${(byteLength / (1024 * 1024)).toFixed(2)} MB`
+          : `${Math.max(1, Math.ceil(byteLength / 1024))} KB`;
+
+      const reportId = `RPT-${Date.now().toString().slice(-6)}`;
       const { data: record } = await this.supabase.admin
         .from('reports_history')
         .insert({
           report_id: reportId,
-          name,
+          name: name?.trim() || `${type} Report`,
           type,
-          size: `${Math.floor(Math.random() * 900) + 100} KB`,
+          size: sizeStr,
           status: 'Generated',
         })
         .select()
         .maybeSingle();
-      return record;
+
+      if (admin) {
+        this.writeAudit(
+          admin,
+          'report.generate',
+          'reports_history',
+          reportId,
+          null,
+          { name, type, rows: dataset.rows.length, size: sizeStr, from, to },
+        );
+      }
+
+      return {
+        ...(record || {
+          report_id: reportId,
+          name,
+          type,
+          size: sizeStr,
+          status: 'Generated',
+          created_at: new Date().toISOString(),
+        }),
+        rowCount: dataset.rows.length,
+        summary: dataset.summary,
+        csvContent,
+      };
     } catch (error) {
       throw new InternalServerErrorException(
         ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
@@ -3201,6 +4838,9 @@ export class AdminService {
         image_alt: body.image_alt,
         medical_reviewer: body.medical_reviewer,
         medical_reviewer_credentials: body.medical_reviewer_credentials,
+        reviewer_name: body.reviewer_name || body.medical_reviewer,
+        review_status: body.review_status || 'Approved',
+        seo_description: body.seo_description || body.meta_description,
         references_json: body.references_json || [],
         topic_cluster: body.topic_cluster,
         related_conditions: body.related_conditions || [],
@@ -3293,6 +4933,9 @@ export class AdminService {
         image_alt: body.image_alt,
         medical_reviewer: body.medical_reviewer,
         medical_reviewer_credentials: body.medical_reviewer_credentials,
+        reviewer_name: body.reviewer_name || body.medical_reviewer,
+        review_status: body.review_status,
+        seo_description: body.seo_description || body.meta_description,
         references_json: body.references_json,
         topic_cluster: body.topic_cluster,
         related_conditions: body.related_conditions,
@@ -4070,10 +5713,22 @@ export class AdminService {
 
   // ─── Specialties Management ─────────────────────────────────────────
   async getSpecialties() {
-    const { data, error } = await this.supabase.admin
+    let { data, error } = await this.supabase.admin
       .from('specialties')
-      .select('id, name, created_at')
+      .select(
+        'id, name, slug, description, category, icon, is_active, seo_title, seo_description, created_at',
+      )
       .order('name', { ascending: true });
+
+    if (error && this.isMissingSchemaError(error)) {
+      const fallback = await this.supabase.admin
+        .from('specialties')
+        .select('id, name, created_at')
+        .order('name', { ascending: true });
+      data = fallback.data as any;
+      error = fallback.error;
+    }
+
     if (error) {
       this.logger.error(`Failed to fetch specialties: ${error.message}`, error);
       throw new InternalServerErrorException({
@@ -4081,53 +5736,153 @@ export class AdminService {
         errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
       });
     }
-    return data || [];
+
+    const { data: doctors } = await this.supabase.admin
+      .from('profiles')
+      .select('specialty')
+      .eq('role', ProfileRole.DOCTOR)
+      .eq('kyc_verified', true);
+
+    const docCounts = new Map<string, number>();
+    for (const d of doctors || []) {
+      const key = String(d.specialty || '')
+        .trim()
+        .toLowerCase();
+      if (key) docCounts.set(key, (docCounts.get(key) || 0) + 1);
+    }
+
+    return (data || []).map((s: any) => ({
+      ...s,
+      is_active: s.is_active !== false,
+      category: s.category || "Women's Healthcare",
+      doctorCount:
+        docCounts.get(
+          String(s.name || '')
+            .trim()
+            .toLowerCase(),
+        ) || 0,
+    }));
   }
 
-  async createSpecialty(name: string) {
-    const { data, error } = await this.supabase.admin
+  async createSpecialty(
+    nameOrDto:
+      | string
+      | {
+          name: string;
+          description?: string;
+          category?: string;
+          icon?: string;
+          isActive?: boolean;
+          seoTitle?: string;
+          seoDescription?: string;
+        },
+  ) {
+    const dto = typeof nameOrDto === 'string' ? { name: nameOrDto } : nameOrDto;
+    const cleanName = (dto.name || '').trim();
+    const slug = cleanName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+
+    let res = await this.supabase.admin
       .from('specialties')
-      .insert({ name })
+      .insert({
+        name: cleanName,
+        slug,
+        description: dto.description || '',
+        category: dto.category || "Women's Healthcare",
+        icon: dto.icon || 'Stethoscope',
+        is_active: dto.isActive !== undefined ? Boolean(dto.isActive) : true,
+        seo_title: dto.seoTitle || null,
+        seo_description: dto.seoDescription || null,
+      })
       .select()
       .maybeSingle();
 
-    if (error) {
-      if (error.code === '23505') {
+    if (res.error && this.isMissingSchemaError(res.error)) {
+      res = await this.supabase.admin
+        .from('specialties')
+        .insert({ name: cleanName })
+        .select()
+        .maybeSingle();
+    }
+
+    if (res.error) {
+      if (res.error.code === '23505') {
         throw new ConflictException({
           message: ERROR_MESSAGES.SPECIALTY_ALREADY_EXISTS,
           errorCode: ERROR_CODES.SPECIALTY_ALREADY_EXISTS,
         });
       }
       this.logger.error(
-        `Failed to create specialty "${name}": ${error.message}`,
-        error,
+        `Failed to create specialty "${cleanName}": ${res.error.message}`,
+        res.error,
       );
       throw new InternalServerErrorException({
         message: 'Unable to create specialty. Please try again.',
         errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
       });
     }
-    return data;
+    return res.data;
   }
 
-  async updateSpecialty(id: string, name: string) {
-    const { data, error } = await this.supabase.admin
+  async updateSpecialty(
+    id: string,
+    nameOrDto:
+      | string
+      | {
+          name?: string;
+          description?: string;
+          category?: string;
+          icon?: string;
+          isActive?: boolean;
+          seoTitle?: string;
+          seoDescription?: string;
+        },
+  ) {
+    const dto = typeof nameOrDto === 'string' ? { name: nameOrDto } : nameOrDto;
+    const patch: Record<string, any> = {};
+    if (dto.name !== undefined) {
+      patch.name = dto.name.trim();
+      patch.slug = patch.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+    }
+    if (dto.description !== undefined) patch.description = dto.description;
+    if (dto.category !== undefined) patch.category = dto.category;
+    if (dto.icon !== undefined) patch.icon = dto.icon;
+    if (dto.isActive !== undefined) patch.is_active = Boolean(dto.isActive);
+    if (dto.seoTitle !== undefined) patch.seo_title = dto.seoTitle;
+    if (dto.seoDescription !== undefined)
+      patch.seo_description = dto.seoDescription;
+
+    let res = await this.supabase.admin
       .from('specialties')
-      .update({ name })
+      .update(patch)
       .eq('id', id)
       .select()
       .maybeSingle();
 
-    if (error) {
-      if (error.code === '23505') {
+    if (res.error && this.isMissingSchemaError(res.error) && patch.name) {
+      res = await this.supabase.admin
+        .from('specialties')
+        .update({ name: patch.name })
+        .eq('id', id)
+        .select()
+        .maybeSingle();
+    }
+
+    if (res.error) {
+      if (res.error.code === '23505') {
         throw new ConflictException({
           message: ERROR_MESSAGES.SPECIALTY_ALREADY_EXISTS,
           errorCode: ERROR_CODES.SPECIALTY_ALREADY_EXISTS,
         });
       }
       this.logger.error(
-        `Failed to update specialty ${id}: ${error.message}`,
-        error,
+        `Failed to update specialty ${id}: ${res.error.message}`,
+        res.error,
       );
       throw new InternalServerErrorException({
         message: 'Unable to update specialty. Please try again.',
@@ -4135,13 +5890,156 @@ export class AdminService {
       });
     }
 
-    if (!data) {
+    if (!res.data) {
       throw new NotFoundException({
         message: ERROR_MESSAGES.SPECIALTY_NOT_FOUND,
         errorCode: ERROR_CODES.SPECIALTY_NOT_FOUND,
       });
     }
-    return data;
+    return res.data;
+  }
+
+  // ─── Centralized Non-Secret Platform Policies ────────────────────────
+  async getPlatformPolicies() {
+    const [{ data: landing, error }, commission] = await Promise.all([
+      this.supabase.admin
+        .from('landing_settings')
+        .select('platform_policies, platform_commission_rate, toggles')
+        .eq('id', 1)
+        .maybeSingle(),
+      this.getGlobalCommission().catch(() => ({ currentRate: 10 })),
+    ]);
+
+    if (error && !this.isMissingSchemaError(error)) {
+      throw new InternalServerErrorException(
+        ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+      );
+    }
+
+    const stored =
+      landing?.platform_policies || landing?.toggles?._platformPolicies || {};
+    return {
+      ...DEFAULT_PLATFORM_POLICIES,
+      ...stored,
+      featureFlags: {
+        ...DEFAULT_PLATFORM_POLICIES.featureFlags,
+        ...(stored?.featureFlags || {}),
+      },
+      platformCommissionRate:
+        landing?.platform_commission_rate !== undefined &&
+        landing?.platform_commission_rate !== null
+          ? Number(landing.platform_commission_rate)
+          : Number((commission as any)?.currentRate ?? 10),
+    };
+  }
+
+  async updatePlatformPolicies(admin: AuthUser, body: Record<string, any>) {
+    // Reject accidental secret keys in policy payload
+    const forbiddenKeyPattern = /key|secret|token|password|dsn|webhook/i;
+    for (const k of Object.keys(body || {})) {
+      if (forbiddenKeyPattern.test(k)) {
+        throw new BadRequestException(
+          `Policy key "${k}" is not permitted in non-secret platform settings.`,
+        );
+      }
+    }
+
+    const before = await this.getPlatformPolicies();
+    const merged = {
+      ...before,
+      supportEmail:
+        body.supportEmail !== undefined
+          ? String(body.supportEmail).trim()
+          : before.supportEmail,
+      supportPhone:
+        body.supportPhone !== undefined
+          ? String(body.supportPhone).trim()
+          : before.supportPhone,
+      defaultCurrency:
+        body.defaultCurrency !== undefined
+          ? String(body.defaultCurrency).toUpperCase()
+          : before.defaultCurrency,
+      defaultTimezone:
+        body.defaultTimezone !== undefined
+          ? String(body.defaultTimezone).trim()
+          : before.defaultTimezone,
+      rescheduleCutoffHours:
+        body.rescheduleCutoffHours !== undefined
+          ? Math.max(0, Math.min(72, Number(body.rescheduleCutoffHours)))
+          : before.rescheduleCutoffHours,
+      refundWindowHours:
+        body.refundWindowHours !== undefined
+          ? Math.max(0, Math.min(720, Number(body.refundWindowHours)))
+          : before.refundWindowHours,
+      allowWalkInQueue:
+        body.allowWalkInQueue !== undefined
+          ? Boolean(body.allowWalkInQueue)
+          : before.allowWalkInQueue,
+      maintenanceMode:
+        body.maintenanceMode !== undefined
+          ? Boolean(body.maintenanceMode)
+          : before.maintenanceMode,
+      featureFlags: {
+        ...before.featureFlags,
+        ...(body.featureFlags || {}),
+      },
+    };
+
+    const policyOnly = { ...merged };
+    delete policyOnly.platformCommissionRate;
+
+    let res = await this.supabase.admin
+      .from('landing_settings')
+      .upsert({ id: 1, platform_policies: policyOnly })
+      .select()
+      .maybeSingle();
+
+    if (res.error && this.isMissingSchemaError(res.error)) {
+      const { data: existingRow } = await this.supabase.admin
+        .from('landing_settings')
+        .select('toggles')
+        .eq('id', 1)
+        .maybeSingle();
+      res = await this.supabase.admin
+        .from('landing_settings')
+        .upsert({
+          id: 1,
+          toggles: {
+            ...(existingRow?.toggles || {}),
+            _platformPolicies: policyOnly,
+          },
+        })
+        .select()
+        .maybeSingle();
+    }
+
+    if (res.error) {
+      throw new InternalServerErrorException(
+        ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+      );
+    }
+
+    if (
+      body.platformCommissionRate !== undefined &&
+      Number(body.platformCommissionRate) !==
+        Number(before.platformCommissionRate)
+    ) {
+      await this.updateGlobalCommission(
+        admin,
+        Number(body.platformCommissionRate),
+      );
+    }
+
+    this.writeAudit(
+      admin,
+      'platform.policies.update',
+      'landing_settings',
+      '1',
+      before,
+      merged,
+    );
+
+    return this.getPlatformPolicies();
   }
 
   async deleteSpecialty(id: string) {
