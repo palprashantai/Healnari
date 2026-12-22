@@ -2,6 +2,7 @@ export enum ProfileRole {
   DOCTOR = 'doctor',
   PATIENT = 'patient',
   ADMIN = 'admin',
+  STAFF = 'staff',
 }
 
 /** Mirrors `public.profiles` — one row per Supabase `auth.users` row. */

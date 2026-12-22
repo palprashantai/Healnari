@@ -3,6 +3,7 @@ import { useClinicData } from '../../context/ClinicDataContext.jsx';
 import { useToast } from '../../components/Toast.jsx';
 import { apiFetch } from '../../lib/apiClient.js';
 import { todayLocalStr } from '../../lib/dateUtils.js';
+import { CalendarDays } from 'lucide-react';
 
 /* ─── Date helpers ─── */
 const addDaysLocal = (dateStr, days) => {
@@ -696,7 +697,7 @@ function PatientFertility() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white/50 backdrop-blur-md p-4 rounded-3xl border border-white shadow-sm">
         <div className="flex items-center gap-4">
            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-aubergine-500 to-rose-400 text-white flex items-center justify-center text-xl shadow-lg shadow-rose-200">
-             <i className="fas fa-calendar-heart"></i>
+             <CalendarDays aria-hidden="true" className="w-6 h-6" strokeWidth={1.8} />
            </div>
            <div>
              <h1 className="text-xl font-bold text-[#26352F] tracking-tight">Cycle Calendar</h1>
@@ -717,18 +718,18 @@ function PatientFertility() {
         </div>
       </div>
 
-      <div className="bg-aubergine-50/70 border border-aubergine-200/80 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-aubergine-100 text-aubergine-700 flex items-center justify-center flex-shrink-0 text-sm shadow-inner">
+      <div className="w-full min-w-0 bg-[#F1F5F2] border border-[#C8D9CE] rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 overflow-hidden">
+        <div className="flex items-start gap-3 w-full min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-[#E5EDE7] text-[#244C40] flex items-center justify-center flex-shrink-0 text-sm">
             <i className="fas fa-shield-halved"></i>
           </div>
-          <div>
-            <p className="text-xs text-slate-800 font-bold">SaMD Clinical Guidance & Non-Contraceptive Notice</p>
-            <p className="text-[11px] text-slate-600 leading-snug">Calculated for conception planning and cycle awareness. Not an FDA/CE-certified contraceptive device — do not use as birth control.</p>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-[#26352F] font-bold break-words">Cycle estimate safety note</p>
+            <p className="text-[11px] text-[#58685F] leading-snug break-words">Calendar estimates can be inaccurate. This is not a contraceptive method; do not use it as birth control.</p>
           </div>
         </div>
-        <span className="text-[10px] font-black uppercase tracking-wider text-aubergine-700 bg-aubergine-100 px-2.5 py-1 rounded-lg border border-aubergine-200 flex-shrink-0">
-          Multi-Modal Engine
+        <span className="text-[10px] font-bold text-[#244C40] bg-white px-2.5 py-1 rounded-lg border border-[#C8D9CE] shrink-0 sm:self-center">
+          Estimate only
         </span>
       </div>
 

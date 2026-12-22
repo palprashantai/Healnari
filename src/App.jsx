@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+﻿import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
@@ -69,6 +69,8 @@ const DoctorTelemedicine = lazy(() => import('./doctor/pages/Telemedicine.jsx'))
 const DoctorReports = lazy(() => import('./doctor/pages/Reports.jsx'));
 const DoctorBilling = lazy(() => import('./doctor/pages/Billing.jsx'));
 const DoctorStaff = lazy(() => import('./doctor/pages/Staff.jsx'));
+const StaffInvitation = lazy(() => import('./doctor/pages/StaffInvitation.jsx'));
+const StaffDashboard = lazy(() => import('./staff/pages/StaffDashboard.jsx'));
 const DoctorProfile = lazy(() => import('./doctor/pages/Profile.jsx'));
 const DoctorCommunications = lazy(() => import('./doctor/pages/Communications.jsx'));
 const DoctorSchedule = lazy(() => import('./doctor/pages/Schedule.jsx'));
@@ -106,6 +108,7 @@ const AdminAIControl = lazy(() => import('./admin/pages/AIControl.jsx'));
 function dashboardPathFor(role) {
   if (role === 'doctor') return '/doctor-dashboard';
   if (role === 'admin') return '/admin-dashboard';
+  if (role === 'staff') return '/staff-dashboard';
   return '/patient-dashboard';
 }
 
@@ -219,8 +222,17 @@ function App() {
                 <Route path="/guides/:slug" element={<GuidePage />} />
                 <Route path="/guide/:slug" element={<GuidePage />} />
                 <Route path="/legal/:slug" element={<LegalPage />} />
+                <Route path="/staff-invitation" element={<StaffInvitation />} />
 
                 <Route element={<AuthenticatedLayout />}>
+                  <Route
+                    path="/staff-dashboard"
+                    element={
+                      <ProtectedRoute allowedRole="staff">
+                        <StaffDashboard />
+                      </ProtectedRoute>
+                    }
+                  />
                   <Route
                     path="/patient-dashboard"
                     element={
