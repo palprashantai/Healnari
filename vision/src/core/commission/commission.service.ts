@@ -29,7 +29,9 @@ export class CommissionService implements OnModuleInit {
       const rate = await this.getGlobalCommissionRate();
       this.logger.log(`Initialized platform commission rate: ${rate}%`);
     } catch (err: any) {
-      this.logger.warn(`Could not initialize commission rate on startup: ${err.message}`);
+      this.logger.warn(
+        `Could not initialize commission rate on startup: ${err.message}`,
+      );
     }
   }
 
@@ -51,14 +53,23 @@ export class CommissionService implements OnModuleInit {
         .eq('id', 1)
         .maybeSingle();
 
-      if (error || !data || data.platform_commission_rate === null || data.platform_commission_rate === undefined) {
-        this.logger.warn('Failed to load global commission from database, using fallback 10%');
+      if (
+        error ||
+        !data ||
+        data.platform_commission_rate === null ||
+        data.platform_commission_rate === undefined
+      ) {
+        this.logger.warn(
+          'Failed to load global commission from database, using fallback 10%',
+        );
         this.cachedRate = 10;
       } else {
         this.cachedRate = Number(data.platform_commission_rate);
       }
     } catch (err: any) {
-      this.logger.error(`Error querying global commission rate: ${err.message}`);
+      this.logger.error(
+        `Error querying global commission rate: ${err.message}`,
+      );
       this.cachedRate = 10;
     }
 
@@ -81,12 +92,18 @@ export class CommissionService implements OnModuleInit {
    * @param grossAmount Original transaction gross amount
    * @param commissionRate Active dynamic global commission rate
    */
-  calculatePayout(grossAmount: number, commissionRate: number): PayoutBreakdown {
+  calculatePayout(
+    grossAmount: number,
+    commissionRate: number,
+  ): PayoutBreakdown {
     const safeGross = Number(grossAmount) || 0;
     const safeRate = Number(commissionRate) || 0;
 
     const commissionAmount = DecimalMath.percentage(safeGross, safeRate);
-    const providerPayoutAmount = DecimalMath.subtract(safeGross, commissionAmount);
+    const providerPayoutAmount = DecimalMath.subtract(
+      safeGross,
+      commissionAmount,
+    );
 
     return {
       grossAmount: safeGross,
@@ -108,7 +125,9 @@ export class CommissionService implements OnModuleInit {
     platform_fee_amount?: number | string | null;
     provider_payout_amount?: number | string | null;
   }): PayoutBreakdown {
-    const gross = Number(payment.base_amount || payment.original_amount || payment.amount || 0);
+    const gross = Number(
+      payment.base_amount || payment.original_amount || payment.amount || 0,
+    );
     const storedFee = Number(payment.platform_fee_amount || 0);
     const storedPayout = Number(payment.provider_payout_amount || 0);
     const storedRate = Number(payment.commission_rate || 0);
@@ -117,14 +136,17 @@ export class CommissionService implements OnModuleInit {
       const calculatedRate =
         storedRate ||
         (gross > 0
-          ? Number(DecimalMath.divide(DecimalMath.multiply(storedFee, 100), gross))
+          ? Number(
+              DecimalMath.divide(DecimalMath.multiply(storedFee, 100), gross),
+            )
           : 10);
 
       return {
         grossAmount: gross,
         commissionRate: calculatedRate,
         commissionAmount: storedFee,
-        providerPayoutAmount: storedPayout || DecimalMath.subtract(gross, storedFee),
+        providerPayoutAmount:
+          storedPayout || DecimalMath.subtract(gross, storedFee),
       };
     }
 

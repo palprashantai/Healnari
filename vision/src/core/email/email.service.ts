@@ -11,7 +11,6 @@ import { CronLockService } from '@/core/scheduler/cron-lock.service';
 // Render and many cloud containers have no IPv6 outbound routing; if an SMTP attempt fails over IPv4,
 // nodemailer's internal address fallback would otherwise attempt IPv6 and trigger ENETUNREACH errors.
 try {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
   const shared = require('nodemailer/lib/shared');
   if (shared && shared.networkInterfaces) {
     const ipv4Only: Record<string, any[]> = {};
@@ -73,7 +72,8 @@ export function classifySmtpError(err: any): ClassifiedSmtpError {
     return {
       code: SmtpErrorCode.CONNECTION_TIMEOUT,
       isTemporary: true,
-      message: 'SMTP connection timed out while establishing socket connection.',
+      message:
+        'SMTP connection timed out while establishing socket connection.',
       diagnostics:
         'SMTP connection timed out. On Render Free Tier, outbound TCP ports 25, 465, and 587 are firewalled at the infrastructure level. Solution: Upgrade Render to Starter ($7/mo) or deploy to an SMTP-compatible environment.',
     };
@@ -84,7 +84,8 @@ export function classifySmtpError(err: any): ClassifiedSmtpError {
     return {
       code: SmtpErrorCode.CONNECTION_REFUSED,
       isTemporary: true,
-      message: 'SMTP server refused the connection on configured host and port.',
+      message:
+        'SMTP server refused the connection on configured host and port.',
       diagnostics:
         'Remote SMTP host actively refused connection. Verify SMTP_HOST and SMTP_PORT match provider specifications.',
     };
@@ -133,7 +134,8 @@ export function classifySmtpError(err: any): ClassifiedSmtpError {
     return {
       code: SmtpErrorCode.AUTHENTICATION_FAILED,
       isTemporary: false,
-      message: 'SMTP authentication failed. Invalid username or application password.',
+      message:
+        'SMTP authentication failed. Invalid username or application password.',
       diagnostics:
         'SMTP credentials were rejected. If using Gmail, you must generate a 16-character Google App Password (with 2FA enabled), not your personal account password.',
     };
@@ -161,7 +163,8 @@ export function classifySmtpError(err: any): ClassifiedSmtpError {
     return {
       code: SmtpErrorCode.MAILBOX_UNAVAILABLE,
       isTemporary: false,
-      message: 'Recipient address does not exist or was rejected by receiving server.',
+      message:
+        'Recipient address does not exist or was rejected by receiving server.',
       diagnostics:
         'Recipient mailbox is invalid, disabled, or rejected by recipient mail exchange.',
     };
@@ -361,9 +364,9 @@ export class EmailService implements OnModuleInit {
         maxMessages: 100,
         family: 4,
         connectionTimeout: 10000, // 10s socket connection timeout
-        greetingTimeout: 10000,   // 10s SMTP greeting timeout
-        socketTimeout: 15000,     // 15s socket inactivity timeout
-        dnsTimeout: 5000,         // 5s DNS query timeout
+        greetingTimeout: 10000, // 10s SMTP greeting timeout
+        socketTimeout: 15000, // 15s socket inactivity timeout
+        dnsTimeout: 5000, // 5s DNS query timeout
         tls: {
           rejectUnauthorized:
             (this.configService.get<string>('SMTP_REJECT_UNAUTHORIZED') ||
@@ -480,13 +483,17 @@ export class EmailService implements OnModuleInit {
     } = options;
 
     if (!to) {
-      this.logger.warn(`Cannot send email '${templateKey}' — recipient email is empty`);
+      this.logger.warn(
+        `Cannot send email '${templateKey}' — recipient email is empty`,
+      );
       return false;
     }
 
     const hardcoded = FALLBACK_EMAIL_TEMPLATES[templateKey];
     let templateSubject = hardcoded?.subject || `Notification: ${templateKey}`;
-    let templateHtml = hardcoded?.content || `<p>Hello,</p><p>You have a new update from HealNari.</p>`;
+    let templateHtml =
+      hardcoded?.content ||
+      `<p>Hello,</p><p>You have a new update from HealNari.</p>`;
     let preheader = hardcoded?.preheader || '';
 
     try {
@@ -496,7 +503,9 @@ export class EmailService implements OnModuleInit {
 
       if (cached && now - cached.fetchedAt < this.CACHE_TTL_MS) {
         if (!cached.isActive) {
-          this.logger.warn(`Template '${templateKey}' is inactive — skipping delivery.`);
+          this.logger.warn(
+            `Template '${templateKey}' is inactive — skipping delivery.`,
+          );
           return false;
         }
         if (cached.subject) templateSubject = cached.subject;
@@ -517,7 +526,9 @@ export class EmailService implements OnModuleInit {
               content: '',
               fetchedAt: now,
             });
-            this.logger.warn(`Template '${templateKey}' is inactive — skipping delivery.`);
+            this.logger.warn(
+              `Template '${templateKey}' is inactive — skipping delivery.`,
+            );
             return false;
           }
 
@@ -546,7 +557,10 @@ export class EmailService implements OnModuleInit {
     const interpolatedHtml = this.interpolate(templateHtml, variables);
 
     // 4. Wrap with responsive, healthcare-branded HealNari layout
-    const finalHtml = this.wrapWithLayout(interpolatedHtml, interpolatedPreheader);
+    const finalHtml = this.wrapWithLayout(
+      interpolatedHtml,
+      interpolatedPreheader,
+    );
 
     // 5. Send mail
     return this.sendMail({
@@ -924,8 +938,14 @@ export class EmailService implements OnModuleInit {
           variables: payload.variables || {},
         });
       } catch (dbErr: any) {
-        this.logger.debug(`Could not persist retry to email_logs: ${dbErr.message}`);
-        this.retryQueue.push({ payload, attempts, nextRetryAt: nextRetryDate.getTime() });
+        this.logger.debug(
+          `Could not persist retry to email_logs: ${dbErr.message}`,
+        );
+        this.retryQueue.push({
+          payload,
+          attempts,
+          nextRetryAt: nextRetryDate.getTime(),
+        });
       }
     } else {
       this.logger.error(
@@ -962,7 +982,9 @@ export class EmailService implements OnModuleInit {
         .limit(20);
 
       if (!error && dbItems && dbItems.length > 0) {
-        this.logger.log(`Processing ${dbItems.length} persistent retry email(s) from database...`);
+        this.logger.log(
+          `Processing ${dbItems.length} persistent retry email(s) from database...`,
+        );
 
         for (const item of dbItems) {
           // Atomically claim by transitioning status to RETRYING
@@ -979,7 +1001,10 @@ export class EmailService implements OnModuleInit {
           if (!p || !p.to) {
             await this.supabase.admin
               .from('email_logs')
-              .update({ status: 'FAILED', error: 'Invalid payload in retry record' })
+              .update({
+                status: 'FAILED',
+                error: 'Invalid payload in retry record',
+              })
               .eq('id', item.id);
             continue;
           }
@@ -1043,9 +1068,13 @@ export class EmailService implements OnModuleInit {
 
       // 2. Also process in-memory fallback items if any exist
       const now = Date.now();
-      const readyMemoryItems = this.retryQueue.filter((item) => item.nextRetryAt <= now);
+      const readyMemoryItems = this.retryQueue.filter(
+        (item) => item.nextRetryAt <= now,
+      );
       if (readyMemoryItems.length > 0) {
-        this.retryQueue = this.retryQueue.filter((item) => item.nextRetryAt > now);
+        this.retryQueue = this.retryQueue.filter(
+          (item) => item.nextRetryAt > now,
+        );
 
         for (const item of readyMemoryItems) {
           try {

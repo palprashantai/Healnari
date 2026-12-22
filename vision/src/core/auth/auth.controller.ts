@@ -47,7 +47,9 @@ const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export class RegisterDto {
   @ApiProperty({ example: 'priya.sharma@example.com' })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
   @IsEmail()
   email: string;
 
@@ -87,7 +89,9 @@ export class RegisterDto {
 
   @ApiProperty({ required: false, example: 'IN' })
   @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toUpperCase() : value,
+  )
   @IsString()
   @MaxLength(10)
   country?: string;
@@ -129,13 +133,17 @@ export class RegisterDto {
 
 export class ForgotPasswordDto {
   @ApiProperty({ example: 'priya.sharma@example.com' })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
   @IsEmail()
   email: string;
 }
 
 export class ResetPasswordDto {
-  @ApiProperty({ description: 'Supabase recovery access token from email link' })
+  @ApiProperty({
+    description: 'Supabase recovery access token from email link',
+  })
   @IsString()
   @IsNotEmpty()
   accessToken: string;
@@ -148,7 +156,9 @@ export class ResetPasswordDto {
 
 export class LoginDto {
   @ApiProperty({ example: 'priya.sharma@example.com' })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
   @IsEmail()
   email: string;
 
@@ -355,7 +365,7 @@ export class UpdatePasswordDto {
 @ApiTags('Auth')
 @Controller('api/auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) { }
+  constructor(private readonly authService: AuthService) {}
 
   // AUDIT_REPORT.md SEC-3 — the only other rate limit anywhere is a flat
   // 100 req/min/IP applied to every route; that's far too permissive for
@@ -391,7 +401,9 @@ export class AuthController {
   }
 
   @Public()
-  @ApiOperation({ summary: 'Complete password reset using recovery access token' })
+  @ApiOperation({
+    summary: 'Complete password reset using recovery access token',
+  })
   @Post('reset-password')
   async resetPassword(@Body() body: ResetPasswordDto) {
     await this.authService.resetPassword(body.accessToken, body.newPassword);

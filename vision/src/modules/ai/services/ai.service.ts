@@ -1,4 +1,9 @@
-import { Injectable, Inject, forwardRef, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  Inject,
+  forwardRef,
+  BadRequestException,
+} from '@nestjs/common';
 import {
   Content,
   GoogleGenerativeAI,
@@ -192,13 +197,19 @@ export class AiService {
    * Deterministic Universal Red-Flag Emergency Screening
    * Flags acute life-threatening presentations immediately prior to or alongside LLM execution.
    */
-  screenEmergencyRedFlags(text: string): { isEmergency: boolean; alertMessage: string | null } {
-    if (!text || typeof text !== 'string') return { isEmergency: false, alertMessage: null };
+  screenEmergencyRedFlags(text: string): {
+    isEmergency: boolean;
+    alertMessage: string | null;
+  } {
+    if (!text || typeof text !== 'string')
+      return { isEmergency: false, alertMessage: null };
     const lower = text.toLowerCase();
 
     // 1. Cardiac & Hemodynamic Collapse
     if (
-      /(chest pain|chest tightness|pressure in chest|radiating to (my )?(left arm|jaw)|crushing chest|passed out|sudden collapse|fainted and not waking)/i.test(lower)
+      /(chest pain|chest tightness|pressure in chest|radiating to (my )?(left arm|jaw)|crushing chest|passed out|sudden collapse|fainted and not waking)/i.test(
+        lower,
+      )
     ) {
       return {
         isEmergency: true,
@@ -209,7 +220,9 @@ export class AiService {
 
     // 2. Severe Respiratory Distress
     if (
-      /(can'?t breathe|severe shortness of breath|gasping for air|turning blue|lips blue|suffocating)/i.test(lower)
+      /(can'?t breathe|severe shortness of breath|gasping for air|turning blue|lips blue|suffocating)/i.test(
+        lower,
+      )
     ) {
       return {
         isEmergency: true,
@@ -220,7 +233,9 @@ export class AiService {
 
     // 3. Neurological / Stroke Warning
     if (
-      /(facial droop|face drooping|arm weakness|slurred speech|sudden paralysis|loss of vision in one eye|worst headache of my life|thunderclap headache)/i.test(lower)
+      /(facial droop|face drooping|arm weakness|slurred speech|sudden paralysis|loss of vision in one eye|worst headache of my life|thunderclap headache)/i.test(
+        lower,
+      )
     ) {
       return {
         isEmergency: true,
@@ -231,7 +246,9 @@ export class AiService {
 
     // 4. Massive Hemorrhage
     if (
-      /(soaking (a|one|2|two) pads? in (under an|less than an|an) hour|vomiting blood|coughing up blood|black tarry stool|massive bleeding)/i.test(lower)
+      /(soaking (a|one|2|two) pads? in (under an|less than an|an) hour|vomiting blood|coughing up blood|black tarry stool|massive bleeding)/i.test(
+        lower,
+      )
     ) {
       return {
         isEmergency: true,
@@ -242,7 +259,9 @@ export class AiService {
 
     // 5. Acute Crisis / Self-Harm
     if (
-      /(want to die|kill myself|suicidal|end my life|harm myself|take all my pills)/i.test(lower)
+      /(want to die|kill myself|suicidal|end my life|harm myself|take all my pills)/i.test(
+        lower,
+      )
     ) {
       return {
         isEmergency: true,
@@ -910,7 +929,8 @@ Return ONLY a valid JSON object matching this exact schema:
         interactions: [],
         foodRules: [],
         foodGuidelines: [],
-        missedDoseAdvice: 'Take your medication as soon as you remember, unless it is close to the time for your next scheduled dose.',
+        missedDoseAdvice:
+          'Take your medication as soon as you remember, unless it is close to the time for your next scheduled dose.',
       };
     }
 
@@ -919,7 +939,8 @@ Return ONLY a valid JSON object matching this exact schema:
       pregnancyWarning: null as string | null,
       lactationWarning: null as string | null,
       isPregnancySafe: true,
-      summary: 'No critical adverse drug-drug or food-drug interactions detected for your prescribed regimen.',
+      summary:
+        'No critical adverse drug-drug or food-drug interactions detected for your prescribed regimen.',
       guidelines: medications.map((med) => ({
         medName: med,
         bestTime: 'With meals',
@@ -993,20 +1014,26 @@ Return ONLY a valid JSON object matching this schema:
 }`;
 
       const result = await model.generateContent(prompt);
-      const parsed = this.safeJsonParse(result.response.text(), defaultInteractions);
-      
+      const parsed = this.safeJsonParse(
+        result.response.text(),
+        defaultInteractions,
+      );
+
       const hasInteractions =
         parsed.hasInteractions !== undefined
           ? parsed.hasInteractions
-          : Array.isArray(parsed.interactions) && parsed.interactions.length > 0;
-      
-      const foodRules = Array.isArray(parsed.foodRules) && parsed.foodRules.length > 0
-        ? parsed.foodRules
-        : defaultInteractions.foodRules;
+          : Array.isArray(parsed.interactions) &&
+            parsed.interactions.length > 0;
 
-      const foodGuidelines = Array.isArray(parsed.foodGuidelines) && parsed.foodGuidelines.length > 0
-        ? parsed.foodGuidelines
-        : foodRules;
+      const foodRules =
+        Array.isArray(parsed.foodRules) && parsed.foodRules.length > 0
+          ? parsed.foodRules
+          : defaultInteractions.foodRules;
+
+      const foodGuidelines =
+        Array.isArray(parsed.foodGuidelines) && parsed.foodGuidelines.length > 0
+          ? parsed.foodGuidelines
+          : foodRules;
 
       return {
         ...defaultInteractions,
@@ -1018,7 +1045,8 @@ Return ONLY a valid JSON object matching this schema:
         foodRules,
         foodGuidelines,
         summary: parsed.summary || defaultInteractions.summary,
-        missedDoseAdvice: parsed.missedDoseAdvice || defaultInteractions.missedDoseAdvice,
+        missedDoseAdvice:
+          parsed.missedDoseAdvice || defaultInteractions.missedDoseAdvice,
         isAiGenerated: true,
       };
     } catch {
@@ -1250,17 +1278,23 @@ Return ONLY a valid JSON object matching this schema:
   }) {
     const defaultSummary = {
       consultSummary: `During today's consultation with ${params.patientName}, we reviewed key symptoms, conducted a clinical evaluation, and established a personalized management plan.`,
-      diagnosesDiscussed: [params.assessment || 'Clinical evaluation completed'],
-      medicationInstructions: (params.prescriptions || []).length > 0
-        ? params.prescriptions!
-        : ['Continue current recommended care as discussed during the call.'],
+      diagnosesDiscussed: [
+        params.assessment || 'Clinical evaluation completed',
+      ],
+      medicationInstructions:
+        (params.prescriptions || []).length > 0
+          ? params.prescriptions!
+          : ['Continue current recommended care as discussed during the call.'],
       lifestyleAndDietGuidance: [
         'Prioritize balanced nutrition with adequate protein, fiber, and hydration.',
         'Engage in 20-30 minutes of gentle, sustainable movement daily.',
         'Maintain a daily symptom and cycle diary.',
       ],
-      followUpTimeline: params.followUp || 'Follow-up in 2-4 weeks or sooner if symptoms change.',
-      emergencyRedFlags: 'Seek immediate emergency medical attention if you experience sudden severe abdominal/pelvic pain, unusually heavy bleeding (soaking a pad in <1 hr), fainting, or severe shortness of breath.',
+      followUpTimeline:
+        params.followUp ||
+        'Follow-up in 2-4 weeks or sooner if symptoms change.',
+      emergencyRedFlags:
+        'Seek immediate emergency medical attention if you experience sudden severe abdominal/pelvic pain, unusually heavy bleeding (soaking a pad in <1 hr), fainting, or severe shortness of breath.',
     };
 
     if (!this.genAI) {
@@ -1325,8 +1359,18 @@ Return ONLY valid JSON matching this schema:
   }
 
   sanitizeQueryOptions(parsed: any) {
-    const ALLOWED_ENTITIES = ['Profile', 'Doctor', 'Appointment', 'Record', 'Prescription', 'LabReport'];
-    if (!parsed?.targetEntity || !ALLOWED_ENTITIES.includes(parsed.targetEntity)) {
+    const ALLOWED_ENTITIES = [
+      'Profile',
+      'Doctor',
+      'Appointment',
+      'Record',
+      'Prescription',
+      'LabReport',
+    ];
+    if (
+      !parsed?.targetEntity ||
+      !ALLOWED_ENTITIES.includes(parsed.targetEntity)
+    ) {
       throw new BadRequestException(
         `Entity "${parsed?.targetEntity}" is not permitted through the chat assistant.`,
       );

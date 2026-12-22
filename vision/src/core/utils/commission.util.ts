@@ -50,10 +50,12 @@ export class CommissionCalculator {
    * Resolve the global platform commission rate.
    * Standardized globally across all doctors in the network.
    */
-  static resolveCommissionRate(
-    customRate?: number | null | undefined,
-  ): number {
-    if (customRate === null || customRate === undefined || (customRate as unknown) === '') {
+  static resolveCommissionRate(customRate?: number | null): number {
+    if (
+      customRate === null ||
+      customRate === undefined ||
+      (customRate as unknown) === ''
+    ) {
       return CommissionCalculator.GLOBAL_COMMISSION_RATE;
     }
     const rate = Number(customRate);
@@ -121,11 +123,16 @@ export class CommissionCalculator {
     if (storedFee > 0 || storedPayout > 0) {
       return {
         grossAmount: gross,
-        commissionRate: storedRate || (gross > 0
-          ? Number(DecimalMath.divide(DecimalMath.multiply(storedFee, 100), gross))
-          : CommissionCalculator.DEFAULT_COMMISSION_RATE),
+        commissionRate:
+          storedRate ||
+          (gross > 0
+            ? Number(
+                DecimalMath.divide(DecimalMath.multiply(storedFee, 100), gross),
+              )
+            : CommissionCalculator.DEFAULT_COMMISSION_RATE),
         commissionAmount: storedFee,
-        providerPayoutAmount: storedPayout || DecimalMath.subtract(gross, storedFee),
+        providerPayoutAmount:
+          storedPayout || DecimalMath.subtract(gross, storedFee),
       };
     }
 

@@ -94,13 +94,15 @@ export class CommunicationsService {
               .eq('doctor_id', user.id)
               .in('patient_id', body.patientIds)
               .then(({ data }) => {
-                const resolved = [...new Set(data?.map((a) => a.patient_id) || [])];
+                const resolved = [
+                  ...new Set(data?.map((a) => a.patient_id) || []),
+                ];
                 const requestedCount = new Set(body.patientIds).size;
                 const droppedCount = requestedCount - resolved.length;
                 if (droppedCount > 0) {
                   this.logger.warn(
                     `[Broadcast] Doctor ${user.id} requested broadcast to ${requestedCount} patient(s); ` +
-                    `${droppedCount} ID(s) dropped (no care relationship). Resolved: ${resolved.length}.`,
+                      `${droppedCount} ID(s) dropped (no care relationship). Resolved: ${resolved.length}.`,
                   );
                 }
                 return resolved;
@@ -116,17 +118,27 @@ export class CommunicationsService {
             .from('profiles')
             .select('id, full_name')
             .in('id', recipientIds);
-            
-          const profileMap = new Map((profiles || []).map(p => [p.id, p.full_name || 'Patient']));
+
+          const profileMap = new Map(
+            (profiles || []).map((p) => [p.id, p.full_name || 'Patient']),
+          );
 
           promises.push(
             ...recipientIds.map((patientId) => {
               const patientName = profileMap.get(patientId) || 'Patient';
-              let personalizedBody = body.body.replace(/\[Name\]/gi, patientName);
+              let personalizedBody = body.body.replace(
+                /\[Name\]/gi,
+                patientName,
+              );
               const doctorName = user.profile.full_name || 'Doctor';
-              const doctorTitleName = doctorName.toLowerCase().startsWith('dr.') ? doctorName : `Dr. ${doctorName}`;
-              personalizedBody = personalizedBody.replace(/Dr\. Sarah/gi, doctorTitleName);
-              
+              const doctorTitleName = doctorName.toLowerCase().startsWith('dr.')
+                ? doctorName
+                : `Dr. ${doctorName}`;
+              personalizedBody = personalizedBody.replace(
+                /Dr\. Sarah/gi,
+                doctorTitleName,
+              );
+
               return this.notifications.create(patientId, {
                 type: 'broadcast',
                 title: body.subject,
@@ -149,10 +161,20 @@ export class CommunicationsService {
             promises.push(
               ...profiles.map((p) => {
                 const patientName = p.full_name || 'Patient';
-                let personalizedBody = body.body.replace(/\[Name\]/gi, patientName);
+                let personalizedBody = body.body.replace(
+                  /\[Name\]/gi,
+                  patientName,
+                );
                 const doctorName = user.profile.full_name || 'Doctor';
-                const doctorTitleName = doctorName.toLowerCase().startsWith('dr.') ? doctorName : `Dr. ${doctorName}`;
-                personalizedBody = personalizedBody.replace(/Dr\. Sarah/gi, doctorTitleName);
+                const doctorTitleName = doctorName
+                  .toLowerCase()
+                  .startsWith('dr.')
+                  ? doctorName
+                  : `Dr. ${doctorName}`;
+                personalizedBody = personalizedBody.replace(
+                  /Dr\. Sarah/gi,
+                  doctorTitleName,
+                );
 
                 return this.email
                   .sendMail({

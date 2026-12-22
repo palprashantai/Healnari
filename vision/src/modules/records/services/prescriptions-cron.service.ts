@@ -34,10 +34,14 @@ export class PrescriptionsCronService {
   })
   async sendPrescriptionRefillReminders() {
     await this.executeLocked('prescription_refill_reminders', async () => {
-      this.logger.log('Starting daily prescription refill reminder sweep (IST)...');
+      this.logger.log(
+        'Starting daily prescription refill reminder sweep (IST)...',
+      );
 
       const today = new Date();
-      const ninetyDaysAgo = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+      const ninetyDaysAgo = new Date(
+        Date.now() - 90 * 24 * 60 * 60 * 1000,
+      ).toISOString();
 
       // Look for active, non-deleted, finalized prescriptions created in the last 90 days
       const { data: activeRxList, error } = await this.supabase.admin
@@ -142,7 +146,9 @@ export class PrescriptionsCronService {
                   patientName: patient.full_name || 'Patient',
                   medName,
                   duration: rx.duration || 'current course',
-                  recordsUrl: this.email.getUrl('/patient-dashboard/prescriptions'),
+                  recordsUrl: this.email.getUrl(
+                    '/patient-dashboard/prescriptions',
+                  ),
                 },
                 entityType: 'prescription',
                 entityId: rx.id,
@@ -173,7 +179,9 @@ export class PrescriptionsCronService {
       const today = new Intl.DateTimeFormat('en-CA', {
         timeZone: 'Asia/Kolkata',
       }).format(new Date());
-      const ninetyDaysAgo = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+      const ninetyDaysAgo = new Date(
+        Date.now() - 90 * 24 * 60 * 60 * 1000,
+      ).toISOString();
 
       // Find active, finalized holistic prescriptions within last 90 days
       const { data: activePlans, error } = await this.supabase.admin
@@ -229,11 +237,15 @@ export class PrescriptionsCronService {
   })
   async sendRecommendedFollowUpReminders() {
     await this.executeLocked('prescription_follow_up_reminders', async () => {
-      this.logger.log('Starting recommended follow-up appointment sweep (IST)...');
+      this.logger.log(
+        'Starting recommended follow-up appointment sweep (IST)...',
+      );
 
       // Find appointments completed 10-16 days ago that have not yet had a follow-up reminder sent
       const now = Date.now();
-      const fourteenDaysAgo = new Date(now - 16 * 24 * 60 * 60 * 1000).toISOString();
+      const fourteenDaysAgo = new Date(
+        now - 16 * 24 * 60 * 60 * 1000,
+      ).toISOString();
       const tenDaysAgo = new Date(now - 10 * 24 * 60 * 60 * 1000).toISOString();
       const fourteenDaysAgoDate = fourteenDaysAgo.slice(0, 10);
       const tenDaysAgoDate = tenDaysAgo.slice(0, 10);
@@ -260,7 +272,9 @@ export class PrescriptionsCronService {
           completedApts.map((a) => a.id),
         )
         .is('follow_up_reminder_sent_at', null)
-        .select('id, patient_id, doctor_id, patient:profiles!appointments_patient_id_fkey(full_name, email)');
+        .select(
+          'id, patient_id, doctor_id, patient:profiles!appointments_patient_id_fkey(full_name, email)',
+        );
 
       if (!claimed?.length) return;
 
@@ -270,7 +284,14 @@ export class PrescriptionsCronService {
         .from('appointments')
         .select('patient_id, doctor_id')
         .in('patient_id', patientIds)
-        .in('status', ['Upcoming', 'Waiting', 'In Progress', 'HOLD', 'Requested', 'Approved'])
+        .in('status', [
+          'Upcoming',
+          'Waiting',
+          'In Progress',
+          'HOLD',
+          'Requested',
+          'Approved',
+        ])
         .gte('scheduled_date', fourteenDaysAgoDate);
 
       const hasFutureApt = new Set(
@@ -292,10 +313,15 @@ export class PrescriptionsCronService {
             if (rx.instructions.startsWith('{')) {
               const parsed = JSON.parse(rx.instructions);
               if (parsed.followUpAdvice) {
-                adviceByAptId.set(rx.appointment_id, String(parsed.followUpAdvice).trim());
+                adviceByAptId.set(
+                  rx.appointment_id,
+                  String(parsed.followUpAdvice).trim(),
+                );
               }
             } else {
-              const match = rx.instructions.match(/(?:Next\s+)?Follow[- ]?up(?:\s+Review|\s+Consultation|\s+Advice)?:\s*([^\n\r]+)/i);
+              const match = rx.instructions.match(
+                /(?:Next\s+)?Follow[- ]?up(?:\s+Review|\s+Consultation|\s+Advice)?:\s*([^\n\r]+)/i,
+              );
               if (match) adviceByAptId.set(rx.appointment_id, match[1].trim());
             }
           } catch {}
@@ -350,7 +376,9 @@ export class PrescriptionsCronService {
                   patientName: apt.patient.full_name || 'Patient',
                   doctorName: docName,
                   followUpAdvice: specificAdvice || 'Routine clinical review',
-                  dashboardUrl: this.email.getUrl(`/patient-dashboard/appointments?book=followup&doctorId=${apt.doctor_id}`),
+                  dashboardUrl: this.email.getUrl(
+                    `/patient-dashboard/appointments?book=followup&doctorId=${apt.doctor_id}`,
+                  ),
                 },
                 entityType: 'appointment',
                 entityId: apt.id,
@@ -363,7 +391,9 @@ export class PrescriptionsCronService {
         }),
       );
 
-      this.logger.log(`Sent ${sentCount} follow-up reminder(s). (Claimed: ${claimed.length})`);
+      this.logger.log(
+        `Sent ${sentCount} follow-up reminder(s). (Claimed: ${claimed.length})`,
+      );
     });
   }
 

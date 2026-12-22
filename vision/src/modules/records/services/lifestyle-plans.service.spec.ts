@@ -41,7 +41,10 @@ describe('LifestylePlansService — RBAC, lifecycle & goal tracking', () => {
 
   it('rejects unverified doctors when creating a lifestyle plan', async () => {
     const { supabase } = createSupabaseMock({});
-    const service = new LifestylePlansService(supabase as any, notifications as any);
+    const service = new LifestylePlansService(
+      supabase as any,
+      notifications as any,
+    );
 
     await expect(
       service.createPlan(unverifiedDoctor, {
@@ -56,7 +59,10 @@ describe('LifestylePlansService — RBAC, lifecycle & goal tracking', () => {
       appointments: [{ count: 0 }],
       patient_records: [{ data: { created_by_doctor_id: 'other-doc' } }],
     });
-    const service = new LifestylePlansService(supabase as any, notifications as any);
+    const service = new LifestylePlansService(
+      supabase as any,
+      notifications as any,
+    );
 
     await expect(
       service.createPlan(verifiedDoctor, {
@@ -69,10 +75,20 @@ describe('LifestylePlansService — RBAC, lifecycle & goal tracking', () => {
   it('prevents editing a published (active) lifestyle plan in place', async () => {
     const { supabase } = createSupabaseMock({
       lifestyle_plans: [
-        { data: { id: 'plan-1', doctor_id: 'doctor-1', patient_id: 'patient-1', status: 'active' } },
+        {
+          data: {
+            id: 'plan-1',
+            doctor_id: 'doctor-1',
+            patient_id: 'patient-1',
+            status: 'active',
+          },
+        },
       ],
     });
-    const service = new LifestylePlansService(supabase as any, notifications as any);
+    const service = new LifestylePlansService(
+      supabase as any,
+      notifications as any,
+    );
 
     await expect(
       service.updatePlan(verifiedDoctor, 'plan-1', { title: 'Updated' }),
@@ -82,12 +98,31 @@ describe('LifestylePlansService — RBAC, lifecycle & goal tracking', () => {
   it('publishes a draft plan and sends a patient notification', async () => {
     const { supabase } = createSupabaseMock({
       lifestyle_plans: [
-        { data: { id: 'plan-1', doctor_id: 'doctor-1', patient_id: 'patient-1', title: 'PCOS Reset', status: 'draft' } },
-        { data: { id: 'plan-1', doctor_id: 'doctor-1', patient_id: 'patient-1', title: 'PCOS Reset', status: 'active' } },
+        {
+          data: {
+            id: 'plan-1',
+            doctor_id: 'doctor-1',
+            patient_id: 'patient-1',
+            title: 'PCOS Reset',
+            status: 'draft',
+          },
+        },
+        {
+          data: {
+            id: 'plan-1',
+            doctor_id: 'doctor-1',
+            patient_id: 'patient-1',
+            title: 'PCOS Reset',
+            status: 'active',
+          },
+        },
       ],
       wellness_goals: [{ count: 1 }],
     });
-    const service = new LifestylePlansService(supabase as any, notifications as any);
+    const service = new LifestylePlansService(
+      supabase as any,
+      notifications as any,
+    );
 
     const published = await service.publishPlan(verifiedDoctor, 'plan-1');
     expect(published.status).toBe('active');
@@ -102,59 +137,120 @@ describe('LifestylePlansService — RBAC, lifecycle & goal tracking', () => {
 
   it('blocks a doctor from logging a patient wellness goal completion', async () => {
     const { supabase } = createSupabaseMock({});
-    const service = new LifestylePlansService(supabase as any, notifications as any);
+    const service = new LifestylePlansService(
+      supabase as any,
+      notifications as any,
+    );
 
     await expect(
-      service.logGoalCompletion(verifiedDoctor, 'plan-1', 'goal-1', { completed: true }),
+      service.logGoalCompletion(verifiedDoctor, 'plan-1', 'goal-1', {
+        completed: true,
+      }),
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('blocks a patient from logging another patient wellness goal', async () => {
     const { supabase } = createSupabaseMock({
-      wellness_goals: [{ data: { id: 'goal-1', lifestyle_plan_id: 'plan-1', patient_id: 'patient-1' } }],
+      wellness_goals: [
+        {
+          data: {
+            id: 'goal-1',
+            lifestyle_plan_id: 'plan-1',
+            patient_id: 'patient-1',
+          },
+        },
+      ],
     });
-    const service = new LifestylePlansService(supabase as any, notifications as any);
+    const service = new LifestylePlansService(
+      supabase as any,
+      notifications as any,
+    );
 
     await expect(
-      service.logGoalCompletion(otherPatient, 'plan-1', 'goal-1', { completed: true }),
+      service.logGoalCompletion(otherPatient, 'plan-1', 'goal-1', {
+        completed: true,
+      }),
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('allows the assigned patient to log goal completion', async () => {
     const { supabase } = createSupabaseMock({
-      wellness_goals: [{ data: { id: 'goal-1', lifestyle_plan_id: 'plan-1', patient_id: 'patient-1' } }],
-      lifestyle_plans: [{ data: { id: 'plan-1', patient_id: 'patient-1', status: 'active' } }],
-      wellness_goal_logs: [{ data: { goal_id: 'goal-1', patient_id: 'patient-1', completed: true } }],
+      wellness_goals: [
+        {
+          data: {
+            id: 'goal-1',
+            lifestyle_plan_id: 'plan-1',
+            patient_id: 'patient-1',
+          },
+        },
+      ],
+      lifestyle_plans: [
+        { data: { id: 'plan-1', patient_id: 'patient-1', status: 'active' } },
+      ],
+      wellness_goal_logs: [
+        {
+          data: { goal_id: 'goal-1', patient_id: 'patient-1', completed: true },
+        },
+      ],
     });
-    const service = new LifestylePlansService(supabase as any, notifications as any);
+    const service = new LifestylePlansService(
+      supabase as any,
+      notifications as any,
+    );
 
-    const result = await service.logGoalCompletion(patient, 'plan-1', 'goal-1', {
-      logDate: '2026-12-21',
-      completed: true,
-    });
+    const result = await service.logGoalCompletion(
+      patient,
+      'plan-1',
+      'goal-1',
+      {
+        logDate: '2026-12-21',
+        completed: true,
+      },
+    );
     expect(result.completed).toBe(true);
   });
 
   it('prevents patients from viewing cancelled or superseded lifestyle plans by ID', async () => {
     const { supabase } = createSupabaseMock({
       lifestyle_plans: [
-        { data: { id: 'plan-c', doctor_id: 'doctor-1', patient_id: 'patient-1', status: 'cancelled' } },
+        {
+          data: {
+            id: 'plan-c',
+            doctor_id: 'doctor-1',
+            patient_id: 'patient-1',
+            status: 'cancelled',
+          },
+        },
       ],
     });
-    const service = new LifestylePlansService(supabase as any, notifications as any);
+    const service = new LifestylePlansService(
+      supabase as any,
+      notifications as any,
+    );
 
-    await expect(
-      service.getPlanById(patient, 'plan-c'),
-    ).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(service.getPlanById(patient, 'plan-c')).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
   });
 
   it('prevents publishing a cancelled or superseded lifestyle plan back to active', async () => {
     const { supabase } = createSupabaseMock({
       lifestyle_plans: [
-        { data: { id: 'plan-s', doctor_id: 'doctor-1', patient_id: 'patient-1', title: 'Old', status: 'superseded' } },
+        {
+          data: {
+            id: 'plan-s',
+            doctor_id: 'doctor-1',
+            patient_id: 'patient-1',
+            title: 'Old',
+            status: 'superseded',
+          },
+        },
       ],
     });
-    const service = new LifestylePlansService(supabase as any, notifications as any);
+    const service = new LifestylePlansService(
+      supabase as any,
+      notifications as any,
+    );
 
     await expect(
       service.publishPlan(verifiedDoctor, 'plan-s'),

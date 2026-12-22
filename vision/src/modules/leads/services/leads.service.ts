@@ -132,14 +132,16 @@ export class LeadsService {
         );
       }
 
-      let patientProfile = await this.findExistingPatient(
+      const patientProfile = await this.findExistingPatient(
         body.email,
         body.mobile,
       );
 
       const patientId = patientProfile ? patientProfile.id : null;
 
-      const doctorResolved = resolveCountryCurrency(doctor?.currency || (doctor as any)?.country);
+      const doctorResolved = resolveCountryCurrency(
+        doctor?.currency || (doctor as any)?.country,
+      );
       const doctorCurrency = doctorResolved.currency;
       let doctorBaseFee = Number(doctor?.consultation_fee || 0);
       if (doctorBaseFee <= 0) {
@@ -154,13 +156,22 @@ export class LeadsService {
       let patientPayableAmount = doctorBaseFee;
 
       if (doctorCurrency !== patientCurrency) {
-        const quote = this.fxRateService.getExchangeRate(doctorCurrency, patientCurrency);
+        const quote = this.fxRateService.getExchangeRate(
+          doctorCurrency,
+          patientCurrency,
+        );
         exchangeRate = quote.rate;
         rateSource = quote.source;
         rateTimestamp = quote.timestamp;
-        patientPayableAmount = this.fxRateService.roundAmount(doctorBaseFee * exchangeRate, patientCurrency);
+        patientPayableAmount = this.fxRateService.roundAmount(
+          doctorBaseFee * exchangeRate,
+          patientCurrency,
+        );
       } else {
-        patientPayableAmount = this.fxRateService.roundAmount(doctorBaseFee, patientCurrency);
+        patientPayableAmount = this.fxRateService.roundAmount(
+          doctorBaseFee,
+          patientCurrency,
+        );
       }
 
       const pricingLock: AppointmentPricingLock = {
@@ -173,7 +184,10 @@ export class LeadsService {
         exchange_rate_timestamp: rateTimestamp,
       };
 
-      const notesWithLock = embedPricingLock(body.concern || body.notes, pricingLock);
+      const notesWithLock = embedPricingLock(
+        body.concern || body.notes,
+        pricingLock,
+      );
 
       let appointmentRow = null;
       if (patientId) {
@@ -194,7 +208,7 @@ export class LeadsService {
           })
           .select()
           .maybeSingle();
-        
+
         if (error) {
           if (error.code === '23505') {
             throw new ConflictException({
@@ -204,23 +218,28 @@ export class LeadsService {
           }
           console.error('Failed to insert appointment:', error);
           throw new InternalServerErrorException({
-            message: 'Unable to schedule appointment right now. Please try again later.',
+            message:
+              'Unable to schedule appointment right now. Please try again later.',
             errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
           });
         }
         appointmentRow = apt;
 
-        await this.notifications.create(body.doctorId, {
-          type: 'appointment_requested',
-          title: 'New Consultation Request',
-          message: `${body.name} has requested a consultation for ${new Date(scheduledDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} at ${scheduledTime}. Please review the request and respond.`,
-          data: {
-            entity_type: 'appointment',
-            entity_id: apt?.id,
-            appointmentId: apt?.id,
-            path: '/doctor-dashboard/appointments',
-          },
-        }).catch(err => console.error('Failed to send appointment notification:', err));
+        await this.notifications
+          .create(body.doctorId, {
+            type: 'appointment_requested',
+            title: 'New Consultation Request',
+            message: `${body.name} has requested a consultation for ${new Date(scheduledDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} at ${scheduledTime}. Please review the request and respond.`,
+            data: {
+              entity_type: 'appointment',
+              entity_id: apt?.id,
+              appointmentId: apt?.id,
+              path: '/doctor-dashboard/appointments',
+            },
+          })
+          .catch((err) =>
+            console.error('Failed to send appointment notification:', err),
+          );
       }
 
       // Also record in consultation_requests for lead telemetry / doctor requests table
@@ -277,7 +296,9 @@ export class LeadsService {
               scheduledDate,
               scheduledTime,
               concern: body.concern || 'General Consultation Request',
-              dashboardUrl: this.email.getUrl('/doctor-dashboard/appointments?tab=requests'),
+              dashboardUrl: this.email.getUrl(
+                '/doctor-dashboard/appointments?tab=requests',
+              ),
             },
             entityType: 'consultation_request',
             entityId: requestRow?.id,
@@ -387,8 +408,16 @@ export class LeadsService {
         .select('id, status')
         .eq('patient_id', request.patient_id || patientId)
         .eq('doctor_id', user.id)
-        .eq('scheduled_date', request.preferred_date || new Date().toISOString().slice(0, 10))
-        .in('status', [AppointmentStatus.REQUESTED, AppointmentStatus.APPROVED, 'Upcoming', 'Hold'])
+        .eq(
+          'scheduled_date',
+          request.preferred_date || new Date().toISOString().slice(0, 10),
+        )
+        .in('status', [
+          AppointmentStatus.REQUESTED,
+          AppointmentStatus.APPROVED,
+          'Upcoming',
+          'Hold',
+        ])
         .maybeSingle();
 
       if (existingAppt) {
@@ -402,7 +431,9 @@ export class LeadsService {
           appointment = existingAppt; // Already approved or paid
         }
       } else {
-        const doctorResolved = resolveCountryCurrency(doctor?.currency || (doctor as any)?.country);
+        const doctorResolved = resolveCountryCurrency(
+          doctor?.currency || (doctor as any)?.country,
+        );
         const doctorCurrency = doctorResolved.currency;
         let doctorBaseFee = Number(doctor?.consultation_fee || 0);
         if (doctorBaseFee <= 0) {
@@ -417,13 +448,22 @@ export class LeadsService {
         let patientPayableAmount = doctorBaseFee;
 
         if (doctorCurrency !== patientCurrency) {
-          const quote = this.fxRateService.getExchangeRate(doctorCurrency, patientCurrency);
+          const quote = this.fxRateService.getExchangeRate(
+            doctorCurrency,
+            patientCurrency,
+          );
           exchangeRate = quote.rate;
           rateSource = quote.source;
           rateTimestamp = quote.timestamp;
-          patientPayableAmount = this.fxRateService.roundAmount(doctorBaseFee * exchangeRate, patientCurrency);
+          patientPayableAmount = this.fxRateService.roundAmount(
+            doctorBaseFee * exchangeRate,
+            patientCurrency,
+          );
         } else {
-          patientPayableAmount = this.fxRateService.roundAmount(doctorBaseFee, patientCurrency);
+          patientPayableAmount = this.fxRateService.roundAmount(
+            doctorBaseFee,
+            patientCurrency,
+          );
         }
 
         const pricingLock: AppointmentPricingLock = {
@@ -436,27 +476,32 @@ export class LeadsService {
           exchange_rate_timestamp: rateTimestamp,
         };
 
-        const notesWithLock = embedPricingLock(request.concern || request.notes, pricingLock);
+        const notesWithLock = embedPricingLock(
+          request.concern || request.notes,
+          pricingLock,
+        );
 
         // Fallback: create as Approved if no matching active appointment exists
-        const { data: createdAppt, error: insertError } = await this.supabase.admin
-          .from('appointments')
-          .insert({
-            patient_id: request.patient_id || patientId,
-            doctor_id: user.id,
-            specialty: doctor?.specialty || request.specialty_recommendation,
-            type: AppointmentType.VIDEO,
-            scheduled_date: request.preferred_date || new Date().toISOString().slice(0, 10),
-            scheduled_time: request.preferred_time || '10:00 AM',
-            reason: request.concern || 'Consultation request',
-            notes: notesWithLock,
-            status: AppointmentStatus.APPROVED,
-            country: patientResolved.country,
-            currency: patientCurrency,
-          })
-          .select()
-          .maybeSingle();
-        
+        const { data: createdAppt, error: insertError } =
+          await this.supabase.admin
+            .from('appointments')
+            .insert({
+              patient_id: request.patient_id || patientId,
+              doctor_id: user.id,
+              specialty: doctor?.specialty || request.specialty_recommendation,
+              type: AppointmentType.VIDEO,
+              scheduled_date:
+                request.preferred_date || new Date().toISOString().slice(0, 10),
+              scheduled_time: request.preferred_time || '10:00 AM',
+              reason: request.concern || 'Consultation request',
+              notes: notesWithLock,
+              status: AppointmentStatus.APPROVED,
+              country: patientResolved.country,
+              currency: patientCurrency,
+            })
+            .select()
+            .maybeSingle();
+
         if (insertError) {
           if (insertError.code === '23505')
             throw new ConflictException(
@@ -495,7 +540,9 @@ export class LeadsService {
             entityId: id,
             event: 'patient_account_provisioned',
           })
-          .catch((err) => console.error('Failed to send credentials email', err));
+          .catch((err) =>
+            console.error('Failed to send credentials email', err),
+          );
       }
 
       if (request.email) {
@@ -505,7 +552,9 @@ export class LeadsService {
             ? Number(request.fee)
             : Number(doctor?.consultation_fee) > 0
               ? Number(doctor?.consultation_fee)
-              : isIndia ? 799 : 29;
+              : isIndia
+                ? 799
+                : 29;
 
         // Send approval & payment request email via database-driven template
         await this.email
@@ -517,7 +566,9 @@ export class LeadsService {
               doctorName: doctor?.full_name || 'Specialist',
               scheduledDate,
               scheduledTime,
-              paymentUrl: this.email.getUrl('/patient-dashboard/appointments?tab=action_required'),
+              paymentUrl: this.email.getUrl(
+                '/patient-dashboard/appointments?tab=action_required',
+              ),
               amount: approvalAmount,
             },
             entityType: 'appointment',
@@ -562,7 +613,7 @@ export class LeadsService {
         .update({ status: 'Closed' })
         .eq('id', id)
         .eq('status', 'New')
-        .select()
+        .select();
       if (!updated) return request;
 
       // Also cancel any corresponding appointment in Requested status
@@ -770,4 +821,3 @@ export class LeadsService {
     }
   }
 }
-

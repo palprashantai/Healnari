@@ -43,7 +43,13 @@ export interface AiModelResponse {
 }
 
 export interface AiStreamChunk {
-  type: 'content' | 'tool_call' | 'tool_executing' | 'tool_result' | 'done' | 'error';
+  type:
+    | 'content'
+    | 'tool_call'
+    | 'tool_executing'
+    | 'tool_result'
+    | 'done'
+    | 'error';
   text?: string;
   toolCall?: AiToolCall;
   toolResult?: any;
@@ -53,7 +59,10 @@ export interface AiStreamChunk {
 export interface IAiProvider {
   readonly name: string;
   isAvailable(): boolean;
-  generateText(prompt: string, options?: AiModelOptions): Promise<AiModelResponse>;
+  generateText(
+    prompt: string,
+    options?: AiModelOptions,
+  ): Promise<AiModelResponse>;
   chat(
     messages: AiChatMessage[],
     options?: AiModelOptions,

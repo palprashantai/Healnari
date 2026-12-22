@@ -55,7 +55,10 @@ export class AiAnalyticsService {
       user_id: user.id,
       role: user.profile.role,
       feature: featureKey,
-      metadata: { plan_id: user.profile.role === 'doctor' ? 'doctor_pro' : 'patient_premium' },
+      metadata: {
+        plan_id:
+          user.profile.role === 'doctor' ? 'doctor_pro' : 'patient_premium',
+      },
     });
   }
 
@@ -88,7 +91,8 @@ export class AiAnalyticsService {
         .order('created_at', { ascending: false })
         .limit(1000);
 
-      const events = (dbEvents && dbEvents.length > 0) ? dbEvents : this.inMemoryEvents;
+      const events =
+        dbEvents && dbEvents.length > 0 ? dbEvents : this.inMemoryEvents;
 
       const counts: Record<string, number> = {};
       for (const ev of events) {
@@ -100,7 +104,9 @@ export class AiAnalyticsService {
       const upgradeCompletes = counts['AI_UPGRADE_COMPLETED'] || 0;
 
       const conversionRate =
-        paywallViews > 0 ? Number(((upgradeCompletes / paywallViews) * 100).toFixed(1)) : 0;
+        paywallViews > 0
+          ? Number(((upgradeCompletes / paywallViews) * 100).toFixed(1))
+          : 0;
 
       return {
         paywallViews,

@@ -44,7 +44,9 @@ export class CreatePatientDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) =>
+    value === '' || value === null ? undefined : value,
+  )
   @IsString()
   @Matches(/^[0-9+\s\-()]{7,20}$/, {
     message: 'phone must be a valid contact number',
@@ -53,7 +55,9 @@ export class CreatePatientDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) =>
+    value === '' || value === null ? undefined : value,
+  )
   @IsEmail()
   email?: string;
 
@@ -62,7 +66,9 @@ export class CreatePatientDto {
     enum: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'],
   })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null || value === '—' ? undefined : value))
+  @Transform(({ value }) =>
+    value === '' || value === null || value === '—' ? undefined : value,
+  )
   @IsIn(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'])
   bloodGroup?: string;
 }
@@ -77,7 +83,9 @@ export class UpdatePatientDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) =>
+    value === '' || value === null ? undefined : value,
+  )
   @IsString()
   @Matches(/^[0-9+\s\-()]{7,20}$/, {
     message: 'phone must be a valid contact number',
@@ -86,7 +94,9 @@ export class UpdatePatientDto {
 
   @ApiProperty({ required: false, example: '1995-05-15' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) =>
+    value === '' || value === null ? undefined : value,
+  )
   @IsString()
   @Matches(/^\d{4}-\d{2}-\d{2}$/, {
     message: 'dob must be in YYYY-MM-DD format',
@@ -98,13 +108,22 @@ export class UpdatePatientDto {
     enum: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'],
   })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null || value === '—' ? undefined : value))
+  @Transform(({ value }) =>
+    value === '' || value === null || value === '—' ? undefined : value,
+  )
   @IsIn(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'])
   bloodGroup?: string;
 
   @ApiProperty({ required: false, example: 165 })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null || value === undefined || isNaN(Number(value)) ? undefined : Number(value)))
+  @Transform(({ value }) =>
+    value === '' ||
+    value === null ||
+    value === undefined ||
+    isNaN(Number(value))
+      ? undefined
+      : Number(value),
+  )
   @IsNumber()
   @Min(30)
   @Max(300)
@@ -112,7 +131,14 @@ export class UpdatePatientDto {
 
   @ApiProperty({ required: false, example: 62 })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null || value === undefined || isNaN(Number(value)) ? undefined : Number(value)))
+  @Transform(({ value }) =>
+    value === '' ||
+    value === null ||
+    value === undefined ||
+    isNaN(Number(value))
+      ? undefined
+      : Number(value),
+  )
   @IsNumber()
   @Min(2)
   @Max(500)
@@ -146,28 +172,36 @@ export class UpdatePatientDto {
 
   @ApiProperty({ required: false, example: '120/80' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null || value === '—' ? undefined : value))
+  @Transform(({ value }) =>
+    value === '' || value === null || value === '—' ? undefined : value,
+  )
   @IsString()
   @MaxLength(30)
   bp?: string;
 
   @ApiProperty({ required: false, example: '72' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null || value === '—' ? undefined : value))
+  @Transform(({ value }) =>
+    value === '' || value === null || value === '—' ? undefined : value,
+  )
   @IsString()
   @MaxLength(20)
   pulse?: string;
 
   @ApiProperty({ required: false, example: '98' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null || value === '—' ? undefined : value))
+  @Transform(({ value }) =>
+    value === '' || value === null || value === '—' ? undefined : value,
+  )
   @IsString()
   @MaxLength(20)
   spo2?: string;
 
   @ApiProperty({ required: false, example: '95' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null || value === '—' ? undefined : value))
+  @Transform(({ value }) =>
+    value === '' || value === null || value === '—' ? undefined : value,
+  )
   @IsString()
   @MaxLength(30)
   bloodSugar?: string;
@@ -428,7 +462,9 @@ export class PatientsController {
     @Body() body: LogCycleDto,
   ) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      throw new BadRequestException('date parameter must be in YYYY-MM-DD format');
+      throw new BadRequestException(
+        'date parameter must be in YYYY-MM-DD format',
+      );
     }
     const data = await this.patientsService.logCycle(user, date, body);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
@@ -488,7 +524,9 @@ export class PatientsController {
     @Body() body: LogLifestyleDto,
   ) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      throw new BadRequestException('date parameter must be in YYYY-MM-DD format');
+      throw new BadRequestException(
+        'date parameter must be in YYYY-MM-DD format',
+      );
     }
     const data = await this.patientsService.logLifestyle(user, date, body);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.GOAL_LOGGED);

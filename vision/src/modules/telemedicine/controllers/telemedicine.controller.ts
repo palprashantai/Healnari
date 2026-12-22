@@ -121,7 +121,8 @@ export class TelemedicineController {
   }
 
   @ApiOperation({
-    summary: 'Get authoritative consultation session status, duration and start timestamp',
+    summary:
+      'Get authoritative consultation session status, duration and start timestamp',
   })
   @ApiParam({ name: 'appointmentId' })
   @Get(':appointmentId/session')
@@ -137,14 +138,16 @@ export class TelemedicineController {
   }
 
   @ApiOperation({
-    summary: 'Periodic heartbeat from active WebRTC call for authoritative duration tracking',
+    summary:
+      'Periodic heartbeat from active WebRTC call for authoritative duration tracking',
   })
   @ApiParam({ name: 'appointmentId' })
   @Post(':appointmentId/session/heartbeat')
   async recordHeartbeat(
     @CurrentUser() user: AuthUser,
     @Param('appointmentId', new ParseUUIDPipe()) appointmentId: string,
-    @Body() body: { elapsedSeconds?: number; quality?: string; isAudioOnly?: boolean },
+    @Body()
+    body: { elapsedSeconds?: number; quality?: string; isAudioOnly?: boolean },
   ) {
     const data = await this.telemedicineService.recordHeartbeat(
       user,
@@ -154,4 +157,3 @@ export class TelemedicineController {
     return ResponseHelper.success(data, 'Heartbeat recorded');
   }
 }
-

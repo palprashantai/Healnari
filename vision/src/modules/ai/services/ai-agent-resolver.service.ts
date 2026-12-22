@@ -17,7 +17,10 @@ export class AiAgentResolverService {
    * Deterministically resolves agent identity strictly from server-verified authentication context.
    * Clients can NEVER spoof or select an agent role.
    */
-  resolveAgent(user: AuthUser | null, forcedAgentType?: HealNariAgentType): ResolvedAgent {
+  resolveAgent(
+    user: AuthUser | null,
+    forcedAgentType?: HealNariAgentType,
+  ): ResolvedAgent {
     // 1. Unauthenticated Visitor
     if (!user) {
       return {

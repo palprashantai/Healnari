@@ -19,7 +19,7 @@ describe('CronLockService — Distributed PostgreSQL Advisory Locking', () => {
       return Promise.resolve({ data: null, error: null });
     });
 
-    cronLockService = new CronLockService(supabaseMock as any);
+    cronLockService = new CronLockService(supabaseMock);
   });
 
   it('successfully acquires lock and executes task when lock is available', async () => {
@@ -42,21 +42,27 @@ describe('CronLockService — Distributed PostgreSQL Advisory Locking', () => {
   });
 
   it('prevents overlapping local executions if same job is already running on this instance', async () => {
-    let slowTaskFinish: () => void = () => { };
+    let slowTaskFinish: () => void = () => {};
     const slowTask = new Promise<void>((resolve) => {
       slowTaskFinish = resolve;
     });
 
     // Launch first execution that takes time
-    const firstRunPromise = cronLockService.runWithLock('concurrent_job', async () => {
-      await slowTask;
-      return 'first_done';
-    });
+    const firstRunPromise = cronLockService.runWithLock(
+      'concurrent_job',
+      async () => {
+        await slowTask;
+        return 'first_done';
+      },
+    );
 
     // Concurrently try running the same job name immediately
-    const secondRunResult = await cronLockService.runWithLock('concurrent_job', async () => {
-      return 'second_done';
-    });
+    const secondRunResult = await cronLockService.runWithLock(
+      'concurrent_job',
+      async () => {
+        return 'second_done';
+      },
+    );
 
     // Second run should be skipped due to local in-flight lock
     expect(secondRunResult.executed).toBe(false);
@@ -76,9 +82,12 @@ describe('CronLockService — Distributed PostgreSQL Advisory Locking', () => {
     });
 
     let taskExecuted = false;
-    const result = await cronLockService.runWithLock('remote_held_job', async () => {
-      taskExecuted = true;
-    });
+    const result = await cronLockService.runWithLock(
+      'remote_held_job',
+      async () => {
+        taskExecuted = true;
+      },
+    );
 
     expect(result.executed).toBe(false);
     expect(taskExecuted).toBe(false);

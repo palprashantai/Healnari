@@ -59,9 +59,15 @@ describe('AiEntitlementService — Centralized AI Product Control & Limit Enforc
         AiPricingService,
         AiCreditLedgerService,
         { provide: SupabaseService, useValue: supabase },
-        { provide: FXRateService, useValue: { getRate: jest.fn().mockResolvedValue(86.5) } },
+        {
+          provide: FXRateService,
+          useValue: { getRate: jest.fn().mockResolvedValue(86.5) },
+        },
         { provide: CashfreeService, useValue: { createOrder: jest.fn() } },
-        { provide: NotificationsService, useValue: { create: jest.fn().mockResolvedValue({}) } },
+        {
+          provide: NotificationsService,
+          useValue: { create: jest.fn().mockResolvedValue({}) },
+        },
       ],
     }).compile();
 
@@ -69,7 +75,9 @@ describe('AiEntitlementService — Centralized AI Product Control & Limit Enforc
     featureFlagService = module.get<AiFeatureFlagService>(AiFeatureFlagService);
     usageService = module.get<AiUsageService>(AiUsageService);
     pricingService = module.get<AiPricingService>(AiPricingService);
-    subscriptionService = module.get<AiSubscriptionService>(AiSubscriptionService);
+    subscriptionService = module.get<AiSubscriptionService>(
+      AiSubscriptionService,
+    );
   });
 
   describe('1. Global Feature Activation & Maintenance Gates', () => {
@@ -87,14 +95,20 @@ describe('AiEntitlementService — Centralized AI Product Control & Limit Enforc
         status: 'inactive',
       });
 
-      const result = await service.canUseAIFeature(mockPatientUser, AiFeatureKey.PATIENT_CHAT);
+      const result = await service.canUseAIFeature(
+        mockPatientUser,
+        AiFeatureKey.PATIENT_CHAT,
+      );
       expect(result.hasAccess).toBe(false);
       expect(result.reason).toContain('temporarily unavailable');
     });
 
     it('denies access when user role is not in applicable_roles', async () => {
       // Doctor attempting to access a patient-exclusive feature
-      const result = await service.canUseAIFeature(mockDoctorUser, AiFeatureKey.PATIENT_LAB_ANALYSIS);
+      const result = await service.canUseAIFeature(
+        mockDoctorUser,
+        AiFeatureKey.PATIENT_LAB_ANALYSIS,
+      );
       expect(result.hasAccess).toBe(false);
       expect(result.reason).toContain('exclusive to patient accounts');
     });
@@ -103,7 +117,10 @@ describe('AiEntitlementService — Centralized AI Product Control & Limit Enforc
   describe('2. Plan Feature Inclusion & Paywalls', () => {
     it('denies access when feature is not included in user plan', async () => {
       // Free patient attempting to use PATIENT_LAB_ANALYSIS which is not in patient_free
-      const result = await service.canUseAIFeature(mockPatientUser, AiFeatureKey.PATIENT_LAB_ANALYSIS);
+      const result = await service.canUseAIFeature(
+        mockPatientUser,
+        AiFeatureKey.PATIENT_LAB_ANALYSIS,
+      );
       expect(result.hasAccess).toBe(false);
       expect(result.reason).toContain('not included in your current plan');
       expect(result.paywallData).toBeDefined();
@@ -112,7 +129,10 @@ describe('AiEntitlementService — Centralized AI Product Control & Limit Enforc
 
     it('throws PaymentRequiredException when enforceAccess fails', async () => {
       await expect(
-        service.enforceAccess(mockPatientUser, AiFeatureKey.PATIENT_LAB_ANALYSIS),
+        service.enforceAccess(
+          mockPatientUser,
+          AiFeatureKey.PATIENT_LAB_ANALYSIS,
+        ),
       ).rejects.toThrow(PaymentRequiredException);
     });
   });
@@ -137,11 +157,18 @@ describe('AiEntitlementService — Centralized AI Product Control & Limit Enforc
         name: 'Patient Premium',
         features: [AiFeatureKey.PATIENT_CHAT],
         feature_limits: {
-          [AiFeatureKey.PATIENT_CHAT]: { limit: null, is_unlimited: true, unit: 'messages' },
+          [AiFeatureKey.PATIENT_CHAT]: {
+            limit: null,
+            is_unlimited: true,
+            unit: 'messages',
+          },
         },
       } as any);
 
-      const result = await service.canUseAIFeature(mockPatientUser, AiFeatureKey.PATIENT_CHAT);
+      const result = await service.canUseAIFeature(
+        mockPatientUser,
+        AiFeatureKey.PATIENT_CHAT,
+      );
       expect(result.hasAccess).toBe(true);
       expect(result.isUnlimited).toBe(true);
       expect(result.monthlyLimit).toBeNull();
@@ -149,9 +176,14 @@ describe('AiEntitlementService — Centralized AI Product Control & Limit Enforc
 
     it('allows access when usage is within limited plan allowance', async () => {
       // Free user has 15 queries, has used 4
-      jest.spyOn(usageService, 'getUserFeatureUsageCount').mockResolvedValueOnce(4);
+      jest
+        .spyOn(usageService, 'getUserFeatureUsageCount')
+        .mockResolvedValueOnce(4);
 
-      const result = await service.canUseAIFeature(mockPatientUser, AiFeatureKey.PATIENT_CHAT);
+      const result = await service.canUseAIFeature(
+        mockPatientUser,
+        AiFeatureKey.PATIENT_CHAT,
+      );
       expect(result.hasAccess).toBe(true);
       expect(result.isUnlimited).toBe(false);
       expect(result.monthlyLimit).toBe(15);
@@ -160,9 +192,14 @@ describe('AiEntitlementService — Centralized AI Product Control & Limit Enforc
 
     it('blocks access when usage reaches or exceeds monthly limit', async () => {
       // Free user has 15 queries, has used 15
-      jest.spyOn(usageService, 'getUserFeatureUsageCount').mockResolvedValueOnce(15);
+      jest
+        .spyOn(usageService, 'getUserFeatureUsageCount')
+        .mockResolvedValueOnce(15);
 
-      const result = await service.canUseAIFeature(mockPatientUser, AiFeatureKey.PATIENT_CHAT);
+      const result = await service.canUseAIFeature(
+        mockPatientUser,
+        AiFeatureKey.PATIENT_CHAT,
+      );
       expect(result.hasAccess).toBe(false);
       expect(result.isRateLimited).toBe(true);
       expect(result.reason).toContain('reached your monthly allowance of 15');
@@ -172,9 +209,14 @@ describe('AiEntitlementService — Centralized AI Product Control & Limit Enforc
 
   describe('4. getAIUsageLimit Resolution', () => {
     it('resolves correct limit, used, remaining, and units for a user and feature', async () => {
-      jest.spyOn(usageService, 'getUserFeatureUsageCount').mockResolvedValueOnce(3);
+      jest
+        .spyOn(usageService, 'getUserFeatureUsageCount')
+        .mockResolvedValueOnce(3);
 
-      const limitInfo = await service.getAIUsageLimit(mockPatientUser, AiFeatureKey.PATIENT_CHAT);
+      const limitInfo = await service.getAIUsageLimit(
+        mockPatientUser,
+        AiFeatureKey.PATIENT_CHAT,
+      );
       expect(limitInfo.isUnlimited).toBe(false);
       expect(limitInfo.limit).toBe(15);
       expect(limitInfo.used).toBe(3);

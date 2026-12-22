@@ -34,7 +34,8 @@ export interface AiFeatureFlag {
   monthly_limit_premium: number | null;
   applicable_roles: string[];
   credit_cost: number;
-  usage_type?: 'messages' | 'documents' | 'credits' | 'generations' | 'calls' | string;
+  usage_type?:
+    'messages' | 'documents' | 'credits' | 'generations' | 'calls' | string;
   unit?: string;
   is_system?: boolean;
   status?: 'active' | 'inactive' | 'archived';

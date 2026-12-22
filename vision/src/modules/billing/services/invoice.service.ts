@@ -61,14 +61,24 @@ export class InvoiceService {
     const invoiceNo = `HEAL-${String(invoiceNoNumber).padStart(5, '0')}`;
     const date = new Date(payment.created_at);
     // paid layer — what the gateway actually charged the patient
-    const paidAmt  = Number(payment.paid_amount  ?? payment.amount).toFixed(2);
-    const paidCurr = ((payment.paid_currency  ?? payment.currency  ?? 'INR') as string).toUpperCase();
-    const curr     = paidCurr === 'USD' ? 'USD' : 'INR';
-    const amount   = paidAmt;  // alias kept for legacy render calls below
+    const paidAmt = Number(payment.paid_amount ?? payment.amount).toFixed(2);
+    const paidCurr = (
+      payment.paid_currency ??
+      payment.currency ??
+      'INR'
+    ).toUpperCase();
+    const curr = paidCurr === 'USD' ? 'USD' : 'INR';
+    const amount = paidAmt; // alias kept for legacy render calls below
 
     // base layer — doctor's original service price
-    const baseAmt  = Number(payment.base_amount  ?? payment.original_amount  ?? payment.amount);
-    const baseCurr = ((payment.base_currency  ?? payment.original_currency  ?? paidCurr) as string).toUpperCase();
+    const baseAmt = Number(
+      payment.base_amount ?? payment.original_amount ?? payment.amount,
+    );
+    const baseCurr = (
+      payment.base_currency ??
+      payment.original_currency ??
+      paidCurr
+    ).toUpperCase();
 
     const isPaid = payment.status === 'Paid';
 
@@ -82,7 +92,10 @@ export class InvoiceService {
       .stroke(); // Purple Accent
 
     // --- Clinic Details (Left) ---
-    const logoIconPath = path.join(process.cwd(), '../public/brand/logo-icon.png');
+    const logoIconPath = path.join(
+      process.cwd(),
+      '../public/brand/logo-icon.png',
+    );
     let addressTop = 95;
     if (fs.existsSync(logoIconPath)) {
       doc.image(logoIconPath, 50, 30, { width: 45 });
@@ -93,7 +106,7 @@ export class InvoiceService {
         .text('Heal', 105, 42, { continued: true })
         .fillColor('#E23E8C')
         .text('Nari');
-      
+
       doc
         .fillColor('#475569')
         .fontSize(11)
@@ -217,9 +230,9 @@ export class InvoiceService {
       .font('Helvetica-Bold')
       .text(
         payment.doctorName
-          ? (payment.doctorName.startsWith('Dr. ')
-              ? payment.doctorName
-              : `Dr. ${payment.doctorName}`)
+          ? payment.doctorName.startsWith('Dr. ')
+            ? payment.doctorName
+            : `Dr. ${payment.doctorName}`
           : '—',
         325,
         detailTop + 35,

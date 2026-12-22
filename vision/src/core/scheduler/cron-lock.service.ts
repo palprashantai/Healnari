@@ -42,7 +42,9 @@ export class CronLockService {
   ): Promise<RunWithLockResult<T>> {
     // 1. Process-local guard against in-process overlapping ticks
     if (this.localRunningJobs.has(jobName)) {
-      this.logger.warn(`[${jobName}] Skipped: Previous local execution is still in progress.`);
+      this.logger.warn(
+        `[${jobName}] Skipped: Previous local execution is still in progress.`,
+      );
       return { executed: false };
     }
 
@@ -54,9 +56,12 @@ export class CronLockService {
 
     // 2. Distributed cluster lock via Supabase Postgres advisory lock
     try {
-      const { data, error } = await this.supabase.admin.rpc('try_advisory_lock', {
-        key: lockKey,
-      });
+      const { data, error } = await this.supabase.admin.rpc(
+        'try_advisory_lock',
+        {
+          key: lockKey,
+        },
+      );
 
       if (!error && data === false) {
         this.localRunningJobs.delete(jobName);
@@ -71,7 +76,9 @@ export class CronLockService {
       }
     } catch {
       // Fallback: If RPC not yet applied, localRunningJobs still protects this instance
-      this.logger.debug(`[${jobName}] try_advisory_lock RPC fallback to local process lock.`);
+      this.logger.debug(
+        `[${jobName}] try_advisory_lock RPC fallback to local process lock.`,
+      );
     }
 
     const startTime = Date.now();
@@ -81,7 +88,9 @@ export class CronLockService {
       const result = await jobFn();
       const durationMs = Date.now() - startTime;
 
-      this.logger.log(`[${jobName}] Completed successfully in ${durationMs}ms.`);
+      this.logger.log(
+        `[${jobName}] Completed successfully in ${durationMs}ms.`,
+      );
 
       // Observability: write execution audit log to database
       this.logExecution({
@@ -89,7 +98,12 @@ export class CronLockService {
         status: 'SUCCESS',
         triggered_by: 'SCHEDULE',
         duration_ms: durationMs,
-        items_processed: typeof result === 'number' ? result : (Array.isArray(result) ? result.length : undefined),
+        items_processed:
+          typeof result === 'number'
+            ? result
+            : Array.isArray(result)
+              ? result.length
+              : undefined,
       }).catch(() => {});
 
       this.updateLastRunAt(jobName).catch(() => {});
@@ -97,7 +111,10 @@ export class CronLockService {
       return { executed: true, result, durationMs };
     } catch (err: any) {
       const durationMs = Date.now() - startTime;
-      this.logger.error(`[${jobName}] Failed after ${durationMs}ms: ${err?.message}`, err?.stack);
+      this.logger.error(
+        `[${jobName}] Failed after ${durationMs}ms: ${err?.message}`,
+        err?.stack,
+      );
 
       // Record failed execution audit log
       this.logExecution({
@@ -114,7 +131,9 @@ export class CronLockService {
 
       if (lockAcquired) {
         try {
-          await this.supabase.admin.rpc('release_advisory_lock', { key: lockKey });
+          await this.supabase.admin.rpc('release_advisory_lock', {
+            key: lockKey,
+          });
         } catch {}
       }
     }

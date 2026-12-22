@@ -2,7 +2,11 @@ import { CallGateway } from '@/modules/telemedicine/gateways/call.gateway';
 
 describe('CallGateway authorization', () => {
   const client = () => ({
-    data: { userId: 'patient-1', appointmentId: 'appointment-1', role: 'patient' },
+    data: {
+      userId: 'patient-1',
+      appointmentId: 'appointment-1',
+      role: 'patient',
+    },
     emit: jest.fn(),
     to: jest.fn(() => ({ emit: jest.fn() })),
     leave: jest.fn(),
@@ -14,7 +18,10 @@ describe('CallGateway authorization', () => {
     const gateway = new CallGateway({ admin: { from } } as any);
     const socket = client();
 
-    await gateway.handleEndCall({ appointmentId: 'appointment-1' }, socket as any);
+    await gateway.handleEndCall(
+      { appointmentId: 'appointment-1' },
+      socket as any,
+    );
 
     expect(socket.emit).toHaveBeenCalledWith('call:error', {
       message: 'Only the assigned doctor can conclude this consultation.',
@@ -70,10 +77,14 @@ describe('CallGateway authorization', () => {
     const socket = client();
     socket.data.role = 'doctor';
 
-    await gateway.handleEndCall({ appointmentId: 'appointment-1' }, socket as any);
+    await gateway.handleEndCall(
+      { appointmentId: 'appointment-1' },
+      socket as any,
+    );
 
     expect(socket.emit).toHaveBeenCalledWith('call:error', {
-      message: 'Complete the appointment record before ending the consultation.',
+      message:
+        'Complete the appointment record before ending the consultation.',
     });
     expect(from).toHaveBeenCalledTimes(1);
   });

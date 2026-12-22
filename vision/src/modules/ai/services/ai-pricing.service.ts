@@ -56,8 +56,24 @@ export const DEFAULT_COUNTRIES: Record<string, CountryConfig> = {
 };
 
 export const DEFAULT_CURRENCIES: Record<string, CurrencyConfig> = {
-  INR: { code: 'INR', symbol: '₹', name: 'Indian Rupee', minor_decimals: 2, is_active: true, is_reporting_currency: true, usd_base_rate: 1.0 },
-  USD: { code: 'USD', symbol: '$', name: 'US Dollar', minor_decimals: 2, is_active: true, is_reporting_currency: true, usd_base_rate: 1.0 },
+  INR: {
+    code: 'INR',
+    symbol: '₹',
+    name: 'Indian Rupee',
+    minor_decimals: 2,
+    is_active: true,
+    is_reporting_currency: true,
+    usd_base_rate: 1.0,
+  },
+  USD: {
+    code: 'USD',
+    symbol: '$',
+    name: 'US Dollar',
+    minor_decimals: 2,
+    is_active: true,
+    is_reporting_currency: true,
+    usd_base_rate: 1.0,
+  },
 };
 
 export const DEFAULT_PLANS: Record<string, AiPlan> = {
@@ -66,7 +82,8 @@ export const DEFAULT_PLANS: Record<string, AiPlan> = {
     id: 'doctor_plan_1',
     product_id: 'prod_doctor_ai',
     name: 'Doctor Starter',
-    description: 'Essential clinical tools with prescription autocomplete and drug-food safety checks',
+    description:
+      'Essential clinical tools with prescription autocomplete and drug-food safety checks',
     billing_cycle: 'monthly',
     plan_type: 'subscription',
     included_monthly_credits: 25,
@@ -87,7 +104,8 @@ export const DEFAULT_PLANS: Record<string, AiPlan> = {
     id: 'doctor_plan_2',
     product_id: 'prod_doctor_ai',
     name: 'Doctor Pro',
-    description: 'High-volume clinical workflow automation with pre-consult briefs and post-consult summaries',
+    description:
+      'High-volume clinical workflow automation with pre-consult briefs and post-consult summaries',
     billing_cycle: 'monthly',
     plan_type: 'subscription',
     included_monthly_credits: 150,
@@ -96,7 +114,12 @@ export const DEFAULT_PLANS: Record<string, AiPlan> = {
     is_active: true,
     is_public: true,
     plan_version: 1,
-    features: ['DOCTOR_RX_AUTOCOMPLETE', 'DOCTOR_DRUG_SAFETY', 'DOCTOR_PATIENT_BRIEF', 'DOCTOR_CONSULT_SUMMARY'],
+    features: [
+      'DOCTOR_RX_AUTOCOMPLETE',
+      'DOCTOR_DRUG_SAFETY',
+      'DOCTOR_PATIENT_BRIEF',
+      'DOCTOR_CONSULT_SUMMARY',
+    ],
     feature_limits: {
       DOCTOR_RX_AUTOCOMPLETE: { limit: 150, is_unlimited: false, unit: 'uses' },
       DOCTOR_DRUG_SAFETY: { limit: 150, is_unlimited: false, unit: 'uses' },
@@ -110,7 +133,8 @@ export const DEFAULT_PLANS: Record<string, AiPlan> = {
     id: 'doctor_plan_3',
     product_id: 'prod_doctor_ai',
     name: 'Doctor Premium',
-    description: 'Full clinical intelligence with automated SOAP note generation and comprehensive practice documentation',
+    description:
+      'Full clinical intelligence with automated SOAP note generation and comprehensive practice documentation',
     billing_cycle: 'monthly',
     plan_type: 'subscription',
     included_monthly_credits: 500,
@@ -119,7 +143,13 @@ export const DEFAULT_PLANS: Record<string, AiPlan> = {
     is_active: true,
     is_public: true,
     plan_version: 1,
-    features: ['DOCTOR_RX_AUTOCOMPLETE', 'DOCTOR_DRUG_SAFETY', 'DOCTOR_PATIENT_BRIEF', 'DOCTOR_CONSULT_SUMMARY', 'DOCTOR_SOAP_NOTES'],
+    features: [
+      'DOCTOR_RX_AUTOCOMPLETE',
+      'DOCTOR_DRUG_SAFETY',
+      'DOCTOR_PATIENT_BRIEF',
+      'DOCTOR_CONSULT_SUMMARY',
+      'DOCTOR_SOAP_NOTES',
+    ],
     feature_limits: {
       DOCTOR_RX_AUTOCOMPLETE: { limit: 500, is_unlimited: false, unit: 'uses' },
       DOCTOR_DRUG_SAFETY: { limit: 500, is_unlimited: false, unit: 'uses' },
@@ -136,7 +166,8 @@ export const DEFAULT_PLANS: Record<string, AiPlan> = {
     id: 'patient_plan_1',
     product_id: 'prod_patient_ai',
     name: 'Patient Basic',
-    description: 'Free introductory cycle companion and women wellness educational guidance',
+    description:
+      'Free introductory cycle companion and women wellness educational guidance',
     billing_cycle: 'monthly',
     plan_type: 'subscription',
     included_monthly_credits: 15,
@@ -156,7 +187,8 @@ export const DEFAULT_PLANS: Record<string, AiPlan> = {
     id: 'patient_plan_2',
     product_id: 'prod_patient_ai',
     name: 'Patient Pro',
-    description: 'Comprehensive health companion with AI lab report decoder and visit preparation briefs',
+    description:
+      'Comprehensive health companion with AI lab report decoder and visit preparation briefs',
     billing_cycle: 'monthly',
     plan_type: 'subscription',
     included_monthly_credits: 60,
@@ -178,7 +210,8 @@ export const DEFAULT_PLANS: Record<string, AiPlan> = {
     id: 'patient_plan_3',
     product_id: 'prod_patient_ai',
     name: 'Patient Premium',
-    description: 'Continuous VIP care with unlimited in-depth symptom analysis and priority health guidance',
+    description:
+      'Continuous VIP care with unlimited in-depth symptom analysis and priority health guidance',
     billing_cycle: 'monthly',
     plan_type: 'subscription',
     included_monthly_credits: 150,
@@ -204,7 +237,10 @@ DEFAULT_PLANS['doctor_pro'] = DEFAULT_PLANS['doctor_plan_2'];
 DEFAULT_PLANS['patient_free'] = DEFAULT_PLANS['patient_plan_1'];
 DEFAULT_PLANS['patient_premium'] = DEFAULT_PLANS['patient_plan_2'];
 
-export const DEFAULT_REGIONAL_PRICES: Record<string, Record<string, { amount: number; currency: string }>> = {
+export const DEFAULT_REGIONAL_PRICES: Record<
+  string,
+  Record<string, { amount: number; currency: string }>
+> = {
   doctor_plan_1: {
     IN: { amount: 0.0, currency: 'INR' },
     US: { amount: 0.0, currency: 'USD' },
@@ -230,10 +266,22 @@ export const DEFAULT_REGIONAL_PRICES: Record<string, Record<string, { amount: nu
     US: { amount: 14.0, currency: 'USD' },
   },
   // Backward compatibility aliases
-  doctor_free: { IN: { amount: 0.0, currency: 'INR' }, US: { amount: 0.0, currency: 'USD' } },
-  doctor_pro: { IN: { amount: 1499.0, currency: 'INR' }, US: { amount: 19.0, currency: 'USD' } },
-  patient_free: { IN: { amount: 0.0, currency: 'INR' }, US: { amount: 0.0, currency: 'USD' } },
-  patient_premium: { IN: { amount: 499.0, currency: 'INR' }, US: { amount: 7.0, currency: 'USD' } },
+  doctor_free: {
+    IN: { amount: 0.0, currency: 'INR' },
+    US: { amount: 0.0, currency: 'USD' },
+  },
+  doctor_pro: {
+    IN: { amount: 1499.0, currency: 'INR' },
+    US: { amount: 19.0, currency: 'USD' },
+  },
+  patient_free: {
+    IN: { amount: 0.0, currency: 'INR' },
+    US: { amount: 0.0, currency: 'USD' },
+  },
+  patient_premium: {
+    IN: { amount: 499.0, currency: 'INR' },
+    US: { amount: 7.0, currency: 'USD' },
+  },
 };
 
 @Injectable()
@@ -257,7 +305,10 @@ export class AiPricingService {
    */
   async getAllPlans(): Promise<AiPlan[]> {
     const now = Date.now();
-    if (this.plansCache.size > 0 && now - this.lastPlansCacheTime < this.CACHE_TTL_MS) {
+    if (
+      this.plansCache.size > 0 &&
+      now - this.lastPlansCacheTime < this.CACHE_TTL_MS
+    ) {
       return Array.from(this.plansCache.values());
     }
 
@@ -282,7 +333,9 @@ export class AiPricingService {
         return Array.from(this.plansCache.values());
       }
     } catch (err: any) {
-      this.logger.warn(`Could not load ai_plans from database, using in-memory: ${err?.message}`);
+      this.logger.warn(
+        `Could not load ai_plans from database, using in-memory: ${err?.message}`,
+      );
     }
 
     return Array.from(this.plansCache.values());
@@ -369,7 +422,9 @@ export class AiPricingService {
         .eq('country_code', cCode)
         .eq('currency', curr);
 
-      const { error } = await this.supabase.admin.from('ai_regional_prices').insert(priceEntry);
+      const { error } = await this.supabase.admin
+        .from('ai_regional_prices')
+        .insert(priceEntry);
       if (error) {
         this.logger.warn(`Regional price DB insert warning: ${error.message}`);
       }
@@ -392,14 +447,21 @@ export class AiPricingService {
   /**
    * Creates a new plan
    */
-  async createPlan(dto: Partial<AiPlan>, adminUser?: { id: string; name: string }): Promise<AiPlan> {
+  async createPlan(
+    dto: Partial<AiPlan>,
+    adminUser?: { id: string; name: string },
+  ): Promise<AiPlan> {
     if (!dto.name?.trim()) {
       throw new BadRequestException('Plan name is required');
     }
 
     let planId = dto.id?.trim().toLowerCase();
     if (!planId) {
-      planId = dto.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      planId = dto.name
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
     }
 
     const newPlan: AiPlan = {
@@ -417,15 +479,29 @@ export class AiPricingService {
       plan_version: 1,
       features: dto.features || [],
       feature_limits: dto.feature_limits || {},
-      price_inr: dto.price_inr !== undefined ? Number(dto.price_inr) : undefined,
-      price_usd: dto.price_usd !== undefined ? Number(dto.price_usd) : undefined,
+      price_inr:
+        dto.price_inr !== undefined ? Number(dto.price_inr) : undefined,
+      price_usd:
+        dto.price_usd !== undefined ? Number(dto.price_usd) : undefined,
     };
 
     if (dto.price_inr !== undefined && dto.price_inr !== null) {
-      await this.setRegionalPrice(planId, 'IN', 'INR', Number(dto.price_inr), adminUser);
+      await this.setRegionalPrice(
+        planId,
+        'IN',
+        'INR',
+        Number(dto.price_inr),
+        adminUser,
+      );
     }
     if (dto.price_usd !== undefined && dto.price_usd !== null) {
-      await this.setRegionalPrice(planId, 'US', 'USD', Number(dto.price_usd), adminUser);
+      await this.setRegionalPrice(
+        planId,
+        'US',
+        'USD',
+        Number(dto.price_usd),
+        adminUser,
+      );
     }
 
     this.plansCache.set(planId, newPlan);
@@ -449,7 +525,9 @@ export class AiPricingService {
         feature_limits: newPlan.feature_limits,
       };
 
-      await this.supabase.admin.from('ai_plans').upsert(dbPlan, { onConflict: 'id' });
+      await this.supabase.admin
+        .from('ai_plans')
+        .upsert(dbPlan, { onConflict: 'id' });
 
       await this.supabase.admin.from('ai_admin_audit_logs').insert({
         admin_id: adminUser?.id || null,
@@ -481,24 +559,39 @@ export class AiPricingService {
       ...current,
       ...updates,
       id: planId,
-      included_monthly_credits: updates.included_monthly_credits !== undefined 
-        ? Number(updates.included_monthly_credits) 
-        : current.included_monthly_credits,
-      bonus_credits: updates.bonus_credits !== undefined 
-        ? Number(updates.bonus_credits) 
-        : current.bonus_credits,
-      rollover_unused_credits: updates.rollover_unused_credits !== undefined 
-        ? Boolean(updates.rollover_unused_credits) 
-        : current.rollover_unused_credits,
+      included_monthly_credits:
+        updates.included_monthly_credits !== undefined
+          ? Number(updates.included_monthly_credits)
+          : current.included_monthly_credits,
+      bonus_credits:
+        updates.bonus_credits !== undefined
+          ? Number(updates.bonus_credits)
+          : current.bonus_credits,
+      rollover_unused_credits:
+        updates.rollover_unused_credits !== undefined
+          ? Boolean(updates.rollover_unused_credits)
+          : current.rollover_unused_credits,
       plan_version: (current.plan_version || 1) + 1,
     };
 
     if (updates.price_inr !== undefined && updates.price_inr !== null) {
-      await this.setRegionalPrice(planId, 'IN', 'INR', Number(updates.price_inr), adminUser);
+      await this.setRegionalPrice(
+        planId,
+        'IN',
+        'INR',
+        Number(updates.price_inr),
+        adminUser,
+      );
       updated.price_inr = Number(updates.price_inr);
     }
     if (updates.price_usd !== undefined && updates.price_usd !== null) {
-      await this.setRegionalPrice(planId, 'US', 'USD', Number(updates.price_usd), adminUser);
+      await this.setRegionalPrice(
+        planId,
+        'US',
+        'USD',
+        Number(updates.price_usd),
+        adminUser,
+      );
       updated.price_usd = Number(updates.price_usd);
     }
 
@@ -524,7 +617,9 @@ export class AiPricingService {
         updated_at: new Date().toISOString(),
       };
 
-      await this.supabase.admin.from('ai_plans').upsert(dbPlan, { onConflict: 'id' });
+      await this.supabase.admin
+        .from('ai_plans')
+        .upsert(dbPlan, { onConflict: 'id' });
 
       await this.supabase.admin.from('ai_admin_audit_logs').insert({
         admin_id: adminUser?.id || null,
@@ -546,7 +641,10 @@ export class AiPricingService {
   /**
    * Deactivates a plan
    */
-  async deletePlan(planId: string, adminUser?: { id: string; name: string }): Promise<void> {
+  async deletePlan(
+    planId: string,
+    adminUser?: { id: string; name: string },
+  ): Promise<void> {
     const current = await this.getPlan(planId);
     const updated: AiPlan = { ...current, is_active: false };
 
@@ -554,7 +652,9 @@ export class AiPricingService {
     this.lastPlansCacheTime = Date.now();
 
     try {
-      await this.supabase.admin.from('ai_plans').upsert(updated, { onConflict: 'id' });
+      await this.supabase.admin
+        .from('ai_plans')
+        .upsert(updated, { onConflict: 'id' });
 
       await this.supabase.admin.from('ai_admin_audit_logs').insert({
         admin_id: adminUser?.id || null,
@@ -567,7 +667,9 @@ export class AiPricingService {
         reason: `Admin deactivated plan ${current.name}`,
       });
     } catch (err: any) {
-      this.logger.warn(`Failed to deactivate plan in database: ${err?.message}`);
+      this.logger.warn(
+        `Failed to deactivate plan in database: ${err?.message}`,
+      );
     }
   }
 
@@ -579,12 +681,16 @@ export class AiPricingService {
     explicitCountry?: string,
     explicitCurrency?: string,
   ): { countryCode: string; currencyCode: string } {
-    const countryCode = (explicitCountry || user?.profile?.country || 'IN').toUpperCase().trim();
+    const countryCode = (explicitCountry || user?.profile?.country || 'IN')
+      .toUpperCase()
+      .trim();
     let currencyCode = (
       explicitCurrency ||
       user?.profile?.currency ||
       (countryCode === 'IN' ? 'INR' : 'USD')
-    ).toUpperCase().trim();
+    )
+      .toUpperCase()
+      .trim();
 
     if (currencyCode !== 'INR' && currencyCode !== 'USD') {
       currencyCode = countryCode === 'IN' ? 'INR' : 'USD';
@@ -677,7 +783,11 @@ export class AiPricingService {
     couponCode?: string,
   ): Promise<AiResolvedPriceQuote> {
     const normalizedCountry = (countryCode || 'IN').toUpperCase().trim();
-    let normalizedCurrency = (currencyCode || (normalizedCountry === 'IN' ? 'INR' : 'USD')).toUpperCase().trim();
+    let normalizedCurrency = (
+      currencyCode || (normalizedCountry === 'IN' ? 'INR' : 'USD')
+    )
+      .toUpperCase()
+      .trim();
     if (normalizedCurrency !== 'INR' && normalizedCurrency !== 'USD') {
       normalizedCurrency = normalizedCountry === 'IN' ? 'INR' : 'USD';
     }
@@ -709,13 +819,19 @@ export class AiPricingService {
       } else {
         const regionalKey = normalizedCurrency === 'USD' ? 'US' : 'IN';
         const fallback = DEFAULT_REGIONAL_PRICES[planId]?.[regionalKey] ||
-          DEFAULT_REGIONAL_PRICES[planId]?.IN || { amount: 0, currency: normalizedCurrency };
+          DEFAULT_REGIONAL_PRICES[planId]?.IN || {
+            amount: 0,
+            currency: normalizedCurrency,
+          };
         baseAmount = fallback.amount;
       }
     } catch {
       const regionalKey = normalizedCurrency === 'USD' ? 'US' : 'IN';
       const fallback = DEFAULT_REGIONAL_PRICES[planId]?.[regionalKey] ||
-        DEFAULT_REGIONAL_PRICES[planId]?.IN || { amount: 0, currency: normalizedCurrency };
+        DEFAULT_REGIONAL_PRICES[planId]?.IN || {
+          amount: 0,
+          currency: normalizedCurrency,
+        };
       baseAmount = fallback.amount;
     }
 
@@ -736,10 +852,18 @@ export class AiPricingService {
     // 3. Coupon Discount Calculation
     let discountAmount = 0;
     if (couponCode) {
-      const coupon = await this.validateCoupon(couponCode, planId, country.code, normalizedCurrency);
+      const coupon = await this.validateCoupon(
+        couponCode,
+        planId,
+        country.code,
+        normalizedCurrency,
+      );
       if (coupon) {
         if (coupon.discount_type === 'percentage') {
-          discountAmount = DecimalMath.percentage(baseAmount, coupon.discount_value);
+          discountAmount = DecimalMath.percentage(
+            baseAmount,
+            coupon.discount_value,
+          );
         } else if (coupon.discount_type === 'fixed_amount') {
           discountAmount = Math.min(baseAmount, Number(coupon.discount_value));
         }
@@ -758,8 +882,12 @@ export class AiPricingService {
     }
     finalAmount = Math.max(0, finalAmount);
 
-    let priceInr = DEFAULT_REGIONAL_PRICES[planId]?.IN?.amount ?? (planId.includes('free') ? 0 : 999);
-    let priceUsd = DEFAULT_REGIONAL_PRICES[planId]?.US?.amount ?? (planId.includes('free') ? 0 : 19);
+    let priceInr =
+      DEFAULT_REGIONAL_PRICES[planId]?.IN?.amount ??
+      (planId.includes('free') ? 0 : 999);
+    let priceUsd =
+      DEFAULT_REGIONAL_PRICES[planId]?.US?.amount ??
+      (planId.includes('free') ? 0 : 19);
 
     try {
       const { data: allPrices } = await this.supabase.admin
@@ -777,7 +905,8 @@ export class AiPricingService {
       }
     } catch {}
 
-    const currMeta = DEFAULT_CURRENCIES[normalizedCurrency] || DEFAULT_CURRENCIES.INR;
+    const currMeta =
+      DEFAULT_CURRENCIES[normalizedCurrency] || DEFAULT_CURRENCIES.INR;
 
     return {
       planId: plan.id,
@@ -796,7 +925,9 @@ export class AiPricingService {
       priceVersion,
       billingCycle: plan.billing_cycle,
       billing_cycle: plan.billing_cycle,
-      includedCredits: Number(plan.included_monthly_credits || 0) + Number(plan.bonus_credits || 0),
+      includedCredits:
+        Number(plan.included_monthly_credits || 0) +
+        Number(plan.bonus_credits || 0),
       included_monthly_credits: Number(plan.included_monthly_credits || 0),
       bonus_credits: Number(plan.bonus_credits || 0),
       rollover_unused_credits: Boolean(plan.rollover_unused_credits),
@@ -822,19 +953,29 @@ export class AiPricingService {
     includeInactive = false,
   ): Promise<AiResolvedPriceQuote[]> {
     const normalizedCountry = (countryCode || 'IN').toUpperCase().trim();
-    let normalizedCurrency = (currencyCode || (normalizedCountry === 'IN' ? 'INR' : 'USD')).toUpperCase().trim();
+    let normalizedCurrency = (
+      currencyCode || (normalizedCountry === 'IN' ? 'INR' : 'USD')
+    )
+      .toUpperCase()
+      .trim();
     if (normalizedCurrency !== 'INR' && normalizedCurrency !== 'USD') {
       normalizedCurrency = normalizedCountry === 'IN' ? 'INR' : 'USD';
     }
 
     const allPlans = await this.getAllPlans();
     const plans = allPlans.filter(
-      (p) => (includeInactive || p.is_active) && (!role || p.product_id.includes(role)),
+      (p) =>
+        (includeInactive || p.is_active) &&
+        (!role || p.product_id.includes(role)),
     );
 
     const quotes: AiResolvedPriceQuote[] = [];
     for (const p of plans) {
-      const quote = await this.getPricingQuote(p.id, normalizedCountry, normalizedCurrency);
+      const quote = await this.getPricingQuote(
+        p.id,
+        normalizedCountry,
+        normalizedCurrency,
+      );
       quotes.push(quote);
     }
 
@@ -864,7 +1005,11 @@ export class AiPricingService {
         is_active: true,
       };
     }
-    if (cleanCode === 'WELCOME100' && countryCode === 'IN' && currencyCode === 'INR') {
+    if (
+      cleanCode === 'WELCOME100' &&
+      countryCode === 'IN' &&
+      currencyCode === 'INR'
+    ) {
       return {
         code: 'WELCOME100',
         discount_type: 'fixed_amount',
@@ -877,7 +1022,11 @@ export class AiPricingService {
         is_active: true,
       };
     }
-    if (cleanCode === 'USAPROMO5' && countryCode === 'US' && currencyCode === 'USD') {
+    if (
+      cleanCode === 'USAPROMO5' &&
+      countryCode === 'US' &&
+      currencyCode === 'USD'
+    ) {
       return {
         code: 'USAPROMO5',
         discount_type: 'fixed_amount',
@@ -902,13 +1051,22 @@ export class AiPricingService {
       if (!coupon) return null;
 
       if (coupon.allowed_country && coupon.allowed_country !== countryCode) {
-        throw new BadRequestException(`Coupon "${code}" is only valid in ${coupon.allowed_country}.`);
+        throw new BadRequestException(
+          `Coupon "${code}" is only valid in ${coupon.allowed_country}.`,
+        );
       }
       if (coupon.allowed_currency && coupon.allowed_currency !== currencyCode) {
-        throw new BadRequestException(`Coupon "${code}" is only valid for ${coupon.allowed_currency} payments.`);
+        throw new BadRequestException(
+          `Coupon "${code}" is only valid for ${coupon.allowed_currency} payments.`,
+        );
       }
-      if (coupon.allowed_plan_ids?.length && !coupon.allowed_plan_ids.includes(planId)) {
-        throw new BadRequestException(`Coupon "${code}" is not applicable to this plan.`);
+      if (
+        coupon.allowed_plan_ids?.length &&
+        !coupon.allowed_plan_ids.includes(planId)
+      ) {
+        throw new BadRequestException(
+          `Coupon "${code}" is not applicable to this plan.`,
+        );
       }
 
       return coupon as AiCoupon;
@@ -943,9 +1101,9 @@ export class AiPricingService {
     // Gemini 1.5 Flash: $0.075 / 1M input, $0.30 / 1M output -> ~$0.000165 per query
     let costPerQueryUsd = 0.000165;
     if (model === 'gpt-4o-mini') {
-      costPerQueryUsd = 0.000330;
+      costPerQueryUsd = 0.00033;
     } else if (model === 'gemini-1.5-pro') {
-      costPerQueryUsd = 0.002750;
+      costPerQueryUsd = 0.00275;
     }
 
     const estimatedAiCostPerUserUsd = Number(
@@ -960,7 +1118,10 @@ export class AiPricingService {
     );
 
     // 3. Payment Gateway Fee
-    const gatewayFeePerUserLocal = DecimalMath.percentage(basePrice, gatewayFeePercent);
+    const gatewayFeePerUserLocal = DecimalMath.percentage(
+      basePrice,
+      gatewayFeePercent,
+    );
 
     // 4. Contribution Margin
     const grossContributionPerUserLocal = DecimalMath.subtract(
@@ -970,7 +1131,11 @@ export class AiPricingService {
 
     const grossMarginPercent =
       netRevenuePerUser > 0
-        ? Number(((grossContributionPerUserLocal / netRevenuePerUser) * 100).toFixed(2))
+        ? Number(
+            ((grossContributionPerUserLocal / netRevenuePerUser) * 100).toFixed(
+              2,
+            ),
+          )
         : 0;
 
     const isProfitable = grossContributionPerUserLocal > 0;
@@ -995,8 +1160,14 @@ export class AiPricingService {
       grossContributionPerUserLocal,
       grossMarginPercent,
       isProfitable,
-      totalMonthlyRevenueLocal: DecimalMath.multiply(grossRevenuePerUser, expectedUsers),
-      totalMonthlyProfitLocal: DecimalMath.multiply(grossContributionPerUserLocal, expectedUsers),
+      totalMonthlyRevenueLocal: DecimalMath.multiply(
+        grossRevenuePerUser,
+        expectedUsers,
+      ),
+      totalMonthlyProfitLocal: DecimalMath.multiply(
+        grossContributionPerUserLocal,
+        expectedUsers,
+      ),
       reportingCurrency: 'USD',
       grossContributionPerUserReporting,
     };

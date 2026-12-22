@@ -97,11 +97,29 @@ export class CmsArticleDto {
   content?: string;
 
   @ApiProperty({
-    enum: ['Draft', 'In Review', 'Medical Review', 'Approved', 'Scheduled', 'Published', 'Archived', 'Rejected'],
+    enum: [
+      'Draft',
+      'In Review',
+      'Medical Review',
+      'Approved',
+      'Scheduled',
+      'Published',
+      'Archived',
+      'Rejected',
+    ],
     required: false,
   })
   @IsOptional()
-  @IsIn(['Draft', 'In Review', 'Medical Review', 'Approved', 'Scheduled', 'Published', 'Archived', 'Rejected'])
+  @IsIn([
+    'Draft',
+    'In Review',
+    'Medical Review',
+    'Approved',
+    'Scheduled',
+    'Published',
+    'Archived',
+    'Rejected',
+  ])
   status?: string;
 
   @ApiProperty({ required: false })
@@ -124,22 +142,58 @@ export class CmsArticleDto {
   @IsOptional()
   tags?: any;
 
-  @ApiProperty({ required: false }) @IsOptional() @IsString() seo_title?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() meta_description?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() canonical_url?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  seo_title?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  meta_description?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  canonical_url?: string;
   @ApiProperty({ required: false }) @IsOptional() @IsString() robots?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() primary_keyword?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() search_intent?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() featured_image?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() image_alt?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() medical_reviewer?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() medical_reviewer_credentials?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  primary_keyword?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  search_intent?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  featured_image?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  image_alt?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  medical_reviewer?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  medical_reviewer_credentials?: string;
   @ApiProperty({ required: false }) @IsOptional() references_json?: any;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() topic_cluster?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  topic_cluster?: string;
   @ApiProperty({ required: false }) @IsOptional() related_conditions?: any;
   @ApiProperty({ required: false }) @IsOptional() related_specialties?: any;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() scheduled_at?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() change_note?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  scheduled_at?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  change_note?: string;
 }
 
 export class UpdateCmsArticleDto {
@@ -174,11 +228,29 @@ export class UpdateCmsArticleDto {
   content?: string;
 
   @ApiProperty({
-    enum: ['Draft', 'In Review', 'Medical Review', 'Approved', 'Scheduled', 'Published', 'Archived', 'Rejected'],
+    enum: [
+      'Draft',
+      'In Review',
+      'Medical Review',
+      'Approved',
+      'Scheduled',
+      'Published',
+      'Archived',
+      'Rejected',
+    ],
     required: false,
   })
   @IsOptional()
-  @IsIn(['Draft', 'In Review', 'Medical Review', 'Approved', 'Scheduled', 'Published', 'Archived', 'Rejected'])
+  @IsIn([
+    'Draft',
+    'In Review',
+    'Medical Review',
+    'Approved',
+    'Scheduled',
+    'Published',
+    'Archived',
+    'Rejected',
+  ])
   status?: string;
 
   @ApiProperty({ required: false })
@@ -201,22 +273,58 @@ export class UpdateCmsArticleDto {
   @IsOptional()
   tags?: any;
 
-  @ApiProperty({ required: false }) @IsOptional() @IsString() seo_title?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() meta_description?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() canonical_url?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  seo_title?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  meta_description?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  canonical_url?: string;
   @ApiProperty({ required: false }) @IsOptional() @IsString() robots?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() primary_keyword?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() search_intent?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() featured_image?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() image_alt?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() medical_reviewer?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() medical_reviewer_credentials?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  primary_keyword?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  search_intent?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  featured_image?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  image_alt?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  medical_reviewer?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  medical_reviewer_credentials?: string;
   @ApiProperty({ required: false }) @IsOptional() references_json?: any;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() topic_cluster?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  topic_cluster?: string;
   @ApiProperty({ required: false }) @IsOptional() related_conditions?: any;
   @ApiProperty({ required: false }) @IsOptional() related_specialties?: any;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() scheduled_at?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() change_note?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  scheduled_at?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  change_note?: string;
 }
 
 export class UpdateCmsStatusDto {
@@ -481,7 +589,10 @@ export class UpdateGlobalCommissionDto {
   @Max(100)
   commissionRate: number;
 
-  @ApiProperty({ required: false, example: 'Global platform take rate adjustment' })
+  @ApiProperty({
+    required: false,
+    example: 'Global platform take rate adjustment',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(500)
@@ -496,9 +607,27 @@ export class UpdateLeadStatusDto {
 
 export class AdminUpdateAppointmentStatusDto {
   @ApiProperty({
-    enum: ['Requested', 'Approved', 'Upcoming', 'Waiting', 'In Progress', 'Done', 'Cancelled', 'No Show'],
+    enum: [
+      'Requested',
+      'Approved',
+      'Upcoming',
+      'Waiting',
+      'In Progress',
+      'Done',
+      'Cancelled',
+      'No Show',
+    ],
   })
-  @IsIn(['Requested', 'Approved', 'Upcoming', 'Waiting', 'In Progress', 'Done', 'Cancelled', 'No Show'])
+  @IsIn([
+    'Requested',
+    'Approved',
+    'Upcoming',
+    'Waiting',
+    'In Progress',
+    'Done',
+    'Cancelled',
+    'No Show',
+  ])
   status: string;
 
   @ApiProperty({ required: false })
@@ -514,7 +643,7 @@ export class AdminController {
   constructor(
     private readonly adminService: AdminService,
     private readonly analyticsService: AnalyticsService,
-  ) { }
+  ) {}
 
   private checkAdmin(user: AuthUser) {
     if (user.profile.role !== ProfileRole.ADMIN)
@@ -633,7 +762,9 @@ export class AdminController {
   }
 
   @Put('appointments/:id/status')
-  @ApiOperation({ summary: 'Admin override of appointment status with full audit logging' })
+  @ApiOperation({
+    summary: 'Admin override of appointment status with full audit logging',
+  })
   async updateAppointmentStatus(
     @CurrentUser() user: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
@@ -693,7 +824,9 @@ export class AdminController {
 
   // ─── Global Platform Commission (Single Source of Truth) ─────────
   @Get('commission')
-  @ApiOperation({ summary: 'Get current global platform commission and audit history' })
+  @ApiOperation({
+    summary: 'Get current global platform commission and audit history',
+  })
   async getGlobalCommission(@CurrentUser() user: AuthUser) {
     this.checkAdmin(user);
     const data = await this.adminService.getGlobalCommission();
@@ -701,7 +834,9 @@ export class AdminController {
   }
 
   @Put('commission')
-  @ApiOperation({ summary: 'Update global platform commission rate (auditable)' })
+  @ApiOperation({
+    summary: 'Update global platform commission rate (auditable)',
+  })
   async updateGlobalCommission(
     @CurrentUser() user: AuthUser,
     @Body() body: UpdateGlobalCommissionDto,
@@ -839,7 +974,9 @@ export class AdminController {
   }
 
   @Get('revenue/payouts/reconciliation')
-  @ApiOperation({ summary: 'Fintech-grade payout settlement reconciliation report' })
+  @ApiOperation({
+    summary: 'Fintech-grade payout settlement reconciliation report',
+  })
   async getPayoutReconciliation(@CurrentUser() user: AuthUser) {
     this.checkAdmin(user);
     const data = await this.adminService.reconcileDoctorPayouts();
@@ -979,7 +1116,8 @@ export class AdminController {
   @Get('public/cms/:slugOrId')
   @ApiOperation({ summary: 'Single published CMS article by slug or ID' })
   async getPublicCmsArticleBySlugOrId(@Param('slugOrId') slugOrId: string) {
-    const data = await this.adminService.getPublicCmsArticleBySlugOrId(slugOrId);
+    const data =
+      await this.adminService.getPublicCmsArticleBySlugOrId(slugOrId);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
@@ -1169,7 +1307,9 @@ export class AdminController {
 
   // ─── Analytics ────────────────────────────────────────────────────
   @Get('analytics/overview')
-  @ApiOperation({ summary: 'Platform KPI overview, growth trajectory, and health metrics' })
+  @ApiOperation({
+    summary: 'Platform KPI overview, growth trajectory, and health metrics',
+  })
   @ApiQuery({ name: 'range', required: false })
   @ApiQuery({ name: 'reportingCurrency', required: false })
   async getAnalyticsOverview(
@@ -1178,12 +1318,17 @@ export class AdminController {
     @Query('reportingCurrency') reportingCurrency?: string,
   ) {
     this.checkAdmin(user);
-    const data = await this.analyticsService.getAdminOverview(range, reportingCurrency);
+    const data = await this.analyticsService.getAdminOverview(
+      range,
+      reportingCurrency,
+    );
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   @Get('analytics/revenue')
-  @ApiOperation({ summary: 'Authoritative revenue analytics with multi-currency segregation' })
+  @ApiOperation({
+    summary: 'Authoritative revenue analytics with multi-currency segregation',
+  })
   @ApiQuery({ name: 'range', required: false })
   @ApiQuery({ name: 'reportingCurrency', required: false })
   async getAnalyticsRevenue(
@@ -1192,12 +1337,17 @@ export class AdminController {
     @Query('reportingCurrency') reportingCurrency?: string,
   ) {
     this.checkAdmin(user);
-    const data = await this.analyticsService.getAdminRevenue(range, reportingCurrency);
+    const data = await this.analyticsService.getAdminRevenue(
+      range,
+      reportingCurrency,
+    );
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   @Get('analytics/funnel')
-  @ApiOperation({ summary: 'Authentic 10-stage healthcare marketplace growth funnel' })
+  @ApiOperation({
+    summary: 'Authentic 10-stage healthcare marketplace growth funnel',
+  })
   @ApiQuery({ name: 'range', required: false })
   async getAnalyticsFunnel(
     @CurrentUser() user: AuthUser,
@@ -1209,31 +1359,39 @@ export class AdminController {
   }
 
   @Get('analytics/reconciliation')
-  @ApiOperation({ summary: 'Financial invariant and reconciliation audit report' })
+  @ApiOperation({
+    summary: 'Financial invariant and reconciliation audit report',
+  })
   @ApiQuery({ name: 'reportingCurrency', required: false })
   async getRevenueReconciliationReport(
     @CurrentUser() user: AuthUser,
     @Query('reportingCurrency') reportingCurrency?: string,
   ) {
     this.checkAdmin(user);
-    const data = await this.analyticsService.getRevenueReconciliation(reportingCurrency);
+    const data =
+      await this.analyticsService.getRevenueReconciliation(reportingCurrency);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   @Get('analytics/scorecard')
-  @ApiOperation({ summary: 'Executive Product Health Scorecard and Marketplace Diagnosis' })
+  @ApiOperation({
+    summary: 'Executive Product Health Scorecard and Marketplace Diagnosis',
+  })
   @ApiQuery({ name: 'reportingCurrency', required: false })
   async getProductHealthScorecard(
     @CurrentUser() user: AuthUser,
     @Query('reportingCurrency') reportingCurrency?: string,
   ) {
     this.checkAdmin(user);
-    const data = await this.analyticsService.getProductHealthScorecard(reportingCurrency);
+    const data =
+      await this.analyticsService.getProductHealthScorecard(reportingCurrency);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   @Get('analytics')
-  @ApiOperation({ summary: 'Analytics aggregates for charts (with authentic data and funnel)' })
+  @ApiOperation({
+    summary: 'Analytics aggregates for charts (with authentic data and funnel)',
+  })
   @ApiQuery({ name: 'range', required: false })
   @ApiQuery({ name: 'reportingCurrency', required: false })
   async getAnalytics(
@@ -1250,21 +1408,44 @@ export class AdminController {
     const merged = {
       ...baseData,
       marketplaceFunnel: funnelData,
-      specialtyRevenue: revData.specialtyRevenue.length > 0 ? revData.specialtyRevenue : baseData.specialtyRevenue,
-      revenueByCurrency: revData.currencyBreakdown.length > 0 ? revData.currencyBreakdown.map(c => ({
-        currency: c.currency,
-        name: c.currency === 'USD' ? 'US Dollar' : c.currency === 'INR' ? 'Indian Rupee' : c.currency,
-        symbol: c.currency === 'USD' ? '$' : c.currency === 'INR' ? '₹' : c.currency,
-        flag: c.currency === 'USD' ? '🇺🇸' : c.currency === 'INR' ? '🇮🇳' : '🌍',
-        amount: c.grossAmount,
-        count: c.count,
-      })) : baseData.revenueByCurrency,
+      specialtyRevenue:
+        revData.specialtyRevenue.length > 0
+          ? revData.specialtyRevenue
+          : baseData.specialtyRevenue,
+      revenueByCurrency:
+        revData.currencyBreakdown.length > 0
+          ? revData.currencyBreakdown.map((c) => ({
+              currency: c.currency,
+              name:
+                c.currency === 'USD'
+                  ? 'US Dollar'
+                  : c.currency === 'INR'
+                    ? 'Indian Rupee'
+                    : c.currency,
+              symbol:
+                c.currency === 'USD'
+                  ? '$'
+                  : c.currency === 'INR'
+                    ? '₹'
+                    : c.currency,
+              flag:
+                c.currency === 'USD'
+                  ? '🇺🇸'
+                  : c.currency === 'INR'
+                    ? '🇮🇳'
+                    : '🌍',
+              amount: c.grossAmount,
+              count: c.count,
+            }))
+          : baseData.revenueByCurrency,
     };
     return ResponseHelper.success(merged, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   @Post('email/test')
-  @ApiOperation({ summary: 'Send test email and verify delivery provider diagnostics' })
+  @ApiOperation({
+    summary: 'Send test email and verify delivery provider diagnostics',
+  })
   async testEmail(
     @CurrentUser() user: AuthUser,
     @Body('recipient') recipient?: string,
@@ -1279,11 +1460,13 @@ export class AdminController {
   }
 
   @Get('email/verify')
-  @ApiOperation({ summary: 'Verify SMTP connection, TLS handshake, and authentication without sending email' })
+  @ApiOperation({
+    summary:
+      'Verify SMTP connection, TLS handshake, and authentication without sending email',
+  })
   async verifySmtp(@CurrentUser() user: AuthUser) {
     this.checkAdmin(user);
     const result = await this.adminService.verifySmtp();
     return ResponseHelper.success(result, 'SMTP health check executed');
   }
 }
-

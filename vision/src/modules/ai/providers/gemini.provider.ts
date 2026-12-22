@@ -24,7 +24,9 @@ export class GeminiProvider implements IAiProvider {
     if (apiKey) {
       this.genAI = new GoogleGenerativeAI(apiKey);
     } else {
-      this.logger.warn('GEMINI_API_KEY is not set. GeminiProvider will operate in offline/fallback mode.');
+      this.logger.warn(
+        'GEMINI_API_KEY is not set. GeminiProvider will operate in offline/fallback mode.',
+      );
     }
   }
 
@@ -32,7 +34,10 @@ export class GeminiProvider implements IAiProvider {
     return !!this.genAI;
   }
 
-  async generateText(prompt: string, options?: AiModelOptions): Promise<AiModelResponse> {
+  async generateText(
+    prompt: string,
+    options?: AiModelOptions,
+  ): Promise<AiModelResponse> {
     if (!this.genAI) {
       throw new Error('Gemini API is not configured.');
     }
@@ -95,7 +100,10 @@ export class GeminiProvider implements IAiProvider {
             {
               functionResponse: {
                 name: m.name || 'tool',
-                response: typeof m.content === 'string' ? JSON.parse(m.content) : m.content,
+                response:
+                  typeof m.content === 'string'
+                    ? JSON.parse(m.content)
+                    : m.content,
               },
             },
           ],

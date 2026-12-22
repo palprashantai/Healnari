@@ -100,7 +100,8 @@ export class CashfreeService {
       }
 
       throw new BadRequestException({
-        message: 'Payment processing failed. Please verify payment details and try again.',
+        message:
+          'Payment processing failed. Please verify payment details and try again.',
         errorCode: ERROR_CODES.PAYMENT_FAILED,
       });
     }
@@ -176,7 +177,11 @@ export class CashfreeService {
    * If Cashfree credentials are not configured or headers are absent in local test,
    * returns true so server-to-server order check acts as the authoritative backstop.
    */
-  verifyWebhookSignature(rawBody: string, signature?: string, timestamp?: string): boolean {
+  verifyWebhookSignature(
+    rawBody: string,
+    signature?: string,
+    timestamp?: string,
+  ): boolean {
     // Only bypass signature verification during local development (no Cashfree credentials
     // configured). In staging and production, always require a valid HMAC-SHA256 signature.
     if (!this.secretKey) return process.env.NODE_ENV === 'development';
@@ -187,8 +192,13 @@ export class CashfreeService {
       if (timestampMs < 20000000000) {
         timestampMs *= 1000;
       }
-      if (isNaN(timestampMs) || Math.abs(Date.now() - timestampMs) > 5 * 60 * 1000) {
-        this.logger.warn(`Webhook rejected: timestamp ${timestamp} is outside the acceptable 5-minute window.`);
+      if (
+        isNaN(timestampMs) ||
+        Math.abs(Date.now() - timestampMs) > 5 * 60 * 1000
+      ) {
+        this.logger.warn(
+          `Webhook rejected: timestamp ${timestamp} is outside the acceptable 5-minute window.`,
+        );
         return false;
       }
 
@@ -206,4 +216,3 @@ export class CashfreeService {
     }
   }
 }
-

@@ -131,7 +131,15 @@ function AuthModal({ onClose, initialEmail = '', initialRole = 'patient', initia
         const { user } = await signIn(cleanEmail, cleanPassword);
         onSuccess?.(user);
         onClose();
-        navigate(user?.role === 'admin' ? '/admin-dashboard' : (user?.role === 'doctor' ? '/doctor-dashboard' : '/patient-dashboard'));
+        navigate(
+          user?.role === 'admin'
+            ? '/admin-dashboard'
+            : user?.role === 'doctor'
+              ? '/doctor-dashboard'
+              : user?.role === 'staff'
+                ? '/staff-dashboard'
+                : '/patient-dashboard',
+        );
       } else if (mode === 'register') {
         const dialPrefix = activeCountryObj.dialCode || '+91';
         const formattedPhone = `${dialPrefix} ${phone.trim()}`.trim();

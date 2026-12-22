@@ -11,11 +11,14 @@ import {
  * Input: $0.075 / 1M tokens (< 128k context)
  * Output: $0.30 / 1M tokens
  */
-const MODEL_PRICING: Record<string, { inputPer1M: number; outputPer1M: number }> = {
-  'gemini-1.5-flash': { inputPer1M: 0.075, outputPer1M: 0.30 },
-  'gemini-1.5-pro': { inputPer1M: 1.25, outputPer1M: 5.00 },
-  'gpt-4o-mini': { inputPer1M: 0.15, outputPer1M: 0.60 },
-  default: { inputPer1M: 0.10, outputPer1M: 0.40 },
+const MODEL_PRICING: Record<
+  string,
+  { inputPer1M: number; outputPer1M: number }
+> = {
+  'gemini-1.5-flash': { inputPer1M: 0.075, outputPer1M: 0.3 },
+  'gemini-1.5-pro': { inputPer1M: 1.25, outputPer1M: 5.0 },
+  'gpt-4o-mini': { inputPer1M: 0.15, outputPer1M: 0.6 },
+  default: { inputPer1M: 0.1, outputPer1M: 0.4 },
 };
 
 const USD_TO_INR = 86.5;
@@ -27,7 +30,8 @@ export class AiUsageService {
   // In-memory fallback logs cache
   private readonly inMemoryLogs: AiUsageLog[] = [];
   // In-memory subscription state cache: userId -> AiSubscription
-  private readonly inMemorySubscriptions: Map<string, AiSubscription> = new Map();
+  private readonly inMemorySubscriptions: Map<string, AiSubscription> =
+    new Map();
 
   constructor(private readonly supabase: SupabaseService) {}
 
@@ -52,7 +56,11 @@ export class AiUsageService {
   async logUsage(log: AiUsageLog): Promise<void> {
     const costUsd =
       log.estimated_cost_usd ??
-      this.calculateCostUsd(log.model, log.input_tokens || 0, log.output_tokens || 0);
+      this.calculateCostUsd(
+        log.model,
+        log.input_tokens || 0,
+        log.output_tokens || 0,
+      );
 
     const logEntry: AiUsageLog = {
       ...log,
@@ -99,7 +107,8 @@ export class AiUsageService {
     featureKey: string,
     sinceDate?: Date,
   ): Promise<number> {
-    const startOfMonth = sinceDate || new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const startOfMonth =
+      sinceDate || new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
     try {
       const { count, error } = await this.supabase.admin
@@ -121,7 +130,8 @@ export class AiUsageService {
         l.user_id === userId &&
         l.feature === featureKey &&
         l.response_status === 'success' &&
-        (!sinceDate || new Date(l.metadata?.created_at || Date.now()) >= startOfMonth),
+        (!sinceDate ||
+          new Date(l.metadata?.created_at || Date.now()) >= startOfMonth),
     ).length;
   }
 
@@ -166,7 +176,9 @@ export class AiUsageService {
       .filter((l) => {
         if (l.user_id !== userId) return false;
         if (!cutoff) return true;
-        const entryDate = new Date((l as any).created_at || l.metadata?.created_at || Date.now());
+        const entryDate = new Date(
+          (l as any).created_at || l.metadata?.created_at || Date.now(),
+        );
         return entryDate >= cutoff;
       })
       .slice(0, limit);
@@ -180,7 +192,12 @@ export class AiUsageService {
     successfulRequests: number;
     failedRequests: number;
     featureBreakdown: Record<string, number>;
-    dailyUsage: Array<{ date: string; requests: number; costUsd: number; costInr: number }>;
+    dailyUsage: Array<{
+      date: string;
+      requests: number;
+      costUsd: number;
+      costInr: number;
+    }>;
     totalCostUsd: number;
     totalCostInr: number;
   }> {
@@ -272,21 +289,36 @@ export class AiUsageService {
 
     const todayCostInr = todayStats ? todayStats.costInr : 0;
     const thisMonthCostInr = stats.totalCostInr;
-    const activeAiUsers = Math.max(1, new Set(this.inMemoryLogs.map((l) => l.user_id)).size);
+    const activeAiUsers = Math.max(
+      1,
+      new Set(this.inMemoryLogs.map((l) => l.user_id)).size,
+    );
 
     // Mock revenue baseline or calculate from active premium subscriptions
     const aiRevenueThisMonthInr = 14950; // default estimated benchmark based on subscriptions
     const grossMargin =
       aiRevenueThisMonthInr > 0
-        ? Math.max(0, Math.min(99.9, ((aiRevenueThisMonthInr - thisMonthCostInr) / aiRevenueThisMonthInr) * 100))
+        ? Math.max(
+            0,
+            Math.min(
+              99.9,
+              ((aiRevenueThisMonthInr - thisMonthCostInr) /
+                aiRevenueThisMonthInr) *
+                100,
+            ),
+          )
         : 97.5;
 
     return {
       todayCostInr: Number(todayCostInr.toFixed(2)),
       thisMonthCostInr: Number(thisMonthCostInr.toFixed(2)),
       estimatedMonthlyCostUsd: stats.totalCostUsd,
-      costPerPatientInr: Number((thisMonthCostInr / Math.max(1, activeAiUsers * 0.8)).toFixed(2)),
-      costPerDoctorInr: Number((thisMonthCostInr / Math.max(1, activeAiUsers * 0.2)).toFixed(2)),
+      costPerPatientInr: Number(
+        (thisMonthCostInr / Math.max(1, activeAiUsers * 0.8)).toFixed(2),
+      ),
+      costPerDoctorInr: Number(
+        (thisMonthCostInr / Math.max(1, activeAiUsers * 0.2)).toFixed(2),
+      ),
       costPerConsultationInr: 0.18,
       activeAiUsers,
       aiGrossMarginPercent: Number(grossMargin.toFixed(1)),

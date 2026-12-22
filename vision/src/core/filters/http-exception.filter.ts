@@ -42,11 +42,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
           message = 'Validation failed';
           // Convert array of validation error strings into field-level details if not already present
           if (!res.details) {
-            details = res.message.reduce((acc: Record<string, string>, errStr: string) => {
-              const field = errStr.split(' ')[0] || 'field';
-              acc[field] = errStr;
-              return acc;
-            }, {});
+            details = res.message.reduce(
+              (acc: Record<string, string>, errStr: string) => {
+                const field = errStr.split(' ')[0] || 'field';
+                acc[field] = errStr;
+                return acc;
+              },
+              {},
+            );
           } else {
             details = res.details;
           }
@@ -77,13 +80,18 @@ export class AllExceptionsFilter implements ExceptionFilter {
       }
 
       // If no explicit errorCode was supplied on the exception, infer it
-      if (errorCode === ERROR_CODES.INTERNAL_SERVER_ERROR && status !== HttpStatus.INTERNAL_SERVER_ERROR) {
+      if (
+        errorCode === ERROR_CODES.INTERNAL_SERVER_ERROR &&
+        status !== HttpStatus.INTERNAL_SERVER_ERROR
+      ) {
         if (MESSAGE_TO_ERROR_CODE_MAP[message]) {
           errorCode = MESSAGE_TO_ERROR_CODE_MAP[message];
         } else {
           switch (status) {
             case HttpStatus.BAD_REQUEST:
-              errorCode = details ? ERROR_CODES.VALIDATION_ERROR : ERROR_CODES.BAD_REQUEST;
+              errorCode = details
+                ? ERROR_CODES.VALIDATION_ERROR
+                : ERROR_CODES.BAD_REQUEST;
               break;
             case HttpStatus.UNAUTHORIZED:
               errorCode = ERROR_CODES.UNAUTHORIZED;
@@ -140,14 +148,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     response
       .status(status)
       .json(
-        ResponseHelper.error(
-          message,
-          status,
-          errorCode,
-          path,
-          details,
-          extra,
-        ),
+        ResponseHelper.error(message, status, errorCode, path, details, extra),
       );
   }
 }

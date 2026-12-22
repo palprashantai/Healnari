@@ -63,7 +63,7 @@ export class AppointmentsService {
     private readonly email: EmailService,
     private readonly fxRateService: FXRateService,
     @Optional() private readonly cronLock?: CronLockService,
-  ) { }
+  ) {}
 
   private async executeLocked(name: string, fn: () => Promise<any>) {
     if (this.cronLock?.runWithLock) {
@@ -189,11 +189,31 @@ export class AppointmentsService {
         ...a,
         notes: cleanNotes,
         reason: cleanNotes || a.reason,
-        fee: pricingLock?.patient_payable_amount ?? a.patient_payable_amount ?? a.fee ?? ((a.currency || 'INR') === 'USD' ? 29 : 799),
-        base_fee_amount: pricingLock?.base_fee_amount ?? a.base_fee_amount ?? a.fee ?? ((a.currency || 'INR') === 'USD' ? 29 : 799),
-        base_fee_currency: pricingLock?.base_fee_currency ?? a.base_fee_currency ?? a.currency ?? 'INR',
-        patient_payable_amount: pricingLock?.patient_payable_amount ?? a.patient_payable_amount ?? a.fee ?? ((a.currency || 'INR') === 'USD' ? 29 : 799),
-        patient_payable_currency: pricingLock?.patient_payable_currency ?? a.patient_payable_currency ?? a.currency ?? 'INR',
+        fee:
+          pricingLock?.patient_payable_amount ??
+          a.patient_payable_amount ??
+          a.fee ??
+          ((a.currency || 'INR') === 'USD' ? 29 : 799),
+        base_fee_amount:
+          pricingLock?.base_fee_amount ??
+          a.base_fee_amount ??
+          a.fee ??
+          ((a.currency || 'INR') === 'USD' ? 29 : 799),
+        base_fee_currency:
+          pricingLock?.base_fee_currency ??
+          a.base_fee_currency ??
+          a.currency ??
+          'INR',
+        patient_payable_amount:
+          pricingLock?.patient_payable_amount ??
+          a.patient_payable_amount ??
+          a.fee ??
+          ((a.currency || 'INR') === 'USD' ? 29 : 799),
+        patient_payable_currency:
+          pricingLock?.patient_payable_currency ??
+          a.patient_payable_currency ??
+          a.currency ??
+          'INR',
         exchange_rate: pricingLock?.exchange_rate ?? a.exchange_rate ?? 1.0,
         patientName: pName,
         doctorName: dName,
@@ -241,13 +261,19 @@ export class AppointmentsService {
     }
     const { data: doctor, error: doctorError } = await this.supabase.admin
       .from('profiles')
-      .select('specialty, kyc_verified, status, timezone, email, full_name, currency, country, consultation_fee')
+      .select(
+        'specialty, kyc_verified, status, timezone, email, full_name, currency, country, consultation_fee',
+      )
       .eq('id', body.doctorId)
       .eq('role', ProfileRole.DOCTOR)
       .maybeSingle();
     if (doctorError) {
-      this.logger.error(`Failed to validate doctor ${body.doctorId} for booking: ${doctorError.message}`);
-      throw new InternalServerErrorException('Unable to verify doctor booking eligibility. Please retry.');
+      this.logger.error(
+        `Failed to validate doctor ${body.doctorId} for booking: ${doctorError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to verify doctor booking eligibility. Please retry.',
+      );
     }
     // DOCTOR_NOT_FOUND doubles as the message here rather than leaking which
     // doctor IDs exist but aren't verified yet.
@@ -264,8 +290,12 @@ export class AppointmentsService {
       .lte('from_date', body.scheduledDate)
       .gte('to_date', body.scheduledDate);
     if (leaveError) {
-      this.logger.error(`Failed to verify doctor leave for booking: ${leaveError.message}`);
-      throw new InternalServerErrorException('Unable to verify doctor availability. Please retry.');
+      this.logger.error(
+        `Failed to verify doctor leave for booking: ${leaveError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to verify doctor availability. Please retry.',
+      );
     }
 
     if (leaves && leaves.length > 0) {
@@ -306,18 +336,23 @@ export class AppointmentsService {
     }
 
     // Prevent patient from double-booking themselves across doctors or tabs at the same time
-    const { data: patientConflict, error: conflictReadError } = await this.supabase.admin
-      .from('appointments')
-      .select('id')
-      .eq('patient_id', user.id)
-      .eq('scheduled_date', body.scheduledDate)
-      .eq('scheduled_time', body.scheduledTime)
-      .not('status', 'in', '("Cancelled","No Show")')
-      .is('deleted_at', null)
-      .maybeSingle();
+    const { data: patientConflict, error: conflictReadError } =
+      await this.supabase.admin
+        .from('appointments')
+        .select('id')
+        .eq('patient_id', user.id)
+        .eq('scheduled_date', body.scheduledDate)
+        .eq('scheduled_time', body.scheduledTime)
+        .not('status', 'in', '("Cancelled","No Show")')
+        .is('deleted_at', null)
+        .maybeSingle();
     if (conflictReadError) {
-      this.logger.error(`Failed to check patient booking conflict for ${user.id}: ${conflictReadError.message}`);
-      throw new InternalServerErrorException('Unable to verify appointment availability. Please retry.');
+      this.logger.error(
+        `Failed to check patient booking conflict for ${user.id}: ${conflictReadError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to verify appointment availability. Please retry.',
+      );
     }
 
     if (patientConflict) {
@@ -334,7 +369,9 @@ export class AppointmentsService {
 
     // ── 1. Doctor's Base Service Fee & Operating Currency ─────────────
     const doctorCountry = (doctor.country || 'IN').toUpperCase().trim();
-    const doctorResolved = resolveCountryCurrency(doctor.currency || doctorCountry);
+    const doctorResolved = resolveCountryCurrency(
+      doctor.currency || doctorCountry,
+    );
     const doctorCurrency = doctorResolved.currency;
     let doctorBaseFee = Number(doctor.consultation_fee || 0);
     if (doctorBaseFee <= 0) {
@@ -342,7 +379,9 @@ export class AppointmentsService {
     }
 
     // ── 2. Patient's Payment Currency (Primary rule: India -> INR, others -> USD) ──
-    const patientCountry = (body.country || user.profile?.country || 'IN').toUpperCase().trim();
+    const patientCountry = (body.country || user.profile?.country || 'IN')
+      .toUpperCase()
+      .trim();
     const patientResolved = resolveCountryCurrency(patientCountry);
     const patientCurrency = patientResolved.currency;
 
@@ -353,13 +392,22 @@ export class AppointmentsService {
     let patientPayableAmount = doctorBaseFee;
 
     if (doctorCurrency !== patientCurrency) {
-      const quote = this.fxRateService.getExchangeRate(doctorCurrency, patientCurrency);
+      const quote = this.fxRateService.getExchangeRate(
+        doctorCurrency,
+        patientCurrency,
+      );
       exchangeRate = quote.rate;
       rateSource = quote.source;
       rateTimestamp = quote.timestamp;
-      patientPayableAmount = this.fxRateService.roundAmount(doctorBaseFee * exchangeRate, patientCurrency);
+      patientPayableAmount = this.fxRateService.roundAmount(
+        doctorBaseFee * exchangeRate,
+        patientCurrency,
+      );
     } else {
-      patientPayableAmount = this.fxRateService.roundAmount(doctorBaseFee, patientCurrency);
+      patientPayableAmount = this.fxRateService.roundAmount(
+        doctorBaseFee,
+        patientCurrency,
+      );
     }
 
     const pricingLock: AppointmentPricingLock = {
@@ -409,7 +457,9 @@ export class AppointmentsService {
     }
 
     if (!saved) {
-      throw new InternalServerErrorException('Failed to save appointment record');
+      throw new InternalServerErrorException(
+        'Failed to save appointment record',
+      );
     }
 
     const [withNames] = await this.withNames([saved]);
@@ -418,7 +468,10 @@ export class AppointmentsService {
       type: 'appointment_requested',
       title: 'New Consultation Request',
       message: `${withNames.patientName} has requested a ${this.typeLabel(withNames.type)} for ${this.appointmentWhen(withNames)}. Please review the request and respond.`,
-      data: { appointmentId: withNames.id, path: '/doctor-dashboard/appointments' },
+      data: {
+        appointmentId: withNames.id,
+        path: '/doctor-dashboard/appointments',
+      },
     });
 
     // Notify doctor via email
@@ -439,7 +492,7 @@ export class AppointmentsService {
           entityId: withNames.id,
           event: 'appointment_requested',
         })
-        .catch(() => { });
+        .catch(() => {});
     }
 
     const { data: patientProfile } = await this.supabase.admin
@@ -463,7 +516,7 @@ export class AppointmentsService {
           entityId: withNames.id,
           event: 'appointment_requested_patient',
         })
-        .catch(() => { });
+        .catch(() => {});
     }
 
     return withNames;
@@ -664,7 +717,7 @@ export class AppointmentsService {
           entityId: withNames.id,
           event: 'appointment_rescheduled',
         })
-        .catch(() => { });
+        .catch(() => {});
     }
 
     return withNames;
@@ -711,35 +764,82 @@ export class AppointmentsService {
       });
     }
 
-    const isDoctor = user.id === appointment.doctor_id || user.profile.role === ProfileRole.DOCTOR;
+    const isDoctor =
+      user.id === appointment.doctor_id ||
+      user.profile.role === ProfileRole.DOCTOR;
     const isPatient = user.id === appointment.patient_id && !isDoctor;
 
     // Keep the lifecycle closed: role checks below must not accidentally let
     // callers move an appointment to a state that has no valid predecessor.
-    const patientTransitions: Partial<Record<AppointmentStatus, AppointmentStatus[]>> = {
-      [AppointmentStatus.CANCELLED]: [AppointmentStatus.REQUESTED, AppointmentStatus.APPROVED, AppointmentStatus.HOLD, AppointmentStatus.UPCOMING, AppointmentStatus.WAITING],
+    const patientTransitions: Partial<
+      Record<AppointmentStatus, AppointmentStatus[]>
+    > = {
+      [AppointmentStatus.CANCELLED]: [
+        AppointmentStatus.REQUESTED,
+        AppointmentStatus.APPROVED,
+        AppointmentStatus.HOLD,
+        AppointmentStatus.UPCOMING,
+        AppointmentStatus.WAITING,
+      ],
       [AppointmentStatus.WAITING]: [AppointmentStatus.UPCOMING],
     };
-    const doctorTransitions: Partial<Record<AppointmentStatus, AppointmentStatus[]>> = {
-      [AppointmentStatus.APPROVED]: [AppointmentStatus.REQUESTED, AppointmentStatus.HOLD],
-      [AppointmentStatus.UPCOMING]: [AppointmentStatus.REQUESTED, AppointmentStatus.APPROVED, AppointmentStatus.HOLD],
-      [AppointmentStatus.IN_PROGRESS]: [AppointmentStatus.UPCOMING, AppointmentStatus.WAITING],
+    const doctorTransitions: Partial<
+      Record<AppointmentStatus, AppointmentStatus[]>
+    > = {
+      [AppointmentStatus.APPROVED]: [
+        AppointmentStatus.REQUESTED,
+        AppointmentStatus.HOLD,
+      ],
+      [AppointmentStatus.UPCOMING]: [
+        AppointmentStatus.REQUESTED,
+        AppointmentStatus.APPROVED,
+        AppointmentStatus.HOLD,
+      ],
+      [AppointmentStatus.IN_PROGRESS]: [
+        AppointmentStatus.UPCOMING,
+        AppointmentStatus.WAITING,
+      ],
       [AppointmentStatus.DONE]: [AppointmentStatus.IN_PROGRESS],
-      [AppointmentStatus.NO_SHOW]: [AppointmentStatus.UPCOMING, AppointmentStatus.WAITING],
-      [AppointmentStatus.CANCELLED]: [AppointmentStatus.REQUESTED, AppointmentStatus.APPROVED, AppointmentStatus.HOLD, AppointmentStatus.UPCOMING, AppointmentStatus.WAITING],
+      [AppointmentStatus.NO_SHOW]: [
+        AppointmentStatus.UPCOMING,
+        AppointmentStatus.WAITING,
+      ],
+      [AppointmentStatus.CANCELLED]: [
+        AppointmentStatus.REQUESTED,
+        AppointmentStatus.APPROVED,
+        AppointmentStatus.HOLD,
+        AppointmentStatus.UPCOMING,
+        AppointmentStatus.WAITING,
+      ],
     };
-    const allowedFrom = isPatient ? patientTransitions[status] : isDoctor ? doctorTransitions[status] : undefined;
+    const allowedFrom = isPatient
+      ? patientTransitions[status]
+      : isDoctor
+        ? doctorTransitions[status]
+        : undefined;
     if (!allowedFrom?.includes(appointment.status)) {
       if (isPatient && status === AppointmentStatus.APPROVED) {
-        throw new ForbiddenException('Patients cannot approve appointment requests.');
+        throw new ForbiddenException(
+          'Patients cannot approve appointment requests.',
+        );
       }
-      if (isPatient && (status === AppointmentStatus.DONE || status === AppointmentStatus.NO_SHOW)) {
-        throw new ForbiddenException('Only doctors can complete or mark appointments as no-show.');
+      if (
+        isPatient &&
+        (status === AppointmentStatus.DONE ||
+          status === AppointmentStatus.NO_SHOW)
+      ) {
+        throw new ForbiddenException(
+          'Only doctors can complete or mark appointments as no-show.',
+        );
       }
       if (isDoctor && status === AppointmentStatus.APPROVED) {
-        throw new BadRequestException(`Cannot approve an appointment that is already ${appointment.status.toLowerCase()}.`);
+        throw new BadRequestException(
+          `Cannot approve an appointment that is already ${appointment.status.toLowerCase()}.`,
+        );
       }
-      throw new BadRequestException(`Cannot change appointment from ${appointment.status} to ${status}.`);
+      throw new BadRequestException(
+        `Cannot change appointment from ${appointment.status} to ${status}.`,
+      );
     }
 
     // Build the update payload — add cancellation tracking when relevant
@@ -748,20 +848,33 @@ export class AppointmentsService {
     // ── Strict Role-Based State Machine Validation ───────────────────
     if (isPatient) {
       if (status === AppointmentStatus.APPROVED) {
-        throw new ForbiddenException('Patients cannot approve appointment requests.');
+        throw new ForbiddenException(
+          'Patients cannot approve appointment requests.',
+        );
       }
-      if (status === AppointmentStatus.DONE || status === AppointmentStatus.NO_SHOW) {
-        throw new ForbiddenException('Only doctors can complete or mark appointments as no-show.');
+      if (
+        status === AppointmentStatus.DONE ||
+        status === AppointmentStatus.NO_SHOW
+      ) {
+        throw new ForbiddenException(
+          'Only doctors can complete or mark appointments as no-show.',
+        );
       }
       if (status === AppointmentStatus.IN_PROGRESS) {
-        throw new ForbiddenException('Only doctors can initiate a live consultation.');
+        throw new ForbiddenException(
+          'Only doctors can initiate a live consultation.',
+        );
       }
       if (status === AppointmentStatus.UPCOMING) {
-        throw new ForbiddenException('Appointments can only be confirmed via verified payment settlement.');
+        throw new ForbiddenException(
+          'Appointments can only be confirmed via verified payment settlement.',
+        );
       }
       if (status === AppointmentStatus.WAITING) {
         if (appointment.status !== AppointmentStatus.UPCOMING) {
-          throw new BadRequestException('Cannot enter waiting room for an appointment that is not confirmed.');
+          throw new BadRequestException(
+            'Cannot enter waiting room for an appointment that is not confirmed.',
+          );
         }
         if (!appointment.payment_id) {
           const { data: payment } = await this.supabase.admin
@@ -771,14 +884,18 @@ export class AppointmentsService {
             .eq('status', 'Paid')
             .maybeSingle();
           if (!payment) {
-            throw new BadRequestException('Cannot enter waiting room: consultation payment has not been confirmed.');
+            throw new BadRequestException(
+              'Cannot enter waiting room: consultation payment has not been confirmed.',
+            );
           }
           updatePayload.payment_id = payment.id;
         }
       }
       if (status === AppointmentStatus.CANCELLED) {
         if (appointment.status === AppointmentStatus.IN_PROGRESS) {
-          throw new BadRequestException('Cannot cancel a consultation that has already started.');
+          throw new BadRequestException(
+            'Cannot cancel a consultation that has already started.',
+          );
         }
         // 8-hour cutoff validation for patients canceling
         const { data: doctor } = await this.supabase.admin
@@ -904,8 +1021,13 @@ export class AppointmentsService {
       .maybeSingle();
 
     if (updateError) {
-      this.logger.error(`Status update DB error (${id}): ${updateError.message}`, updateError);
-      throw new InternalServerErrorException('Failed to update appointment status. Please try again.');
+      this.logger.error(
+        `Status update DB error (${id}): ${updateError.message}`,
+        updateError,
+      );
+      throw new InternalServerErrorException(
+        'Failed to update appointment status. Please try again.',
+      );
     }
     if (!saved) {
       // Row was concurrently deleted or soft-deleted between our initial select
@@ -980,7 +1102,10 @@ export class AppointmentsService {
         type: 'appointment_confirmed',
         title: 'Consultation Confirmed',
         message: `${withNames.patientName} has confirmed and paid for their ${this.typeLabel(withNames.type)} on ${this.appointmentWhen(withNames)}.`,
-        data: { appointmentId: withNames.id, path: '/doctor-dashboard/appointments' },
+        data: {
+          appointmentId: withNames.id,
+          path: '/doctor-dashboard/appointments',
+        },
       });
 
       // Notify patient
@@ -994,13 +1119,15 @@ export class AppointmentsService {
               doctorName: withNames.doctorName,
               when: this.appointmentWhen(withNames),
               label: this.typeLabel(withNames.type),
-              dashboardUrl: this.email.getUrl('/patient-dashboard/appointments'),
+              dashboardUrl: this.email.getUrl(
+                '/patient-dashboard/appointments',
+              ),
             },
             entityType: 'appointment',
             entityId: withNames.id,
             event: 'appointment_confirmed',
           })
-          .catch(() => { });
+          .catch(() => {});
       }
 
       return withNames;
@@ -1105,14 +1232,18 @@ export class AppointmentsService {
               doctorName: appointment.doctorName,
               when,
               label,
-              dashboardUrl: this.email.getUrl('/patient-dashboard/appointments?tab=action_required'),
-              paymentUrl: this.email.getUrl('/patient-dashboard/appointments?tab=action_required'),
+              dashboardUrl: this.email.getUrl(
+                '/patient-dashboard/appointments?tab=action_required',
+              ),
+              paymentUrl: this.email.getUrl(
+                '/patient-dashboard/appointments?tab=action_required',
+              ),
             },
             entityType: 'appointment',
             entityId: appointment.id,
             event: 'appointment_approved',
           })
-          .catch(() => { });
+          .catch(() => {});
       }
     } else if (
       isDoctorActing &&
@@ -1145,13 +1276,15 @@ export class AppointmentsService {
               doctorName: appointment.doctorName,
               when,
               label,
-              dashboardUrl: this.email.getUrl('/patient-dashboard/appointments?tab=upcoming'),
+              dashboardUrl: this.email.getUrl(
+                '/patient-dashboard/appointments?tab=upcoming',
+              ),
             },
             entityType: 'appointment',
             entityId: appointment.id,
             event: 'appointment_confirmed',
           })
-          .catch(() => { });
+          .catch(() => {});
       }
     } else if (
       isDoctorActing &&
@@ -1183,14 +1316,17 @@ export class AppointmentsService {
               doctorName: appointment.doctorName,
               when,
               label,
-              cancellationReason: 'Cancelled by specialist due to schedule adjustment.',
-              dashboardUrl: this.email.getUrl('/patient-dashboard/appointments?tab=past'),
+              cancellationReason:
+                'Cancelled by specialist due to schedule adjustment.',
+              dashboardUrl: this.email.getUrl(
+                '/patient-dashboard/appointments?tab=past',
+              ),
             },
             entityType: 'appointment',
             entityId: appointment.id,
             event: 'appointment_cancelled',
           })
-          .catch(() => { });
+          .catch(() => {});
       }
     } else if (
       !isDoctorActing &&
@@ -1232,13 +1368,15 @@ export class AppointmentsService {
               when,
               label,
               cancellationReason: 'Cancelled by patient.',
-              dashboardUrl: this.email.getUrl('/patient-dashboard/appointments?tab=past'),
+              dashboardUrl: this.email.getUrl(
+                '/patient-dashboard/appointments?tab=past',
+              ),
             },
             entityType: 'appointment',
             entityId: appointment.id,
             event: 'appointment_cancelled',
           })
-          .catch(() => { });
+          .catch(() => {});
       }
 
       if (doctorProfile?.email) {
@@ -1258,7 +1396,7 @@ export class AppointmentsService {
             entityId: appointment.id,
             event: 'appointment_cancelled_doctor',
           })
-          .catch(() => { });
+          .catch(() => {});
       }
     } else if (
       appointment.status === AppointmentStatus.WAITING &&
@@ -1427,7 +1565,11 @@ export class AppointmentsService {
     const appointments = await this.withNames(rawAppointments || []);
 
     // 1. Sort all today's appointments by chronological slot time (24-hour minutes)
-    appointments.sort((a, b) => parseTimeToMinutes(a.scheduled_time) - parseTimeToMinutes(b.scheduled_time));
+    appointments.sort(
+      (a, b) =>
+        parseTimeToMinutes(a.scheduled_time) -
+        parseTimeToMinutes(b.scheduled_time),
+    );
 
     // 2. Assign stable, deterministic daily tokens (T-01, T-02, ...)
     appointments.forEach((apt, idx) => {
@@ -1435,7 +1577,9 @@ export class AppointmentsService {
     });
 
     // 3. Partition into operational queue segments
-    const activeConsultation = appointments.find((a) => a.status === AppointmentStatus.IN_PROGRESS) || null;
+    const activeConsultation =
+      appointments.find((a) => a.status === AppointmentStatus.IN_PROGRESS) ||
+      null;
 
     // Live waiting queue: status is WAITING (checked-in and ready)
     const waitingQueue = appointments
@@ -1443,28 +1587,40 @@ export class AppointmentsService {
       .sort((a, b) => {
         const pDiff = (b.queue_priority || 0) - (a.queue_priority || 0);
         if (pDiff !== 0) return pDiff;
-        const tDiff = parseTimeToMinutes(a.scheduled_time) - parseTimeToMinutes(b.scheduled_time);
+        const tDiff =
+          parseTimeToMinutes(a.scheduled_time) -
+          parseTimeToMinutes(b.scheduled_time);
         if (tDiff !== 0) return tDiff;
-        const aChecked = a.checked_in_at ? new Date(a.checked_in_at).getTime() : 0;
-        const bChecked = b.checked_in_at ? new Date(b.checked_in_at).getTime() : 0;
+        const aChecked = a.checked_in_at
+          ? new Date(a.checked_in_at).getTime()
+          : 0;
+        const bChecked = b.checked_in_at
+          ? new Date(b.checked_in_at).getTime()
+          : 0;
         return aChecked - bChecked;
       });
 
     // Upcoming appointments today: confirmed/approved but not yet checked in
     const upcomingAppointments = appointments.filter((a) =>
-      [AppointmentStatus.UPCOMING, AppointmentStatus.APPROVED].includes(a.status)
+      [AppointmentStatus.UPCOMING, AppointmentStatus.APPROVED].includes(
+        a.status,
+      ),
     );
 
     // Completed consultations today: Done
-    const completedAppointments = appointments.filter((a) => a.status === AppointmentStatus.DONE);
+    const completedAppointments = appointments.filter(
+      (a) => a.status === AppointmentStatus.DONE,
+    );
 
     // Requests: pending approval
     const requests = appointments.filter((a) =>
-      [AppointmentStatus.REQUESTED, AppointmentStatus.HOLD].includes(a.status)
+      [AppointmentStatus.REQUESTED, AppointmentStatus.HOLD].includes(a.status),
     );
 
     const noShowOrCancelled = appointments.filter((a) =>
-      [AppointmentStatus.NO_SHOW, AppointmentStatus.CANCELLED].includes(a.status)
+      [AppointmentStatus.NO_SHOW, AppointmentStatus.CANCELLED].includes(
+        a.status,
+      ),
     );
 
     // 4. Calculate dynamic wait times & schedule delay
@@ -1474,7 +1630,13 @@ export class AppointmentsService {
 
     if (activeConsultation) {
       if (activeConsultation.started_at) {
-        activeElapsedMins = Math.max(0, Math.floor((Date.now() - new Date(activeConsultation.started_at).getTime()) / 60000));
+        activeElapsedMins = Math.max(
+          0,
+          Math.floor(
+            (Date.now() - new Date(activeConsultation.started_at).getTime()) /
+              60000,
+          ),
+        );
       }
       activeRemainingMins = Math.max(2, AVG_MINUTES - activeElapsedMins);
     }
@@ -1487,7 +1649,9 @@ export class AppointmentsService {
     // Calculate current doctor schedule delay
     let scheduleDelayMinutes = 0;
     if (activeConsultation) {
-      const activeSlotMinutes = parseTimeToMinutes(activeConsultation.scheduled_time);
+      const activeSlotMinutes = parseTimeToMinutes(
+        activeConsultation.scheduled_time,
+      );
       if (nowMinutes > activeSlotMinutes + AVG_MINUTES) {
         scheduleDelayMinutes = nowMinutes - (activeSlotMinutes + AVG_MINUTES);
       }
@@ -1509,7 +1673,9 @@ export class AppointmentsService {
       metrics: {
         waitingCount: waitingQueue.length,
         inConsultationCount: activeConsultation ? 1 : 0,
-        nextPatientDisplay: nextPatient ? `${nextPatient.patientName} (${nextPatient.queue_token})` : 'None waiting',
+        nextPatientDisplay: nextPatient
+          ? `${nextPatient.patientName} (${nextPatient.queue_token})`
+          : 'None waiting',
         completedCount: completedAppointments.length,
         scheduleDelayMinutes,
         requestsCount: requests.length,
@@ -1535,24 +1701,34 @@ export class AppointmentsService {
     // 1. Query today's waiting list for this doctor
     const { data: waitingRows } = await this.supabase.admin
       .from('appointments')
-      .select('id, patient_id, type, scheduled_time, queue_priority, checked_in_at')
+      .select(
+        'id, patient_id, type, scheduled_time, queue_priority, checked_in_at',
+      )
       .eq('doctor_id', user.id)
       .eq('scheduled_date', today)
       .eq('status', AppointmentStatus.WAITING)
       .is('deleted_at', null);
 
     if (!waitingRows || waitingRows.length === 0) {
-      throw new BadRequestException('No checked-in patients are currently waiting in your queue to be called.');
+      throw new BadRequestException(
+        'No checked-in patients are currently waiting in your queue to be called.',
+      );
     }
 
     // 2. Select next patient using our deterministic algorithm
     waitingRows.sort((a, b) => {
       const pDiff = (b.queue_priority || 0) - (a.queue_priority || 0);
       if (pDiff !== 0) return pDiff;
-      const tDiff = parseTimeToMinutes(a.scheduled_time) - parseTimeToMinutes(b.scheduled_time);
+      const tDiff =
+        parseTimeToMinutes(a.scheduled_time) -
+        parseTimeToMinutes(b.scheduled_time);
       if (tDiff !== 0) return tDiff;
-      const aChecked = a.checked_in_at ? new Date(a.checked_in_at).getTime() : 0;
-      const bChecked = b.checked_in_at ? new Date(b.checked_in_at).getTime() : 0;
+      const aChecked = a.checked_in_at
+        ? new Date(a.checked_in_at).getTime()
+        : 0;
+      const bChecked = b.checked_in_at
+        ? new Date(b.checked_in_at).getTime()
+        : 0;
       return aChecked - bChecked;
     });
 
@@ -1572,7 +1748,9 @@ export class AppointmentsService {
       .select('id, patient_id');
 
     if (!advancedRows?.length) {
-      throw new ConflictException('Queue state changed concurrently. Please refresh the queue.');
+      throw new ConflictException(
+        'Queue state changed concurrently. Please refresh the queue.',
+      );
     }
 
     // 4. Close the previous consultation only after the new candidate was
@@ -1587,8 +1765,12 @@ export class AppointmentsService {
       .neq('id', candidate.id)
       .select('id, patient_id, type, started_at');
     if (closeError) {
-      this.logger.error(`Failed to close previous consultation for doctor ${user.id}: ${closeError.message}`);
-      throw new InternalServerErrorException('The next patient was called, but the previous consultation could not be closed. Please contact support.');
+      this.logger.error(
+        `Failed to close previous consultation for doctor ${user.id}: ${closeError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'The next patient was called, but the previous consultation could not be closed. Please contact support.',
+      );
     }
     if (closedRows?.length) {
       const closed = closedRows[0];
@@ -1597,7 +1779,11 @@ export class AppointmentsService {
           type: 'call_cancelled',
           title: 'Consultation Concluded',
           message: 'Your consultation with the doctor has concluded.',
-          data: { appointmentId: closed.id, calleeRole: ProfileRole.PATIENT, path: '/patient-dashboard/appointments' },
+          data: {
+            appointmentId: closed.id,
+            calleeRole: ProfileRole.PATIENT,
+            path: '/patient-dashboard/appointments',
+          },
         });
       }
     }
@@ -1625,23 +1811,37 @@ export class AppointmentsService {
   async checkInAppointment(user: AuthUser, id: string) {
     const { data: appointment } = await this.supabase.admin
       .from('appointments')
-      .select('*, patient:profiles!appointments_patient_id_fkey(full_name), doctor:profiles!appointments_doctor_id_fkey(full_name)')
+      .select(
+        '*, patient:profiles!appointments_patient_id_fkey(full_name), doctor:profiles!appointments_doctor_id_fkey(full_name)',
+      )
       .eq('id', id)
       .is('deleted_at', null)
       .maybeSingle();
 
-    if (!appointment) throw new NotFoundException(ERROR_MESSAGES.APPOINTMENT_NOT_FOUND);
+    if (!appointment)
+      throw new NotFoundException(ERROR_MESSAGES.APPOINTMENT_NOT_FOUND);
 
-    if (appointment.patient_id !== user.id && appointment.doctor_id !== user.id) {
+    if (
+      appointment.patient_id !== user.id &&
+      appointment.doctor_id !== user.id
+    ) {
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
     }
 
-    if (appointment.status === AppointmentStatus.WAITING || appointment.status === AppointmentStatus.IN_PROGRESS) {
+    if (
+      appointment.status === AppointmentStatus.WAITING ||
+      appointment.status === AppointmentStatus.IN_PROGRESS
+    ) {
       return (await this.withNames([appointment]))[0];
     }
 
-    if (appointment.status === AppointmentStatus.DONE || appointment.status === AppointmentStatus.CANCELLED) {
-      throw new BadRequestException(`Cannot check in for an appointment that is already ${appointment.status.toLowerCase()}.`);
+    if (
+      appointment.status === AppointmentStatus.DONE ||
+      appointment.status === AppointmentStatus.CANCELLED
+    ) {
+      throw new BadRequestException(
+        `Cannot check in for an appointment that is already ${appointment.status.toLowerCase()}.`,
+      );
     }
 
     const { data: doctorProfile } = await this.supabase.admin
@@ -1654,7 +1854,9 @@ export class AppointmentsService {
     const today = this.getDoctorTimezoneDate(doctorTz);
 
     if (appointment.scheduled_date !== today) {
-      throw new BadRequestException('Check-in is only permitted on the day of your scheduled consultation.');
+      throw new BadRequestException(
+        'Check-in is only permitted on the day of your scheduled consultation.',
+      );
     }
 
     // Verify payment requirement
@@ -1667,7 +1869,9 @@ export class AppointmentsService {
         .maybeSingle();
 
       if (!payment && appointment.fee > 0) {
-        throw new BadRequestException('Payment must be completed before checking into the waiting room.');
+        throw new BadRequestException(
+          'Payment must be completed before checking into the waiting room.',
+        );
       }
     }
 
@@ -1679,11 +1883,15 @@ export class AppointmentsService {
         check_in_status: CheckInStatus.CHECKED_IN,
       })
       .eq('id', id)
-      .select('*, patient:profiles!appointments_patient_id_fkey(full_name, avatar_url), doctor:profiles!appointments_doctor_id_fkey(full_name, avatar_url)')
+      .select(
+        '*, patient:profiles!appointments_patient_id_fkey(full_name, avatar_url), doctor:profiles!appointments_doctor_id_fkey(full_name, avatar_url)',
+      )
       .maybeSingle();
 
     if (error || !updated) {
-      throw new InternalServerErrorException('Failed to complete check-in. Please try again.');
+      throw new InternalServerErrorException(
+        'Failed to complete check-in. Please try again.',
+      );
     }
 
     const [withNames] = await this.withNames([updated]);
@@ -1726,7 +1934,9 @@ export class AppointmentsService {
       .is('deleted_at', null);
 
     if (!waitingList || waitingList.length === 0) {
-      throw new BadRequestException('No patients are currently waiting in your queue to notify.');
+      throw new BadRequestException(
+        'No patients are currently waiting in your queue to notify.',
+      );
     }
 
     const patientIds = [...new Set(waitingList.map((p) => p.patient_id))];
@@ -1735,15 +1945,17 @@ export class AppointmentsService {
 
     await Promise.all(
       patientIds.map((pid) =>
-        this.notifications.create(pid, {
-          type: 'appointment_delayed',
-          title: `Doctor Running ${delayMinutes}m Behind`,
-          message,
-          data: {
-            delayMinutes,
-            path: '/patient-dashboard/appointments',
-          },
-        }).catch(() => {})
+        this.notifications
+          .create(pid, {
+            type: 'appointment_delayed',
+            title: `Doctor Running ${delayMinutes}m Behind`,
+            message,
+            data: {
+              delayMinutes,
+              path: '/patient-dashboard/appointments',
+            },
+          })
+          .catch(() => {}),
       ),
     );
 
@@ -1824,7 +2036,10 @@ export class AppointmentsService {
     const activeQueue = (todays || []).sort((a, b) => {
       const pDiff = (b.queue_priority || 0) - (a.queue_priority || 0);
       if (pDiff !== 0) return pDiff;
-      return parseTimeToMinutes(a.scheduled_time) - parseTimeToMinutes(b.scheduled_time);
+      return (
+        parseTimeToMinutes(a.scheduled_time) -
+        parseTimeToMinutes(b.scheduled_time)
+      );
     });
 
     const index = activeQueue.findIndex((a) => a.id === id);
@@ -1841,7 +2056,7 @@ export class AppointmentsService {
     const peopleAhead = index;
     const avgMinutes =
       AppointmentsService.AVG_CONSULT_MINUTES[
-      appointment.type as AppointmentType
+        appointment.type as AppointmentType
       ] ?? 15;
 
     return {
@@ -1934,7 +2149,9 @@ export class AppointmentsService {
 
       const { data: due, error } = await this.supabase.admin
         .from('appointments')
-        .select('id, patient_id, doctor_id, scheduled_date, scheduled_time, type')
+        .select(
+          'id, patient_id, doctor_id, scheduled_date, scheduled_time, type',
+        )
         .in('status', [AppointmentStatus.UPCOMING])
         .not('payment_id', 'is', null)
         .is('reminder_24h_sent_at', null)
@@ -1971,7 +2188,7 @@ export class AppointmentsService {
             message: `You have a ${apt.type} appointment tomorrow at ${apt.scheduled_time}.`,
             data: { appointmentId: apt.id },
           })
-          .catch(() => { });
+          .catch(() => {});
       }
     });
   }
@@ -2012,97 +2229,105 @@ export class AppointmentsService {
 
   @Cron('0,30 * * * *', { name: 'appointments_unpaid_cancellation_sweep' })
   async processUnpaidApprovals() {
-    await this.executeLocked('appointments_unpaid_cancellation_sweep', async () => {
-      const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000); // 24 hours ago
+    await this.executeLocked(
+      'appointments_unpaid_cancellation_sweep',
+      async () => {
+        const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000); // 24 hours ago
 
-      // BUG-006 fix: fetch candidate IDs first, then exclude any that have a
-      // Pending or Paid payment row — an in-flight gateway payment must not be
-      // cancelled by the sweep firing between payment creation and webhook receipt.
-      const { data: candidates, error } = await this.supabase.admin
-        .from('appointments')
-        .select('id')
-        .eq('status', AppointmentStatus.APPROVED)
-        .lte('updated_at', cutoff.toISOString());
+        // BUG-006 fix: fetch candidate IDs first, then exclude any that have a
+        // Pending or Paid payment row — an in-flight gateway payment must not be
+        // cancelled by the sweep firing between payment creation and webhook receipt.
+        const { data: candidates, error } = await this.supabase.admin
+          .from('appointments')
+          .select('id')
+          .eq('status', AppointmentStatus.APPROVED)
+          .lte('updated_at', cutoff.toISOString());
 
-      if (error || !candidates?.length) return;
+        if (error || !candidates?.length) return;
 
-      const candidateIds = candidates.map((a) => a.id);
+        const candidateIds = candidates.map((a) => a.id);
 
-      // Exclude any appointment that already has an active payment attempt
-      const { data: activePayments } = await this.supabase.admin
-        .from('payments')
-        .select('appointment_id')
-        .in('appointment_id', candidateIds)
-        .in('status', ['Pending', 'Paid']);
+        // Exclude any appointment that already has an active payment attempt
+        const { data: activePayments } = await this.supabase.admin
+          .from('payments')
+          .select('appointment_id')
+          .in('appointment_id', candidateIds)
+          .in('status', ['Pending', 'Paid']);
 
-      const blockedIds = new Set((activePayments || []).map((p) => p.appointment_id));
-      const safeToCancel = candidateIds.filter((id) => !blockedIds.has(id));
-
-      if (!safeToCancel.length) return;
-
-      const { data: unpaid, error: fetchError } = await this.supabase.admin
-        .from('appointments')
-        .select(
-          'id, patient_id, doctor_id, scheduled_date, scheduled_time, patient:profiles!appointments_patient_id_fkey(full_name, email), doctor:profiles!appointments_doctor_id_fkey(full_name)',
-        )
-        .in('id', safeToCancel);
-
-      if (fetchError || !unpaid?.length) return;
-
-      const ids = unpaid.map((a) => a.id);
-      const { error: updateError } = await this.supabase.admin
-        .from('appointments')
-        .update({
-          status: AppointmentStatus.CANCELLED,
-          cancellation_reason: 'Automated cancellation: payment window expired.',
-        })
-        .in('id', ids);
-
-      if (updateError) {
-        this.logger.error(
-          `Failed to cancel unpaid appointments: ${updateError.message}`,
+        const blockedIds = new Set(
+          (activePayments || []).map((p) => p.appointment_id),
         );
-      } else {
-        this.logger.log(
-          `Cancelled ${ids.length} unpaid approved appointment(s) (${blockedIds.size} skipped — active payment in flight).`,
-        );
+        const safeToCancel = candidateIds.filter((id) => !blockedIds.has(id));
 
-        await Promise.all(
-          unpaid.map(async (a: any) => {
-            this.notifications.create(a.patient_id, {
-              type: 'appointment_cancelled',
-              title: 'Consultation Request Expired',
-              message: `Your consultation request with Dr. ${a.doctor?.full_name || 'your doctor'} has expired because payment was not completed within the time window. You can rebook whenever you are ready.`,
-              data: { appointmentId: a.id, path: '/doctors' },
-            });
+        if (!safeToCancel.length) return;
 
-            if (this.email.isConfigured && a.patient?.email) {
-              const when = a.scheduled_date ? `${a.scheduled_date} at ${a.scheduled_time}` : 'your requested time';
-              await this.email
-                .sendTemplateEmail({
-                  templateKey: 'appointment_unpaid_cancelled',
-                  to: a.patient.email,
-                  variables: {
-                    patientName: a.patient.full_name || 'Patient',
-                    doctorName: a.doctor?.full_name || 'Specialist',
-                    when,
-                    dashboardUrl: this.email.getUrl('/doctors'),
-                  },
-                  entityType: 'appointment',
-                  entityId: a.id,
-                  event: 'appointment_unpaid_cancelled',
-                })
-                .catch((e) =>
-                  this.logger.error(
-                    `Failed to send unpaid cancellation email to ${a.patient.email}`,
-                    e.stack,
-                  ),
-                );
-            }
-          }),
-        );
-      }
-    });
+        const { data: unpaid, error: fetchError } = await this.supabase.admin
+          .from('appointments')
+          .select(
+            'id, patient_id, doctor_id, scheduled_date, scheduled_time, patient:profiles!appointments_patient_id_fkey(full_name, email), doctor:profiles!appointments_doctor_id_fkey(full_name)',
+          )
+          .in('id', safeToCancel);
+
+        if (fetchError || !unpaid?.length) return;
+
+        const ids = unpaid.map((a) => a.id);
+        const { error: updateError } = await this.supabase.admin
+          .from('appointments')
+          .update({
+            status: AppointmentStatus.CANCELLED,
+            cancellation_reason:
+              'Automated cancellation: payment window expired.',
+          })
+          .in('id', ids);
+
+        if (updateError) {
+          this.logger.error(
+            `Failed to cancel unpaid appointments: ${updateError.message}`,
+          );
+        } else {
+          this.logger.log(
+            `Cancelled ${ids.length} unpaid approved appointment(s) (${blockedIds.size} skipped — active payment in flight).`,
+          );
+
+          await Promise.all(
+            unpaid.map(async (a: any) => {
+              this.notifications.create(a.patient_id, {
+                type: 'appointment_cancelled',
+                title: 'Consultation Request Expired',
+                message: `Your consultation request with Dr. ${a.doctor?.full_name || 'your doctor'} has expired because payment was not completed within the time window. You can rebook whenever you are ready.`,
+                data: { appointmentId: a.id, path: '/doctors' },
+              });
+
+              if (this.email.isConfigured && a.patient?.email) {
+                const when = a.scheduled_date
+                  ? `${a.scheduled_date} at ${a.scheduled_time}`
+                  : 'your requested time';
+                await this.email
+                  .sendTemplateEmail({
+                    templateKey: 'appointment_unpaid_cancelled',
+                    to: a.patient.email,
+                    variables: {
+                      patientName: a.patient.full_name || 'Patient',
+                      doctorName: a.doctor?.full_name || 'Specialist',
+                      when,
+                      dashboardUrl: this.email.getUrl('/doctors'),
+                    },
+                    entityType: 'appointment',
+                    entityId: a.id,
+                    event: 'appointment_unpaid_cancelled',
+                  })
+                  .catch((e) =>
+                    this.logger.error(
+                      `Failed to send unpaid cancellation email to ${a.patient.email}`,
+                      e.stack,
+                    ),
+                  );
+              }
+            }),
+          );
+        }
+      },
+    );
   }
 
   /** Runs every 5 minutes, pushes a reminder to any patient whose upcoming
@@ -2118,7 +2343,9 @@ export class AppointmentsService {
 
       const { data: due, error } = await this.supabase.admin
         .from('appointments')
-        .select('id, patient_id, doctor_id, scheduled_date, scheduled_time, type')
+        .select(
+          'id, patient_id, doctor_id, scheduled_date, scheduled_time, type',
+        )
         .in('status', [AppointmentStatus.UPCOMING, AppointmentStatus.WAITING])
         .not('payment_id', 'is', null)
         .is('reminder_sent_at', null)
@@ -2140,7 +2367,9 @@ export class AppointmentsService {
           due.map((a) => a.id),
         )
         .is('reminder_sent_at', null)
-        .select('id, patient_id, doctor_id, scheduled_time, type, patient:profiles!appointments_patient_id_fkey(full_name, email)');
+        .select(
+          'id, patient_id, doctor_id, scheduled_time, type, patient:profiles!appointments_patient_id_fkey(full_name, email)',
+        );
 
       if (claimError || !claimed?.length) return;
 
@@ -2170,7 +2399,7 @@ export class AppointmentsService {
                 path: '/patient-dashboard/appointments',
               },
             })
-            .catch(() => { });
+            .catch(() => {});
 
           if (apt.patient?.email) {
             this.email
@@ -2181,15 +2410,20 @@ export class AppointmentsService {
                   patientName: apt.patient.full_name || 'Patient',
                   doctorName: doctorNameById.get(apt.doctor_id) || 'Doctor',
                   when: `${apt.scheduled_time} today`,
-                  label: apt.type === AppointmentType.VIDEO ? 'Video Consultation' : 'Clinic Visit',
+                  label:
+                    apt.type === AppointmentType.VIDEO
+                      ? 'Video Consultation'
+                      : 'Clinic Visit',
                   timeRemaining: '30 minutes',
-                  dashboardUrl: this.email.getUrl('/patient-dashboard/appointments'),
+                  dashboardUrl: this.email.getUrl(
+                    '/patient-dashboard/appointments',
+                  ),
                 },
                 entityType: 'appointment',
                 entityId: apt.id,
                 event: 'appointment_reminder_upcoming',
               })
-              .catch(() => { });
+              .catch(() => {});
           }
         }),
       );
@@ -2266,7 +2500,7 @@ export class AppointmentsService {
 
           const avgMinutes =
             AppointmentsService.AVG_CONSULT_MINUTES[
-            apt.type as AppointmentType
+              apt.type as AppointmentType
             ] ?? 15;
           const projectedStartMs = now + index * avgMinutes * 60 * 1000;
           const delayMinutes =
@@ -2312,7 +2546,7 @@ export class AppointmentsService {
               path: '/patient-dashboard/appointments',
             },
           })
-          .catch(() => { });
+          .catch(() => {});
       }
 
       if (claimed?.length)

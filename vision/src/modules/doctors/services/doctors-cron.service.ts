@@ -135,7 +135,9 @@ export class DoctorsCronService {
                   videoCount,
                   firstTime,
                   appointmentsTable: appointmentRows,
-                  dashboardUrl: this.email.getUrl('/doctor-dashboard/appointments'),
+                  dashboardUrl: this.email.getUrl(
+                    '/doctor-dashboard/appointments',
+                  ),
                 },
                 entityType: 'doctor_daily_agenda',
                 entityId: doc.id,
@@ -163,38 +165,42 @@ export class DoctorsCronService {
     timeZone: 'Asia/Kolkata',
   })
   async archiveStaleConsultations() {
-    return this.executeLocked('doctor_stale_consultation_archival', async () => {
-      this.logger.log('Starting stale consultation archival sweep...');
+    return this.executeLocked(
+      'doctor_stale_consultation_archival',
+      async () => {
+        this.logger.log('Starting stale consultation archival sweep...');
 
-      const todayStr = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Kolkata',
-      }).format(new Date());
+        const todayStr = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Kolkata',
+        }).format(new Date());
 
-      // Safe update: Sets cancellation_reason instead of overwriting clinical notes,
-      // and explicitly excludes 'In Progress' sessions.
-      const { data: staleApts, error } = await this.supabase.admin
-        .from('appointments')
-        .update({
-          status: 'Cancelled',
-          cancellation_reason: 'Auto-closed by system midnight maintenance.',
-        })
-        .lt('scheduled_date', todayStr)
-        .in('status', ['Waiting', 'Requested'])
-        .select('id');
+        // Safe update: Sets cancellation_reason instead of overwriting clinical notes,
+        // and explicitly excludes 'In Progress' sessions.
+        const { data: staleApts, error } = await this.supabase.admin
+          .from('appointments')
+          .update({
+            status: 'Cancelled',
+            cancellation_reason: 'Auto-closed by system midnight maintenance.',
+          })
+          .lt('scheduled_date', todayStr)
+          .in('status', ['Waiting', 'Requested'])
+          .select('id');
 
-      if (error) {
-        this.logger.error(`Stale consultation archival failed: ${error.message}`);
-        return 0;
-      }
+        if (error) {
+          this.logger.error(
+            `Stale consultation archival failed: ${error.message}`,
+          );
+          return 0;
+        }
 
-      if (staleApts?.length) {
-        this.logger.log(
-          `Auto-archived ${staleApts.length} stale consultation(s) from previous days.`,
-        );
-      }
+        if (staleApts?.length) {
+          this.logger.log(
+            `Auto-archived ${staleApts.length} stale consultation(s) from previous days.`,
+          );
+        }
 
-      return staleApts?.length || 0;
-    });
+        return staleApts?.length || 0;
+      },
+    );
   }
 }
-

@@ -20,7 +20,9 @@ export class OpenAiProvider implements IAiProvider {
     if (apiKey) {
       this.openai = new OpenAI({ apiKey });
     } else {
-      this.logger.warn('OPENAI_API_KEY is not set. OpenAiProvider will operate in offline/fallback mode.');
+      this.logger.warn(
+        'OPENAI_API_KEY is not set. OpenAiProvider will operate in offline/fallback mode.',
+      );
     }
   }
 
@@ -28,7 +30,10 @@ export class OpenAiProvider implements IAiProvider {
     return !!this.openai;
   }
 
-  async generateText(prompt: string, options?: AiModelOptions): Promise<AiModelResponse> {
+  async generateText(
+    prompt: string,
+    options?: AiModelOptions,
+  ): Promise<AiModelResponse> {
     if (!this.openai) {
       throw new Error('OpenAI API is not configured.');
     }
@@ -74,7 +79,10 @@ export class OpenAiProvider implements IAiProvider {
     const formattedMessages: OpenAI.Chat.ChatCompletionMessageParam[] = [];
 
     if (options?.systemInstruction) {
-      formattedMessages.push({ role: 'system', content: options.systemInstruction });
+      formattedMessages.push({
+        role: 'system',
+        content: options.systemInstruction,
+      });
     }
 
     for (const m of messages) {
@@ -82,7 +90,10 @@ export class OpenAiProvider implements IAiProvider {
         formattedMessages.push({
           role: 'tool',
           tool_call_id: m.name || 'tool_call',
-          content: typeof m.content === 'string' ? m.content : JSON.stringify(m.content),
+          content:
+            typeof m.content === 'string'
+              ? m.content
+              : JSON.stringify(m.content),
         });
       } else if (m.role === 'assistant' || m.role === 'model') {
         formattedMessages.push({
@@ -105,14 +116,15 @@ export class OpenAiProvider implements IAiProvider {
       }
     }
 
-    const tools: OpenAI.Chat.ChatCompletionTool[] | undefined = options?.tools?.map((t) => ({
-      type: 'function' as const,
-      function: {
-        name: t.name,
-        description: t.description,
-        parameters: t.parameters as unknown as Record<string, unknown>,
-      },
-    }));
+    const tools: OpenAI.Chat.ChatCompletionTool[] | undefined =
+      options?.tools?.map((t) => ({
+        type: 'function' as const,
+        function: {
+          name: t.name,
+          description: t.description,
+          parameters: t.parameters as unknown as Record<string, unknown>,
+        },
+      }));
 
     const completion = await this.openai.chat.completions.create({
       model: modelName,

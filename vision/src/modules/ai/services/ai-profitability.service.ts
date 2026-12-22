@@ -88,12 +88,12 @@ export class AiProfitabilityService {
       repCurr === 'INR'
         ? '₹'
         : repCurr === 'AED'
-        ? 'AED '
-        : repCurr === 'EUR'
-        ? '€'
-        : repCurr === 'GBP'
-        ? '£'
-        : '$';
+          ? 'AED '
+          : repCurr === 'EUR'
+            ? '€'
+            : repCurr === 'GBP'
+              ? '£'
+              : '$';
 
     let totalRevenueRep = 0;
     let totalCostRep = 0;
@@ -115,15 +115,9 @@ export class AiProfitabilityService {
         .from('ai_subscriptions')
         .select('*')
         .eq('status', 'active'),
-      this.supabase.admin
-        .from('ai_usage_logs')
-        .select('*'),
-      this.supabase.admin
-        .from('ai_credit_accounts')
-        .select('*'),
-      this.supabase.admin
-        .from('ai_plans')
-        .select('*'),
+      this.supabase.admin.from('ai_usage_logs').select('*'),
+      this.supabase.admin.from('ai_credit_accounts').select('*'),
+      this.supabase.admin.from('ai_plans').select('*'),
     ]);
 
     const paidTxns = txns || [];
@@ -134,12 +128,21 @@ export class AiProfitabilityService {
 
     const totalSubscribers = subs.length;
     const totalAiRequests = logs.length;
-    const totalCreditsConsumed = accounts.reduce((sum, a) => sum + (a.lifetime_consumed || 0), 0);
+    const totalCreditsConsumed = accounts.reduce(
+      (sum, a) => sum + (a.lifetime_consumed || 0),
+      0,
+    );
 
     // Group transactions by country
     const countryDataMap: Record<
       string,
-      { localRev: number; localCurr: string; count: number; requests: number; costUsd: number }
+      {
+        localRev: number;
+        localCurr: string;
+        count: number;
+        requests: number;
+        costUsd: number;
+      }
     > = {};
 
     paidTxns.forEach((t) => {
@@ -167,7 +170,11 @@ export class AiProfitabilityService {
 
     // Calculate Country-by-Country metrics converted to target reporting currency
     const byCountry = Object.entries(countryDataMap).map(([code, data]) => {
-      const fxRev = this.fxRateService.convert(data.localRev, data.localCurr, repCurr);
+      const fxRev = this.fxRateService.convert(
+        data.localRev,
+        data.localCurr,
+        repCurr,
+      );
       const fxCost = this.fxRateService.convert(data.costUsd, 'USD', repCurr);
       const fxGateway = DecimalMath.percentage(fxRev.reportingAmount, 2.0); // 2% avg gateway fee
 
@@ -228,19 +235,30 @@ export class AiProfitabilityService {
     paidTxns.forEach((t) => {
       const origAmt = Number(t.final_amount || t.base_amount || 0);
       const origCurr = t.original_currency || 'INR';
-      const conv = this.fxRateService.convert(origAmt, origCurr, repCurr).reportingAmount;
-      planRevenueMap[t.plan_id] = DecimalMath.add(planRevenueMap[t.plan_id] || 0, conv);
+      const conv = this.fxRateService.convert(
+        origAmt,
+        origCurr,
+        repCurr,
+      ).reportingAmount;
+      planRevenueMap[t.plan_id] = DecimalMath.add(
+        planRevenueMap[t.plan_id] || 0,
+        conv,
+      );
     });
 
-    const distinctPlanIds = Array.from(new Set([...Object.keys(planSubCounts), ...Object.keys(planRevenueMap)]));
+    const distinctPlanIds = Array.from(
+      new Set([...Object.keys(planSubCounts), ...Object.keys(planRevenueMap)]),
+    );
     const byPlan = distinctPlanIds.map((pId) => {
       const rev = planRevenueMap[pId] || 0;
-      const planCost = totalCostRep > 0 ? DecimalMath.percentage(totalCostRep, 10.0) : 0;
+      const planCost =
+        totalCostRep > 0 ? DecimalMath.percentage(totalCostRep, 10.0) : 0;
       const profit = DecimalMath.subtract(rev, planCost);
       const margin = rev > 0 ? Number(((profit / rev) * 100).toFixed(1)) : 0;
       return {
         planId: pId,
-        planName: planMap.get(pId)?.name || pId.replace(/_/g, ' ').toUpperCase(),
+        planName:
+          planMap.get(pId)?.name || pId.replace(/_/g, ' ').toUpperCase(),
         subscribers: planSubCounts[pId] || 0,
         reportingRevenue: Number(rev.toFixed(2)),
         reportingCost: Number(planCost.toFixed(2)),
@@ -249,11 +267,24 @@ export class AiProfitabilityService {
     });
 
     // Breakdown By Model from real logs
-    const modelGroupMap: Record<string, { requests: number; inputTokens: number; outputTokens: number; costUsd: number }> = {};
+    const modelGroupMap: Record<
+      string,
+      {
+        requests: number;
+        inputTokens: number;
+        outputTokens: number;
+        costUsd: number;
+      }
+    > = {};
     logs.forEach((log) => {
       const m = log.model || 'gemini-1.5-flash';
       if (!modelGroupMap[m]) {
-        modelGroupMap[m] = { requests: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 };
+        modelGroupMap[m] = {
+          requests: 0,
+          inputTokens: 0,
+          outputTokens: 0,
+          costUsd: 0,
+        };
       }
       modelGroupMap[m].requests += 1;
       modelGroupMap[m].inputTokens += log.input_tokens || 0;
@@ -263,15 +294,26 @@ export class AiProfitabilityService {
 
     const byModel = Object.entries(modelGroupMap).map(([model, mData]) => ({
       model,
-      provider: model.includes('gemini') ? 'Google Gemini' : model.includes('gpt') ? 'OpenAI' : 'HealNari AI',
+      provider: model.includes('gemini')
+        ? 'Google Gemini'
+        : model.includes('gpt')
+          ? 'OpenAI'
+          : 'HealNari AI',
       requests: mData.requests,
       inputTokens: mData.inputTokens,
       outputTokens: mData.outputTokens,
-      reportingCost: Number(this.fxRateService.convert(mData.costUsd, 'USD', repCurr).reportingAmount.toFixed(4)),
+      reportingCost: Number(
+        this.fxRateService
+          .convert(mData.costUsd, 'USD', repCurr)
+          .reportingAmount.toFixed(4),
+      ),
     }));
 
     // Breakdown By Feature from real logs
-    const featureGroupMap: Record<string, { requests: number; creditsUsed: number; costUsd: number }> = {};
+    const featureGroupMap: Record<
+      string,
+      { requests: number; creditsUsed: number; costUsd: number }
+    > = {};
     logs.forEach((log) => {
       const f = log.feature || 'PATIENT_CHAT';
       if (!featureGroupMap[f]) {
@@ -282,13 +324,22 @@ export class AiProfitabilityService {
       featureGroupMap[f].costUsd += Number(log.estimated_cost_usd || 0);
     });
 
-    const byFeature = Object.entries(featureGroupMap).map(([featureKey, fData]) => ({
-      featureKey,
-      featureName: featureKey.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()),
-      requests: fData.requests,
-      creditsUsed: fData.creditsUsed,
-      reportingCost: Number(this.fxRateService.convert(fData.costUsd, 'USD', repCurr).reportingAmount.toFixed(4)),
-    }));
+    const byFeature = Object.entries(featureGroupMap).map(
+      ([featureKey, fData]) => ({
+        featureKey,
+        featureName: featureKey
+          .replace(/_/g, ' ')
+          .toLowerCase()
+          .replace(/\b\w/g, (c) => c.toUpperCase()),
+        requests: fData.requests,
+        creditsUsed: fData.creditsUsed,
+        reportingCost: Number(
+          this.fxRateService
+            .convert(fData.costUsd, 'USD', repCurr)
+            .reportingAmount.toFixed(4),
+        ),
+      }),
+    );
 
     return {
       reportingCurrency: repCurr,

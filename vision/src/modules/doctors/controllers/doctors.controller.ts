@@ -38,7 +38,10 @@ import { CurrentUser } from '@/core/decorators/current-user.decorator';
 import type { AuthUser } from '@/core/decorators/current-user.decorator';
 
 export class ScheduleDayDto {
-  @ApiProperty({ example: 1, description: '0 = Sunday, 1 = Monday, ... 6 = Saturday' })
+  @ApiProperty({
+    example: 1,
+    description: '0 = Sunday, 1 = Monday, ... 6 = Saturday',
+  })
   @IsInt()
   @Min(0)
   @Max(6)
@@ -117,13 +120,20 @@ export class CreateReviewDto {
   @Max(5)
   rating: number;
 
-  @ApiProperty({ required: false, example: 'Dr. Sarah Mitchell was thorough and listened carefully to my symptoms.' })
+  @ApiProperty({
+    required: false,
+    example:
+      'Dr. Sarah Mitchell was thorough and listened carefully to my symptoms.',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(1000)
   comment?: string;
 
-  @ApiProperty({ required: false, example: ['Empathetic', 'Accurate Diagnosis', 'Highly Recommended'] })
+  @ApiProperty({
+    required: false,
+    example: ['Empathetic', 'Accurate Diagnosis', 'Highly Recommended'],
+  })
   @IsOptional()
   @IsArray()
   tags?: string[];
@@ -156,7 +166,11 @@ export class DoctorsController {
     @Param('doctorId') doctorId: string,
     @Body() body: CreateReviewDto,
   ) {
-    const data = await this.doctorsService.submitDoctorReview(user, doctorId, body);
+    const data = await this.doctorsService.submitDoctorReview(
+      user,
+      doctorId,
+      body,
+    );
     return ResponseHelper.success(data, 'Review submitted successfully');
   }
 
@@ -184,8 +198,15 @@ export class DoctorsController {
       "Doctor's practice analytics — revenue, consultations, patient demographics (doctor only)",
   })
   @Get('me/analytics')
-  @ApiQuery({ name: 'range', required: false, description: 'Time range: 7d, 30d, 6m, ytd, all' })
-  async analytics(@CurrentUser() user: AuthUser, @Query('range') range?: string) {
+  @ApiQuery({
+    name: 'range',
+    required: false,
+    description: 'Time range: 7d, 30d, 6m, ytd, all',
+  })
+  async analytics(
+    @CurrentUser() user: AuthUser,
+    @Query('range') range?: string,
+  ) {
     const data = await this.doctorsService.getAnalytics(user, range);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -251,7 +272,9 @@ export class DoctorsController {
     @Query('date') date: string,
   ) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      throw new BadRequestException('date parameter must be in YYYY-MM-DD format');
+      throw new BadRequestException(
+        'date parameter must be in YYYY-MM-DD format',
+      );
     }
     const data = await this.doctorsService.getAvailableSlots(doctorId, date);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);

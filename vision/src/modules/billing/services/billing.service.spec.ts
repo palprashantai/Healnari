@@ -56,7 +56,10 @@ describe('BillingService.reconcileCashfreeOrder — idempotency', () => {
       email as any,
       appointments as any,
       mockFXRateService as any,
-      { getGlobalCommissionRate: jest.fn().mockResolvedValue(10), calculatePayout: jest.fn() } as any,
+      {
+        getGlobalCommissionRate: jest.fn().mockResolvedValue(10),
+        calculatePayout: jest.fn(),
+      } as any,
     );
 
     const result = await service.reconcileCashfreeOrder('cf-order-1');
@@ -96,7 +99,10 @@ describe('BillingService.reconcileCashfreeOrder — idempotency', () => {
       email as any,
       appointments as any,
       mockFXRateService as any,
-      { getGlobalCommissionRate: jest.fn().mockResolvedValue(10), calculatePayout: jest.fn() } as any,
+      {
+        getGlobalCommissionRate: jest.fn().mockResolvedValue(10),
+        calculatePayout: jest.fn(),
+      } as any,
     );
 
     const first = await service.reconcileCashfreeOrder('cf-order-1');
@@ -124,7 +130,10 @@ describe('BillingService.reconcileCashfreeOrder — idempotency', () => {
       email as any,
       appointments as any,
       mockFXRateService as any,
-      { getGlobalCommissionRate: jest.fn().mockResolvedValue(10), calculatePayout: jest.fn() } as any,
+      {
+        getGlobalCommissionRate: jest.fn().mockResolvedValue(10),
+        calculatePayout: jest.fn(),
+      } as any,
     );
 
     const result = await service.reconcileCashfreeOrder('unknown-order');
@@ -155,7 +164,10 @@ describe('BillingService.reconcileCashfreeOrder — idempotency', () => {
         {} as any,
         {} as any,
         mockFXRateService as any,
-        { getGlobalCommissionRate: jest.fn().mockResolvedValue(10), calculatePayout: jest.fn() } as any,
+        {
+          getGlobalCommissionRate: jest.fn().mockResolvedValue(10),
+          calculatePayout: jest.fn(),
+        } as any,
       );
 
       const doctorUser: any = {
@@ -189,7 +201,10 @@ describe('BillingService.reconcileCashfreeOrder — idempotency', () => {
         {} as any,
         {} as any,
         mockFXRateService as any,
-        { getGlobalCommissionRate: jest.fn().mockResolvedValue(10), calculatePayout: jest.fn() } as any,
+        {
+          getGlobalCommissionRate: jest.fn().mockResolvedValue(10),
+          calculatePayout: jest.fn(),
+        } as any,
       );
 
       const doctorUser: any = {
@@ -220,16 +235,21 @@ describe('BillingService.reconcileCashfreeOrder — idempotency', () => {
         {} as any,
         {} as any,
         mockFXRateService as any,
-        { getGlobalCommissionRate: jest.fn().mockResolvedValue(10), calculatePayout: jest.fn() } as any,
+        {
+          getGlobalCommissionRate: jest.fn().mockResolvedValue(10),
+          calculatePayout: jest.fn(),
+        } as any,
       );
 
       await expect(
         service.requestPayout(
-          { id: 'doc-1', profile: { role: 'doctor', status: 'Active', currency: 'INR' } } as any,
+          {
+            id: 'doc-1',
+            profile: { role: 'doctor', status: 'Active', currency: 'INR' },
+          } as any,
           { amount: 500 },
         ),
       ).rejects.toThrow('Unable to verify payout balance. Please retry.');
     });
   });
 });
-

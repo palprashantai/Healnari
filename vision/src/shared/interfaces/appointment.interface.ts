@@ -65,4 +65,3 @@ export interface Appointment {
   created_at: Date;
   updated_at: Date;
 }
-

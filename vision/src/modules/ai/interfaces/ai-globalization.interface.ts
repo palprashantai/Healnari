@@ -50,7 +50,8 @@ export interface AiPlan {
   product_id: string;
   name: string;
   description: string;
-  billing_cycle: 'monthly' | 'yearly' | 'pay_per_use' | 'credit_pack' | 'lifetime';
+  billing_cycle:
+    'monthly' | 'yearly' | 'pay_per_use' | 'credit_pack' | 'lifetime';
   plan_type: 'subscription' | 'credit_pack' | 'pay_per_use' | 'add_on';
   included_monthly_credits: number;
   bonus_credits: number;
@@ -117,7 +118,8 @@ export interface AiResolvedPriceQuote {
 export interface AiCreditLedgerEntry {
   id?: string;
   user_id: string;
-  entry_type: 'GRANT' | 'CONSUME' | 'REFUND' | 'BONUS' | 'ADJUSTMENT' | 'EXPIRATION';
+  entry_type:
+    'GRANT' | 'CONSUME' | 'REFUND' | 'BONUS' | 'ADJUSTMENT' | 'EXPIRATION';
   amount: number; // positive = add, negative = deduct
   balance_after: number;
   feature?: string;

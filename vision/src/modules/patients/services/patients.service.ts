@@ -62,7 +62,9 @@ export class PatientsService {
   private requireDatabaseResult(error: any, operation: string) {
     if (!error) return;
     this.logger.error(`${operation}: ${error.message || 'database error'}`);
-    throw new InternalServerErrorException('Unable to complete this patient operation. Please retry.');
+    throw new InternalServerErrorException(
+      'Unable to complete this patient operation. Please retry.',
+    );
   }
 
   async getMyAnalytics(user: AuthUser) {
@@ -111,7 +113,9 @@ export class PatientsService {
       this.logger.error(
         `Failed to verify doctor-patient relationship: ${appointmentResult.error?.message || recordResult.error?.message}`,
       );
-      throw new InternalServerErrorException('Unable to verify patient access. Please retry.');
+      throw new InternalServerErrorException(
+        'Unable to verify patient access. Please retry.',
+      );
     }
     const apptCount = appointmentResult.count;
     const record = recordResult.data;
@@ -152,10 +156,18 @@ export class PatientsService {
           .order('logged_at', { ascending: false }),
       ]);
     const recordError =
-      medsRes.error || reportsRes.error || notesRes.error || paymentsRes.error || vitalsRes.error;
+      medsRes.error ||
+      reportsRes.error ||
+      notesRes.error ||
+      paymentsRes.error ||
+      vitalsRes.error;
     if (recordError) {
-      this.logger.error(`Failed to assemble patient chart for ${profile.id}: ${recordError.message}`);
-      throw new InternalServerErrorException('Unable to load the complete patient chart. Please retry.');
+      this.logger.error(
+        `Failed to assemble patient chart for ${profile.id}: ${recordError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to load the complete patient chart. Please retry.',
+      );
     }
     const prescriptions = medsRes.data || [];
     const notes = notesRes.data || [];
@@ -190,7 +202,10 @@ export class PatientsService {
         .from('profiles')
         .select('id, full_name, specialty, registration_no')
         .in('id', doctorIds);
-      this.requireDatabaseResult(doctorError, 'Failed to load chart clinician profiles');
+      this.requireDatabaseResult(
+        doctorError,
+        'Failed to load chart clinician profiles',
+      );
       doctorById = new Map((doctors || []).map((d) => [d.id, d]));
     }
 
@@ -227,8 +242,12 @@ export class PatientsService {
       { p_doctor_id: user.id },
     );
     if (error) {
-      this.logger.error(`Failed to load patient list for doctor ${user.id}: ${error.message}`);
-      throw new InternalServerErrorException('Unable to load your patient list. Please retry.');
+      this.logger.error(
+        `Failed to load patient list for doctor ${user.id}: ${error.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to load your patient list. Please retry.',
+      );
     }
     if (!data || !data.length) return [];
 
@@ -249,7 +268,10 @@ export class PatientsService {
         .from('profiles')
         .select('id, full_name, specialty, registration_no')
         .in('id', Array.from(allDoctorIds));
-      this.requireDatabaseResult(doctorError, 'Failed to load patient-list clinician profiles');
+      this.requireDatabaseResult(
+        doctorError,
+        'Failed to load patient-list clinician profiles',
+      );
       doctorById = new Map((doctors || []).map((d) => [d.id, d]));
     }
 
@@ -281,7 +303,9 @@ export class PatientsService {
     this.requireVerifiedDoctor(user);
 
     if (!body.email) {
-      throw new BadRequestException('A patient email is required to create an account the patient can access.');
+      throw new BadRequestException(
+        'A patient email is required to create an account the patient can access.',
+      );
     }
     const email = body.email.trim().toLowerCase();
     const password = randomBytes(12).toString('base64url') + 'A1!';
@@ -292,7 +316,9 @@ export class PatientsService {
       user_metadata: { role: ProfileRole.PATIENT, full_name: body.name },
     });
     if (!error && !data?.user) {
-      throw new InternalServerErrorException('Patient account creation did not return an account. Please retry.');
+      throw new InternalServerErrorException(
+        'Patient account creation did not return an account. Please retry.',
+      );
     }
     if (error) {
       const errMsg = (error.message || '').toLowerCase();
@@ -303,13 +329,18 @@ export class PatientsService {
         errMsg.includes('duplicate')
       ) {
         throw new ConflictException({
-          message: 'A patient with this email address already exists in the system.',
+          message:
+            'A patient with this email address already exists in the system.',
           errorCode: ERROR_CODES.CONFLICT_DUPLICATE_EMAIL,
         });
       }
-      this.logger.error(`Failed to create patient user: ${error.message}`, error);
+      this.logger.error(
+        `Failed to create patient user: ${error.message}`,
+        error,
+      );
       throw new BadRequestException({
-        message: 'Failed to create patient account. Please verify patient information and try again.',
+        message:
+          'Failed to create patient account. Please verify patient information and try again.',
         errorCode: ERROR_CODES.BAD_REQUEST,
       });
     }
@@ -317,79 +348,113 @@ export class PatientsService {
     let createdProfile: Profile | null = null;
     let setupEmailDelivered = false;
     try {
-    if (body.phone || body.bloodGroup) {
-      const { error: updateProfileError } = await this.supabase.admin
-        .from('profiles')
-        .update({ phone: body.phone })
-        .eq('id', data.user.id);
-      this.requireDatabaseResult(updateProfileError, 'Failed to update new patient profile');
-    }
-    // Registering this patient is what establishes the care relationship —
-    // there's no appointment yet, so without this the doctor who just
-    // created the patient couldn't open the record they were just filling
-    // in (see AUDIT_REPORT.md SEC-1 / hasCareRelationship()).
-    const { data: linkedRecord, error: updateRecordError } = await this.supabase.admin
-      .from('patient_records')
-      .update({
-        ...(body.bloodGroup ? { blood_group: body.bloodGroup } : {}),
-        created_by_doctor_id: user.id,
-      })
-      .eq('patient_id', data.user.id)
-      .select('patient_id')
-      .maybeSingle();
-    this.requireDatabaseResult(updateRecordError, 'Failed to establish patient care relationship');
-    if (!linkedRecord) throw new InternalServerErrorException('Patient record was not available to establish care. Please retry.');
+      if (body.phone || body.bloodGroup) {
+        const { error: updateProfileError } = await this.supabase.admin
+          .from('profiles')
+          .update({ phone: body.phone })
+          .eq('id', data.user.id);
+        this.requireDatabaseResult(
+          updateProfileError,
+          'Failed to update new patient profile',
+        );
+      }
+      // Registering this patient is what establishes the care relationship —
+      // there's no appointment yet, so without this the doctor who just
+      // created the patient couldn't open the record they were just filling
+      // in (see AUDIT_REPORT.md SEC-1 / hasCareRelationship()).
+      const { data: linkedRecord, error: updateRecordError } =
+        await this.supabase.admin
+          .from('patient_records')
+          .update({
+            ...(body.bloodGroup ? { blood_group: body.bloodGroup } : {}),
+            created_by_doctor_id: user.id,
+          })
+          .eq('patient_id', data.user.id)
+          .select('patient_id')
+          .maybeSingle();
+      this.requireDatabaseResult(
+        updateRecordError,
+        'Failed to establish patient care relationship',
+      );
+      if (!linkedRecord)
+        throw new InternalServerErrorException(
+          'Patient record was not available to establish care. Please retry.',
+        );
 
-    const { data: setupLink, error: setupLinkError } =
-      await this.supabase.admin.auth.admin.generateLink({
-        type: 'recovery',
-        email,
-        options: { redirectTo: this.email.getUrl('/reset-password') },
+      const { data: setupLink, error: setupLinkError } =
+        await this.supabase.admin.auth.admin.generateLink({
+          type: 'recovery',
+          email,
+          options: { redirectTo: this.email.getUrl('/reset-password') },
+        });
+      if (setupLinkError || !setupLink?.properties?.action_link) {
+        this.logger.error(
+          `Patient account created but password setup link failed for ${data.user.id}: ${setupLinkError?.message || 'missing action link'}`,
+        );
+        throw new InternalServerErrorException(
+          'Patient account was created but password setup could not be sent. Use password recovery to activate it.',
+        );
+      }
+      const setupEmailSent = await this.email.sendTemplateEmail({
+        templateKey: 'patient_account_setup',
+        to: email,
+        variables: {
+          patientName: body.name,
+          setupUrl: setupLink.properties.action_link,
+        },
+        entityType: 'patient',
+        entityId: data.user.id,
+        event: 'patient_account_created',
       });
-    if (setupLinkError || !setupLink?.properties?.action_link) {
-      this.logger.error(`Patient account created but password setup link failed for ${data.user.id}: ${setupLinkError?.message || 'missing action link'}`);
-      throw new InternalServerErrorException('Patient account was created but password setup could not be sent. Use password recovery to activate it.');
-    }
-    const setupEmailSent = await this.email.sendTemplateEmail({
-      templateKey: 'patient_account_setup',
-      to: email,
-      variables: { patientName: body.name, setupUrl: setupLink.properties.action_link },
-      entityType: 'patient',
-      entityId: data.user.id,
-      event: 'patient_account_created',
-    });
-    if (!setupEmailSent) {
-      this.logger.error(`Patient account created but setup email failed for ${data.user.id}`);
-      throw new InternalServerErrorException('Patient account was created but password setup email could not be sent. Use password recovery to activate it.');
-    }
-    setupEmailDelivered = true;
+      if (!setupEmailSent) {
+        this.logger.error(
+          `Patient account created but setup email failed for ${data.user.id}`,
+        );
+        throw new InternalServerErrorException(
+          'Patient account was created but password setup email could not be sent. Use password recovery to activate it.',
+        );
+      }
+      setupEmailDelivered = true;
 
-    const { data: profile, error: profileReadError } = await this.supabase.admin
-      .from('profiles')
-      .select()
-      .eq('id', data.user.id)
-      .maybeSingle();
-    const { data: record, error: recordReadError } = await this.supabase.admin
-      .from('patient_records')
-      .select()
-      .eq('patient_id', data.user.id)
-      .is('deleted_at', null)
-      .maybeSingle();
-    if (profileReadError || !profile || recordReadError) {
-      this.requireDatabaseResult(profileReadError, 'Failed to load newly created patient profile');
-      this.requireDatabaseResult(recordReadError, 'Failed to load newly created patient record');
-      throw new InternalServerErrorException('The patient profile was not created correctly. Please retry.');
-    }
-    createdProfile = profile;
+      const { data: profile, error: profileReadError } =
+        await this.supabase.admin
+          .from('profiles')
+          .select()
+          .eq('id', data.user.id)
+          .maybeSingle();
+      const { data: record, error: recordReadError } = await this.supabase.admin
+        .from('patient_records')
+        .select()
+        .eq('patient_id', data.user.id)
+        .is('deleted_at', null)
+        .maybeSingle();
+      if (profileReadError || !profile || recordReadError) {
+        this.requireDatabaseResult(
+          profileReadError,
+          'Failed to load newly created patient profile',
+        );
+        this.requireDatabaseResult(
+          recordReadError,
+          'Failed to load newly created patient record',
+        );
+        throw new InternalServerErrorException(
+          'The patient profile was not created correctly. Please retry.',
+        );
+      }
+      createdProfile = profile;
 
-    return this.assemble(profile, record || null);
+      return this.assemble(profile, record || null);
     } catch (err: any) {
       // Before an account is returned, remove partially created auth/profile/
       // record rows. Once the setup email stage is reached, preserve the
       // account so the patient can recover access through password reset.
       if (!createdProfile && !setupEmailDelivered) {
-        const { error: cleanupError } = await this.supabase.admin.auth.admin.deleteUser(data.user.id);
-        if (cleanupError) this.logger.error(`Failed to remove partial patient account ${data.user.id}: ${cleanupError.message}`);
+        const { error: cleanupError } =
+          await this.supabase.admin.auth.admin.deleteUser(data.user.id);
+        if (cleanupError)
+          this.logger.error(
+            `Failed to remove partial patient account ${data.user.id}: ${cleanupError.message}`,
+          );
       }
       throw err;
     }
@@ -429,7 +494,9 @@ export class PatientsService {
         `Failed to fetch audit logs for patient ${user.id}: ${error.message}`,
         error,
       );
-      throw new InternalServerErrorException('Unable to load your access history. Please retry.');
+      throw new InternalServerErrorException(
+        'Unable to load your access history. Please retry.',
+      );
     }
     return data || [];
   }
@@ -447,7 +514,10 @@ export class PatientsService {
       .eq('id', patientId)
       .eq('role', ProfileRole.PATIENT)
       .maybeSingle();
-    this.requireDatabaseResult(profileError, 'Failed to load patient profile for update');
+    this.requireDatabaseResult(
+      profileError,
+      'Failed to load patient profile for update',
+    );
     if (!profile) throw new NotFoundException(ERROR_MESSAGES.PATIENT_NOT_FOUND);
 
     if (body.name !== undefined) {
@@ -498,7 +568,10 @@ export class PatientsService {
         value: body.bp,
         unit: 'mmHg',
       });
-      this.requireDatabaseResult(error, 'Failed to store patient blood pressure');
+      this.requireDatabaseResult(
+        error,
+        'Failed to store patient blood pressure',
+      );
     }
     if (body.pulse) {
       const { error } = await this.supabase.admin.from('vitals_logs').insert({
@@ -516,7 +589,10 @@ export class PatientsService {
         value: body.spo2,
         unit: '%',
       });
-      this.requireDatabaseResult(error, 'Failed to store patient oxygen saturation');
+      this.requireDatabaseResult(
+        error,
+        'Failed to store patient oxygen saturation',
+      );
     }
     if (body.bloodSugar) {
       const { error } = await this.supabase.admin.from('vitals_logs').insert({
@@ -528,20 +604,28 @@ export class PatientsService {
       this.requireDatabaseResult(error, 'Failed to store patient blood sugar');
     }
 
-    const { data: updatedProfile, error: updatedProfileError } = await this.supabase.admin
-      .from('profiles')
-      .select()
-      .eq('id', patientId)
-      .maybeSingle();
+    const { data: updatedProfile, error: updatedProfileError } =
+      await this.supabase.admin
+        .from('profiles')
+        .select()
+        .eq('id', patientId)
+        .maybeSingle();
     const { data: record, error: recordError } = await this.supabase.admin
       .from('patient_records')
       .select()
       .eq('patient_id', patientId)
       .is('deleted_at', null)
       .maybeSingle();
-    this.requireDatabaseResult(updatedProfileError, 'Failed to reload updated patient profile');
-    this.requireDatabaseResult(recordError, 'Failed to reload updated patient record');
-    if (!updatedProfile) throw new NotFoundException(ERROR_MESSAGES.PATIENT_NOT_FOUND);
+    this.requireDatabaseResult(
+      updatedProfileError,
+      'Failed to reload updated patient profile',
+    );
+    this.requireDatabaseResult(
+      recordError,
+      'Failed to reload updated patient record',
+    );
+    if (!updatedProfile)
+      throw new NotFoundException(ERROR_MESSAGES.PATIENT_NOT_FOUND);
 
     return this.assemble(updatedProfile, record || null);
   }
@@ -582,9 +666,18 @@ export class PatientsService {
         .eq('patient_id', user.id)
         .maybeSingle(),
     ]);
-    this.requireDatabaseResult(logsResult.error, 'Failed to load cycle logs for prediction');
-    this.requireDatabaseResult(recordResult.error, 'Failed to load patient history for prediction');
-    this.requireDatabaseResult(baselineResult.error, 'Failed to load cycle baseline');
+    this.requireDatabaseResult(
+      logsResult.error,
+      'Failed to load cycle logs for prediction',
+    );
+    this.requireDatabaseResult(
+      recordResult.error,
+      'Failed to load patient history for prediction',
+    );
+    this.requireDatabaseResult(
+      baselineResult.error,
+      'Failed to load cycle baseline',
+    );
     const logs = logsResult.data;
     const record = recordResult.data;
 
@@ -640,16 +733,25 @@ export class PatientsService {
       .eq('patient_id', user.id)
       .is('deleted_at', null)
       .maybeSingle();
-    this.requireDatabaseResult(recordError, 'Failed to load patient history for estimate');
+    this.requireDatabaseResult(
+      recordError,
+      'Failed to load patient history for estimate',
+    );
     const { error: baselineError } = await this.supabase.admin
       .from('cycle_prediction_baselines')
-      .upsert({
-        patient_id: user.id,
-        last_period_start: body.lastPeriodStart,
-        cycle_length_days: body.cycleLengthDays,
-        period_duration_days: body.periodDurationDays,
-      }, { onConflict: 'patient_id' });
-    this.requireDatabaseResult(baselineError, 'Failed to save cycle estimate inputs');
+      .upsert(
+        {
+          patient_id: user.id,
+          last_period_start: body.lastPeriodStart,
+          cycle_length_days: body.cycleLengthDays,
+          period_duration_days: body.periodDurationDays,
+        },
+        { onConflict: 'patient_id' },
+      );
+    this.requireDatabaseResult(
+      baselineError,
+      'Failed to save cycle estimate inputs',
+    );
     const pcosFlag = (record?.chronic_conditions || []).some((c: string) =>
       /pcos|pcod/i.test(c),
     );
@@ -683,7 +785,10 @@ export class PatientsService {
         .is('deleted_at', null)
         .maybeSingle();
       this.requireDatabaseResult(insertError, 'Failed to save cycle log');
-      if (!newLog) throw new InternalServerErrorException('Cycle log was not saved. Please retry.');
+      if (!newLog)
+        throw new InternalServerErrorException(
+          'Cycle log was not saved. Please retry.',
+        );
       return newLog;
     } else {
       const { data: updatedLog, error: updateError } = await this.supabase.admin
@@ -694,7 +799,10 @@ export class PatientsService {
         .is('deleted_at', null)
         .maybeSingle();
       this.requireDatabaseResult(updateError, 'Failed to update cycle log');
-      if (!updatedLog) throw new InternalServerErrorException('Cycle log was not updated. Please retry.');
+      if (!updatedLog)
+        throw new InternalServerErrorException(
+          'Cycle log was not updated. Please retry.',
+        );
       return updatedLog;
     }
   }
@@ -747,7 +855,10 @@ export class PatientsService {
       .order('logged_at', { ascending: false })
       .limit(1)
       .maybeSingle();
-    this.requireDatabaseResult(previousError, 'Failed to load previous patient vital');
+    this.requireDatabaseResult(
+      previousError,
+      'Failed to load previous patient vital',
+    );
 
     const { data: created, error: insertError } = await this.supabase.admin
       .from('vitals_logs')
@@ -760,7 +871,10 @@ export class PatientsService {
       .select()
       .maybeSingle();
     this.requireDatabaseResult(insertError, 'Failed to save patient vital');
-    if (!created) throw new InternalServerErrorException('Patient vital was not saved. Please retry.');
+    if (!created)
+      throw new InternalServerErrorException(
+        'Patient vital was not saved. Please retry.',
+      );
 
     return {
       value: created.value,
@@ -793,7 +907,10 @@ export class PatientsService {
       .eq('patient_id', user.id)
       .eq('log_date', date)
       .maybeSingle();
-    this.requireDatabaseResult(readError, 'Failed to check existing lifestyle log');
+    this.requireDatabaseResult(
+      readError,
+      'Failed to check existing lifestyle log',
+    );
     if (!log) {
       const { data: newLog, error: insertError } = await this.supabase.admin
         .from('lifestyle_logs')
@@ -806,7 +923,10 @@ export class PatientsService {
         .select()
         .maybeSingle();
       this.requireDatabaseResult(insertError, 'Failed to save lifestyle log');
-      if (!newLog) throw new InternalServerErrorException('Lifestyle log was not saved. Please retry.');
+      if (!newLog)
+        throw new InternalServerErrorException(
+          'Lifestyle log was not saved. Please retry.',
+        );
       return newLog;
     } else {
       const { data: updatedLog, error: updateError } = await this.supabase.admin
@@ -816,7 +936,10 @@ export class PatientsService {
         .select()
         .maybeSingle();
       this.requireDatabaseResult(updateError, 'Failed to update lifestyle log');
-      if (!updatedLog) throw new InternalServerErrorException('Lifestyle log was not updated. Please retry.');
+      if (!updatedLog)
+        throw new InternalServerErrorException(
+          'Lifestyle log was not updated. Please retry.',
+        );
       return updatedLog;
     }
   }
@@ -843,7 +966,10 @@ export class PatientsService {
       .eq('patient_id', user.id)
       .eq('invitee_email', body.email)
       .maybeSingle();
-    this.requireDatabaseResult(existingError, 'Failed to check existing care invitation');
+    this.requireDatabaseResult(
+      existingError,
+      'Failed to check existing care invitation',
+    );
     if (existing)
       throw new BadRequestException(ERROR_MESSAGES.CONNECTION_ALREADY_INVITED);
 
@@ -868,7 +994,10 @@ export class PatientsService {
       .select()
       .maybeSingle();
     this.requireDatabaseResult(insertError, 'Failed to create care invitation');
-    if (!created) throw new InternalServerErrorException('Care invitation was not created. Please retry.');
+    if (!created)
+      throw new InternalServerErrorException(
+        'Care invitation was not created. Please retry.',
+      );
 
     return created;
   }
@@ -901,8 +1030,14 @@ export class PatientsService {
       .eq('id', id)
       .select()
       .maybeSingle();
-    this.requireDatabaseResult(error, 'Failed to update care connection permissions');
-    if (!updated) throw new InternalServerErrorException('Care connection was not updated. Please retry.');
+    this.requireDatabaseResult(
+      error,
+      'Failed to update care connection permissions',
+    );
+    if (!updated)
+      throw new InternalServerErrorException(
+        'Care connection was not updated. Please retry.',
+      );
     return updated;
   }
 
@@ -911,7 +1046,10 @@ export class PatientsService {
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
     const connection = await this.findOwnConnection(user, id);
 
-    const { error } = await this.supabase.admin.from('care_connections').delete().eq('id', id);
+    const { error } = await this.supabase.admin
+      .from('care_connections')
+      .delete()
+      .eq('id', id);
     this.requireDatabaseResult(error, 'Failed to remove care connection');
     return connection;
   }
@@ -938,7 +1076,10 @@ export class PatientsService {
       .eq('patient_id', user.id)
       .eq('doctor_id', doctorId)
       .maybeSingle();
-    this.requireDatabaseResult(existingError, 'Failed to check doctor favorite');
+    this.requireDatabaseResult(
+      existingError,
+      'Failed to check doctor favorite',
+    );
     if (existing)
       throw new BadRequestException(ERROR_MESSAGES.FAVORITE_ALREADY_EXISTS);
 
@@ -948,7 +1089,10 @@ export class PatientsService {
       .eq('id', doctorId)
       .eq('role', ProfileRole.DOCTOR)
       .maybeSingle();
-    this.requireDatabaseResult(doctorError, 'Failed to verify doctor for favorite');
+    this.requireDatabaseResult(
+      doctorError,
+      'Failed to verify doctor for favorite',
+    );
     if (!doctor) throw new NotFoundException(ERROR_MESSAGES.DOCTOR_NOT_FOUND);
 
     const { data: created, error: insertError } = await this.supabase.admin
@@ -957,7 +1101,10 @@ export class PatientsService {
       .select()
       .maybeSingle();
     this.requireDatabaseResult(insertError, 'Failed to save doctor favorite');
-    if (!created) throw new InternalServerErrorException('Doctor favorite was not saved. Please retry.');
+    if (!created)
+      throw new InternalServerErrorException(
+        'Doctor favorite was not saved. Please retry.',
+      );
     return created;
   }
 
@@ -1003,7 +1150,10 @@ export class PatientsService {
           .eq('doctor_id', entry.doctor_id)
           .eq('status', 'Waiting')
           .lte('created_at', entry.created_at);
-        this.requireDatabaseResult(countError, 'Failed to calculate waitlist position');
+        this.requireDatabaseResult(
+          countError,
+          'Failed to calculate waitlist position',
+        );
         return { ...entry, position: count || 1 };
       }),
     );
@@ -1031,8 +1181,14 @@ export class PatientsService {
       })
       .select()
       .maybeSingle();
-    this.requireDatabaseResult(insertError, 'Failed to join appointment waitlist');
-    if (!created) throw new InternalServerErrorException('Waitlist entry was not created. Please retry.');
+    this.requireDatabaseResult(
+      insertError,
+      'Failed to join appointment waitlist',
+    );
+    if (!created)
+      throw new InternalServerErrorException(
+        'Waitlist entry was not created. Please retry.',
+      );
     return created;
   }
 

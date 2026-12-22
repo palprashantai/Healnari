@@ -52,15 +52,18 @@ export class BillingCronService {
 
       // Atomic claim guard: only process payments this instance successfully claimed
       const candidateIds = pendingPayments.map((p) => p.id);
-      const { data: claimedPayments, error: claimError } = await this.supabase.admin
-        .from('payments')
-        .update({
-          status: 'Processing Refund',
-          updated_at: new Date().toISOString(),
-        })
-        .in('id', candidateIds)
-        .eq('status', 'Refund Pending')
-        .select('id, patient_id, appointment_id, amount, cf_order_id, status, currency');
+      const { data: claimedPayments, error: claimError } =
+        await this.supabase.admin
+          .from('payments')
+          .update({
+            status: 'Processing Refund',
+            updated_at: new Date().toISOString(),
+          })
+          .in('id', candidateIds)
+          .eq('status', 'Refund Pending')
+          .select(
+            'id, patient_id, appointment_id, amount, cf_order_id, status, currency',
+          );
 
       if (claimError || !claimedPayments?.length) {
         return 0;
@@ -133,7 +136,10 @@ export class BillingCronService {
             // Update refund_requests record
             await this.supabase.admin
               .from('refund_requests')
-              .update({ status: 'Processed', updated_at: new Date().toISOString() })
+              .update({
+                status: 'Processed',
+                updated_at: new Date().toISOString(),
+              })
               .eq('payment_id', payment.id);
 
             // Send patient confirmation alert
@@ -216,7 +222,9 @@ export class BillingCronService {
 
       const { data: expiringPackages, error } = await this.supabase.admin
         .from('patient_packages')
-        .select('id, patient_id, package_name, expires_at, renewal_alert_sent_at')
+        .select(
+          'id, patient_id, package_name, expires_at, renewal_alert_sent_at',
+        )
         .eq('status', 'active')
         .is('renewal_alert_sent_at', null)
         .lte('expires_at', inSevenDays)
@@ -258,4 +266,3 @@ export class BillingCronService {
     });
   }
 }
-

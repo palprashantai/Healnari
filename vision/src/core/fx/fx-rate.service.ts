@@ -33,7 +33,9 @@ export class FXRateService {
   validateCurrency(currency: string): string {
     const code = (currency || 'INR').toUpperCase().trim();
     if (code !== 'INR' && code !== 'USD') {
-      throw new BadRequestException(`Unsupported currency: ${code}. Only INR and USD are supported.`);
+      throw new BadRequestException(
+        `Unsupported currency: ${code}. Only INR and USD are supported.`,
+      );
     }
     return code;
   }
@@ -87,7 +89,10 @@ export class FXRateService {
     const to = this.validateCurrency(toCurrency);
 
     const quote = this.getExchangeRate(from, to);
-    const converted = this.roundAmount(DecimalMath.multiply(origAmount, quote.rate, 2), to);
+    const converted = this.roundAmount(
+      DecimalMath.multiply(origAmount, quote.rate, 2),
+      to,
+    );
 
     return {
       baseAmount: origAmount,
@@ -139,12 +144,18 @@ export class FXRateService {
       !(from === 'INR' && target === 'USD' && storedFxRate >= 0.5) &&
       !(from === 'USD' && target === 'INR' && storedFxRate <= 2)
     ) {
-      return this.roundAmount(DecimalMath.multiply(originalAmount, storedFxRate, 2), target);
+      return this.roundAmount(
+        DecimalMath.multiply(originalAmount, storedFxRate, 2),
+        target,
+      );
     }
 
     // Convert via base rate
     const quote = this.getExchangeRate(from, target);
-    return this.roundAmount(DecimalMath.multiply(originalAmount, quote.rate, 2), target);
+    return this.roundAmount(
+      DecimalMath.multiply(originalAmount, quote.rate, 2),
+      target,
+    );
   }
 
   /** Backward-compatible alias for getExchangeRate */
@@ -157,7 +168,11 @@ export class FXRateService {
     baseAmount: number | string,
     fromCurrency = 'INR',
     toCurrency = 'USD',
-  ): FXConversionResult & { reportingAmount: number; reportingCurrency: string; rate: number } {
+  ): FXConversionResult & {
+    reportingAmount: number;
+    reportingCurrency: string;
+    rate: number;
+  } {
     const res = this.convertAmount(baseAmount, fromCurrency, toCurrency);
     return {
       ...res,

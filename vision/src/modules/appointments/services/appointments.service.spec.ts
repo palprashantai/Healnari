@@ -1,4 +1,7 @@
-import { ConflictException, InternalServerErrorException } from '@nestjs/common';
+import {
+  ConflictException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { AppointmentsService } from '@/modules/appointments/services/appointments.service';
 import { ProfileRole } from '@/shared/interfaces/profile.interface';
 import { createSupabaseMock } from '@/test-utils/supabase-mock';
@@ -199,7 +202,9 @@ describe('AppointmentsService.create — double-booking conflict handling', () =
         newDate: '2099-02-01',
         newTime: '11:00 AM',
       }),
-    ).rejects.toThrow('Appointments must be rescheduled at least 8 hours in advance.');
+    ).rejects.toThrow(
+      'Appointments must be rescheduled at least 8 hours in advance.',
+    );
   });
 
   it('translates reschedule slot collision (23505) to ConflictException', async () => {
@@ -287,7 +292,9 @@ describe('AppointmentsService.create — double-booking conflict handling', () =
 
       await expect(
         service.updateStatus(patient, 'apt-sm-2', 'Done' as any),
-      ).rejects.toThrow('Only doctors can complete or mark appointments as no-show.');
+      ).rejects.toThrow(
+        'Only doctors can complete or mark appointments as no-show.',
+      );
     });
 
     it('blocks doctor from approving an appointment that is not Requested or HOLD', async () => {
@@ -315,7 +322,9 @@ describe('AppointmentsService.create — double-booking conflict handling', () =
 
       await expect(
         service.updateStatus(doctorUser, 'apt-sm-3', 'Approved' as any),
-      ).rejects.toThrow('Cannot approve an appointment that is already upcoming.');
+      ).rejects.toThrow(
+        'Cannot approve an appointment that is already upcoming.',
+      );
     });
   });
 });

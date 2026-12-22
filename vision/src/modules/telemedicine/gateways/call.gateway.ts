@@ -18,7 +18,10 @@ import {
 
 const CALL_ALLOWED_ORIGINS = Array.from(
   new Set([
-    ...(process.env.FRONTEND_URL || '').split(',').map((origin) => origin.trim()).filter(Boolean),
+    ...(process.env.FRONTEND_URL || '')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
     'https://healnari.vercel.app',
     'http://localhost:5173',
     'http://localhost:3000',
@@ -67,7 +70,9 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
       .eq('id', identity.id)
       .maybeSingle();
     if (error || !profile || profile.status === 'Suspended') {
-      client.emit('call:error', { message: 'Your account is not authorized for consultations.' });
+      client.emit('call:error', {
+        message: 'Your account is not authorized for consultations.',
+      });
       client.disconnect(true);
       return;
     }
@@ -77,14 +82,14 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
   handleDisconnect(@ConnectedSocket() client: Socket) {
     const appointmentId = client.data.appointmentId as string | undefined;
     if (appointmentId) {
-      this.logger.log('Consultation signaling socket disconnected (transient).');
+      this.logger.log(
+        'Consultation signaling socket disconnected (transient).',
+      );
       // Transient network disconnect — notify peer with grace period before fatal drop
-      client
-        .to(`call:${appointmentId}`)
-        .emit('call:peer-disconnected', {
-          temporary: true,
-          reconnectWindowSeconds: 120,
-        });
+      client.to(`call:${appointmentId}`).emit('call:peer-disconnected', {
+        temporary: true,
+        reconnectWindowSeconds: 120,
+      });
     }
   }
 
@@ -107,16 +112,21 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
       return;
     }
 
-    const { data: appointment, error: appointmentError } = await this.supabase.admin
-      .from('appointments')
-      .select('id, patient_id, doctor_id, status, type, payment_id')
-      .eq('id', appointmentId)
-      .is('deleted_at', null)
-      .maybeSingle();
+    const { data: appointment, error: appointmentError } =
+      await this.supabase.admin
+        .from('appointments')
+        .select('id, patient_id, doctor_id, status, type, payment_id')
+        .eq('id', appointmentId)
+        .is('deleted_at', null)
+        .maybeSingle();
 
     if (appointmentError) {
-      this.logger.error(`Failed to authorize consultation room: ${appointmentError.message}`);
-      client.emit('call:error', { message: 'Unable to verify this appointment. Please retry.' });
+      this.logger.error(
+        `Failed to authorize consultation room: ${appointmentError.message}`,
+      );
+      client.emit('call:error', {
+        message: 'Unable to verify this appointment. Please retry.',
+      });
       return;
     }
 
@@ -135,11 +145,14 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
       });
       return;
     }
-    if (!appointment.payment_id || ![
-      AppointmentStatus.UPCOMING,
-      AppointmentStatus.WAITING,
-      AppointmentStatus.IN_PROGRESS,
-    ].includes(appointment.status)) {
+    if (
+      !appointment.payment_id ||
+      ![
+        AppointmentStatus.UPCOMING,
+        AppointmentStatus.WAITING,
+        AppointmentStatus.IN_PROGRESS,
+      ].includes(appointment.status)
+    ) {
       client.emit('call:error', {
         message: 'This appointment is not eligible to join a consultation.',
       });
@@ -153,9 +166,12 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const existingSockets = await this.server.in(room).fetchSockets();
     for (const s of existingSockets) {
       if (s.id !== client.id && s.data?.userId === userId) {
-        this.logger.warn('Duplicate consultation tab detected; previous socket removed.');
+        this.logger.warn(
+          'Duplicate consultation tab detected; previous socket removed.',
+        );
         s.emit('call:duplicate-session', {
-          message: 'You opened this consultation in another tab or device. This session has been paused.',
+          message:
+            'You opened this consultation in another tab or device. This session has been paused.',
         });
         s.leave(room);
         s.data.appointmentId = undefined;
@@ -178,7 +194,9 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
     // Update session record with join timestamp (graceful if table pending)
     const now = new Date().toISOString();
-    const { error: sessionError } = await this.supabase.admin.from('consultation_sessions').upsert(
+    const { error: sessionError } = await this.supabase.admin
+      .from('consultation_sessions')
+      .upsert(
         {
           appointment_id: appointmentId,
           doctor_id: appointment.doctor_id,
@@ -192,8 +210,12 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     if (sessionError) {
       client.leave(room);
       client.data.appointmentId = undefined;
-      this.logger.error(`Failed to persist consultation join: ${sessionError.message}`);
-      client.emit('call:error', { message: 'Unable to start this consultation. Please retry.' });
+      this.logger.error(
+        `Failed to persist consultation join: ${sessionError.message}`,
+      );
+      client.emit('call:error', {
+        message: 'Unable to start this consultation. Please retry.',
+      });
       return;
     }
 
@@ -202,13 +224,20 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
       isPolite,
       role: isDoctor ? 'doctor' : 'patient',
     });
-    client.to(room).emit('call:peer-joined', { role: isDoctor ? 'doctor' : 'patient' });
+    client
+      .to(room)
+      .emit('call:peer-joined', { role: isDoctor ? 'doctor' : 'patient' });
   }
 
-  private isAuthorizedInRoom(client: Socket, appointmentId?: string): appointmentId is string {
+  private isAuthorizedInRoom(
+    client: Socket,
+    appointmentId?: string,
+  ): appointmentId is string {
     const userId = client.data.userId as string | undefined;
     const joinedAppointmentId = client.data.appointmentId as string | undefined;
-    return Boolean(userId && appointmentId && joinedAppointmentId === appointmentId);
+    return Boolean(
+      userId && appointmentId && joinedAppointmentId === appointmentId,
+    );
   }
 
   @SubscribeMessage('call:offer')
@@ -217,7 +246,9 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @ConnectedSocket() client: Socket,
   ) {
     if (!this.isAuthorizedInRoom(client, body?.appointmentId)) {
-      client.emit('call:error', { message: 'Not authorized for this call room' });
+      client.emit('call:error', {
+        message: 'Not authorized for this call room',
+      });
       return;
     }
     this.logger.debug('WebRTC offer relayed.');
@@ -232,7 +263,9 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @ConnectedSocket() client: Socket,
   ) {
     if (!this.isAuthorizedInRoom(client, body?.appointmentId)) {
-      client.emit('call:error', { message: 'Not authorized for this call room' });
+      client.emit('call:error', {
+        message: 'Not authorized for this call room',
+      });
       return;
     }
     this.logger.debug('WebRTC answer relayed.');
@@ -258,9 +291,12 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @MessageBody() body: { appointmentId: string },
     @ConnectedSocket() client: Socket,
   ) {
-    const appointmentId = body?.appointmentId || (client.data.appointmentId as string | undefined);
+    const appointmentId =
+      body?.appointmentId || (client.data.appointmentId as string | undefined);
     if (!this.isAuthorizedInRoom(client, appointmentId)) {
-      client.emit('call:error', { message: 'Not authorized for this call room' });
+      client.emit('call:error', {
+        message: 'Not authorized for this call room',
+      });
       return;
     }
 
@@ -268,30 +304,38 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const now = new Date().toISOString();
 
     const { error: sessionError } = await this.supabase.admin
-        .from('consultation_sessions')
-        .update({
-          status: 'connected',
-          started_at: now,
-          last_connected_at: now,
-          updated_at: now,
-        })
-        .eq('appointment_id', appointmentId)
-        .is('started_at', null);
+      .from('consultation_sessions')
+      .update({
+        status: 'connected',
+        started_at: now,
+        last_connected_at: now,
+        updated_at: now,
+      })
+      .eq('appointment_id', appointmentId)
+      .is('started_at', null);
 
     if (sessionError) {
-      this.logger.error(`Failed to persist consultation connected state: ${sessionError.message}`);
-      client.emit('call:error', { message: 'Unable to update consultation status. Please retry.' });
+      this.logger.error(
+        `Failed to persist consultation connected state: ${sessionError.message}`,
+      );
+      client.emit('call:error', {
+        message: 'Unable to update consultation status. Please retry.',
+      });
       return;
     }
 
     const { error: appointmentError } = await this.supabase.admin
-        .from('appointments')
-        .update({ started_at: now })
-        .eq('id', appointmentId)
-        .is('started_at', null);
+      .from('appointments')
+      .update({ started_at: now })
+      .eq('id', appointmentId)
+      .is('started_at', null);
     if (appointmentError) {
-      this.logger.error(`Failed to persist appointment start time: ${appointmentError.message}`);
-      client.emit('call:error', { message: 'Unable to update consultation status. Please retry.' });
+      this.logger.error(
+        `Failed to persist appointment start time: ${appointmentError.message}`,
+      );
+      client.emit('call:error', {
+        message: 'Unable to update consultation status. Please retry.',
+      });
       return;
     }
 
@@ -318,7 +362,8 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @MessageBody() body: { appointmentId: string },
     @ConnectedSocket() client: Socket,
   ) {
-    const targetId = body?.appointmentId || (client.data.appointmentId as string | undefined);
+    const targetId =
+      body?.appointmentId || (client.data.appointmentId as string | undefined);
     if (!this.isAuthorizedInRoom(client, targetId)) return;
     const room = `call:${targetId}`;
     this.logger.log('Consultation participant left the room.');
@@ -333,36 +378,50 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @MessageBody() body: { appointmentId: string },
     @ConnectedSocket() client: Socket,
   ) {
-    const targetId = body?.appointmentId || (client.data.appointmentId as string | undefined);
+    const targetId =
+      body?.appointmentId || (client.data.appointmentId as string | undefined);
     if (!this.isAuthorizedInRoom(client, targetId)) {
       client.emit('call:error', { message: 'Not authorized to end this call' });
       return;
     }
     if (client.data.role !== 'doctor') {
-      client.emit('call:error', { message: 'Only the assigned doctor can conclude this consultation.' });
+      client.emit('call:error', {
+        message: 'Only the assigned doctor can conclude this consultation.',
+      });
       return;
     }
-    const { data: appointment, error: appointmentError } = await this.supabase.admin
-      .from('appointments')
-      .select('id, status')
-      .eq('id', targetId)
-      .eq('doctor_id', client.data.userId)
-      .is('deleted_at', null)
-      .maybeSingle();
+    const { data: appointment, error: appointmentError } =
+      await this.supabase.admin
+        .from('appointments')
+        .select('id, status')
+        .eq('id', targetId)
+        .eq('doctor_id', client.data.userId)
+        .is('deleted_at', null)
+        .maybeSingle();
     if (appointmentError || appointment?.status !== AppointmentStatus.DONE) {
-      this.logger.error(`Blocked consultation completion: ${appointmentError?.message || 'appointment is not complete'}`);
-      client.emit('call:error', { message: 'Complete the appointment record before ending the consultation.' });
+      this.logger.error(
+        `Blocked consultation completion: ${appointmentError?.message || 'appointment is not complete'}`,
+      );
+      client.emit('call:error', {
+        message:
+          'Complete the appointment record before ending the consultation.',
+      });
       return;
     }
-    const { data: completedSession, error: sessionError } = await this.supabase.admin
-      .from('consultation_sessions')
-      .update({ status: 'completed', updated_at: new Date().toISOString() })
-      .eq('appointment_id', targetId)
-      .select('appointment_id')
-      .maybeSingle();
+    const { data: completedSession, error: sessionError } =
+      await this.supabase.admin
+        .from('consultation_sessions')
+        .update({ status: 'completed', updated_at: new Date().toISOString() })
+        .eq('appointment_id', targetId)
+        .select('appointment_id')
+        .maybeSingle();
     if (sessionError || !completedSession) {
-      this.logger.error(`Failed to persist consultation completion: ${sessionError?.message || 'session row missing'}`);
-      client.emit('call:error', { message: 'Unable to save consultation completion. Please retry.' });
+      this.logger.error(
+        `Failed to persist consultation completion: ${sessionError?.message || 'session row missing'}`,
+      );
+      client.emit('call:error', {
+        message: 'Unable to save consultation completion. Please retry.',
+      });
       return;
     }
     const room = `call:${targetId}`;

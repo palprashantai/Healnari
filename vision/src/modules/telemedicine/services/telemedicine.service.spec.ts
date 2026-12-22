@@ -16,9 +16,9 @@ describe('TelemedicineService clinical draft access', () => {
       profile: { role: ProfileRole.PATIENT },
     } as AuthUser;
 
-    await expect(service.getDraft(patient, 'appointment-1')).rejects.toBeInstanceOf(
-      ForbiddenException,
-    );
+    await expect(
+      service.getDraft(patient, 'appointment-1'),
+    ).rejects.toBeInstanceOf(ForbiddenException);
   });
 });
 
@@ -47,7 +47,9 @@ describe('TelemedicineService queue and history data integrity', () => {
       const service = new TelemedicineService(supabase as any);
 
       await expect(
-        kind === 'queue' ? service.getQueue(doctor) : service.getHistory(doctor),
+        kind === 'queue'
+          ? service.getQueue(doctor)
+          : service.getHistory(doctor),
       ).rejects.toBeInstanceOf(InternalServerErrorException);
     },
   );
@@ -58,12 +60,16 @@ describe('TelemedicineService queue and history data integrity', () => {
       const { supabase } = createSupabaseMock({
         appointments: [{ data: [appointment], error: null }],
         profiles: [{ data: [], error: null }],
-        patient_records: [{ data: null, error: { message: 'record read failed' } }],
+        patient_records: [
+          { data: null, error: { message: 'record read failed' } },
+        ],
       });
       const service = new TelemedicineService(supabase as any);
 
       await expect(
-        kind === 'queue' ? service.getQueue(doctor) : service.getHistory(doctor),
+        kind === 'queue'
+          ? service.getQueue(doctor)
+          : service.getHistory(doctor),
       ).rejects.toBeInstanceOf(InternalServerErrorException);
     },
   );

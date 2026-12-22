@@ -42,7 +42,15 @@ class WellnessGoalDto {
   description?: string;
 
   @IsOptional()
-  @IsIn(['nutrition', 'activity', 'sleep', 'stress', 'investigation', 'cycle', 'habit'])
+  @IsIn([
+    'nutrition',
+    'activity',
+    'sleep',
+    'stress',
+    'investigation',
+    'cycle',
+    'habit',
+  ])
   category?:
     | 'nutrition'
     | 'activity'
@@ -122,7 +130,9 @@ export class CreateLifestylePlanDto {
 
   @IsOptional()
   @IsString()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'followUpDate must be YYYY-MM-DD' })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'followUpDate must be YYYY-MM-DD',
+  })
   followUpDate?: string;
 
   @IsOptional()
@@ -183,7 +193,9 @@ export class UpdateLifestylePlanDto {
 
   @IsOptional()
   @IsString()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'followUpDate must be YYYY-MM-DD' })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'followUpDate must be YYYY-MM-DD',
+  })
   followUpDate?: string;
 
   @IsOptional()
@@ -224,17 +236,22 @@ export class LogGoalCompletionDto {
 export class LifestylePlansController {
   constructor(private readonly lifestylePlansService: LifestylePlansService) {}
 
-  @ApiOperation({ summary: 'List lifestyle plans (patient: published own; doctor: authored)' })
+  @ApiOperation({
+    summary: 'List lifestyle plans (patient: published own; doctor: authored)',
+  })
   @Get()
   async listPlans(
     @CurrentUser() user: AuthUser,
-    @Query('patientId', new ParseUUIDPipe({ optional: true })) patientId?: string,
+    @Query('patientId', new ParseUUIDPipe({ optional: true }))
+    patientId?: string,
   ) {
     const data = await this.lifestylePlansService.listPlans(user, patientId);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
-  @ApiOperation({ summary: 'Get lifestyle plan detail with assigned goals and recent logs' })
+  @ApiOperation({
+    summary: 'Get lifestyle plan detail with assigned goals and recent logs',
+  })
   @ApiParam({ name: 'id' })
   @Get(':id')
   async getPlan(
@@ -245,14 +262,19 @@ export class LifestylePlansController {
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
-  @ApiOperation({ summary: 'Create a new draft lifestyle plan (separate from medical Rx)' })
+  @ApiOperation({
+    summary: 'Create a new draft lifestyle plan (separate from medical Rx)',
+  })
   @Post()
   async createPlan(
     @CurrentUser() user: AuthUser,
     @Body() body: CreateLifestylePlanDto,
   ) {
     const data = await this.lifestylePlansService.createPlan(user, body);
-    return ResponseHelper.success(data, 'Lifestyle plan draft created successfully');
+    return ResponseHelper.success(
+      data,
+      'Lifestyle plan draft created successfully',
+    );
   }
 
   @ApiOperation({ summary: 'Update a draft lifestyle plan' })
@@ -264,10 +286,15 @@ export class LifestylePlansController {
     @Body() body: UpdateLifestylePlanDto,
   ) {
     const data = await this.lifestylePlansService.updatePlan(user, id, body);
-    return ResponseHelper.success(data, 'Lifestyle plan draft updated successfully');
+    return ResponseHelper.success(
+      data,
+      'Lifestyle plan draft updated successfully',
+    );
   }
 
-  @ApiOperation({ summary: 'Approve and publish a lifestyle plan to the patient' })
+  @ApiOperation({
+    summary: 'Approve and publish a lifestyle plan to the patient',
+  })
   @ApiParam({ name: 'id' })
   @Post(':id/publish')
   async publishPlan(
@@ -275,10 +302,15 @@ export class LifestylePlansController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     const data = await this.lifestylePlansService.publishPlan(user, id);
-    return ResponseHelper.success(data, 'Lifestyle plan published successfully');
+    return ResponseHelper.success(
+      data,
+      'Lifestyle plan published successfully',
+    );
   }
 
-  @ApiOperation({ summary: 'Patient marks a wellness goal completed for a given date' })
+  @ApiOperation({
+    summary: 'Patient marks a wellness goal completed for a given date',
+  })
   @ApiParam({ name: 'id' })
   @ApiParam({ name: 'goalId' })
   @Post(':id/goals/:goalId/log')
@@ -288,7 +320,12 @@ export class LifestylePlansController {
     @Param('goalId', ParseUUIDPipe) goalId: string,
     @Body() body: LogGoalCompletionDto,
   ) {
-    const data = await this.lifestylePlansService.logGoalCompletion(user, id, goalId, body);
+    const data = await this.lifestylePlansService.logGoalCompletion(
+      user,
+      id,
+      goalId,
+      body,
+    );
     return ResponseHelper.success(data, 'Wellness goal progress saved');
   }
 }

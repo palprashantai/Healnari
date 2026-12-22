@@ -23,7 +23,9 @@ export interface AppointmentPricingLock {
  *   - India ('IN', 'INDIA') -> INR (₹)
  *   - All other supported countries -> USD ($)
  */
-export function resolveCountryCurrency(countryOrCurrency?: string | null): ResolvedCurrency {
+export function resolveCountryCurrency(
+  countryOrCurrency?: string | null,
+): ResolvedCurrency {
   const code = (countryOrCurrency || '').toUpperCase().trim();
   if (
     code === 'IN' ||
@@ -43,7 +45,7 @@ export function resolveCountryCurrency(countryOrCurrency?: string | null): Resol
 
   // All non-India countries default to USD
   return {
-    country: code === 'USD' || code === '$' ? 'US' : (code || 'US'),
+    country: code === 'USD' || code === '$' ? 'US' : code || 'US',
     currency: 'USD',
     symbol: '$',
     isDomestic: false,
@@ -56,7 +58,10 @@ const PRICING_LOCK_SUFFIX = ':HN_PRICING_LOCK-->';
 /**
  * Embeds a tamper-proof pricing lock into appointment notes while preserving user reason.
  */
-export function embedPricingLock(userReason: string | null | undefined, lock: AppointmentPricingLock): string {
+export function embedPricingLock(
+  userReason: string | null | undefined,
+  lock: AppointmentPricingLock,
+): string {
   const cleanReason = (userReason || '').trim();
   const lockJson = JSON.stringify(lock);
   return `${cleanReason}\n\n${PRICING_LOCK_PREFIX}${Buffer.from(lockJson).toString('base64')}${PRICING_LOCK_SUFFIX}`.trim();
@@ -65,7 +70,9 @@ export function embedPricingLock(userReason: string | null | undefined, lock: Ap
 /**
  * Extracts the locked pricing snapshot from an appointment, or null if pre-migration.
  */
-export function extractPricingLock(appointment: any): AppointmentPricingLock | null {
+export function extractPricingLock(
+  appointment: any,
+): AppointmentPricingLock | null {
   if (!appointment) return null;
 
   // Check direct properties if present
@@ -76,8 +83,10 @@ export function extractPricingLock(appointment: any): AppointmentPricingLock | n
       patient_payable_amount: Number(appointment.patient_payable_amount),
       patient_payable_currency: appointment.patient_payable_currency || 'INR',
       exchange_rate: Number(appointment.exchange_rate || 1.0),
-      exchange_rate_source: appointment.exchange_rate_source || 'healnari_treasury_matrix_v1',
-      exchange_rate_timestamp: appointment.exchange_rate_timestamp || new Date().toISOString(),
+      exchange_rate_source:
+        appointment.exchange_rate_source || 'healnari_treasury_matrix_v1',
+      exchange_rate_timestamp:
+        appointment.exchange_rate_timestamp || new Date().toISOString(),
     };
   }
 
@@ -88,7 +97,10 @@ export function extractPricingLock(appointment: any): AppointmentPricingLock | n
 
   if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
     try {
-      const base64Str = notes.substring(startIdx + PRICING_LOCK_PREFIX.length, endIdx);
+      const base64Str = notes.substring(
+        startIdx + PRICING_LOCK_PREFIX.length,
+        endIdx,
+      );
       const jsonStr = Buffer.from(base64Str, 'base64').toString('utf8');
       const parsed = JSON.parse(jsonStr);
       return {
@@ -97,8 +109,10 @@ export function extractPricingLock(appointment: any): AppointmentPricingLock | n
         patient_payable_amount: Number(parsed.patient_payable_amount),
         patient_payable_currency: parsed.patient_payable_currency || 'INR',
         exchange_rate: Number(parsed.exchange_rate || 1.0),
-        exchange_rate_source: parsed.exchange_rate_source || 'healnari_treasury_matrix_v1',
-        exchange_rate_timestamp: parsed.exchange_rate_timestamp || new Date().toISOString(),
+        exchange_rate_source:
+          parsed.exchange_rate_source || 'healnari_treasury_matrix_v1',
+        exchange_rate_timestamp:
+          parsed.exchange_rate_timestamp || new Date().toISOString(),
       };
     } catch {
       return null;

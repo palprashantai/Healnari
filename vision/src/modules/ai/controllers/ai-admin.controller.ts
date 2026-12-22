@@ -47,7 +47,10 @@ export class CreateAiFeatureDto {
   @IsOptional() @IsString() usage_type?: string;
   @IsOptional() @IsString() unit?: string;
   @IsOptional() @IsBoolean() is_enabled?: boolean;
-  @IsOptional() @IsArray() @IsString({ each: true }) applicable_roles?: string[];
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  applicable_roles?: string[];
   @IsOptional() @IsNumber() credit_cost?: number;
 }
 
@@ -60,7 +63,10 @@ export class UpdateAiFeatureDto {
   @IsOptional() @IsString() required_plan?: string | null;
   @IsOptional() @IsNumber() monthly_limit_free?: number | null;
   @IsOptional() @IsNumber() monthly_limit_premium?: number | null;
-  @IsOptional() @IsArray() @IsString({ each: true }) applicable_roles?: string[];
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  applicable_roles?: string[];
   @IsOptional() @IsNumber() credit_cost?: number;
   @IsOptional() @IsString() status?: 'active' | 'inactive' | 'archived';
 }
@@ -69,7 +75,8 @@ export class CreateAiPlanDto {
   @IsString() name: string;
   @IsOptional() @IsString() id?: string;
   @IsOptional() @IsString() description?: string;
-  @IsOptional() @IsString() billing_cycle?: 'monthly' | 'yearly' | 'pay_per_use' | 'credit_pack' | 'lifetime';
+  @IsOptional() @IsString() billing_cycle?:
+    'monthly' | 'yearly' | 'pay_per_use' | 'credit_pack' | 'lifetime';
   @IsOptional() @IsString() product_id?: string;
   @IsOptional() @IsNumber() included_monthly_credits?: number;
   @IsOptional() @IsNumber() bonus_credits?: number;
@@ -85,7 +92,8 @@ export class CreateAiPlanDto {
 export class UpdateAiPlanDto {
   @IsOptional() @IsString() name?: string;
   @IsOptional() @IsString() description?: string;
-  @IsOptional() @IsString() billing_cycle?: 'monthly' | 'yearly' | 'pay_per_use' | 'credit_pack' | 'lifetime';
+  @IsOptional() @IsString() billing_cycle?:
+    'monthly' | 'yearly' | 'pay_per_use' | 'credit_pack' | 'lifetime';
   @IsOptional() @IsString() product_id?: string;
   @IsOptional() @IsBoolean() is_active?: boolean;
   @IsOptional() @IsBoolean() is_public?: boolean;
@@ -124,7 +132,8 @@ export class UpdateCountryDto {
   @IsOptional() @IsNumber() tax_rate?: number;
   @IsOptional() @IsString() tax_name?: string;
   @IsOptional() @IsString() tax_type?: 'inclusive' | 'exclusive';
-  @IsOptional() @IsString() payment_gateway?: 'cashfree' | 'stripe' | 'razorpay' | 'manual';
+  @IsOptional() @IsString() payment_gateway?:
+    'cashfree' | 'stripe' | 'razorpay' | 'manual';
 }
 
 export class SetRegionalPriceDto {
@@ -153,7 +162,10 @@ export class CreateCouponDto {
   @IsNumber() discount_value: number;
   @IsOptional() @IsString() allowed_country?: string;
   @IsOptional() @IsIn(['INR', 'USD']) allowed_currency?: string;
-  @IsOptional() @IsArray() @IsString({ each: true }) allowed_plan_ids?: string[];
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  allowed_plan_ids?: string[];
   @IsOptional() @IsNumber() max_uses?: number;
   @IsOptional() @IsString() valid_until?: string;
 }
@@ -165,7 +177,10 @@ export class UpdateCouponDto {
   @IsOptional() @IsString() valid_until?: string;
   @IsOptional() @IsString() allowed_country?: string;
   @IsOptional() @IsIn(['INR', 'USD']) allowed_currency?: string;
-  @IsOptional() @IsArray() @IsString({ each: true }) allowed_plan_ids?: string[];
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  allowed_plan_ids?: string[];
 }
 
 @ApiTags('Admin AI Control Center & Global Monetization')
@@ -185,25 +200,35 @@ export class AiAdminController {
 
   private requireAdmin(user: AuthUser) {
     if (user.profile.role !== ProfileRole.ADMIN) {
-      throw new ForbiddenException('Admin credentials required to access AI control center.');
+      throw new ForbiddenException(
+        'Admin credentials required to access AI control center.',
+      );
     }
   }
 
   // --- 1. Global Profitability Analytics ---
   @Get('profitability')
-  @ApiOperation({ summary: 'Get multi-currency global revenue, AI infrastructure cost, and profit margin' })
+  @ApiOperation({
+    summary:
+      'Get multi-currency global revenue, AI infrastructure cost, and profit margin',
+  })
   async getProfitability(
     @CurrentUser() user: AuthUser,
     @Query('currency') currency?: string,
   ) {
     this.requireAdmin(user);
-    const data = await this.profitabilityService.getGlobalProfitability(currency || 'USD');
+    const data = await this.profitabilityService.getGlobalProfitability(
+      currency || 'USD',
+    );
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   // --- 2. Country & Currency Management ---
   @Get('countries')
-  @ApiOperation({ summary: 'List all supported country configurations, tax rates, and gateways' })
+  @ApiOperation({
+    summary:
+      'List all supported country configurations, tax rates, and gateways',
+  })
   async getCountries(@CurrentUser() user: AuthUser) {
     this.requireAdmin(user);
     const countries = await this.pricingService.getAllCountries();
@@ -211,7 +236,9 @@ export class AiAdminController {
   }
 
   @Put('countries/:code')
-  @ApiOperation({ summary: 'Update country settings, tax configuration, or AI availability' })
+  @ApiOperation({
+    summary: 'Update country settings, tax configuration, or AI availability',
+  })
   async updateCountry(
     @CurrentUser() user: AuthUser,
     @Param('code') code: string,
@@ -222,7 +249,9 @@ export class AiAdminController {
     const updated = { ...current, ...body, code: code.toUpperCase() };
 
     try {
-      await this.supabase.admin.from('countries').upsert(updated, { onConflict: 'code' });
+      await this.supabase.admin
+        .from('countries')
+        .upsert(updated, { onConflict: 'code' });
       // Log audit
       await this.supabase.admin.from('ai_admin_audit_logs').insert({
         admin_id: user.id,
@@ -235,11 +264,16 @@ export class AiAdminController {
       });
     } catch {}
 
-    return ResponseHelper.success(updated, 'Country configuration updated successfully.');
+    return ResponseHelper.success(
+      updated,
+      'Country configuration updated successfully.',
+    );
   }
 
   @Get('currencies')
-  @ApiOperation({ summary: 'List all ISO 4217 currencies and reporting reference rates' })
+  @ApiOperation({
+    summary: 'List all ISO 4217 currencies and reporting reference rates',
+  })
   async getCurrencies(@CurrentUser() user: AuthUser) {
     this.requireAdmin(user);
     const currencies = await this.pricingService.getAllCurrencies();
@@ -280,7 +314,9 @@ export class AiAdminController {
   }
 
   @Put('plans/:id')
-  @ApiOperation({ summary: 'Update an existing AI plan, included features, and limits' })
+  @ApiOperation({
+    summary: 'Update an existing AI plan, included features, and limits',
+  })
   async updatePlan(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -296,10 +332,7 @@ export class AiAdminController {
 
   @Delete('plans/:id')
   @ApiOperation({ summary: 'Deactivate an AI plan' })
-  async deletePlan(
-    @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
-  ) {
+  async deletePlan(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     this.requireAdmin(user);
     await this.pricingService.deletePlan(id, {
       id: user.id,
@@ -309,7 +342,9 @@ export class AiAdminController {
   }
 
   @Post('prices')
-  @ApiOperation({ summary: 'Set or version explicit regional market price for a plan' })
+  @ApiOperation({
+    summary: 'Set or version explicit regional market price for a plan',
+  })
   async setRegionalPrice(
     @CurrentUser() user: AuthUser,
     @Body() body: SetRegionalPriceDto,
@@ -326,12 +361,17 @@ export class AiAdminController {
         name: user.profile?.full_name || 'Admin',
       },
     );
-    return ResponseHelper.success(priceEntry, 'Regional price published successfully.');
+    return ResponseHelper.success(
+      priceEntry,
+      'Regional price published successfully.',
+    );
   }
 
   // --- 3B. AI Credit Top-Up Packs Database Management ---
   @Get('credit-packs')
-  @ApiOperation({ summary: 'List all AI credit top-up packs from DB with INR & USD prices' })
+  @ApiOperation({
+    summary: 'List all AI credit top-up packs from DB with INR & USD prices',
+  })
   async getCreditPacksAdmin(@CurrentUser() user: AuthUser) {
     this.requireAdmin(user);
     const { data: dbPacks, error: pErr } = await this.supabase.admin
@@ -375,13 +415,16 @@ export class AiAdminController {
   }
 
   @Post('credit-packs')
-  @ApiOperation({ summary: 'Create or update an AI credit top-up pack in database' })
+  @ApiOperation({
+    summary: 'Create or update an AI credit top-up pack in database',
+  })
   async upsertCreditPack(
     @CurrentUser() user: AuthUser,
     @Body() body: UpsertCreditPackDto,
   ) {
     this.requireAdmin(user);
-    const { id, name, description, credits, price_inr, price_usd, is_active } = body;
+    const { id, name, description, credits, price_inr, price_usd, is_active } =
+      body;
 
     const packId = id || `pack_${credits}`;
 
@@ -405,7 +448,8 @@ export class AiAdminController {
       .from('ai_plans')
       .upsert(planPayload, { onConflict: 'id' });
 
-    if (plErr) throw new BadRequestException(`Failed to save pack: ${plErr.message}`);
+    if (plErr)
+      throw new BadRequestException(`Failed to save pack: ${plErr.message}`);
 
     // 2. Upsert INR price
     const { data: existingInr } = await this.supabase.admin
@@ -418,7 +462,11 @@ export class AiAdminController {
     if (existingInr) {
       await this.supabase.admin
         .from('ai_regional_prices')
-        .update({ base_amount: Number(price_inr), is_active: true, updated_at: new Date().toISOString() })
+        .update({
+          base_amount: Number(price_inr),
+          is_active: true,
+          updated_at: new Date().toISOString(),
+        })
         .eq('id', existingInr.id);
     } else {
       await this.supabase.admin.from('ai_regional_prices').insert({
@@ -441,7 +489,11 @@ export class AiAdminController {
     if (existingUsd) {
       await this.supabase.admin
         .from('ai_regional_prices')
-        .update({ base_amount: Number(price_usd), is_active: true, updated_at: new Date().toISOString() })
+        .update({
+          base_amount: Number(price_usd),
+          is_active: true,
+          updated_at: new Date().toISOString(),
+        })
         .eq('id', existingUsd.id);
     } else {
       await this.supabase.admin.from('ai_regional_prices').insert({
@@ -465,11 +517,16 @@ export class AiAdminController {
       });
     } catch {}
 
-    return ResponseHelper.success({ packId }, 'Credit pack saved successfully in database.');
+    return ResponseHelper.success(
+      { packId },
+      'Credit pack saved successfully in database.',
+    );
   }
 
   @Delete('credit-packs/:id')
-  @ApiOperation({ summary: 'Toggle status or deactivate an AI credit top-up pack' })
+  @ApiOperation({
+    summary: 'Toggle status or deactivate an AI credit top-up pack',
+  })
   async toggleCreditPackStatus(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -493,12 +550,18 @@ export class AiAdminController {
       .update({ is_active: newStatus, updated_at: new Date().toISOString() })
       .eq('plan_id', id);
 
-    return ResponseHelper.success({ id, is_active: newStatus }, `Credit pack ${newStatus ? 'activated' : 'deactivated'}.`);
+    return ResponseHelper.success(
+      { id, is_active: newStatus },
+      `Credit pack ${newStatus ? 'activated' : 'deactivated'}.`,
+    );
   }
 
   // --- 4. Pricing Profitability Simulator ---
   @Post('simulate-pricing')
-  @ApiOperation({ summary: 'Simulate unit economics, token costs, and gross margins for a plan' })
+  @ApiOperation({
+    summary:
+      'Simulate unit economics, token costs, and gross margins for a plan',
+  })
   async simulatePricing(
     @CurrentUser() user: AuthUser,
     @Body() body: PricingSimulationDto,
@@ -510,7 +573,10 @@ export class AiAdminController {
 
   // --- 5. Feature Flags & Catalog Matrix ---
   @Get('features')
-  @ApiOperation({ summary: 'List all dynamic AI features with status, usage type, and plan count' })
+  @ApiOperation({
+    summary:
+      'List all dynamic AI features with status, usage type, and plan count',
+  })
   async getFeatureFlags(@CurrentUser() user: AuthUser) {
     this.requireAdmin(user);
     const flags = await this.featureFlagService.getAllFlags();
@@ -519,7 +585,10 @@ export class AiAdminController {
     // Attach plan count to each feature
     const enriched = flags.map((f) => {
       const planCount = plans.filter(
-        (p) => p.is_active && Array.isArray(p.features) && p.features.includes(f.feature_key),
+        (p) =>
+          p.is_active &&
+          Array.isArray(p.features) &&
+          p.features.includes(f.feature_key),
       ).length;
       return {
         ...f,
@@ -537,7 +606,7 @@ export class AiAdminController {
     @Body() body: CreateAiFeatureDto,
   ) {
     this.requireAdmin(user);
-    const created = await this.featureFlagService.createFlag(body as any, {
+    const created = await this.featureFlagService.createFlag(body, {
       id: user.id,
       name: user.profile.full_name || 'Admin',
     });
@@ -545,14 +614,16 @@ export class AiAdminController {
   }
 
   @Put('features/:key')
-  @ApiOperation({ summary: 'Update configuration or access gates for an AI feature' })
+  @ApiOperation({
+    summary: 'Update configuration or access gates for an AI feature',
+  })
   async updateFeatureFlag(
     @CurrentUser() user: AuthUser,
     @Param('key') key: string,
     @Body() body: UpdateAiFeatureDto,
   ) {
     this.requireAdmin(user);
-    const updated = await this.featureFlagService.updateFlag(key, body as any, {
+    const updated = await this.featureFlagService.updateFlag(key, body, {
       id: user.id,
       name: user.profile.full_name || 'Admin',
     });
@@ -560,7 +631,9 @@ export class AiAdminController {
   }
 
   @Delete('features/:key')
-  @ApiOperation({ summary: 'Archive / Deactivate an AI feature with impact validation' })
+  @ApiOperation({
+    summary: 'Archive / Deactivate an AI feature with impact validation',
+  })
   async archiveFeature(
     @CurrentUser() user: AuthUser,
     @Param('key') key: string,
@@ -579,30 +652,41 @@ export class AiAdminController {
   }
 
   @Get('features/:key/impact')
-  @ApiOperation({ summary: 'Check which active plans use this feature before removal' })
+  @ApiOperation({
+    summary: 'Check which active plans use this feature before removal',
+  })
   async checkFeatureImpact(
     @CurrentUser() user: AuthUser,
     @Param('key') key: string,
   ) {
     this.requireAdmin(user);
     const impactedPlans = await this.featureFlagService.checkPlanImpact(key);
-    return ResponseHelper.success({ featureKey: key, impactedPlans }, SUCCESS_MESSAGES.DATA_RETRIEVED);
+    return ResponseHelper.success(
+      { featureKey: key, impactedPlans },
+      SUCCESS_MESSAGES.DATA_RETRIEVED,
+    );
   }
 
   // --- 6. Usage & Cost Metrics ---
   @Get('usage')
-  @ApiOperation({ summary: 'Get AI request volume and feature usage analytics' })
+  @ApiOperation({
+    summary: 'Get AI request volume and feature usage analytics',
+  })
   async getUsageAnalytics(
     @CurrentUser() user: AuthUser,
     @Query('days') days?: string,
   ) {
     this.requireAdmin(user);
-    const stats = await this.usageService.getUsageStats(days ? Number(days) : 30);
+    const stats = await this.usageService.getUsageStats(
+      days ? Number(days) : 30,
+    );
     return ResponseHelper.success(stats, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   @Get('cost')
-  @ApiOperation({ summary: 'Get AI unit cost, token economics, and gross margin dashboard' })
+  @ApiOperation({
+    summary: 'Get AI unit cost, token economics, and gross margin dashboard',
+  })
   async getCostDashboard(@CurrentUser() user: AuthUser) {
     this.requireAdmin(user);
     const dashboard = await this.usageService.getCostDashboard();
@@ -610,7 +694,9 @@ export class AiAdminController {
   }
 
   @Get('funnel')
-  @ApiOperation({ summary: 'Get AI paywall conversion funnel and doctor clinical metrics' })
+  @ApiOperation({
+    summary: 'Get AI paywall conversion funnel and doctor clinical metrics',
+  })
   async getFunnelStats(@CurrentUser() user: AuthUser) {
     this.requireAdmin(user);
     const funnel = await this.analyticsService.getFunnelStats();
@@ -634,7 +720,10 @@ export class AiAdminController {
   ) {
     this.requireAdmin(user);
     const saved = await this.promptService.saveTemplate(body);
-    return ResponseHelper.success(saved, 'AI Prompt template updated and versioned.');
+    return ResponseHelper.success(
+      saved,
+      'AI Prompt template updated and versioned.',
+    );
   }
 
   // --- 8. Coupons Management ---
@@ -643,22 +732,58 @@ export class AiAdminController {
   async getCoupons(@CurrentUser() user: AuthUser) {
     this.requireAdmin(user);
     try {
-      const { data } = await this.supabase.admin.from('ai_coupons').select('*').order('created_at', { ascending: false });
+      const { data } = await this.supabase.admin
+        .from('ai_coupons')
+        .select('*')
+        .order('created_at', { ascending: false });
       if (data && data.length > 0) {
         return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
       }
     } catch {}
 
     const sampleCoupons: AiCoupon[] = [
-      { code: 'HEALNARI20', discount_type: 'percentage', discount_value: 20, max_uses: 500, current_uses: 42, valid_from: new Date().toISOString(), is_active: true },
-      { code: 'WELCOME100', discount_type: 'fixed_amount', discount_value: 100, allowed_country: 'IN', allowed_currency: 'INR', max_uses: 1000, current_uses: 118, valid_from: new Date().toISOString(), is_active: true },
-      { code: 'USAPROMO5', discount_type: 'fixed_amount', discount_value: 5, allowed_country: 'US', allowed_currency: 'USD', max_uses: 500, current_uses: 19, valid_from: new Date().toISOString(), is_active: true },
+      {
+        code: 'HEALNARI20',
+        discount_type: 'percentage',
+        discount_value: 20,
+        max_uses: 500,
+        current_uses: 42,
+        valid_from: new Date().toISOString(),
+        is_active: true,
+      },
+      {
+        code: 'WELCOME100',
+        discount_type: 'fixed_amount',
+        discount_value: 100,
+        allowed_country: 'IN',
+        allowed_currency: 'INR',
+        max_uses: 1000,
+        current_uses: 118,
+        valid_from: new Date().toISOString(),
+        is_active: true,
+      },
+      {
+        code: 'USAPROMO5',
+        discount_type: 'fixed_amount',
+        discount_value: 5,
+        allowed_country: 'US',
+        allowed_currency: 'USD',
+        max_uses: 500,
+        current_uses: 19,
+        valid_from: new Date().toISOString(),
+        is_active: true,
+      },
     ];
-    return ResponseHelper.success(sampleCoupons, SUCCESS_MESSAGES.DATA_RETRIEVED);
+    return ResponseHelper.success(
+      sampleCoupons,
+      SUCCESS_MESSAGES.DATA_RETRIEVED,
+    );
   }
 
   @Post('coupons')
-  @ApiOperation({ summary: 'Create a new country/currency-scoped discount coupon' })
+  @ApiOperation({
+    summary: 'Create a new country/currency-scoped discount coupon',
+  })
   async createCoupon(
     @CurrentUser() user: AuthUser,
     @Body() body: CreateCouponDto,
@@ -698,7 +823,10 @@ export class AiAdminController {
         .eq('code', cleanCode);
     } catch {}
 
-    return ResponseHelper.success({ code: cleanCode, ...body }, 'Coupon updated successfully.');
+    return ResponseHelper.success(
+      { code: cleanCode, ...body },
+      'Coupon updated successfully.',
+    );
   }
 
   @Delete('coupons/:code')
@@ -716,12 +844,17 @@ export class AiAdminController {
         .eq('code', cleanCode);
     } catch {}
 
-    return ResponseHelper.success({ code: cleanCode }, 'Coupon deleted successfully.');
+    return ResponseHelper.success(
+      { code: cleanCode },
+      'Coupon deleted successfully.',
+    );
   }
 
   // --- 9. Admin Audit Logs ---
   @Get('audit-logs')
-  @ApiOperation({ summary: 'View immutable audit trail of all pricing and feature changes' })
+  @ApiOperation({
+    summary: 'View immutable audit trail of all pricing and feature changes',
+  })
   async getAuditLogs(
     @CurrentUser() user: AuthUser,
     @Query('limit') limit?: string,
@@ -740,10 +873,37 @@ export class AiAdminController {
     } catch {}
 
     const defaultAuditLogs = [
-      { id: '1', admin_name: 'Platform Admin', action: 'PRICE_UPDATED', entity_type: 'price', entity_id: 'patient_premium_IN_INR', reason: 'Regional price sync', created_at: new Date(Date.now() - 3600000).toISOString() },
-      { id: '2', admin_name: 'Platform Admin', action: 'COUNTRY_CONFIG_CHANGED', entity_type: 'country', entity_id: 'DE', reason: 'Activated Germany with 19% MwSt', created_at: new Date(Date.now() - 86400000).toISOString() },
-      { id: '3', admin_name: 'Platform Admin', action: 'COUPON_CREATED', entity_type: 'coupon', entity_id: 'HEALNARI20', reason: 'Global 20% campaign launch', created_at: new Date(Date.now() - 172800000).toISOString() },
+      {
+        id: '1',
+        admin_name: 'Platform Admin',
+        action: 'PRICE_UPDATED',
+        entity_type: 'price',
+        entity_id: 'patient_premium_IN_INR',
+        reason: 'Regional price sync',
+        created_at: new Date(Date.now() - 3600000).toISOString(),
+      },
+      {
+        id: '2',
+        admin_name: 'Platform Admin',
+        action: 'COUNTRY_CONFIG_CHANGED',
+        entity_type: 'country',
+        entity_id: 'DE',
+        reason: 'Activated Germany with 19% MwSt',
+        created_at: new Date(Date.now() - 86400000).toISOString(),
+      },
+      {
+        id: '3',
+        admin_name: 'Platform Admin',
+        action: 'COUPON_CREATED',
+        entity_type: 'coupon',
+        entity_id: 'HEALNARI20',
+        reason: 'Global 20% campaign launch',
+        created_at: new Date(Date.now() - 172800000).toISOString(),
+      },
     ];
-    return ResponseHelper.success(defaultAuditLogs, SUCCESS_MESSAGES.DATA_RETRIEVED);
+    return ResponseHelper.success(
+      defaultAuditLogs,
+      SUCCESS_MESSAGES.DATA_RETRIEVED,
+    );
   }
 }

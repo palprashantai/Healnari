@@ -215,14 +215,13 @@ export class AiPromptService {
   interpolate(template: string, vars: Record<string, any>): string {
     let result = template;
     for (const [key, value] of Object.entries(vars)) {
-      const formatted =
-        Array.isArray(value)
-          ? value.length > 0
-            ? value.join(', ')
-            : 'None reported'
-          : value !== undefined && value !== null
-            ? String(value)
-            : 'None';
+      const formatted = Array.isArray(value)
+        ? value.length > 0
+          ? value.join(', ')
+          : 'None reported'
+        : value !== undefined && value !== null
+          ? String(value)
+          : 'None';
       result = result.replace(new RegExp(`{{\\s*${key}\\s*}}`, 'g'), formatted);
     }
     return result;
@@ -250,8 +249,11 @@ export class AiPromptService {
   /**
    * Admin: Create or version a prompt template
    */
-  async saveTemplate(template: Partial<AiPromptTemplate>): Promise<AiPromptTemplate> {
-    if (!template.feature) throw new Error('Feature is required for prompt template');
+  async saveTemplate(
+    template: Partial<AiPromptTemplate>,
+  ): Promise<AiPromptTemplate> {
+    if (!template.feature)
+      throw new Error('Feature is required for prompt template');
 
     const feature = template.feature;
     const existing = await this.getActiveTemplate(feature);
@@ -262,7 +264,8 @@ export class AiPromptService {
       role: template.role || existing.role || 'all',
       version: newVersion,
       system_prompt: template.system_prompt || existing.system_prompt,
-      user_prompt_template: template.user_prompt_template || existing.user_prompt_template,
+      user_prompt_template:
+        template.user_prompt_template || existing.user_prompt_template,
       model: template.model || existing.model || 'gemini-1.5-flash',
       temperature: template.temperature ?? existing.temperature ?? 0.2,
       max_tokens: template.max_tokens || existing.max_tokens || 2048,

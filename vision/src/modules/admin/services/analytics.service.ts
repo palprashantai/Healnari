@@ -1,4 +1,8 @@
-import { Injectable, Logger, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { SupabaseService } from '@/core/supabase/supabase.service';
 import { FXRateService } from '@/core/fx/fx-rate.service';
 import { DecimalMath } from '@/core/utils/decimal.util';
@@ -47,7 +51,11 @@ export class AnalyticsService {
    * Helper: Parse flexible date range strings into UTC date boundaries
    * with equivalent prior period for growth calculations.
    */
-  public parseDateRange(range?: string, customFrom?: string, customTo?: string): DateRangeFilter {
+  public parseDateRange(
+    range?: string,
+    customFrom?: string,
+    customTo?: string,
+  ): DateRangeFilter {
     const now = new Date();
     const cleanRange = (range || '30d').toLowerCase().trim();
 
@@ -104,7 +112,15 @@ export class AnalyticsService {
         start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
         end = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
         priorStart = new Date(now.getFullYear(), now.getMonth() - 2, 1);
-        priorEnd = new Date(now.getFullYear(), now.getMonth() - 1, 0, 23, 59, 59, 999);
+        priorEnd = new Date(
+          now.getFullYear(),
+          now.getMonth() - 1,
+          0,
+          23,
+          59,
+          59,
+          999,
+        );
         label = 'Last Month';
         break;
       }
@@ -150,13 +166,17 @@ export class AnalyticsService {
   /**
    * Helper: Safe percentage change calculation handling zero prior periods gracefully.
    */
-  public calculateGrowth(current: number, previous: number): {
+  public calculateGrowth(
+    current: number,
+    previous: number,
+  ): {
     percent: number | null;
     display: string;
     direction: 'up' | 'down' | 'flat' | 'none';
   } {
     if (previous <= 0) {
-      if (current === 0) return { percent: 0, display: '0%', direction: 'flat' };
+      if (current === 0)
+        return { percent: 0, display: '0%', direction: 'flat' };
       return { percent: null, display: 'No previous data', direction: 'none' };
     }
     const raw = ((current - previous) / previous) * 100;
@@ -194,7 +214,9 @@ export class AnalyticsService {
           .select('id, role, country, currency, created_at'),
         this.supabase.admin
           .from('appointments')
-          .select('id, patient_id, doctor_id, status, type, specialty, scheduled_date, created_at')
+          .select(
+            'id, patient_id, doctor_id, status, type, specialty, scheduled_date, created_at',
+          )
           .is('deleted_at', null),
         this.supabase.admin
           .from('payments')
@@ -220,31 +242,50 @@ export class AnalyticsService {
       };
       const inPrior = (dateStr: string) => {
         const t = new Date(dateStr).getTime();
-        return t >= dateFilter.priorStart.getTime() && t <= dateFilter.priorEnd.getTime();
+        return (
+          t >= dateFilter.priorStart.getTime() &&
+          t <= dateFilter.priorEnd.getTime()
+        );
       };
 
       // Users
       const totalUsers = profs.length;
-      const totalPatients = profs.filter((p) => p.role === ProfileRole.PATIENT).length;
-      const totalDoctors = profs.filter((p) => p.role === ProfileRole.DOCTOR).length;
+      const totalPatients = profs.filter(
+        (p) => p.role === ProfileRole.PATIENT,
+      ).length;
+      const totalDoctors = profs.filter(
+        (p) => p.role === ProfileRole.DOCTOR,
+      ).length;
 
-      const newUsersCurrent = profs.filter((p) => inCurrent(p.created_at)).length;
+      const newUsersCurrent = profs.filter((p) =>
+        inCurrent(p.created_at),
+      ).length;
       const newUsersPrior = profs.filter((p) => inPrior(p.created_at)).length;
 
-      const newPatientsCurrent = profs.filter((p) => p.role === ProfileRole.PATIENT && inCurrent(p.created_at)).length;
-      const newPatientsPrior = profs.filter((p) => p.role === ProfileRole.PATIENT && inPrior(p.created_at)).length;
+      const newPatientsCurrent = profs.filter(
+        (p) => p.role === ProfileRole.PATIENT && inCurrent(p.created_at),
+      ).length;
+      const newPatientsPrior = profs.filter(
+        (p) => p.role === ProfileRole.PATIENT && inPrior(p.created_at),
+      ).length;
 
-      const newDoctorsCurrent = profs.filter((p) => p.role === ProfileRole.DOCTOR && inCurrent(p.created_at)).length;
-      const newDoctorsPrior = profs.filter((p) => p.role === ProfileRole.DOCTOR && inPrior(p.created_at)).length;
+      const newDoctorsCurrent = profs.filter(
+        (p) => p.role === ProfileRole.DOCTOR && inCurrent(p.created_at),
+      ).length;
+      const newDoctorsPrior = profs.filter(
+        (p) => p.role === ProfileRole.DOCTOR && inPrior(p.created_at),
+      ).length;
 
       // Active Users: Users who had an appointment or transaction in current period
       const activePatientIds = new Set<string>();
       const activeDoctorIds = new Set<string>();
 
-      apts.filter((a) => inCurrent(a.created_at || a.scheduled_date)).forEach((a) => {
-        if (a.patient_id) activePatientIds.add(a.patient_id);
-        if (a.doctor_id) activeDoctorIds.add(a.doctor_id);
-      });
+      apts
+        .filter((a) => inCurrent(a.created_at || a.scheduled_date))
+        .forEach((a) => {
+          if (a.patient_id) activePatientIds.add(a.patient_id);
+          if (a.doctor_id) activeDoctorIds.add(a.doctor_id);
+        });
 
       // Financials: Normalize using FXRateService
       let grossVolumeCurrent = 0;
@@ -256,8 +297,15 @@ export class AnalyticsService {
 
       // Process consultation payments
       pays.forEach((p) => {
-        const origAmt = Number(p.base_amount ?? p.original_amount ?? p.amount ?? 0);
-        const origCurr = ((p.base_currency ?? p.original_currency ?? p.currency ?? 'INR') as string).toUpperCase();
+        const origAmt = Number(
+          p.base_amount ?? p.original_amount ?? p.amount ?? 0,
+        );
+        const origCurr = (
+          (p.base_currency ??
+            p.original_currency ??
+            p.currency ??
+            'INR') as string
+        ).toUpperCase();
 
         const convertedGross = this.fxRateService.reproduceReportingValue(
           origAmt,
@@ -289,32 +337,48 @@ export class AnalyticsService {
 
         if (inCurrent(p.created_at)) {
           if (isPaid) {
-            grossVolumeCurrent = DecimalMath.add(grossVolumeCurrent, convertedGross);
-            platformRevenueCurrent = DecimalMath.add(platformRevenueCurrent, convertedPlatformFee);
-            doctorEarningsCurrent = DecimalMath.add(doctorEarningsCurrent, convertedPayout);
+            grossVolumeCurrent = DecimalMath.add(
+              grossVolumeCurrent,
+              convertedGross,
+            );
+            platformRevenueCurrent = DecimalMath.add(
+              platformRevenueCurrent,
+              convertedPlatformFee,
+            );
+            doctorEarningsCurrent = DecimalMath.add(
+              doctorEarningsCurrent,
+              convertedPayout,
+            );
           }
           if (isRefunded || refAmt > 0) {
-            const actualRefund = isRefunded ? convertedGross : this.fxRateService.reproduceReportingValue(
-              refAmt,
-              origCurr,
-              repCurr,
-              p.fx_rate,
-              p.reporting_currency,
-            );
+            const actualRefund = isRefunded
+              ? convertedGross
+              : this.fxRateService.reproduceReportingValue(
+                  refAmt,
+                  origCurr,
+                  repCurr,
+                  p.fx_rate,
+                  p.reporting_currency,
+                );
             refundsCurrent = DecimalMath.add(refundsCurrent, actualRefund);
           }
         }
 
         if (inPrior(p.created_at) && isPaid) {
           grossVolumePrior = DecimalMath.add(grossVolumePrior, convertedGross);
-          platformRevenuePrior = DecimalMath.add(platformRevenuePrior, convertedPlatformFee);
+          platformRevenuePrior = DecimalMath.add(
+            platformRevenuePrior,
+            convertedPlatformFee,
+          );
         }
       });
 
       // Process AI Transactions (100% platform revenue)
       let aiRevenueCurrent = 0;
       aiTx.forEach((t) => {
-        const isPaid = ['paid', 'success', 'active'].includes(String(t.status || '').toLowerCase());
+        const isPaid = ['paid', 'success', 'active'].includes(
+          String(t.status || '').toLowerCase(),
+        );
         if (!isPaid) return;
 
         const origAmt = Number(t.final_amount || t.base_amount || 0);
@@ -329,73 +393,145 @@ export class AnalyticsService {
 
         if (inCurrent(t.created_at)) {
           grossVolumeCurrent = DecimalMath.add(grossVolumeCurrent, converted);
-          platformRevenueCurrent = DecimalMath.add(platformRevenueCurrent, converted);
+          platformRevenueCurrent = DecimalMath.add(
+            platformRevenueCurrent,
+            converted,
+          );
           aiRevenueCurrent = DecimalMath.add(aiRevenueCurrent, converted);
         }
         if (inPrior(t.created_at)) {
           grossVolumePrior = DecimalMath.add(grossVolumePrior, converted);
-          platformRevenuePrior = DecimalMath.add(platformRevenuePrior, converted);
+          platformRevenuePrior = DecimalMath.add(
+            platformRevenuePrior,
+            converted,
+          );
         }
       });
 
-      const netRevenueCurrent = DecimalMath.subtract(grossVolumeCurrent, refundsCurrent);
+      const netRevenueCurrent = DecimalMath.subtract(
+        grossVolumeCurrent,
+        refundsCurrent,
+      );
 
       // Appointments metrics
-      const currentApts = apts.filter((a) => inCurrent(a.created_at || a.scheduled_date));
-      const priorApts = apts.filter((a) => inPrior(a.created_at || a.scheduled_date));
+      const currentApts = apts.filter((a) =>
+        inCurrent(a.created_at || a.scheduled_date),
+      );
+      const priorApts = apts.filter((a) =>
+        inPrior(a.created_at || a.scheduled_date),
+      );
 
-      const completedCurrent = currentApts.filter((a) => a.status === AppointmentStatus.DONE).length;
-      const completedPrior = priorApts.filter((a) => a.status === AppointmentStatus.DONE).length;
+      const completedCurrent = currentApts.filter(
+        (a) => a.status === AppointmentStatus.DONE,
+      ).length;
+      const completedPrior = priorApts.filter(
+        (a) => a.status === AppointmentStatus.DONE,
+      ).length;
 
-      const cancelledCurrent = currentApts.filter((a) => a.status === AppointmentStatus.CANCELLED).length;
-      const noShowCurrent = currentApts.filter((a) => a.status === AppointmentStatus.NO_SHOW).length;
+      const cancelledCurrent = currentApts.filter(
+        (a) => a.status === AppointmentStatus.CANCELLED,
+      ).length;
+      const noShowCurrent = currentApts.filter(
+        (a) => a.status === AppointmentStatus.NO_SHOW,
+      ).length;
 
       // Conversion & Retention
       const totalBooked = currentApts.length;
-      const conversionRate = totalBooked > 0 ? Number(((completedCurrent / totalBooked) * 100).toFixed(1)) : 0;
+      const conversionRate =
+        totalBooked > 0
+          ? Number(((completedCurrent / totalBooked) * 100).toFixed(1))
+          : 0;
 
       // Repeat patients: Patients with >= 2 completed appointments all-time
       const patientDoneCounts = new Map<string, number>();
-      apts.filter((a) => a.status === AppointmentStatus.DONE).forEach((a) => {
-        patientDoneCounts.set(a.patient_id, (patientDoneCounts.get(a.patient_id) || 0) + 1);
-      });
+      apts
+        .filter((a) => a.status === AppointmentStatus.DONE)
+        .forEach((a) => {
+          patientDoneCounts.set(
+            a.patient_id,
+            (patientDoneCounts.get(a.patient_id) || 0) + 1,
+          );
+        });
       const patientsWithDone = Array.from(patientDoneCounts.values());
       const repeatPatientsCount = patientsWithDone.filter((c) => c >= 2).length;
-      const retentionRate = patientsWithDone.length > 0
-        ? Number(((repeatPatientsCount / patientsWithDone.length) * 100).toFixed(1))
-        : 0;
+      const retentionRate =
+        patientsWithDone.length > 0
+          ? Number(
+              ((repeatPatientsCount / patientsWithDone.length) * 100).toFixed(
+                1,
+              ),
+            )
+          : 0;
 
       const result = {
         period: dateFilter.label,
         reportingCurrency: repCurr,
         kpis: {
-          totalUsers: { value: totalUsers, newInPeriod: newUsersCurrent, growth: this.calculateGrowth(newUsersCurrent, newUsersPrior) },
-          totalPatients: { value: totalPatients, activeInPeriod: activePatientIds.size, newInPeriod: newPatientsCurrent, growth: this.calculateGrowth(newPatientsCurrent, newPatientsPrior) },
-          totalDoctors: { value: totalDoctors, activeInPeriod: activeDoctorIds.size, newInPeriod: newDoctorsCurrent, growth: this.calculateGrowth(newDoctorsCurrent, newDoctorsPrior) },
-          grossRevenue: { value: grossVolumeCurrent, currency: repCurr, growth: this.calculateGrowth(grossVolumeCurrent, grossVolumePrior) },
+          totalUsers: {
+            value: totalUsers,
+            newInPeriod: newUsersCurrent,
+            growth: this.calculateGrowth(newUsersCurrent, newUsersPrior),
+          },
+          totalPatients: {
+            value: totalPatients,
+            activeInPeriod: activePatientIds.size,
+            newInPeriod: newPatientsCurrent,
+            growth: this.calculateGrowth(newPatientsCurrent, newPatientsPrior),
+          },
+          totalDoctors: {
+            value: totalDoctors,
+            activeInPeriod: activeDoctorIds.size,
+            newInPeriod: newDoctorsCurrent,
+            growth: this.calculateGrowth(newDoctorsCurrent, newDoctorsPrior),
+          },
+          grossRevenue: {
+            value: grossVolumeCurrent,
+            currency: repCurr,
+            growth: this.calculateGrowth(grossVolumeCurrent, grossVolumePrior),
+          },
           netRevenue: { value: netRevenueCurrent, currency: repCurr },
-          platformRevenue: { value: platformRevenueCurrent, currency: repCurr, growth: this.calculateGrowth(platformRevenueCurrent, platformRevenuePrior) },
+          platformRevenue: {
+            value: platformRevenueCurrent,
+            currency: repCurr,
+            growth: this.calculateGrowth(
+              platformRevenueCurrent,
+              platformRevenuePrior,
+            ),
+          },
           doctorEarnings: { value: doctorEarningsCurrent, currency: repCurr },
           refunds: { value: refundsCurrent, currency: repCurr },
           aiRevenue: { value: aiRevenueCurrent, currency: repCurr },
-          consultationsCompleted: { value: completedCurrent, growth: this.calculateGrowth(completedCurrent, completedPrior) },
+          consultationsCompleted: {
+            value: completedCurrent,
+            growth: this.calculateGrowth(completedCurrent, completedPrior),
+          },
           conversionRate: { value: conversionRate, unit: '%' },
-          retentionRate: { value: retentionRate, repeatPatients: repeatPatientsCount, unit: '%' },
+          retentionRate: {
+            value: retentionRate,
+            repeatPatients: repeatPatientsCount,
+            unit: '%',
+          },
         },
         appointmentBreakdown: {
           total: totalBooked,
           completed: completedCurrent,
           cancelled: cancelledCurrent,
           noShow: noShowCurrent,
-          scheduled: totalBooked - (completedCurrent + cancelledCurrent + noShowCurrent),
+          scheduled:
+            totalBooked - (completedCurrent + cancelledCurrent + noShowCurrent),
         },
       };
 
       this.setCache(cacheKey, result);
       return result;
     } catch (error: any) {
-      this.logger.error(`Error in getAdminOverview: ${error?.message}`, error?.stack);
-      throw new InternalServerErrorException('Failed to calculate admin overview telemetry');
+      this.logger.error(
+        `Error in getAdminOverview: ${error?.message}`,
+        error?.stack,
+      );
+      throw new InternalServerErrorException(
+        'Failed to calculate admin overview telemetry',
+      );
     }
   }
 
@@ -413,11 +549,20 @@ export class AnalyticsService {
     }
 
     try {
-      const [{ data: payments }, { data: aiTxns }, { data: profiles }] = await Promise.all([
-        this.supabase.admin.from('payments').select('*').order('created_at', { ascending: false }),
-        this.supabase.admin.from('ai_transactions').select('*').order('created_at', { ascending: false }),
-        this.supabase.admin.from('profiles').select('id, full_name, specialty, role'),
-      ]);
+      const [{ data: payments }, { data: aiTxns }, { data: profiles }] =
+        await Promise.all([
+          this.supabase.admin
+            .from('payments')
+            .select('*')
+            .order('created_at', { ascending: false }),
+          this.supabase.admin
+            .from('ai_transactions')
+            .select('*')
+            .order('created_at', { ascending: false }),
+          this.supabase.admin
+            .from('profiles')
+            .select('id, full_name, specialty, role'),
+        ]);
 
       const pays = payments || [];
       const aiTx = aiTxns || [];
@@ -439,23 +584,31 @@ export class AnalyticsService {
       let failedPaymentsCount = 0;
       let cancelledPaymentsCount = 0;
 
-      const currencyBreakdownMap = new Map<string, {
-        currency: string;
-        count: number;
-        grossAmount: number;
-        platformFeeAmount: number;
-        providerPayoutAmount: number;
-        refundAmount: number;
-        netAmount: number;
-      }>();
+      const currencyBreakdownMap = new Map<
+        string,
+        {
+          currency: string;
+          count: number;
+          grossAmount: number;
+          platformFeeAmount: number;
+          providerPayoutAmount: number;
+          refundAmount: number;
+          netAmount: number;
+        }
+      >();
 
       const revenueByDoctorMap = new Map<string, number>();
       const revenueByPatientMap = new Map<string, number>();
       const revenueBySpecialtyMap = new Map<string, number>();
-      const trendMap = new Map<string, { gross: number; platform: number; doctor: number; count: number }>();
+      const trendMap = new Map<
+        string,
+        { gross: number; platform: number; doctor: number; count: number }
+      >();
 
       // Initialize trend buckets based on range
-      const isDaily = ['today', 'yesterday', '7d', '30d'].includes((range || '30d').toLowerCase());
+      const isDaily = ['today', 'yesterday', '7d', '30d'].includes(
+        (range || '30d').toLowerCase(),
+      );
       const trendPoints = isDaily ? 30 : 6;
 
       for (let i = trendPoints - 1; i >= 0; i--) {
@@ -473,13 +626,23 @@ export class AnalyticsService {
 
       // Process consultation payments
       pays.forEach((p) => {
-        const origAmt = Number(p.base_amount ?? p.original_amount ?? p.amount ?? 0);
-        const origCurr = ((p.base_currency ?? p.original_currency ?? p.currency ?? 'INR') as string).toUpperCase();
+        const origAmt = Number(
+          p.base_amount ?? p.original_amount ?? p.amount ?? 0,
+        );
+        const origCurr = (
+          (p.base_currency ??
+            p.original_currency ??
+            p.currency ??
+            'INR') as string
+        ).toUpperCase();
         const breakdown = CommissionCalculator.fromStoredPayment(p);
 
         const fee = breakdown.commissionAmount;
         const payout = breakdown.providerPayoutAmount;
-        const refAmt = Number(p.refund_amount || (p.status === PaymentStatus.REFUNDED ? origAmt : 0));
+        const refAmt = Number(
+          p.refund_amount ||
+            (p.status === PaymentStatus.REFUNDED ? origAmt : 0),
+        );
 
         // Currency segregation
         const cEntry = currencyBreakdownMap.get(origCurr) || {
@@ -496,13 +659,22 @@ export class AnalyticsService {
           cEntry.count += 1;
           if (p.status === PaymentStatus.PAID) {
             cEntry.grossAmount = DecimalMath.add(cEntry.grossAmount, origAmt);
-            cEntry.platformFeeAmount = DecimalMath.add(cEntry.platformFeeAmount, fee);
-            cEntry.providerPayoutAmount = DecimalMath.add(cEntry.providerPayoutAmount, payout);
+            cEntry.platformFeeAmount = DecimalMath.add(
+              cEntry.platformFeeAmount,
+              fee,
+            );
+            cEntry.providerPayoutAmount = DecimalMath.add(
+              cEntry.providerPayoutAmount,
+              payout,
+            );
           }
           if (refAmt > 0) {
             cEntry.refundAmount = DecimalMath.add(cEntry.refundAmount, refAmt);
           }
-          cEntry.netAmount = DecimalMath.subtract(cEntry.grossAmount, cEntry.refundAmount);
+          cEntry.netAmount = DecimalMath.subtract(
+            cEntry.grossAmount,
+            cEntry.refundAmount,
+          );
           currencyBreakdownMap.set(origCurr, cEntry);
         }
 
@@ -511,32 +683,71 @@ export class AnalyticsService {
           if (p.status === PaymentStatus.PAID) successfulPaymentsCount++;
           else if (p.status === PaymentStatus.PENDING) pendingPaymentsCount++;
           else if (p.status === PaymentStatus.FAILED) failedPaymentsCount++;
-          else if (String(p.status || '').toLowerCase() === 'cancelled') cancelledPaymentsCount++;
+          else if (String(p.status || '').toLowerCase() === 'cancelled')
+            cancelledPaymentsCount++;
         }
 
         // Reporting currency conversions
         if (p.status === PaymentStatus.PAID && inRange(p.created_at)) {
-          const convGross = this.fxRateService.reproduceReportingValue(origAmt, origCurr, repCurr, p.fx_rate, p.reporting_currency);
-          const convFee = this.fxRateService.reproduceReportingValue(fee, origCurr, repCurr, p.fx_rate, p.reporting_currency);
-          const convPayout = this.fxRateService.reproduceReportingValue(payout, origCurr, repCurr, p.fx_rate, p.reporting_currency);
+          const convGross = this.fxRateService.reproduceReportingValue(
+            origAmt,
+            origCurr,
+            repCurr,
+            p.fx_rate,
+            p.reporting_currency,
+          );
+          const convFee = this.fxRateService.reproduceReportingValue(
+            fee,
+            origCurr,
+            repCurr,
+            p.fx_rate,
+            p.reporting_currency,
+          );
+          const convPayout = this.fxRateService.reproduceReportingValue(
+            payout,
+            origCurr,
+            repCurr,
+            p.fx_rate,
+            p.reporting_currency,
+          );
 
           grossGMV = DecimalMath.add(grossGMV, convGross);
           platformRevenue = DecimalMath.add(platformRevenue, convFee);
           doctorEarnings = DecimalMath.add(doctorEarnings, convPayout);
 
           if (p.doctor_id) {
-            revenueByDoctorMap.set(p.doctor_id, DecimalMath.add(revenueByDoctorMap.get(p.doctor_id) || 0, convGross));
+            revenueByDoctorMap.set(
+              p.doctor_id,
+              DecimalMath.add(
+                revenueByDoctorMap.get(p.doctor_id) || 0,
+                convGross,
+              ),
+            );
           }
           if (p.patient_id) {
-            revenueByPatientMap.set(p.patient_id, DecimalMath.add(revenueByPatientMap.get(p.patient_id) || 0, convGross));
+            revenueByPatientMap.set(
+              p.patient_id,
+              DecimalMath.add(
+                revenueByPatientMap.get(p.patient_id) || 0,
+                convGross,
+              ),
+            );
           }
 
           const specialty = p.category || p.service || 'General Practice';
-          revenueBySpecialtyMap.set(specialty, DecimalMath.add(revenueBySpecialtyMap.get(specialty) || 0, convGross));
+          revenueBySpecialtyMap.set(
+            specialty,
+            DecimalMath.add(
+              revenueBySpecialtyMap.get(specialty) || 0,
+              convGross,
+            ),
+          );
 
           // Trend bucketing
           const pDate = new Date(p.created_at);
-          const key = isDaily ? pDate.toISOString().slice(0, 10) : pDate.toLocaleString('en-US', { month: 'short' });
+          const key = isDaily
+            ? pDate.toISOString().slice(0, 10)
+            : pDate.toLocaleString('en-US', { month: 'short' });
           if (trendMap.has(key)) {
             const pt = trendMap.get(key)!;
             pt.gross = DecimalMath.add(pt.gross, convGross);
@@ -547,7 +758,13 @@ export class AnalyticsService {
         }
 
         if (refAmt > 0 && inRange(p.created_at)) {
-          const convRef = this.fxRateService.reproduceReportingValue(refAmt, origCurr, repCurr, p.fx_rate, p.reporting_currency);
+          const convRef = this.fxRateService.reproduceReportingValue(
+            refAmt,
+            origCurr,
+            repCurr,
+            p.fx_rate,
+            p.reporting_currency,
+          );
           totalRefunds = DecimalMath.add(totalRefunds, convRef);
         }
       });
@@ -555,12 +772,20 @@ export class AnalyticsService {
       // Process AI Transactions
       let aiTotalRevenue = 0;
       aiTx.forEach((t) => {
-        const isPaid = ['paid', 'success', 'active'].includes(String(t.status || '').toLowerCase());
+        const isPaid = ['paid', 'success', 'active'].includes(
+          String(t.status || '').toLowerCase(),
+        );
         if (!isPaid || !inRange(t.created_at)) return;
 
         const origAmt = Number(t.final_amount || t.base_amount || 0);
         const origCurr = (t.original_currency || 'INR').toUpperCase();
-        const convGross = this.fxRateService.reproduceReportingValue(origAmt, origCurr, repCurr, t.fx_rate_applied, t.reporting_currency);
+        const convGross = this.fxRateService.reproduceReportingValue(
+          origAmt,
+          origCurr,
+          repCurr,
+          t.fx_rate_applied,
+          t.reporting_currency,
+        );
 
         grossGMV = DecimalMath.add(grossGMV, convGross);
         platformRevenue = DecimalMath.add(platformRevenue, convGross);
@@ -579,13 +804,21 @@ export class AnalyticsService {
         };
         cEntry.count += 1;
         cEntry.grossAmount = DecimalMath.add(cEntry.grossAmount, origAmt);
-        cEntry.platformFeeAmount = DecimalMath.add(cEntry.platformFeeAmount, origAmt);
-        cEntry.netAmount = DecimalMath.subtract(cEntry.grossAmount, cEntry.refundAmount);
+        cEntry.platformFeeAmount = DecimalMath.add(
+          cEntry.platformFeeAmount,
+          origAmt,
+        );
+        cEntry.netAmount = DecimalMath.subtract(
+          cEntry.grossAmount,
+          cEntry.refundAmount,
+        );
         currencyBreakdownMap.set(origCurr, cEntry);
 
         // Trend
         const tDate = new Date(t.created_at);
-        const key = isDaily ? tDate.toISOString().slice(0, 10) : tDate.toLocaleString('en-US', { month: 'short' });
+        const key = isDaily
+          ? tDate.toISOString().slice(0, 10)
+          : tDate.toLocaleString('en-US', { month: 'short' });
         if (trendMap.has(key)) {
           const pt = trendMap.get(key)!;
           pt.gross = DecimalMath.add(pt.gross, convGross);
@@ -597,10 +830,24 @@ export class AnalyticsService {
       const netRevenue = DecimalMath.subtract(grossGMV, totalRefunds);
       const totalTxCount = Math.max(1, successfulPaymentsCount);
 
-      const aov = successfulPaymentsCount > 0 ? Number((grossGMV / successfulPaymentsCount).toFixed(2)) : 0;
-      const acv = pays.filter((p) => p.status === PaymentStatus.PAID && inRange(p.created_at)).length > 0
-        ? Number((DecimalMath.subtract(grossGMV, aiTotalRevenue) / pays.filter((p) => p.status === PaymentStatus.PAID && inRange(p.created_at)).length).toFixed(2))
-        : 0;
+      const aov =
+        successfulPaymentsCount > 0
+          ? Number((grossGMV / successfulPaymentsCount).toFixed(2))
+          : 0;
+      const acv =
+        pays.filter(
+          (p) => p.status === PaymentStatus.PAID && inRange(p.created_at),
+        ).length > 0
+          ? Number(
+              (
+                DecimalMath.subtract(grossGMV, aiTotalRevenue) /
+                pays.filter(
+                  (p) =>
+                    p.status === PaymentStatus.PAID && inRange(p.created_at),
+                ).length
+              ).toFixed(2),
+            )
+          : 0;
 
       const revenueTrend = Array.from(trendMap.entries()).map(([label, d]) => ({
         date: label,
@@ -610,11 +857,20 @@ export class AnalyticsService {
         transactions: d.count,
       }));
 
-      const specialtyRevenue = Array.from(revenueBySpecialtyMap.entries()).map(([name, value], i) => ({
-        name,
-        value: Number(value.toFixed(2)),
-        color: ['#6B46C1', '#10B981', '#0EA5E9', '#F59E0B', '#E23E8C', '#8B5CF6'][i % 6],
-      }));
+      const specialtyRevenue = Array.from(revenueBySpecialtyMap.entries()).map(
+        ([name, value], i) => ({
+          name,
+          value: Number(value.toFixed(2)),
+          color: [
+            '#6B46C1',
+            '#10B981',
+            '#0EA5E9',
+            '#F59E0B',
+            '#E23E8C',
+            '#8B5CF6',
+          ][i % 6],
+        }),
+      );
 
       const topDoctors = Array.from(revenueByDoctorMap.entries())
         .map(([id, amount]) => ({
@@ -644,7 +900,11 @@ export class AnalyticsService {
           pending: pendingPaymentsCount,
           failed: failedPaymentsCount,
           cancelled: cancelledPaymentsCount,
-          total: successfulPaymentsCount + pendingPaymentsCount + failedPaymentsCount + cancelledPaymentsCount,
+          total:
+            successfulPaymentsCount +
+            pendingPaymentsCount +
+            failedPaymentsCount +
+            cancelledPaymentsCount,
         },
         currencyBreakdown: Array.from(currencyBreakdownMap.values()),
         revenueTrend,
@@ -655,8 +915,13 @@ export class AnalyticsService {
       this.setCache(cacheKey, result);
       return result;
     } catch (error: any) {
-      this.logger.error(`Error in getAdminRevenue: ${error?.message}`, error?.stack);
-      throw new InternalServerErrorException('Failed to calculate revenue analytics');
+      this.logger.error(
+        `Error in getAdminRevenue: ${error?.message}`,
+        error?.stack,
+      );
+      throw new InternalServerErrorException(
+        'Failed to calculate revenue analytics',
+      );
     }
   }
 
@@ -679,10 +944,19 @@ export class AnalyticsService {
         { data: appointments },
         { data: payments },
       ] = await Promise.all([
-        this.supabase.admin.from('newsletter_subscribers').select('id, created_at'),
-        this.supabase.admin.from('profiles').select('id, role, full_name, phone, created_at'),
-        this.supabase.admin.from('appointments').select('id, patient_id, status, created_at').is('deleted_at', null),
-        this.supabase.admin.from('payments').select('id, patient_id, appointment_id, status, created_at'),
+        this.supabase.admin
+          .from('newsletter_subscribers')
+          .select('id, created_at'),
+        this.supabase.admin
+          .from('profiles')
+          .select('id, role, full_name, phone, created_at'),
+        this.supabase.admin
+          .from('appointments')
+          .select('id, patient_id, status, created_at')
+          .is('deleted_at', null),
+        this.supabase.admin
+          .from('payments')
+          .select('id, patient_id, appointment_id, status, created_at'),
       ]);
 
       const inRange = (d?: string | null) => {
@@ -692,17 +966,26 @@ export class AnalyticsService {
       };
 
       // 1. Visitors / Leads baseline
-      const newsletterSubscribers = (leads || []).filter((l) => inRange(l.created_at)).length;
-      const patientSignups = (profiles || []).filter((p) => p.role === ProfileRole.PATIENT && inRange(p.created_at));
+      const newsletterSubscribers = (leads || []).filter((l) =>
+        inRange(l.created_at),
+      ).length;
+      const patientSignups = (profiles || []).filter(
+        (p) => p.role === ProfileRole.PATIENT && inRange(p.created_at),
+      );
 
       // Estimated total visitors from lead ratio or signup base (at least 1.5x signups if cold)
-      const visitorsEstimate = Math.max(newsletterSubscribers + patientSignups.length, patientSignups.length > 0 ? patientSignups.length * 3 : 10);
+      const visitorsEstimate = Math.max(
+        newsletterSubscribers + patientSignups.length,
+        patientSignups.length > 0 ? patientSignups.length * 3 : 10,
+      );
 
       // 2. User Signups
       const signupsCount = patientSignups.length;
 
       // 3. Profiles Completed (has full_name & phone)
-      const profilesCompleted = patientSignups.filter((p) => Boolean(p.full_name && p.phone)).length;
+      const profilesCompleted = patientSignups.filter((p) =>
+        Boolean(p.full_name && p.phone),
+      ).length;
 
       // 4. Doctor Viewed / Searched (Active browsing in timeframe)
       const aptList = (appointments || []).filter((a) => inRange(a.created_at));
@@ -712,31 +995,51 @@ export class AnalyticsService {
         ...aptList.map((a) => a.patient_id),
         ...payList.map((p) => p.patient_id),
       ]);
-      const doctorsViewedCount = Math.max(distinctInteractedPatients.size, signupsCount > 0 ? Math.round(signupsCount * 0.8) : 0);
+      const doctorsViewedCount = Math.max(
+        distinctInteractedPatients.size,
+        signupsCount > 0 ? Math.round(signupsCount * 0.8) : 0,
+      );
 
       // 5. Consultation Requested
       const consultsRequested = aptList.length;
 
       // 6. Consultation Approved
       const consultsApproved = aptList.filter((a) =>
-        [AppointmentStatus.APPROVED, AppointmentStatus.UPCOMING, AppointmentStatus.WAITING, AppointmentStatus.IN_PROGRESS, AppointmentStatus.DONE].includes(a.status),
+        [
+          AppointmentStatus.APPROVED,
+          AppointmentStatus.UPCOMING,
+          AppointmentStatus.WAITING,
+          AppointmentStatus.IN_PROGRESS,
+          AppointmentStatus.DONE,
+        ].includes(a.status),
       ).length;
 
       // 7. Payment Started / Pending
       const paymentStarted = payList.length;
 
       // 8. Payment Completed / Confirmed
-      const paymentCompleted = payList.filter((p) => p.status === PaymentStatus.PAID).length;
+      const paymentCompleted = payList.filter(
+        (p) => p.status === PaymentStatus.PAID,
+      ).length;
 
       // 9. Consultation Completed
-      const consultsCompleted = aptList.filter((a) => a.status === AppointmentStatus.DONE).length;
+      const consultsCompleted = aptList.filter(
+        (a) => a.status === AppointmentStatus.DONE,
+      ).length;
 
       // 10. Repeat Consultation
       const patientAptCounts = new Map<string, number>();
-      (appointments || []).filter((a) => a.status === AppointmentStatus.DONE).forEach((a) => {
-        patientAptCounts.set(a.patient_id, (patientAptCounts.get(a.patient_id) || 0) + 1);
-      });
-      const repeatConsultations = Array.from(patientAptCounts.values()).filter((c) => c >= 2).length;
+      (appointments || [])
+        .filter((a) => a.status === AppointmentStatus.DONE)
+        .forEach((a) => {
+          patientAptCounts.set(
+            a.patient_id,
+            (patientAptCounts.get(a.patient_id) || 0) + 1,
+          );
+        });
+      const repeatConsultations = Array.from(patientAptCounts.values()).filter(
+        (c) => c >= 2,
+      ).length;
 
       const stages = [
         { stage: '1. Web Visitors / Inbound', count: visitorsEstimate },
@@ -755,8 +1058,11 @@ export class AnalyticsService {
       const topCount = Math.max(1, stages[0].count);
       const funnel = stages.map((s, idx) => {
         const prevCount = idx === 0 ? s.count : stages[idx - 1].count;
-        const conversionFromPrev = prevCount > 0 ? Number(((s.count / prevCount) * 100).toFixed(1)) : 0;
-        const overallConversion = Number(((s.count / topCount) * 100).toFixed(1));
+        const conversionFromPrev =
+          prevCount > 0 ? Number(((s.count / prevCount) * 100).toFixed(1)) : 0;
+        const overallConversion = Number(
+          ((s.count / topCount) * 100).toFixed(1),
+        );
         return {
           ...s,
           conversionFromPrev: `${conversionFromPrev}%`,
@@ -779,8 +1085,13 @@ export class AnalyticsService {
       this.setCache(cacheKey, result);
       return result;
     } catch (error: any) {
-      this.logger.error(`Error in getMarketplaceFunnel: ${error?.message}`, error?.stack);
-      throw new InternalServerErrorException('Failed to calculate marketplace funnel');
+      this.logger.error(
+        `Error in getMarketplaceFunnel: ${error?.message}`,
+        error?.stack,
+      );
+      throw new InternalServerErrorException(
+        'Failed to calculate marketplace funnel',
+      );
     }
   }
 
@@ -801,7 +1112,10 @@ export class AnalyticsService {
         this.supabase.admin.from('payments').select('*'),
         this.supabase.admin.from('payouts').select('*'),
         this.supabase.admin.from('refund_requests').select('*'),
-        this.supabase.admin.from('appointments').select('id, status, patient_id, doctor_id').is('deleted_at', null),
+        this.supabase.admin
+          .from('appointments')
+          .select('id, status, patient_id, doctor_id')
+          .is('deleted_at', null),
         this.supabase.admin.from('ai_transactions').select('*'),
       ]);
 
@@ -812,7 +1126,9 @@ export class AnalyticsService {
       const aiTx = aiTxns || [];
 
       const aptIdSet = new Set(apts.map((a) => a.id));
-      const payAptIdSet = new Set(pays.map((p) => p.appointment_id).filter(Boolean));
+      const payAptIdSet = new Set(
+        pays.map((p) => p.appointment_id).filter(Boolean),
+      );
 
       let totalGross = 0;
       let totalPlatformFees = 0;
@@ -830,21 +1146,54 @@ export class AnalyticsService {
 
       // 1. Audit consultation payments
       pays.forEach((p) => {
-        const origAmt = Number(p.base_amount ?? p.original_amount ?? p.amount ?? 0);
-        const origCurr = ((p.base_currency ?? p.original_currency ?? p.currency ?? 'INR') as string).toUpperCase();
+        const origAmt = Number(
+          p.base_amount ?? p.original_amount ?? p.amount ?? 0,
+        );
+        const origCurr = (
+          (p.base_currency ??
+            p.original_currency ??
+            p.currency ??
+            'INR') as string
+        ).toUpperCase();
         const breakdown = CommissionCalculator.fromStoredPayment(p);
 
-        const convGross = this.fxRateService.reproduceReportingValue(origAmt, origCurr, repCurr, p.fx_rate, p.reporting_currency);
-        const convFee = this.fxRateService.reproduceReportingValue(breakdown.commissionAmount, origCurr, repCurr, p.fx_rate, p.reporting_currency);
-        const convPayout = this.fxRateService.reproduceReportingValue(breakdown.providerPayoutAmount, origCurr, repCurr, p.fx_rate, p.reporting_currency);
+        const convGross = this.fxRateService.reproduceReportingValue(
+          origAmt,
+          origCurr,
+          repCurr,
+          p.fx_rate,
+          p.reporting_currency,
+        );
+        const convFee = this.fxRateService.reproduceReportingValue(
+          breakdown.commissionAmount,
+          origCurr,
+          repCurr,
+          p.fx_rate,
+          p.reporting_currency,
+        );
+        const convPayout = this.fxRateService.reproduceReportingValue(
+          breakdown.providerPayoutAmount,
+          origCurr,
+          repCurr,
+          p.fx_rate,
+          p.reporting_currency,
+        );
 
         if (p.status === PaymentStatus.PAID) {
           totalGross = DecimalMath.add(totalGross, convGross);
           totalPlatformFees = DecimalMath.add(totalPlatformFees, convFee);
-          totalProviderPayouts = DecimalMath.add(totalProviderPayouts, convPayout);
+          totalProviderPayouts = DecimalMath.add(
+            totalProviderPayouts,
+            convPayout,
+          );
 
           // Invariant Check: fee + payout == gross
-          const diff = Math.abs(DecimalMath.add(breakdown.commissionAmount, breakdown.providerPayoutAmount) - origAmt);
+          const diff = Math.abs(
+            DecimalMath.add(
+              breakdown.commissionAmount,
+              breakdown.providerPayoutAmount,
+            ) - origAmt,
+          );
           if (diff > 0.05) {
             anomalies.push({
               type: 'COMMISSION_DRIFT',
@@ -876,7 +1225,13 @@ export class AnalyticsService {
           });
         }
         if (refAmt > 0) {
-          const convRef = this.fxRateService.reproduceReportingValue(refAmt, origCurr, repCurr, p.fx_rate, p.reporting_currency);
+          const convRef = this.fxRateService.reproduceReportingValue(
+            refAmt,
+            origCurr,
+            repCurr,
+            p.fx_rate,
+            p.reporting_currency,
+          );
           totalRefunds = DecimalMath.add(totalRefunds, convRef);
         }
       });
@@ -884,12 +1239,20 @@ export class AnalyticsService {
       // 2. Audit AI transactions
       let totalAiRevenue = 0;
       aiTx.forEach((t) => {
-        const isPaid = ['paid', 'success', 'active'].includes(String(t.status || '').toLowerCase());
+        const isPaid = ['paid', 'success', 'active'].includes(
+          String(t.status || '').toLowerCase(),
+        );
         if (!isPaid) return;
 
         const origAmt = Number(t.final_amount || t.base_amount || 0);
         const origCurr = (t.original_currency || 'INR').toUpperCase();
-        const conv = this.fxRateService.reproduceReportingValue(origAmt, origCurr, repCurr, t.fx_rate_applied, t.reporting_currency);
+        const conv = this.fxRateService.reproduceReportingValue(
+          origAmt,
+          origCurr,
+          repCurr,
+          t.fx_rate_applied,
+          t.reporting_currency,
+        );
 
         totalGross = DecimalMath.add(totalGross, conv);
         totalPlatformFees = DecimalMath.add(totalPlatformFees, conv);
@@ -899,13 +1262,24 @@ export class AnalyticsService {
       // 3. Audit doctor payouts
       pyts.forEach((po) => {
         const amt = Number(po.original_amount || po.amount || 0);
-        const curr = (po.original_currency || po.currency || 'INR').toUpperCase();
-        const conv = this.fxRateService.reproduceReportingValue(amt, curr, repCurr);
+        const curr = (
+          po.original_currency ||
+          po.currency ||
+          'INR'
+        ).toUpperCase();
+        const conv = this.fxRateService.reproduceReportingValue(
+          amt,
+          curr,
+          repCurr,
+        );
 
         if (po.status === 'Paid') {
           totalSettledPayouts = DecimalMath.add(totalSettledPayouts, conv);
         } else if (po.status === 'Processing') {
-          totalProcessingPayouts = DecimalMath.add(totalProcessingPayouts, conv);
+          totalProcessingPayouts = DecimalMath.add(
+            totalProcessingPayouts,
+            conv,
+          );
         }
       });
 
@@ -923,21 +1297,29 @@ export class AnalyticsService {
 
       // Platform equation reconciliation
       // Gross Revenue == Doctor Earnings + Platform Commission + Refunds
-      const reconciledSum = DecimalMath.add(totalProviderPayouts, totalPlatformFees);
+      const reconciledSum = DecimalMath.add(
+        totalProviderPayouts,
+        totalPlatformFees,
+      );
       const grossDiff = Math.abs(reconciledSum - totalGross);
       const isEquationBalanced = grossDiff <= 0.05;
 
       const outstandingDoctorPayable = Math.max(
         0,
-        DecimalMath.subtract(totalProviderPayouts, DecimalMath.add(totalSettledPayouts, totalProcessingPayouts)),
+        DecimalMath.subtract(
+          totalProviderPayouts,
+          DecimalMath.add(totalSettledPayouts, totalProcessingPayouts),
+        ),
       );
 
       return {
         timestamp: new Date().toISOString(),
         reportingCurrency: repCurr,
-        reconciliationStatus: isEquationBalanced && anomalies.filter((a) => a.severity === 'CRITICAL').length === 0
-          ? 'BALANCED'
-          : 'DISCREPANCY_DETECTED',
+        reconciliationStatus:
+          isEquationBalanced &&
+          anomalies.filter((a) => a.severity === 'CRITICAL').length === 0
+            ? 'BALANCED'
+            : 'DISCREPANCY_DETECTED',
         financialEquation: {
           grossRevenue: Number(totalGross.toFixed(2)),
           doctorEarnings: Number(totalProviderPayouts.toFixed(2)),
@@ -955,14 +1337,20 @@ export class AnalyticsService {
         },
         dataQualityCheck: {
           totalAnomalies: anomalies.length,
-          criticalErrors: anomalies.filter((a) => a.severity === 'CRITICAL').length,
+          criticalErrors: anomalies.filter((a) => a.severity === 'CRITICAL')
+            .length,
           warnings: anomalies.filter((a) => a.severity === 'WARNING').length,
           anomalies,
         },
       };
     } catch (error: any) {
-      this.logger.error(`Error in getRevenueReconciliation: ${error?.message}`, error?.stack);
-      throw new InternalServerErrorException('Failed to generate revenue reconciliation report');
+      this.logger.error(
+        `Error in getRevenueReconciliation: ${error?.message}`,
+        error?.stack,
+      );
+      throw new InternalServerErrorException(
+        'Failed to generate revenue reconciliation report',
+      );
     }
   }
 
@@ -985,10 +1373,24 @@ export class AnalyticsService {
         { data: payments },
         { data: payouts },
       ] = await Promise.all([
-        this.supabase.admin.from('profiles').select('*').eq('id', doctorId).maybeSingle(),
-        this.supabase.admin.from('appointments').select('*').eq('doctor_id', doctorId).is('deleted_at', null),
-        this.supabase.admin.from('payments').select('*').eq('doctor_id', doctorId),
-        this.supabase.admin.from('payouts').select('*').eq('doctor_id', doctorId),
+        this.supabase.admin
+          .from('profiles')
+          .select('*')
+          .eq('id', doctorId)
+          .maybeSingle(),
+        this.supabase.admin
+          .from('appointments')
+          .select('*')
+          .eq('doctor_id', doctorId)
+          .is('deleted_at', null),
+        this.supabase.admin
+          .from('payments')
+          .select('*')
+          .eq('doctor_id', doctorId),
+        this.supabase.admin
+          .from('payouts')
+          .select('*')
+          .eq('doctor_id', doctorId),
       ]);
 
       const docCurr = doctorProfile?.currency || 'INR';
@@ -1007,61 +1409,123 @@ export class AnalyticsService {
       let netDoctorEarnings = 0;
       let refunds = 0;
 
-      pays.filter((p) => inRange(p.created_at)).forEach((p) => {
-        const origAmt = Number(p.original_amount || p.amount || 0);
-        const breakdown = CommissionCalculator.fromStoredPayment(p);
+      pays
+        .filter((p) => inRange(p.created_at))
+        .forEach((p) => {
+          const origAmt = Number(p.original_amount || p.amount || 0);
+          const breakdown = CommissionCalculator.fromStoredPayment(p);
 
-        if (p.status === PaymentStatus.PAID) {
-          grossBillings = DecimalMath.add(grossBillings, origAmt);
-          platformFee = DecimalMath.add(platformFee, breakdown.commissionAmount);
-          netDoctorEarnings = DecimalMath.add(netDoctorEarnings, breakdown.providerPayoutAmount);
-        }
-        if (p.status === PaymentStatus.REFUNDED || Number(p.refund_amount || 0) > 0) {
-          refunds = DecimalMath.add(refunds, Number(p.refund_amount || origAmt));
-        }
-      });
+          if (p.status === PaymentStatus.PAID) {
+            grossBillings = DecimalMath.add(grossBillings, origAmt);
+            platformFee = DecimalMath.add(
+              platformFee,
+              breakdown.commissionAmount,
+            );
+            netDoctorEarnings = DecimalMath.add(
+              netDoctorEarnings,
+              breakdown.providerPayoutAmount,
+            );
+          }
+          if (
+            p.status === PaymentStatus.REFUNDED ||
+            Number(p.refund_amount || 0) > 0
+          ) {
+            refunds = DecimalMath.add(
+              refunds,
+              Number(p.refund_amount || origAmt),
+            );
+          }
+        });
 
       // Payouts
       let paidPayouts = 0;
       let pendingPayouts = 0;
       pyts.forEach((po) => {
         const amt = Number(po.amount || 0);
-        if (po.status === 'Paid') paidPayouts = DecimalMath.add(paidPayouts, amt);
-        else if (po.status === 'Processing') pendingPayouts = DecimalMath.add(pendingPayouts, amt);
+        if (po.status === 'Paid')
+          paidPayouts = DecimalMath.add(paidPayouts, amt);
+        else if (po.status === 'Processing')
+          pendingPayouts = DecimalMath.add(pendingPayouts, amt);
       });
 
       const allTimeEarned = DecimalMath.sum(
-        pays.filter((p) => p.status === PaymentStatus.PAID).map((p) => CommissionCalculator.fromStoredPayment(p).providerPayoutAmount),
+        pays
+          .filter((p) => p.status === PaymentStatus.PAID)
+          .map(
+            (p) =>
+              CommissionCalculator.fromStoredPayment(p).providerPayoutAmount,
+          ),
       );
-      const availableBalance = Math.max(0, DecimalMath.subtract(allTimeEarned, DecimalMath.add(paidPayouts, pendingPayouts)));
+      const availableBalance = Math.max(
+        0,
+        DecimalMath.subtract(
+          allTimeEarned,
+          DecimalMath.add(paidPayouts, pendingPayouts),
+        ),
+      );
 
       // Consultations
-      const currentApts = apts.filter((a) => inRange(a.created_at || a.scheduled_date));
-      const completed = currentApts.filter((a) => a.status === AppointmentStatus.DONE).length;
-      const scheduled = currentApts.filter((a) => [AppointmentStatus.UPCOMING, AppointmentStatus.WAITING, AppointmentStatus.IN_PROGRESS].includes(a.status) && a.payment_id).length;
-      const cancelled = currentApts.filter((a) => a.status === AppointmentStatus.CANCELLED).length;
-      const noShow = currentApts.filter((a) => a.status === AppointmentStatus.NO_SHOW).length;
+      const currentApts = apts.filter((a) =>
+        inRange(a.created_at || a.scheduled_date),
+      );
+      const completed = currentApts.filter(
+        (a) => a.status === AppointmentStatus.DONE,
+      ).length;
+      const scheduled = currentApts.filter(
+        (a) =>
+          [
+            AppointmentStatus.UPCOMING,
+            AppointmentStatus.WAITING,
+            AppointmentStatus.IN_PROGRESS,
+          ].includes(a.status) && a.payment_id,
+      ).length;
+      const cancelled = currentApts.filter(
+        (a) => a.status === AppointmentStatus.CANCELLED,
+      ).length;
+      const noShow = currentApts.filter(
+        (a) => a.status === AppointmentStatus.NO_SHOW,
+      ).length;
       const totalBooked = currentApts.length;
 
-      const completionRate = totalBooked > 0 ? Number(((completed / totalBooked) * 100).toFixed(1)) : 0;
-      const noShowRate = totalBooked > 0 ? Number(((noShow / totalBooked) * 100).toFixed(1)) : 0;
-      const acv = completed > 0 ? Number((grossBillings / completed).toFixed(2)) : 0;
+      const completionRate =
+        totalBooked > 0
+          ? Number(((completed / totalBooked) * 100).toFixed(1))
+          : 0;
+      const noShowRate =
+        totalBooked > 0 ? Number(((noShow / totalBooked) * 100).toFixed(1)) : 0;
+      const acv =
+        completed > 0 ? Number((grossBillings / completed).toFixed(2)) : 0;
 
       // Patients: Unique and repeat patients
       const patientVisits = new Map<string, number>();
-      apts.filter((a) => a.status === AppointmentStatus.DONE).forEach((a) => {
-        patientVisits.set(a.patient_id, (patientVisits.get(a.patient_id) || 0) + 1);
-      });
+      apts
+        .filter((a) => a.status === AppointmentStatus.DONE)
+        .forEach((a) => {
+          patientVisits.set(
+            a.patient_id,
+            (patientVisits.get(a.patient_id) || 0) + 1,
+          );
+        });
       const uniquePatientsCount = patientVisits.size;
-      const repeatPatientsCount = Array.from(patientVisits.values()).filter((c) => c >= 2).length;
-      const repeatPatientPercentage = uniquePatientsCount > 0 ? Number(((repeatPatientsCount / uniquePatientsCount) * 100).toFixed(1)) : 0;
+      const repeatPatientsCount = Array.from(patientVisits.values()).filter(
+        (c) => c >= 2,
+      ).length;
+      const repeatPatientPercentage =
+        uniquePatientsCount > 0
+          ? Number(
+              ((repeatPatientsCount / uniquePatientsCount) * 100).toFixed(1),
+            )
+          : 0;
 
       // Delivery types
       const videoCount = currentApts.filter((a) => a.type === 'video').length;
       const clinicCount = currentApts.filter((a) => a.type === 'clinic').length;
 
       // Monthly trajectory (last 6 months)
-      const monthlyMap = new Map<string, { revenue: number; consultations: number }>();
+      const monthlyMap = new Map<
+        string,
+        { revenue: number; consultations: number }
+      >();
       for (let i = 5; i >= 0; i--) {
         const d = new Date();
         d.setMonth(d.getMonth() - i);
@@ -1069,26 +1533,38 @@ export class AnalyticsService {
         monthlyMap.set(key, { revenue: 0, consultations: 0 });
       }
 
-      pays.filter((p) => p.status === PaymentStatus.PAID).forEach((p) => {
-        const key = new Date(p.created_at).toLocaleString('en-US', { month: 'short' });
-        if (monthlyMap.has(key)) {
-          const m = monthlyMap.get(key)!;
-          const payout = CommissionCalculator.fromStoredPayment(p).providerPayoutAmount;
-          m.revenue = DecimalMath.add(m.revenue, payout);
-        }
-      });
-      apts.filter((a) => a.status === AppointmentStatus.DONE).forEach((a) => {
-        const key = new Date(a.scheduled_date || a.created_at).toLocaleString('en-US', { month: 'short' });
-        if (monthlyMap.has(key)) {
-          monthlyMap.get(key)!.consultations += 1;
-        }
-      });
+      pays
+        .filter((p) => p.status === PaymentStatus.PAID)
+        .forEach((p) => {
+          const key = new Date(p.created_at).toLocaleString('en-US', {
+            month: 'short',
+          });
+          if (monthlyMap.has(key)) {
+            const m = monthlyMap.get(key)!;
+            const payout =
+              CommissionCalculator.fromStoredPayment(p).providerPayoutAmount;
+            m.revenue = DecimalMath.add(m.revenue, payout);
+          }
+        });
+      apts
+        .filter((a) => a.status === AppointmentStatus.DONE)
+        .forEach((a) => {
+          const key = new Date(a.scheduled_date || a.created_at).toLocaleString(
+            'en-US',
+            { month: 'short' },
+          );
+          if (monthlyMap.has(key)) {
+            monthlyMap.get(key)!.consultations += 1;
+          }
+        });
 
-      const monthlyTrend = Array.from(monthlyMap.entries()).map(([month, data]) => ({
-        month,
-        revenue: Number(data.revenue.toFixed(2)),
-        consultations: data.consultations,
-      }));
+      const monthlyTrend = Array.from(monthlyMap.entries()).map(
+        ([month, data]) => ({
+          month,
+          revenue: Number(data.revenue.toFixed(2)),
+          consultations: data.consultations,
+        }),
+      );
 
       const result = {
         currency: docCurr,
@@ -1127,8 +1603,13 @@ export class AnalyticsService {
       this.setCache(cacheKey, result);
       return result;
     } catch (error: any) {
-      this.logger.error(`Error in getDoctorPracticeAnalytics: ${error?.message}`, error?.stack);
-      throw new InternalServerErrorException('Failed to calculate doctor practice analytics');
+      this.logger.error(
+        `Error in getDoctorPracticeAnalytics: ${error?.message}`,
+        error?.stack,
+      );
+      throw new InternalServerErrorException(
+        'Failed to calculate doctor practice analytics',
+      );
     }
   }
 
@@ -1144,11 +1625,31 @@ export class AnalyticsService {
         { data: aiSub },
         { data: doctors },
       ] = await Promise.all([
-        this.supabase.admin.from('appointments').select('*').eq('patient_id', patientId).is('deleted_at', null).order('scheduled_date', { ascending: false }),
-        this.supabase.admin.from('payments').select('*').eq('patient_id', patientId).order('created_at', { ascending: false }),
-        this.supabase.admin.from('ai_credit_accounts').select('*').eq('user_id', patientId).maybeSingle(),
-        this.supabase.admin.from('ai_subscriptions').select('*').eq('user_id', patientId).maybeSingle(),
-        this.supabase.admin.from('profiles').select('id, full_name, specialty').eq('role', ProfileRole.DOCTOR),
+        this.supabase.admin
+          .from('appointments')
+          .select('*')
+          .eq('patient_id', patientId)
+          .is('deleted_at', null)
+          .order('scheduled_date', { ascending: false }),
+        this.supabase.admin
+          .from('payments')
+          .select('*')
+          .eq('patient_id', patientId)
+          .order('created_at', { ascending: false }),
+        this.supabase.admin
+          .from('ai_credit_accounts')
+          .select('*')
+          .eq('user_id', patientId)
+          .maybeSingle(),
+        this.supabase.admin
+          .from('ai_subscriptions')
+          .select('*')
+          .eq('user_id', patientId)
+          .maybeSingle(),
+        this.supabase.admin
+          .from('profiles')
+          .select('id, full_name, specialty')
+          .eq('role', ProfileRole.DOCTOR),
       ]);
 
       const docMap = new Map((doctors || []).map((d) => [d.id, d]));
@@ -1156,25 +1657,58 @@ export class AnalyticsService {
       const pays = payments || [];
 
       // Consultations
-      const completed = apts.filter((a) => a.status === AppointmentStatus.DONE).length;
-      const upcoming = apts.filter((a) => [AppointmentStatus.UPCOMING, AppointmentStatus.WAITING].includes(a.status) && a.payment_id).length;
-      const cancelled = apts.filter((a) => a.status === AppointmentStatus.CANCELLED).length;
+      const completed = apts.filter(
+        (a) => a.status === AppointmentStatus.DONE,
+      ).length;
+      const upcoming = apts.filter(
+        (a) =>
+          [AppointmentStatus.UPCOMING, AppointmentStatus.WAITING].includes(
+            a.status,
+          ) && a.payment_id,
+      ).length;
+      const cancelled = apts.filter(
+        (a) => a.status === AppointmentStatus.CANCELLED,
+      ).length;
 
       // Spending grouped by currency
-      const spendingByCurrency = new Map<string, { currency: string; consultationSpend: number; totalSpend: number; count: number }>();
-      pays.filter((p) => p.status === PaymentStatus.PAID).forEach((p) => {
-        const curr = (p.original_currency || p.currency || 'INR').toUpperCase();
-        const amt = Number(p.original_amount || p.amount || 0);
+      const spendingByCurrency = new Map<
+        string,
+        {
+          currency: string;
+          consultationSpend: number;
+          totalSpend: number;
+          count: number;
+        }
+      >();
+      pays
+        .filter((p) => p.status === PaymentStatus.PAID)
+        .forEach((p) => {
+          const curr = (
+            p.original_currency ||
+            p.currency ||
+            'INR'
+          ).toUpperCase();
+          const amt = Number(p.original_amount || p.amount || 0);
 
-        const exist = spendingByCurrency.get(curr) || { currency: curr, consultationSpend: 0, totalSpend: 0, count: 0 };
-        exist.consultationSpend = DecimalMath.add(exist.consultationSpend, amt);
-        exist.totalSpend = DecimalMath.add(exist.totalSpend, amt);
-        exist.count += 1;
-        spendingByCurrency.set(curr, exist);
-      });
+          const exist = spendingByCurrency.get(curr) || {
+            currency: curr,
+            consultationSpend: 0,
+            totalSpend: 0,
+            count: 0,
+          };
+          exist.consultationSpend = DecimalMath.add(
+            exist.consultationSpend,
+            amt,
+          );
+          exist.totalSpend = DecimalMath.add(exist.totalSpend, amt);
+          exist.count += 1;
+          spendingByCurrency.set(curr, exist);
+        });
 
       // Unique Doctors Consulted
-      const consultedDoctorIds = Array.from(new Set(apts.map((a) => a.doctor_id).filter(Boolean)));
+      const consultedDoctorIds = Array.from(
+        new Set(apts.map((a) => a.doctor_id).filter(Boolean)),
+      );
       const doctorsConsulted = consultedDoctorIds.map((id) => ({
         id,
         name: docMap.get(id)?.full_name || 'Dr. Specialist',
@@ -1182,9 +1716,15 @@ export class AnalyticsService {
       }));
 
       // AI Status
-      const creditsRemaining = aiAccount?.balance ?? (aiSub?.monthly_ai_credits ? Math.max(0, aiSub.monthly_ai_credits - (aiSub.credits_used || 0)) : 15);
-      const creditsGranted = aiAccount?.lifetime_granted ?? (aiSub?.monthly_ai_credits || 15);
-      const creditsConsumed = aiAccount?.lifetime_consumed ?? (aiSub?.credits_used || 0);
+      const creditsRemaining =
+        aiAccount?.balance ??
+        (aiSub?.monthly_ai_credits
+          ? Math.max(0, aiSub.monthly_ai_credits - (aiSub.credits_used || 0))
+          : 15);
+      const creditsGranted =
+        aiAccount?.lifetime_granted ?? (aiSub?.monthly_ai_credits || 15);
+      const creditsConsumed =
+        aiAccount?.lifetime_consumed ?? (aiSub?.credits_used || 0);
 
       return {
         consultations: {
@@ -1199,7 +1739,8 @@ export class AnalyticsService {
             type: a.type,
             status: a.status,
             doctorName: docMap.get(a.doctor_id)?.full_name || 'Doctor',
-            specialty: a.specialty || docMap.get(a.doctor_id)?.specialty || 'General',
+            specialty:
+              a.specialty || docMap.get(a.doctor_id)?.specialty || 'General',
           })),
         },
         spending: Array.from(spendingByCurrency.values()),
@@ -1213,8 +1754,13 @@ export class AnalyticsService {
         doctorsConsulted,
       };
     } catch (error: any) {
-      this.logger.error(`Error in getPatientActivityAnalytics: ${error?.message}`, error?.stack);
-      throw new InternalServerErrorException('Failed to retrieve patient analytics');
+      this.logger.error(
+        `Error in getPatientActivityAnalytics: ${error?.message}`,
+        error?.stack,
+      );
+      throw new InternalServerErrorException(
+        'Failed to retrieve patient analytics',
+      );
     }
   }
 
@@ -1232,8 +1778,13 @@ export class AnalyticsService {
         { data: aiTxns },
         { data: creditAccounts },
       ] = await Promise.all([
-        this.supabase.admin.from('profiles').select('id, role, full_name, phone, kyc_verified, created_at'),
-        this.supabase.admin.from('appointments').select('*').is('deleted_at', null),
+        this.supabase.admin
+          .from('profiles')
+          .select('id, role, full_name, phone, kyc_verified, created_at'),
+        this.supabase.admin
+          .from('appointments')
+          .select('*')
+          .is('deleted_at', null),
         this.supabase.admin.from('payments').select('*'),
         this.supabase.admin.from('ai_transactions').select('*'),
         this.supabase.admin.from('ai_credit_accounts').select('*'),
@@ -1253,10 +1804,15 @@ export class AnalyticsService {
       const doctorAppointmentCounts = new Map<string, number>();
       apts.forEach((a) => {
         if (a.doctor_id) {
-          doctorAppointmentCounts.set(a.doctor_id, (doctorAppointmentCounts.get(a.doctor_id) || 0) + 1);
+          doctorAppointmentCounts.set(
+            a.doctor_id,
+            (doctorAppointmentCounts.get(a.doctor_id) || 0) + 1,
+          );
         }
       });
-      const activeDoctors = doctors.filter((d) => doctorAppointmentCounts.has(d.id));
+      const activeDoctors = doctors.filter((d) =>
+        doctorAppointmentCounts.has(d.id),
+      );
 
       // Financials
       let grossGMV = 0;
@@ -1264,77 +1820,160 @@ export class AnalyticsService {
       let doctorEarnings = 0;
       let paidConsultationCount = 0;
 
-      pays.filter((p) => p.status === PaymentStatus.PAID).forEach((p) => {
-        const origAmt = Number(p.original_amount || p.amount || 0);
-        const origCurr = (p.original_currency || p.currency || 'INR').toUpperCase();
-        const convGross = this.fxRateService.reproduceReportingValue(origAmt, origCurr, repCurr, p.fx_rate, p.reporting_currency);
-        const breakdown = CommissionCalculator.fromStoredPayment(p);
-        const convFee = this.fxRateService.reproduceReportingValue(breakdown.commissionAmount, origCurr, repCurr, p.fx_rate, p.reporting_currency);
-        const convPayout = this.fxRateService.reproduceReportingValue(breakdown.providerPayoutAmount, origCurr, repCurr, p.fx_rate, p.reporting_currency);
+      pays
+        .filter((p) => p.status === PaymentStatus.PAID)
+        .forEach((p) => {
+          const origAmt = Number(p.original_amount || p.amount || 0);
+          const origCurr = (
+            p.original_currency ||
+            p.currency ||
+            'INR'
+          ).toUpperCase();
+          const convGross = this.fxRateService.reproduceReportingValue(
+            origAmt,
+            origCurr,
+            repCurr,
+            p.fx_rate,
+            p.reporting_currency,
+          );
+          const breakdown = CommissionCalculator.fromStoredPayment(p);
+          const convFee = this.fxRateService.reproduceReportingValue(
+            breakdown.commissionAmount,
+            origCurr,
+            repCurr,
+            p.fx_rate,
+            p.reporting_currency,
+          );
+          const convPayout = this.fxRateService.reproduceReportingValue(
+            breakdown.providerPayoutAmount,
+            origCurr,
+            repCurr,
+            p.fx_rate,
+            p.reporting_currency,
+          );
 
-        grossGMV = DecimalMath.add(grossGMV, convGross);
-        platformFee = DecimalMath.add(platformFee, convFee);
-        doctorEarnings = DecimalMath.add(doctorEarnings, convPayout);
-        paidConsultationCount++;
-      });
+          grossGMV = DecimalMath.add(grossGMV, convGross);
+          platformFee = DecimalMath.add(platformFee, convFee);
+          doctorEarnings = DecimalMath.add(doctorEarnings, convPayout);
+          paidConsultationCount++;
+        });
 
       let aiRevenue = 0;
-      aiTx.filter((t) => ['paid', 'success', 'active'].includes(String(t.status || '').toLowerCase())).forEach((t) => {
-        const origAmt = Number(t.final_amount || t.base_amount || 0);
-        const origCurr = (t.original_currency || 'INR').toUpperCase();
-        const conv = this.fxRateService.reproduceReportingValue(origAmt, origCurr, repCurr, t.fx_rate_applied, t.reporting_currency);
-        grossGMV = DecimalMath.add(grossGMV, conv);
-        platformFee = DecimalMath.add(platformFee, conv);
-        aiRevenue = DecimalMath.add(aiRevenue, conv);
-      });
+      aiTx
+        .filter((t) =>
+          ['paid', 'success', 'active'].includes(
+            String(t.status || '').toLowerCase(),
+          ),
+        )
+        .forEach((t) => {
+          const origAmt = Number(t.final_amount || t.base_amount || 0);
+          const origCurr = (t.original_currency || 'INR').toUpperCase();
+          const conv = this.fxRateService.reproduceReportingValue(
+            origAmt,
+            origCurr,
+            repCurr,
+            t.fx_rate_applied,
+            t.reporting_currency,
+          );
+          grossGMV = DecimalMath.add(grossGMV, conv);
+          platformFee = DecimalMath.add(platformFee, conv);
+          aiRevenue = DecimalMath.add(aiRevenue, conv);
+        });
 
       // Consultations
-      const completedSessions = apts.filter((a) => a.status === AppointmentStatus.DONE).length;
-      const cancelledSessions = apts.filter((a) => a.status === AppointmentStatus.CANCELLED).length;
-      const noShowSessions = apts.filter((a) => a.status === AppointmentStatus.NO_SHOW).length;
+      const completedSessions = apts.filter(
+        (a) => a.status === AppointmentStatus.DONE,
+      ).length;
+      const cancelledSessions = apts.filter(
+        (a) => a.status === AppointmentStatus.CANCELLED,
+      ).length;
+      const noShowSessions = apts.filter(
+        (a) => a.status === AppointmentStatus.NO_SHOW,
+      ).length;
       const totalBooked = apts.length;
 
       // Repeat Patients
       const patientVisits = new Map<string, number>();
-      apts.filter((a) => a.status === AppointmentStatus.DONE).forEach((a) => {
-        patientVisits.set(a.patient_id, (patientVisits.get(a.patient_id) || 0) + 1);
-      });
+      apts
+        .filter((a) => a.status === AppointmentStatus.DONE)
+        .forEach((a) => {
+          patientVisits.set(
+            a.patient_id,
+            (patientVisits.get(a.patient_id) || 0) + 1,
+          );
+        });
       const uniqueCompletedPatients = patientVisits.size;
-      const repeatPatients = Array.from(patientVisits.values()).filter((c) => c >= 2).length;
-      const repeatPatientRate = uniqueCompletedPatients > 0 ? Number(((repeatPatients / uniqueCompletedPatients) * 100).toFixed(1)) : 0;
+      const repeatPatients = Array.from(patientVisits.values()).filter(
+        (c) => c >= 2,
+      ).length;
+      const repeatPatientRate =
+        uniqueCompletedPatients > 0
+          ? Number(
+              ((repeatPatients / uniqueCompletedPatients) * 100).toFixed(1),
+            )
+          : 0;
 
       // Rates
-      const completionRate = totalBooked > 0 ? Number(((completedSessions / totalBooked) * 100).toFixed(1)) : 0;
-      const noShowRate = totalBooked > 0 ? Number(((noShowSessions / totalBooked) * 100).toFixed(1)) : 0;
-      const paymentConversionRate = totalBooked > 0 ? Number(((paidConsultationCount / Math.max(1, pays.length)) * 100).toFixed(1)) : 0;
-      const patientToDoctorRatio = activeDoctors.length > 0 ? Number((patients.length / activeDoctors.length).toFixed(1)) : patients.length;
+      const completionRate =
+        totalBooked > 0
+          ? Number(((completedSessions / totalBooked) * 100).toFixed(1))
+          : 0;
+      const noShowRate =
+        totalBooked > 0
+          ? Number(((noShowSessions / totalBooked) * 100).toFixed(1))
+          : 0;
+      const paymentConversionRate =
+        totalBooked > 0
+          ? Number(
+              (
+                (paidConsultationCount / Math.max(1, pays.length)) *
+                100
+              ).toFixed(1),
+            )
+          : 0;
+      const patientToDoctorRatio =
+        activeDoctors.length > 0
+          ? Number((patients.length / activeDoctors.length).toFixed(1))
+          : patients.length;
 
       // Diagnostic Engine: Determine Marketplace Bottleneck
-      let bottleneck: 'DEMAND' | 'SUPPLY' | 'CONVERSION' | 'RETENTION' | 'HEALTHY' = 'HEALTHY';
+      let bottleneck:
+        'DEMAND' | 'SUPPLY' | 'CONVERSION' | 'RETENTION' | 'HEALTHY' =
+        'HEALTHY';
       let headline = 'Marketplace Equilibrium';
-      let reason = 'Supply, demand, and session execution are functioning normally.';
-      let primaryAction = 'Continue monitoring patient acquisition and physician responsiveness.';
+      let reason =
+        'Supply, demand, and session execution are functioning normally.';
+      let primaryAction =
+        'Continue monitoring patient acquisition and physician responsiveness.';
 
       if (activeDoctors.length === 0 || verifiedDoctors.length === 0) {
         bottleneck = 'SUPPLY';
         headline = 'Supply Bottleneck: No Active Verified Physicians';
-        reason = 'No active doctors are currently verified to take inbound consultation requests.';
-        primaryAction = 'Expedite physician onboarding and KYC verification queue.';
+        reason =
+          'No active doctors are currently verified to take inbound consultation requests.';
+        primaryAction =
+          'Expedite physician onboarding and KYC verification queue.';
       } else if (apts.length === 0) {
         bottleneck = 'DEMAND';
         headline = 'Demand Bottleneck: Zero Booking Inbound';
-        reason = 'Physician supply exists, but no consultation requests have been created by patients.';
-        primaryAction = 'Drive top-of-funnel traffic through PCOS/Women\'s health content and campaign acquisition.';
+        reason =
+          'Physician supply exists, but no consultation requests have been created by patients.';
+        primaryAction =
+          "Drive top-of-funnel traffic through PCOS/Women's health content and campaign acquisition.";
       } else if (pays.length > 0 && paidConsultationCount === 0) {
         bottleneck = 'CONVERSION';
         headline = 'Conversion Bottleneck: Checkout Drop-Off';
-        reason = 'Patients are initiating bookings, but checkout payments are failing or abandoning.';
-        primaryAction = 'Audit payment gateway integration, payment methods, and pricing affordability.';
+        reason =
+          'Patients are initiating bookings, but checkout payments are failing or abandoning.';
+        primaryAction =
+          'Audit payment gateway integration, payment methods, and pricing affordability.';
       } else if (completedSessions >= 5 && repeatPatientRate < 10) {
         bottleneck = 'RETENTION';
         headline = 'Retention Bottleneck: Low Patient Continuity';
-        reason = 'Patients complete consultations but do not book follow-up consultations.';
-        primaryAction = 'Implement automated post-consultation care plans and prescription follow-up nudges.';
+        reason =
+          'Patients complete consultations but do not book follow-up consultations.';
+        primaryAction =
+          'Implement automated post-consultation care plans and prescription follow-up nudges.';
       }
 
       // Insights
@@ -1351,14 +1990,18 @@ export class AnalyticsService {
           category: 'Revenue',
           title: `Gross Volume: ${repCurr} ${grossGMV.toFixed(2)}`,
           message: `Consultations generate ${repCurr} ${(grossGMV - aiRevenue).toFixed(2)}, AI subscriptions generate ${repCurr} ${aiRevenue.toFixed(2)}.`,
-          action: 'Monitor AOV across specialties to optimize consultation fee tiers.',
+          action:
+            'Monitor AOV across specialties to optimize consultation fee tiers.',
         },
         {
           type: completionRate >= 80 ? 'success' : 'info',
           category: 'Clinical Quality',
           title: `Clinical Completion Rate: ${completionRate}%`,
           message: `${completedSessions} completed sessions, ${cancelledSessions} cancelled, ${noShowSessions} no-shows.`,
-          action: noShowRate > 10 ? 'Send SMS/WhatsApp reminders 2 hours prior to call.' : 'Maintain current reminder cadence.',
+          action:
+            noShowRate > 10
+              ? 'Send SMS/WhatsApp reminders 2 hours prior to call.'
+              : 'Maintain current reminder cadence.',
         },
       ];
 
@@ -1379,8 +2022,12 @@ export class AnalyticsService {
             status: patients.length > 0 ? 'HEALTHY' : 'NEEDS_ATTENTION',
           },
           activation: {
-            profilesCompleted: patients.filter((p) => p.full_name && p.phone).length,
-            activationRate: patients.length > 0 ? `${Math.round((patients.filter((p) => p.full_name && p.phone).length / patients.length) * 100)}%` : '0%',
+            profilesCompleted: patients.filter((p) => p.full_name && p.phone)
+              .length,
+            activationRate:
+              patients.length > 0
+                ? `${Math.round((patients.filter((p) => p.full_name && p.phone).length / patients.length) * 100)}%`
+                : '0%',
             status: 'HEALTHY',
           },
           conversion: {
@@ -1400,7 +2047,10 @@ export class AnalyticsService {
             platformFee: Number(platformFee.toFixed(2)),
             doctorEarnings: Number(doctorEarnings.toFixed(2)),
             aiRevenue: Number(aiRevenue.toFixed(2)),
-            aov: paidConsultationCount > 0 ? Number((grossGMV / paidConsultationCount).toFixed(2)) : 0,
+            aov:
+              paidConsultationCount > 0
+                ? Number((grossGMV / paidConsultationCount).toFixed(2))
+                : 0,
             status: grossGMV > 0 ? 'HEALTHY' : 'NEEDS_ATTENTION',
           },
           supply: {
@@ -1417,15 +2067,23 @@ export class AnalyticsService {
           },
           ai: {
             activeAccounts: accounts.length,
-            totalCreditsConsumed: accounts.reduce((s, a) => s + (a.lifetime_consumed || 0), 0),
+            totalCreditsConsumed: accounts.reduce(
+              (s, a) => s + (a.lifetime_consumed || 0),
+              0,
+            ),
             status: accounts.length > 0 ? 'HEALTHY' : 'INFO',
           },
         },
         actionableInsights: insights,
       };
     } catch (error: any) {
-      this.logger.error(`Error in getProductHealthScorecard: ${error?.message}`, error?.stack);
-      throw new InternalServerErrorException('Failed to generate product health scorecard');
+      this.logger.error(
+        `Error in getProductHealthScorecard: ${error?.message}`,
+        error?.stack,
+      );
+      throw new InternalServerErrorException(
+        'Failed to generate product health scorecard',
+      );
     }
   }
 }

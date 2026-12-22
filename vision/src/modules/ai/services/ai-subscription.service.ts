@@ -113,12 +113,49 @@ export const AI_PLANS = {
 
 export const TOKEN_PACK_CONFIGS: Record<
   string,
-  { id: string; tokens: number; credits: number; priceInr: number; priceUsd: number; name: string; popular?: boolean }
+  {
+    id: string;
+    tokens: number;
+    credits: number;
+    priceInr: number;
+    priceUsd: number;
+    name: string;
+    popular?: boolean;
+  }
 > = {
-  pack_100: { id: 'pack_100', tokens: 100, credits: 100, priceInr: 200, priceUsd: 3.0, name: '100 AI Credits', popular: true },
-  pack_250: { id: 'pack_250', tokens: 250, credits: 250, priceInr: 450, priceUsd: 6.0, name: '250 AI Credits' },
-  pack_500: { id: 'pack_500', tokens: 500, credits: 500, priceInr: 800, priceUsd: 10.0, name: '500 AI Credits' },
-  pack_1000: { id: 'pack_1000', tokens: 1000, credits: 1000, priceInr: 1500, priceUsd: 18.0, name: '1,000 AI Credits' },
+  pack_100: {
+    id: 'pack_100',
+    tokens: 100,
+    credits: 100,
+    priceInr: 200,
+    priceUsd: 3.0,
+    name: '100 AI Credits',
+    popular: true,
+  },
+  pack_250: {
+    id: 'pack_250',
+    tokens: 250,
+    credits: 250,
+    priceInr: 450,
+    priceUsd: 6.0,
+    name: '250 AI Credits',
+  },
+  pack_500: {
+    id: 'pack_500',
+    tokens: 500,
+    credits: 500,
+    priceInr: 800,
+    priceUsd: 10.0,
+    name: '500 AI Credits',
+  },
+  pack_1000: {
+    id: 'pack_1000',
+    tokens: 1000,
+    credits: 1000,
+    priceInr: 1500,
+    priceUsd: 18.0,
+    name: '1,000 AI Credits',
+  },
 };
 
 @Injectable()
@@ -148,7 +185,9 @@ export class AiSubscriptionService {
    */
   async getSubscription(user: AuthUser): Promise<AiSubscription> {
     const isDoctor = user.profile.role === 'doctor';
-    const defaultPlan = isDoctor ? AiPlanId.DOCTOR_PLAN_1 : AiPlanId.PATIENT_PLAN_1;
+    const defaultPlan = isDoctor
+      ? AiPlanId.DOCTOR_PLAN_1
+      : AiPlanId.PATIENT_PLAN_1;
     const defaultCredits = isDoctor ? 25 : 15;
     const country = (user.profile.country || 'IN').toUpperCase().trim();
     const currency = country === 'IN' ? 'INR' : 'USD';
@@ -168,7 +207,9 @@ export class AiSubscriptionService {
           !data.plan_id.includes('plan_1') &&
           !data.plan_id.includes('free')
         ) {
-          const defaultPlan = isDoctor ? AiPlanId.DOCTOR_PLAN_1 : AiPlanId.PATIENT_PLAN_1;
+          const defaultPlan = isDoctor
+            ? AiPlanId.DOCTOR_PLAN_1
+            : AiPlanId.PATIENT_PLAN_1;
           const defaultCredits = isDoctor ? 25 : 15;
           const downgraded = {
             ...data,
@@ -192,17 +233,15 @@ export class AiSubscriptionService {
             .eq('user_id', user.id);
 
           try {
-            await this.supabase.admin
-              .from('ai_credit_accounts')
-              .upsert(
-                {
-                  user_id: user.id,
-                  balance: defaultCredits,
-                  lifetime_consumed: 0,
-                  updated_at: new Date().toISOString(),
-                },
-                { onConflict: 'user_id' },
-              );
+            await this.supabase.admin.from('ai_credit_accounts').upsert(
+              {
+                user_id: user.id,
+                balance: defaultCredits,
+                lifetime_consumed: 0,
+                updated_at: new Date().toISOString(),
+              },
+              { onConflict: 'user_id' },
+            );
 
             await this.supabase.admin.from('ai_credit_ledger').insert({
               user_id: user.id,
@@ -211,7 +250,8 @@ export class AiSubscriptionService {
               balance_after: defaultCredits,
               feature: null,
               reference_id: `expiry_${Date.now()}`,
-              reason: 'Subscription period ended: Transitioned to Free Starter tier',
+              reason:
+                'Subscription period ended: Transitioned to Free Starter tier',
               metadata: {
                 previous_plan: data.plan_id,
                 new_plan: defaultPlan,
@@ -258,7 +298,9 @@ export class AiSubscriptionService {
         return created as AiSubscription;
       }
     } catch (err: any) {
-      this.logger.error(`Failed to auto-provision free subscription: ${err?.message}`);
+      this.logger.error(
+        `Failed to auto-provision free subscription: ${err?.message}`,
+      );
     }
 
     return newSub;
@@ -287,9 +329,14 @@ export class AiSubscriptionService {
           .maybeSingle();
 
         if (existingLedger) {
-          this.logger.log(`[Idempotent] Request ${requestId} already processed for user ${user.id}`);
+          this.logger.log(
+            `[Idempotent] Request ${requestId} already processed for user ${user.id}`,
+          );
           const current = await this.getSubscription(user);
-          const rem = Math.max(0, (current.monthly_ai_credits || 0) - (current.credits_used || 0));
+          const rem = Math.max(
+            0,
+            (current.monthly_ai_credits || 0) - (current.credits_used || 0),
+          );
           return { ...current, creditsRemaining: rem, success: true };
         }
       } catch {}
@@ -297,7 +344,8 @@ export class AiSubscriptionService {
 
     // 2. Fetch current authoritative subscription
     const current = await this.getSubscription(user);
-    const maxCredits = current.monthly_ai_credits || (user.profile?.role === 'doctor' ? 25 : 15);
+    const maxCredits =
+      current.monthly_ai_credits || (user.profile?.role === 'doctor' ? 25 : 15);
     const creditsBefore = Math.max(0, maxCredits - (current.credits_used || 0));
 
     if (creditsBefore < count) {
@@ -338,22 +386,22 @@ export class AiSubscriptionService {
         updatedSub = data;
       }
     } catch (err: any) {
-      this.logger.error(`Error updating subscription credit usage: ${err?.message}`);
+      this.logger.error(
+        `Error updating subscription credit usage: ${err?.message}`,
+      );
     }
 
     // 4. Synchronize ai_credit_accounts
     try {
-      await this.supabase.admin
-        .from('ai_credit_accounts')
-        .upsert(
-          {
-            user_id: user.id,
-            balance: creditsAfter,
-            lifetime_consumed: newCreditsUsed,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'user_id' },
-        );
+      await this.supabase.admin.from('ai_credit_accounts').upsert(
+        {
+          user_id: user.id,
+          balance: creditsAfter,
+          lifetime_consumed: newCreditsUsed,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id' },
+      );
     } catch {}
 
     // 5. Insert immutable audit ledger entry
@@ -377,7 +425,10 @@ export class AiSubscriptionService {
       });
     } catch {}
 
-    const resultSub = (updatedSub || { ...current, credits_used: newCreditsUsed }) as AiSubscription;
+    const resultSub = (updatedSub || {
+      ...current,
+      credits_used: newCreditsUsed,
+    }) as AiSubscription;
     return {
       ...resultSub,
       creditsRemaining: creditsAfter,
@@ -397,7 +448,8 @@ export class AiSubscriptionService {
   ): Promise<AiSubscription & { creditsRemaining: number }> {
     const current = await this.getSubscription(user);
     const newCreditsUsed = Math.max(0, (current.credits_used || 0) - count);
-    const maxCredits = current.monthly_ai_credits || (user.profile?.role === 'doctor' ? 25 : 15);
+    const maxCredits =
+      current.monthly_ai_credits || (user.profile?.role === 'doctor' ? 25 : 15);
     const creditsAfter = Math.max(0, maxCredits - newCreditsUsed);
 
     let updatedSub: any = null;
@@ -415,17 +467,15 @@ export class AiSubscriptionService {
     } catch {}
 
     try {
-      await this.supabase.admin
-        .from('ai_credit_accounts')
-        .upsert(
-          {
-            user_id: user.id,
-            balance: creditsAfter,
-            lifetime_consumed: newCreditsUsed,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'user_id' },
-        );
+      await this.supabase.admin.from('ai_credit_accounts').upsert(
+        {
+          user_id: user.id,
+          balance: creditsAfter,
+          lifetime_consumed: newCreditsUsed,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id' },
+      );
     } catch {}
 
     try {
@@ -445,7 +495,10 @@ export class AiSubscriptionService {
       });
     } catch {}
 
-    const resultSub = (updatedSub || { ...current, credits_used: newCreditsUsed }) as AiSubscription;
+    const resultSub = (updatedSub || {
+      ...current,
+      credits_used: newCreditsUsed,
+    }) as AiSubscription;
     return {
       ...resultSub,
       creditsRemaining: creditsAfter,
@@ -478,7 +531,9 @@ export class AiSubscriptionService {
     finalAmount: number;
   }> {
     // 1. Authoritative Currency & Country resolution from user profile (prevent client country arbitrage)
-    let countryCode = (user?.profile?.country || explicitCountryCode || 'IN').toUpperCase().trim();
+    let countryCode = (user?.profile?.country || explicitCountryCode || 'IN')
+      .toUpperCase()
+      .trim();
     if (!countryCode) countryCode = 'IN';
 
     // Strict regional enforcement:
@@ -523,7 +578,9 @@ export class AiSubscriptionService {
 
         paymentSessionId = order.payment_session_id;
       } catch (err: any) {
-        this.logger.error(`Cashfree order creation failed for ${orderId}: ${err?.message}`);
+        this.logger.error(
+          `Cashfree order creation failed for ${orderId}: ${err?.message}`,
+        );
         throw new BadRequestException(
           `Could not initiate payment session: ${err?.message || 'Gateway unavailable'}`,
         );
@@ -531,7 +588,11 @@ export class AiSubscriptionService {
     }
 
     // 4. Record Pending Financial Transaction in PostgreSQL
-    const reportingConv = this.fxRateService.convert(quote.finalAmount, quote.currency, 'USD');
+    const reportingConv = this.fxRateService.convert(
+      quote.finalAmount,
+      quote.currency,
+      'USD',
+    );
     const txRecord = {
       id: crypto.randomUUID(),
       user_id: user.id,
@@ -556,7 +617,9 @@ export class AiSubscriptionService {
     try {
       await this.supabase.admin.from('ai_transactions').insert(txRecord);
     } catch (err: any) {
-      this.logger.warn(`Failed to insert pending ai_transaction: ${err?.message}`);
+      this.logger.warn(
+        `Failed to insert pending ai_transaction: ${err?.message}`,
+      );
     }
 
     return {
@@ -579,7 +642,10 @@ export class AiSubscriptionService {
    * - Called asynchronously when Cashfree webhook arrives.
    * - Fully idempotent: repeated invocations do not duplicate credit grants.
    */
-  async reconcileSubscriptionOrder(orderId: string, expectedUserId?: string): Promise<AiSubscription | null> {
+  async reconcileSubscriptionOrder(
+    orderId: string,
+    expectedUserId?: string,
+  ): Promise<AiSubscription | null> {
     // 1. Find transaction record
     const { data: tx } = await this.supabase.admin
       .from('ai_transactions')
@@ -593,7 +659,9 @@ export class AiSubscriptionService {
     }
 
     if (expectedUserId && tx.user_id !== expectedUserId) {
-      throw new ForbiddenException('You are not authorized to verify this transaction.');
+      throw new ForbiddenException(
+        'You are not authorized to verify this transaction.',
+      );
     }
 
     // Idempotent: If already settled, fetch and return authoritative subscription
@@ -609,16 +677,25 @@ export class AiSubscriptionService {
     // 2. Fetch fresh, authoritative order state from Cashfree
     const order = await this.cashfree.getOrder(orderId);
     if (!order) {
-      throw new NotFoundException(`Order ${orderId} not found on payment gateway.`);
+      throw new NotFoundException(
+        `Order ${orderId} not found on payment gateway.`,
+      );
     }
 
     if (order.order_status === 'PAID') {
       const expectedAmount = Number(tx.final_amount);
       const actualAmount = Number(order.order_amount || 0);
-      const expectedCurrency = String(tx.original_currency || 'INR').toUpperCase();
-      const actualCurrency = String(order.order_currency || 'INR').toUpperCase();
+      const expectedCurrency = String(
+        tx.original_currency || 'INR',
+      ).toUpperCase();
+      const actualCurrency = String(
+        order.order_currency || 'INR',
+      ).toUpperCase();
 
-      if (Math.abs(expectedAmount - actualAmount) > 0.01 || expectedCurrency !== actualCurrency) {
+      if (
+        Math.abs(expectedAmount - actualAmount) > 0.01 ||
+        expectedCurrency !== actualCurrency
+      ) {
         this.logger.error(
           `Gateway discrepancy on AI Order ${orderId}: Expected ${expectedAmount} ${expectedCurrency}, got ${actualAmount} ${actualCurrency}`,
         );
@@ -654,8 +731,10 @@ export class AiSubscriptionService {
           creditsToAdd = dbPack.included_monthly_credits;
           packName = dbPack.name;
         } else {
-          const packConfig = TOKEN_PACK_CONFIGS[tx.plan_id] || TOKEN_PACK_CONFIGS.pack_100;
-          creditsToAdd = packConfig.credits || (packConfig as any).tokens || 100;
+          const packConfig =
+            TOKEN_PACK_CONFIGS[tx.plan_id] || TOKEN_PACK_CONFIGS.pack_100;
+          creditsToAdd =
+            packConfig.credits || (packConfig as any).tokens || 100;
           packName = packConfig.name;
         }
 
@@ -683,18 +762,16 @@ export class AiSubscriptionService {
           .single();
 
         // Synchronize ai_credit_accounts
-        await this.supabase.admin
-          .from('ai_credit_accounts')
-          .upsert(
-            {
-              user_id: tx.user_id,
-              balance: newRemaining,
-              lifetime_granted: newMonthlyCredits,
-              lifetime_consumed: usedCredits,
-              updated_at: new Date().toISOString(),
-            },
-            { onConflict: 'user_id' },
-          );
+        await this.supabase.admin.from('ai_credit_accounts').upsert(
+          {
+            user_id: tx.user_id,
+            balance: newRemaining,
+            lifetime_granted: newMonthlyCredits,
+            lifetime_consumed: usedCredits,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'user_id' },
+        );
 
         // Immutable ledger record
         await this.supabase.admin.from('ai_credit_ledger').insert({
@@ -719,17 +796,22 @@ export class AiSubscriptionService {
           .update({ status: 'paid', updated_at: new Date().toISOString() })
           .eq('id', tx.id);
 
-        await this.notifications.create(tx.user_id, {
-          type: 'credits_added',
-          title: 'AI Credits Added',
-          message: `Successfully added ${creditsToAdd} AI credits to your account. Your new balance is ${newRemaining} credits.`,
-          data: {
-            orderId,
-            credits: creditsToAdd,
-            balance: newRemaining,
-            path: role === 'doctor' ? '/doctor-dashboard/ai' : '/patient-dashboard/ai',
-          },
-        }).catch(() => {});
+        await this.notifications
+          .create(tx.user_id, {
+            type: 'credits_added',
+            title: 'AI Credits Added',
+            message: `Successfully added ${creditsToAdd} AI credits to your account. Your new balance is ${newRemaining} credits.`,
+            data: {
+              orderId,
+              credits: creditsToAdd,
+              balance: newRemaining,
+              path:
+                role === 'doctor'
+                  ? '/doctor-dashboard/ai'
+                  : '/patient-dashboard/ai',
+            },
+          })
+          .catch(() => {});
 
         return (updatedSub || currentSub) as AiSubscription;
       }
@@ -747,8 +829,16 @@ export class AiSubscriptionService {
       const monthlyCredits =
         quote.includedCredits ||
         (isDoctor
-          ? (tx.plan_id === 'doctor_plan_3' ? 300 : tx.plan_id === 'doctor_plan_2' ? 100 : 25)
-          : (tx.plan_id === 'patient_plan_3' ? 150 : tx.plan_id === 'patient_plan_2' ? 60 : 15));
+          ? tx.plan_id === 'doctor_plan_3'
+            ? 300
+            : tx.plan_id === 'doctor_plan_2'
+              ? 100
+              : 25
+          : tx.plan_id === 'patient_plan_3'
+            ? 150
+            : tx.plan_id === 'patient_plan_2'
+              ? 60
+              : 15);
 
       const days = billingCycle === 'yearly' ? 365 : 30;
       const now = new Date();
@@ -778,7 +868,9 @@ export class AiSubscriptionService {
         .single();
 
       if (subError) {
-        this.logger.error(`Failed to update ai_subscriptions: ${subError.message}`);
+        this.logger.error(
+          `Failed to update ai_subscriptions: ${subError.message}`,
+        );
       }
 
       // Grant credits to double-entry ledger
@@ -797,16 +889,18 @@ export class AiSubscriptionService {
         .eq('id', tx.id);
 
       // Deliver in-app notification
-      await this.notifications.create(tx.user_id, {
-        type: 'subscription_activated',
-        title: 'AI Plan Activated',
-        message: `Your subscription to ${quote.planName} is active with ${monthlyCredits} AI credits.`,
-        data: {
-          orderId,
-          planId: tx.plan_id,
-          path: isDoctor ? '/doctor-dashboard/ai' : '/patient-dashboard/ai',
-        },
-      }).catch(() => {});
+      await this.notifications
+        .create(tx.user_id, {
+          type: 'subscription_activated',
+          title: 'AI Plan Activated',
+          message: `Your subscription to ${quote.planName} is active with ${monthlyCredits} AI credits.`,
+          data: {
+            orderId,
+            planId: tx.plan_id,
+            path: isDoctor ? '/doctor-dashboard/ai' : '/patient-dashboard/ai',
+          },
+        })
+        .catch(() => {});
 
       return (updatedSub || subscriptionRow) as AiSubscription;
     }
@@ -838,7 +932,9 @@ export class AiSubscriptionService {
     paymentReference?: string,
   ): Promise<AiSubscription> {
     if (!paymentReference) {
-      throw new BadRequestException('A valid payment reference is required to verify activation.');
+      throw new BadRequestException(
+        'A valid payment reference is required to verify activation.',
+      );
     }
 
     const result = await this.reconcileSubscriptionOrder(paymentReference);
@@ -867,7 +963,9 @@ export class AiSubscriptionService {
     tokens: number;
     credits?: number;
   }> {
-    let country = (user?.profile?.country || explicitCountryCode || 'IN').toUpperCase().trim();
+    let country = (user?.profile?.country || explicitCountryCode || 'IN')
+      .toUpperCase()
+      .trim();
     if (!country) country = 'IN';
 
     const currency = country === 'IN' ? 'INR' : 'USD';
@@ -908,7 +1006,9 @@ export class AiSubscriptionService {
 
     const taxRate = isUsd ? 0 : 18;
     const taxAmount = isUsd ? 0 : Number((baseAmount * 0.18).toFixed(2));
-    const finalAmount = isUsd ? baseAmount : Number((baseAmount + taxAmount).toFixed(2));
+    const finalAmount = isUsd
+      ? baseAmount
+      : Number((baseAmount + taxAmount).toFixed(2));
     const orderId = `ai_topup_${user.id.replace(/-/g, '').slice(0, 8)}_${Date.now()}`;
 
     let paymentSessionId: string | undefined = undefined;
@@ -930,11 +1030,17 @@ export class AiSubscriptionService {
         });
         paymentSessionId = order.payment_session_id;
       } catch (err: any) {
-        throw new BadRequestException(`Gateway checkout failed: ${err?.message}`);
+        throw new BadRequestException(
+          `Gateway checkout failed: ${err?.message}`,
+        );
       }
     }
 
-    const reportingConv = this.fxRateService.convert(finalAmount, currency, 'USD');
+    const reportingConv = this.fxRateService.convert(
+      finalAmount,
+      currency,
+      'USD',
+    );
     const tx = {
       id: crypto.randomUUID(),
       user_id: user.id,
@@ -958,7 +1064,9 @@ export class AiSubscriptionService {
     try {
       await this.supabase.admin.from('ai_transactions').insert(tx);
     } catch (err: any) {
-      this.logger.warn(`Could not save token pack transaction: ${err?.message}`);
+      this.logger.warn(
+        `Could not save token pack transaction: ${err?.message}`,
+      );
     }
 
     return {
@@ -981,7 +1089,12 @@ export class AiSubscriptionService {
     explicitCountryCode?: string,
     explicitCurrencyCode?: string,
   ) {
-    return this.initiateTokenPack(user, packId, explicitCountryCode, explicitCurrencyCode);
+    return this.initiateTokenPack(
+      user,
+      packId,
+      explicitCountryCode,
+      explicitCurrencyCode,
+    );
   }
 
   /**
@@ -992,7 +1105,9 @@ export class AiSubscriptionService {
     explicitCountry?: string,
     explicitCurrency?: string,
   ) {
-    let country = (explicitCountry || user?.profile?.country || 'IN').toUpperCase().trim();
+    let country = (explicitCountry || user?.profile?.country || 'IN')
+      .toUpperCase()
+      .trim();
     if (!country) country = 'IN';
 
     const currency = country === 'IN' ? 'INR' : 'USD';
@@ -1015,12 +1130,26 @@ export class AiSubscriptionService {
           .eq('currency', currency)
           .eq('is_active', true);
 
-        const priceMap = new Map((prices || []).map((pr) => [pr.plan_id, pr.base_amount]));
+        const priceMap = new Map(
+          (prices || []).map((pr) => [pr.plan_id, pr.base_amount]),
+        );
 
         return dbPacks.map((p) => {
           const defaultPrice = isUsd
-            ? (p.included_monthly_credits <= 100 ? 3 : p.included_monthly_credits <= 250 ? 6 : p.included_monthly_credits <= 500 ? 10 : 18)
-            : (p.included_monthly_credits <= 100 ? 200 : p.included_monthly_credits <= 250 ? 450 : p.included_monthly_credits <= 500 ? 800 : 1500);
+            ? p.included_monthly_credits <= 100
+              ? 3
+              : p.included_monthly_credits <= 250
+                ? 6
+                : p.included_monthly_credits <= 500
+                  ? 10
+                  : 18
+            : p.included_monthly_credits <= 100
+              ? 200
+              : p.included_monthly_credits <= 250
+                ? 450
+                : p.included_monthly_credits <= 500
+                  ? 800
+                  : 1500;
           const price = priceMap.get(p.id) ?? defaultPrice;
           return {
             id: p.id,
@@ -1028,14 +1157,18 @@ export class AiSubscriptionService {
             credits: p.included_monthly_credits,
             price,
             currency,
-            priceFormatted: isUsd ? `$${price}` : `₹${price.toLocaleString('en-IN')}`,
+            priceFormatted: isUsd
+              ? `$${price}`
+              : `₹${price.toLocaleString('en-IN')}`,
             description: p.description,
             popular: p.included_monthly_credits === 100,
           };
         });
       }
     } catch (err: any) {
-      this.logger.warn(`Could not load credit packs from DB, falling back: ${err?.message}`);
+      this.logger.warn(
+        `Could not load credit packs from DB, falling back: ${err?.message}`,
+      );
     }
 
     return Object.values(TOKEN_PACK_CONFIGS).map((p) => ({
@@ -1044,7 +1177,9 @@ export class AiSubscriptionService {
       credits: p.credits || p.tokens,
       price: isUsd ? p.priceUsd : p.priceInr,
       currency,
-      priceFormatted: isUsd ? `$${p.priceUsd}` : `₹${p.priceInr.toLocaleString('en-IN')}`,
+      priceFormatted: isUsd
+        ? `$${p.priceUsd}`
+        : `₹${p.priceInr.toLocaleString('en-IN')}`,
       popular: !!p.popular,
     }));
   }
@@ -1085,10 +1220,15 @@ export class AiSubscriptionService {
     try {
       await this.supabase.admin
         .from('ai_subscriptions')
-        .update({ cancel_at_period_end: true, updated_at: new Date().toISOString() })
+        .update({
+          cancel_at_period_end: true,
+          updated_at: new Date().toISOString(),
+        })
         .eq('user_id', user.id);
     } catch (err: any) {
-      this.logger.warn(`Could not update cancel_at_period_end: ${err?.message}`);
+      this.logger.warn(
+        `Could not update cancel_at_period_end: ${err?.message}`,
+      );
     }
 
     return updated;
@@ -1109,10 +1249,15 @@ export class AiSubscriptionService {
     try {
       await this.supabase.admin
         .from('ai_subscriptions')
-        .update({ cancel_at_period_end: false, updated_at: new Date().toISOString() })
+        .update({
+          cancel_at_period_end: false,
+          updated_at: new Date().toISOString(),
+        })
         .eq('user_id', user.id);
     } catch (err: any) {
-      this.logger.warn(`Could not update cancel_at_period_end: ${err?.message}`);
+      this.logger.warn(
+        `Could not update cancel_at_period_end: ${err?.message}`,
+      );
     }
 
     return updated;
@@ -1142,7 +1287,8 @@ export class AiSubscriptionService {
 
         if (expiredSubs && expiredSubs.length > 0) {
           for (const sub of expiredSubs) {
-            if (sub.plan_id.includes('plan_1') || sub.plan_id.includes('free')) continue;
+            if (sub.plan_id.includes('plan_1') || sub.plan_id.includes('free'))
+              continue;
             const isDoctor = sub.role === 'doctor';
             const defaultPlan = isDoctor ? 'doctor_plan_1' : 'patient_plan_1';
             const defaultCredits = isDoctor ? 25 : 15;
@@ -1160,17 +1306,15 @@ export class AiSubscriptionService {
               .eq('id', sub.id);
 
             try {
-              await this.supabase.admin
-                .from('ai_credit_accounts')
-                .upsert(
-                  {
-                    user_id: sub.user_id,
-                    balance: defaultCredits,
-                    lifetime_consumed: 0,
-                    updated_at: nowIso,
-                  },
-                  { onConflict: 'user_id' },
-                );
+              await this.supabase.admin.from('ai_credit_accounts').upsert(
+                {
+                  user_id: sub.user_id,
+                  balance: defaultCredits,
+                  lifetime_consumed: 0,
+                  updated_at: nowIso,
+                },
+                { onConflict: 'user_id' },
+              );
 
               await this.supabase.admin.from('ai_credit_ledger').insert({
                 user_id: sub.user_id,
@@ -1179,7 +1323,8 @@ export class AiSubscriptionService {
                 balance_after: defaultCredits,
                 feature: null,
                 reference_id: `cron_expiry_${sub.id}_${nowIso.slice(0, 10)}`,
-                reason: 'Subscription period ended: Transitioned to Free Starter tier',
+                reason:
+                  'Subscription period ended: Transitioned to Free Starter tier',
                 metadata: {
                   previous_plan: sub.plan_id,
                   new_plan: defaultPlan,
@@ -1188,18 +1333,29 @@ export class AiSubscriptionService {
               });
             } catch {}
 
-            await this.notifications.create(sub.user_id, {
-              type: 'subscription_expired',
-              title: 'AI Subscription Expired',
-              message: 'Your AI plan period has ended. Your account has transitioned to the standard Starter tier. Tap here to renew your plan.',
-              data: { path: isDoctor ? '/doctor-dashboard/ai' : '/patient-dashboard/ai' },
-            }).catch(() => {});
+            await this.notifications
+              .create(sub.user_id, {
+                type: 'subscription_expired',
+                title: 'AI Subscription Expired',
+                message:
+                  'Your AI plan period has ended. Your account has transitioned to the standard Starter tier. Tap here to renew your plan.',
+                data: {
+                  path: isDoctor
+                    ? '/doctor-dashboard/ai'
+                    : '/patient-dashboard/ai',
+                },
+              })
+              .catch(() => {});
           }
-          this.logger.log(`Downgraded ${expiredSubs.length} expired AI subscriptions.`);
+          this.logger.log(
+            `Downgraded ${expiredSubs.length} expired AI subscriptions.`,
+          );
         }
 
         // 2. Pre-expiry renewal reminders (3 days before expiration)
-        const inThreeDays = new Date(now.getTime() + 3 * 86400000).toISOString();
+        const inThreeDays = new Date(
+          now.getTime() + 3 * 86400000,
+        ).toISOString();
         const { data: dueRenewals } = await this.supabase.admin
           .from('ai_subscriptions')
           .select('*')
@@ -1210,19 +1366,29 @@ export class AiSubscriptionService {
 
         if (dueRenewals && dueRenewals.length > 0) {
           for (const sub of dueRenewals) {
-            if (sub.plan_id.includes('plan_1') || sub.plan_id.includes('free')) continue;
+            if (sub.plan_id.includes('plan_1') || sub.plan_id.includes('free'))
+              continue;
             const isDoctor = sub.role === 'doctor';
-            await this.notifications.create(sub.user_id, {
-              type: 'subscription_renewal_due',
-              title: 'AI Subscription Renewal Due Soon',
-              message: 'Your AI subscription will expire in 3 days. Renew today to maintain uninterrupted access to all clinical AI capabilities.',
-              idempotencyKey: `ai_renew_${sub.id}_${nowIso.slice(0, 10)}`,
-              data: { path: isDoctor ? '/doctor-dashboard/ai' : '/patient-dashboard/ai' },
-            }).catch(() => {});
+            await this.notifications
+              .create(sub.user_id, {
+                type: 'subscription_renewal_due',
+                title: 'AI Subscription Renewal Due Soon',
+                message:
+                  'Your AI subscription will expire in 3 days. Renew today to maintain uninterrupted access to all clinical AI capabilities.',
+                idempotencyKey: `ai_renew_${sub.id}_${nowIso.slice(0, 10)}`,
+                data: {
+                  path: isDoctor
+                    ? '/doctor-dashboard/ai'
+                    : '/patient-dashboard/ai',
+                },
+              })
+              .catch(() => {});
           }
         }
       } catch (err: any) {
-        this.logger.error(`Error during AI subscription expiry sweep: ${err?.message}`);
+        this.logger.error(
+          `Error during AI subscription expiry sweep: ${err?.message}`,
+        );
       }
     });
   }
@@ -1237,7 +1403,9 @@ export class AiSubscriptionService {
   })
   async handleMonthlyCreditReset() {
     await this.executeLocked('ai_monthly_credit_reset', async () => {
-      this.logger.log('Resetting monthly AI credits for active users on 1st of month (IST)...');
+      this.logger.log(
+        'Resetting monthly AI credits for active users on 1st of month (IST)...',
+      );
       const nowIso = new Date().toISOString();
       try {
         // 1. Reset free tiers

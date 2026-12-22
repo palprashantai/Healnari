@@ -32,7 +32,9 @@ export class CyclePredictionCronService {
   })
   async sendPeriodApproachingAlerts() {
     await this.executeLocked('cycle_period_prediction', async () => {
-      this.logger.log('Starting daily cycle & period prediction sweep (IST)...');
+      this.logger.log(
+        'Starting daily cycle & period prediction sweep (IST)...',
+      );
 
       const todayStr = new Intl.DateTimeFormat('en-CA', {
         timeZone: 'Asia/Kolkata',
@@ -93,7 +95,9 @@ export class CyclePredictionCronService {
       }
 
       if (userLatest.size === 0) {
-        this.logger.log('No recent period/cycle logs found for cycle prediction.');
+        this.logger.log(
+          'No recent period/cycle logs found for cycle prediction.',
+        );
         return;
       }
 
@@ -134,7 +138,9 @@ export class CyclePredictionCronService {
               },
             })
             .catch((err) => {
-              this.logger.warn(`Failed to send period alert to ${item.userId}: ${err?.message}`);
+              this.logger.warn(
+                `Failed to send period alert to ${item.userId}: ${err?.message}`,
+              );
             });
         }),
       );
@@ -260,7 +266,9 @@ export class CyclePredictionCronService {
               },
             })
             .catch((err) => {
-              this.logger.warn(`Failed to send fertility alert to ${item.userId}: ${err?.message}`);
+              this.logger.warn(
+                `Failed to send fertility alert to ${item.userId}: ${err?.message}`,
+              );
             });
         }),
       );

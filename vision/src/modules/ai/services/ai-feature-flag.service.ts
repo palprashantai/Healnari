@@ -14,7 +14,8 @@ export const DEFAULT_FEATURE_FLAGS: Record<string, AiFeatureFlag> = {
   [AiFeatureKey.PATIENT_CHAT]: {
     feature_key: AiFeatureKey.PATIENT_CHAT,
     name: 'AI Health Companion',
-    description: 'Interactive cycle, fertility, and wellness educational assistant',
+    description:
+      'Interactive cycle, fertility, and wellness educational assistant',
     is_enabled: true,
     required_plan: null,
     monthly_limit_free: 10,
@@ -29,7 +30,8 @@ export const DEFAULT_FEATURE_FLAGS: Record<string, AiFeatureFlag> = {
   [AiFeatureKey.PATIENT_LAB_ANALYSIS]: {
     feature_key: AiFeatureKey.PATIENT_LAB_ANALYSIS,
     name: 'AI Lab Report Decoder',
-    description: 'Plain-language biomarker explanation with phase calibration and doctor questions',
+    description:
+      'Plain-language biomarker explanation with phase calibration and doctor questions',
     is_enabled: true,
     required_plan: 'patient_premium',
     monthly_limit_free: 0,
@@ -44,7 +46,8 @@ export const DEFAULT_FEATURE_FLAGS: Record<string, AiFeatureFlag> = {
   [AiFeatureKey.PATIENT_CONSULT_PREP]: {
     feature_key: AiFeatureKey.PATIENT_CONSULT_PREP,
     name: 'AI Visit Preparation',
-    description: 'Pre-consultation symptom synthesis and tailored questions to ask your doctor',
+    description:
+      'Pre-consultation symptom synthesis and tailored questions to ask your doctor',
     is_enabled: true,
     required_plan: 'patient_premium',
     monthly_limit_free: 0,
@@ -59,7 +62,8 @@ export const DEFAULT_FEATURE_FLAGS: Record<string, AiFeatureFlag> = {
   [AiFeatureKey.DOCTOR_PATIENT_BRIEF]: {
     feature_key: AiFeatureKey.DOCTOR_PATIENT_BRIEF,
     name: 'AI Pre-Consult Brief',
-    description: 'Clinical overview summarizing patient history, chronic conditions, and recent labs',
+    description:
+      'Clinical overview summarizing patient history, chronic conditions, and recent labs',
     is_enabled: true,
     required_plan: 'doctor_pro',
     monthly_limit_free: 0,
@@ -74,7 +78,8 @@ export const DEFAULT_FEATURE_FLAGS: Record<string, AiFeatureFlag> = {
   [AiFeatureKey.DOCTOR_SOAP_NOTES]: {
     feature_key: AiFeatureKey.DOCTOR_SOAP_NOTES,
     name: 'AI SOAP Note Assistant',
-    description: 'Auto-generates structured Subjective, Objective, Assessment, and Plan notes',
+    description:
+      'Auto-generates structured Subjective, Objective, Assessment, and Plan notes',
     is_enabled: true,
     required_plan: 'doctor_pro',
     monthly_limit_free: 0,
@@ -89,7 +94,8 @@ export const DEFAULT_FEATURE_FLAGS: Record<string, AiFeatureFlag> = {
   [AiFeatureKey.DOCTOR_RX_AUTOCOMPLETE]: {
     feature_key: AiFeatureKey.DOCTOR_RX_AUTOCOMPLETE,
     name: 'AI Prescription Autocomplete',
-    description: 'Smart evidence-based drug dosage, frequency, and instructions auto-completion',
+    description:
+      'Smart evidence-based drug dosage, frequency, and instructions auto-completion',
     is_enabled: true,
     required_plan: null,
     monthly_limit_free: 20,
@@ -104,7 +110,8 @@ export const DEFAULT_FEATURE_FLAGS: Record<string, AiFeatureFlag> = {
   [AiFeatureKey.DOCTOR_DRUG_SAFETY]: {
     feature_key: AiFeatureKey.DOCTOR_DRUG_SAFETY,
     name: 'AI Drug & Food Safety Shield',
-    description: 'Food-drug interaction screening and optimal medication timing recommendations',
+    description:
+      'Food-drug interaction screening and optimal medication timing recommendations',
     is_enabled: true,
     required_plan: null,
     monthly_limit_free: 20,
@@ -119,7 +126,8 @@ export const DEFAULT_FEATURE_FLAGS: Record<string, AiFeatureFlag> = {
   [AiFeatureKey.DOCTOR_CONSULT_SUMMARY]: {
     feature_key: AiFeatureKey.DOCTOR_CONSULT_SUMMARY,
     name: 'AI Post-Consult Summary',
-    description: 'Plain-language summary of consult, doctor plan, and follow-up guidance',
+    description:
+      'Plain-language summary of consult, doctor plan, and follow-up guidance',
     is_enabled: true,
     required_plan: 'doctor_pro',
     monthly_limit_free: 0,
@@ -149,7 +157,10 @@ export class AiFeatureFlagService {
 
   async getAllFlags(): Promise<AiFeatureFlag[]> {
     const now = Date.now();
-    if (this.flagsCache.size > 0 && now - this.lastCacheTime < this.CACHE_TTL_MS) {
+    if (
+      this.flagsCache.size > 0 &&
+      now - this.lastCacheTime < this.CACHE_TTL_MS
+    ) {
       return Array.from(this.flagsCache.values());
     }
 
@@ -167,8 +178,14 @@ export class AiFeatureFlagService {
             ...row,
             usage_type: row.usage_type || defaultFlag.usage_type || 'credits',
             unit: row.unit || defaultFlag.unit || 'credits',
-            is_system: row.is_system !== undefined ? row.is_system : (defaultFlag.is_system ?? false),
-            status: row.status || defaultFlag.status || (row.is_enabled ? 'active' : 'inactive'),
+            is_system:
+              row.is_system !== undefined
+                ? row.is_system
+                : (defaultFlag.is_system ?? false),
+            status:
+              row.status ||
+              defaultFlag.status ||
+              (row.is_enabled ? 'active' : 'inactive'),
           };
           this.flagsCache.set(row.feature_key, merged);
         }
@@ -176,7 +193,9 @@ export class AiFeatureFlagService {
         return Array.from(this.flagsCache.values());
       }
     } catch (err: any) {
-      this.logger.warn(`Could not load ai_feature_flags from database, using resilient in-memory fallback: ${err?.message}`);
+      this.logger.warn(
+        `Could not load ai_feature_flags from database, using resilient in-memory fallback: ${err?.message}`,
+      );
     }
 
     return Array.from(this.flagsCache.values());
@@ -184,7 +203,8 @@ export class AiFeatureFlagService {
 
   async getFlag(featureKey: string): Promise<AiFeatureFlag> {
     const flags = await this.getAllFlags();
-    const found = this.flagsCache.get(featureKey) || DEFAULT_FEATURE_FLAGS[featureKey];
+    const found =
+      this.flagsCache.get(featureKey) || DEFAULT_FEATURE_FLAGS[featureKey];
     if (found) return found;
 
     return {
@@ -225,7 +245,9 @@ export class AiFeatureFlagService {
     // Prevent duplicates
     const existing = this.flagsCache.get(key);
     if (existing && existing.status !== 'archived') {
-      throw new BadRequestException(`An AI feature with key "${key}" already exists.`);
+      throw new BadRequestException(
+        `An AI feature with key "${key}" already exists.`,
+      );
     }
 
     const newFlag: AiFeatureFlag = {
@@ -236,7 +258,9 @@ export class AiFeatureFlagService {
       required_plan: feature.required_plan || null,
       monthly_limit_free: feature.monthly_limit_free ?? null,
       monthly_limit_premium: feature.monthly_limit_premium ?? null,
-      applicable_roles: feature.applicable_roles?.length ? feature.applicable_roles : ['patient', 'doctor'],
+      applicable_roles: feature.applicable_roles?.length
+        ? feature.applicable_roles
+        : ['patient', 'doctor'],
       credit_cost: Number(feature.credit_cost ?? 1),
       usage_type: feature.usage_type || 'messages',
       unit: feature.unit || 'messages',
@@ -264,7 +288,9 @@ export class AiFeatureFlagService {
         reason: `Admin created feature ${newFlag.name} (${key})`,
       });
     } catch (err: any) {
-      this.logger.warn(`Database insert failed for ai_feature_flags (${key}): ${err?.message}`);
+      this.logger.warn(
+        `Database insert failed for ai_feature_flags (${key}): ${err?.message}`,
+      );
     }
 
     return newFlag;
@@ -309,7 +335,9 @@ export class AiFeatureFlagService {
         reason: `Admin updated feature ${updated.name}`,
       });
     } catch (err: any) {
-      this.logger.warn(`Database upsert failed for ai_feature_flags (${featureKey}): ${err?.message}`);
+      this.logger.warn(
+        `Database upsert failed for ai_feature_flags (${featureKey}): ${err?.message}`,
+      );
     }
 
     return updated;
@@ -356,7 +384,9 @@ export class AiFeatureFlagService {
         reason: `Admin archived feature ${current.name}. Impacted plans: ${impactedPlans.join(', ') || 'none'}`,
       });
     } catch (err: any) {
-      this.logger.warn(`Failed to archive feature in database: ${err?.message}`);
+      this.logger.warn(
+        `Failed to archive feature in database: ${err?.message}`,
+      );
     }
 
     return {
@@ -374,7 +404,10 @@ export class AiFeatureFlagService {
 
       if (!error && data) {
         return data
-          .filter((p: any) => Array.isArray(p.features) && p.features.includes(featureKey))
+          .filter(
+            (p: any) =>
+              Array.isArray(p.features) && p.features.includes(featureKey),
+          )
           .map((p: any) => `${p.name} (${p.id})`);
       }
     } catch {}
@@ -384,7 +417,8 @@ export class AiFeatureFlagService {
   }
 
   isEnabled(featureKey: string): boolean {
-    const flag = this.flagsCache.get(featureKey) || DEFAULT_FEATURE_FLAGS[featureKey];
+    const flag =
+      this.flagsCache.get(featureKey) || DEFAULT_FEATURE_FLAGS[featureKey];
     return flag ? flag.is_enabled && flag.status !== 'archived' : true;
   }
 }

@@ -35,92 +35,99 @@ export class AdminCronService {
   })
   async reconcileDailyPlatformRevenue() {
     await this.executeLocked('admin_daily_revenue_reconciliation', async () => {
-      this.logger.log('Starting daily platform revenue reconciliation sweep (IST)...');
-
-    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const now = new Date().toISOString();
-
-    const { data: payments, error } = await this.supabase.admin
-      .from('payments')
-      .select('id, amount, platform_fee_amount, provider_payout_amount, status, created_at, doctor_id')
-      .eq('status', 'Paid')
-      .gte('created_at', yesterday)
-      .lte('created_at', now);
-
-    if (error) {
-      this.logger.error(
-        `Daily revenue reconciliation failed: ${error.message}`,
+      this.logger.log(
+        'Starting daily platform revenue reconciliation sweep (IST)...',
       );
-      return;
-    }
 
-    const totalGross = (payments || []).reduce(
-      (sum, p) => sum + (Number(p.amount) || 0),
-      0,
-    );
-    // Use STORED per-transaction commission instead of a hardcoded rate
-    const platformCommission = (payments || []).reduce(
-      (sum, p) => sum + (Number(p.platform_fee_amount) || 0),
-      0,
-    );
-    const doctorNetPayouts = (payments || []).reduce(
-      (sum, p) => sum + (Number(p.provider_payout_amount) || Number(p.amount) || 0),
-      0,
-    );
+      const yesterday = new Date(
+        Date.now() - 24 * 60 * 60 * 1000,
+      ).toISOString();
+      const now = new Date().toISOString();
 
-    this.logger.log(
-      `Daily Financial Settlement Reconciled: Gross = ₹${totalGross.toLocaleString('en-IN')}, Commission = ₹${platformCommission.toLocaleString('en-IN')}, Net Doctor Payouts = ₹${doctorNetPayouts.toLocaleString('en-IN')} across ${payments?.length || 0} transaction(s).`,
-    );
+      const { data: payments, error } = await this.supabase.admin
+        .from('payments')
+        .select(
+          'id, amount, platform_fee_amount, provider_payout_amount, status, created_at, doctor_id',
+        )
+        .eq('status', 'Paid')
+        .gte('created_at', yesterday)
+        .lte('created_at', now);
 
-    // Notify Admins of daily settlement summary
-    const { data: admins } = await this.supabase.admin
-      .from('profiles')
-      .select('id, email, full_name')
-      .eq('role', 'admin');
+      if (error) {
+        this.logger.error(
+          `Daily revenue reconciliation failed: ${error.message}`,
+        );
+        return;
+      }
 
-    if (admins?.length && totalGross > 0) {
-      await Promise.all(
-        admins.map((admin) => {
-          // 1. In-App + Web Push
-          this.notifications
-            .create(admin.id, {
-              type: 'admin_daily_revenue_summary',
-              title: 'Daily Platform Revenue Summary',
-              message: `Yesterday's Settlement: ₹${totalGross.toLocaleString('en-IN')} gross volume across ${payments?.length || 0} consults (Platform Net: ₹${platformCommission.toLocaleString('en-IN')}).`,
-              idempotencyKey: `admin_rev_${yesterday.slice(0, 10)}_${admin.id}`,
-              data: {
-                gross: totalGross,
-                commission: platformCommission,
-                date: yesterday.slice(0, 10),
-                path: '/admin-dashboard/revenue',
-              },
-            })
-            .catch(() => {});
+      const totalGross = (payments || []).reduce(
+        (sum, p) => sum + (Number(p.amount) || 0),
+        0,
+      );
+      // Use STORED per-transaction commission instead of a hardcoded rate
+      const platformCommission = (payments || []).reduce(
+        (sum, p) => sum + (Number(p.platform_fee_amount) || 0),
+        0,
+      );
+      const doctorNetPayouts = (payments || []).reduce(
+        (sum, p) =>
+          sum + (Number(p.provider_payout_amount) || Number(p.amount) || 0),
+        0,
+      );
 
-          // 2. Email Summary via database-managed template
-          if (admin.email) {
-            this.email
-              .sendTemplateEmail({
-                templateKey: 'admin_daily_revenue_reconciliation',
-                to: admin.email,
-                variables: {
-                  adminName: admin.full_name || 'Admin',
+      this.logger.log(
+        `Daily Financial Settlement Reconciled: Gross = ₹${totalGross.toLocaleString('en-IN')}, Commission = ₹${platformCommission.toLocaleString('en-IN')}, Net Doctor Payouts = ₹${doctorNetPayouts.toLocaleString('en-IN')} across ${payments?.length || 0} transaction(s).`,
+      );
+
+      // Notify Admins of daily settlement summary
+      const { data: admins } = await this.supabase.admin
+        .from('profiles')
+        .select('id, email, full_name')
+        .eq('role', 'admin');
+
+      if (admins?.length && totalGross > 0) {
+        await Promise.all(
+          admins.map((admin) => {
+            // 1. In-App + Web Push
+            this.notifications
+              .create(admin.id, {
+                type: 'admin_daily_revenue_summary',
+                title: 'Daily Platform Revenue Summary',
+                message: `Yesterday's Settlement: ₹${totalGross.toLocaleString('en-IN')} gross volume across ${payments?.length || 0} consults (Platform Net: ₹${platformCommission.toLocaleString('en-IN')}).`,
+                idempotencyKey: `admin_rev_${yesterday.slice(0, 10)}_${admin.id}`,
+                data: {
+                  gross: totalGross,
+                  commission: platformCommission,
                   date: yesterday.slice(0, 10),
-                  totalGross: `₹${totalGross.toLocaleString('en-IN')}`,
-                  platformCommission: `₹${platformCommission.toLocaleString('en-IN')}`,
-                  doctorNetPayouts: `₹${doctorNetPayouts.toLocaleString('en-IN')}`,
-                  paidCount: payments?.length || 0,
-                  analyticsUrl: this.email.getUrl('/admin-dashboard/revenue'),
+                  path: '/admin-dashboard/revenue',
                 },
-                entityType: 'daily_revenue',
-                entityId: yesterday.slice(0, 10),
-                event: 'admin_daily_revenue_reconciliation',
               })
               .catch(() => {});
-          }
-        }),
-      );
-    }
+
+            // 2. Email Summary via database-managed template
+            if (admin.email) {
+              this.email
+                .sendTemplateEmail({
+                  templateKey: 'admin_daily_revenue_reconciliation',
+                  to: admin.email,
+                  variables: {
+                    adminName: admin.full_name || 'Admin',
+                    date: yesterday.slice(0, 10),
+                    totalGross: `₹${totalGross.toLocaleString('en-IN')}`,
+                    platformCommission: `₹${platformCommission.toLocaleString('en-IN')}`,
+                    doctorNetPayouts: `₹${doctorNetPayouts.toLocaleString('en-IN')}`,
+                    paidCount: payments?.length || 0,
+                    analyticsUrl: this.email.getUrl('/admin-dashboard/revenue'),
+                  },
+                  entityType: 'daily_revenue',
+                  entityId: yesterday.slice(0, 10),
+                  event: 'admin_daily_revenue_reconciliation',
+                })
+                .catch(() => {});
+            }
+          }),
+        );
+      }
     });
   }
 
@@ -189,7 +196,9 @@ export class AdminCronService {
                   adminName: admin.full_name || 'Admin',
                   pendingCount: pendingDoctors.length,
                   doctorListHtml,
-                  verificationsUrl: this.email.getUrl('/admin-dashboard/verification'),
+                  verificationsUrl: this.email.getUrl(
+                    '/admin-dashboard/verification',
+                  ),
                 },
                 entityType: 'doctor_kyc_escalation',
                 entityId: new Date().toISOString().slice(0, 10),

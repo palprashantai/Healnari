@@ -86,7 +86,9 @@ async function bootstrap() {
         const extract = (errs: any[]) => {
           for (const err of errs) {
             if (err.constraints) {
-              details[err.property] = Object.values(err.constraints)[0] as string;
+              details[err.property] = Object.values(
+                err.constraints,
+              )[0] as string;
             }
             if (err.children && err.children.length > 0) {
               extract(err.children);

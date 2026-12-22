@@ -284,7 +284,11 @@ export class AiController {
     outputTokens: number,
     metadata?: Record<string, any>,
     requestId?: string,
-  ): Promise<{ creditsUsed: number; creditsRemaining: number; userPlan: string }> {
+  ): Promise<{
+    creditsUsed: number;
+    creditsRemaining: number;
+    userPlan: string;
+  }> {
     const isAiGenerated = data?.isAiGenerated !== false;
     const sub = await this.subscriptionService.getSubscription(user);
     const cost = defaultCost;
@@ -319,20 +323,19 @@ export class AiController {
     // AI in fallback/mock mode — do not deduct credits or log successful billable AI usage
     return {
       creditsUsed: 0,
-      creditsRemaining: Math.max(0, (sub.monthly_ai_credits || 0) - (sub.credits_used || 0)),
+      creditsRemaining: Math.max(
+        0,
+        (sub.monthly_ai_credits || 0) - (sub.credits_used || 0),
+      ),
       userPlan: sub.plan_id,
     };
   }
 
   @Post('chat')
   @ApiOperation({
-    summary:
-      'Universal Function-Calling AI Assistant for Patients & Doctors',
+    summary: 'Universal Function-Calling AI Assistant for Patients & Doctors',
   })
-  async chat(
-    @CurrentUser() user: AuthUser,
-    @Body() body: AiChatDto,
-  ) {
+  async chat(@CurrentUser() user: AuthUser, @Body() body: AiChatDto) {
     const result = await this.orchestrator.processChat({
       message: body.message,
       history: body.history,
@@ -389,10 +392,7 @@ export class AiController {
     summary:
       'Authenticated Patient AI Health Assistant - Care Plan, Lab Explainer & Health Timeline Companion',
   })
-  async patientChat(
-    @CurrentUser() user: AuthUser,
-    @Body() body: AiChatDto,
-  ) {
+  async patientChat(@CurrentUser() user: AuthUser, @Body() body: AiChatDto) {
     if (
       user.profile.role !== ProfileRole.PATIENT &&
       user.profile.role !== ProfileRole.ADMIN
@@ -428,10 +428,7 @@ export class AiController {
     summary:
       'Authenticated Doctor Clinical Decision Copilot - OPD Queue, Scribe & Pharmacology Shield',
   })
-  async doctorChat(
-    @CurrentUser() user: AuthUser,
-    @Body() body: AiChatDto,
-  ) {
+  async doctorChat(@CurrentUser() user: AuthUser, @Body() body: AiChatDto) {
     if (
       user.profile.role !== ProfileRole.DOCTOR &&
       user.profile.role !== ProfileRole.ADMIN
@@ -441,7 +438,10 @@ export class AiController {
       );
     }
 
-    if (user.profile.role === ProfileRole.DOCTOR && !user.profile.kyc_verified) {
+    if (
+      user.profile.role === ProfileRole.DOCTOR &&
+      !user.profile.kyc_verified
+    ) {
       throw new ForbiddenException(
         'Doctor account must be verified by platform administrators to access Doctor Copilot.',
       );
@@ -488,7 +488,8 @@ export class AiController {
     }
 
     const startTime = Date.now();
-    const effectiveSpecialty = body.specialty || user.profile?.specialty || 'General Medicine';
+    const effectiveSpecialty =
+      body.specialty || user.profile?.specialty || 'General Medicine';
     const data = await this.aiService.generateSoapNotes({
       ...body,
       specialty: effectiveSpecialty,
@@ -664,7 +665,8 @@ export class AiController {
         creditsRemaining: billing.creditsRemaining,
         userPlan: billing.userPlan,
         durationMs,
-        disclaimer: user.profile.role === 'patient' ? PATIENT_DISCLAIMER : undefined,
+        disclaimer:
+          user.profile.role === 'patient' ? PATIENT_DISCLAIMER : undefined,
       },
     };
 

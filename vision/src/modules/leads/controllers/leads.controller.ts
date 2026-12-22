@@ -32,7 +32,9 @@ import { SUCCESS_MESSAGES } from '@/core/constants/messages.constant';
 
 export class NewsletterSubscribeDto {
   @ApiProperty()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
   @IsEmail()
   email: string;
 }
@@ -40,7 +42,9 @@ export class NewsletterSubscribeDto {
 export class CheckExistingUserDto {
   @ApiProperty({ required: false })
   @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
   @IsEmail()
   email?: string;
 
@@ -52,7 +56,9 @@ export class CheckExistingUserDto {
 
 export class CheckProviderEmailDto {
   @ApiProperty()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
   @IsEmail()
   email: string;
 }
@@ -66,7 +72,9 @@ export class ProviderApplicationDto {
   fullName: string;
 
   @ApiProperty()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
   @IsEmail()
   email: string;
 
@@ -151,7 +159,9 @@ export class ConsultationRequestDto {
   name: string;
 
   @ApiProperty()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
   @IsEmail()
   email: string;
 
@@ -275,7 +285,8 @@ export class LeadsController {
 
   @Public()
   @ApiOperation({
-    summary: 'Check if a provider email already exists or has a pending application',
+    summary:
+      'Check if a provider email already exists or has a pending application',
   })
   @Post('check-provider-email')
   async checkProviderEmail(@Body() body: CheckProviderEmailDto) {
@@ -285,7 +296,9 @@ export class LeadsController {
 
   @Public()
   @Throttle({ default: { limit: 10, ttl: 60000 } })
-  @ApiOperation({ summary: 'Check if a user account already exists (without leaking PII)' })
+  @ApiOperation({
+    summary: 'Check if a user account already exists (without leaking PII)',
+  })
   @Post('check-existing')
   async checkExistingUser(@Body() body: CheckExistingUserDto) {
     const data = await this.leadsService.checkExistingUser(

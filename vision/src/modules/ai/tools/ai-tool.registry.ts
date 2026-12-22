@@ -185,11 +185,16 @@ export class AiToolRegistry {
     }
 
     try {
-      this.logger.log(`Executing AI Tool: ${name} [${agentType}] for user: ${context.user?.id || 'visitor'}`);
+      this.logger.log(
+        `Executing AI Tool: ${name} [${agentType}] for user: ${context.user?.id || 'visitor'}`,
+      );
       const rawResult = await tool.execute(params, context);
       return this.sanitizeToolResult(rawResult);
     } catch (err: any) {
-      this.logger.error(`Error executing AI tool "${name}": ${err.message}`, err.stack);
+      this.logger.error(
+        `Error executing AI tool "${name}": ${err.message}`,
+        err.stack,
+      );
       return {
         error: `Tool execution failed: ${err.message || 'Unable to complete operation.'}`,
         action: 'DO_NOT_HALLUCINATE',
@@ -202,7 +207,8 @@ export class AiToolRegistry {
    */
   private sanitizeToolResult(data: any): any {
     if (!data) return data;
-    if (Array.isArray(data)) return data.map((item) => this.sanitizeToolResult(item));
+    if (Array.isArray(data))
+      return data.map((item) => this.sanitizeToolResult(item));
     if (typeof data !== 'object') return data;
 
     const sanitized = { ...data };
@@ -273,7 +279,9 @@ export class AiToolRegistry {
         if (!context.user) return { error: 'Please sign in as a patient.' };
         const { data: record } = await this.supabase.admin
           .from('patient_records')
-          .select('blood_group, allergies, chronic_conditions, dob, height_cm, weight_kg')
+          .select(
+            'blood_group, allergies, chronic_conditions, dob, height_cm, weight_kg',
+          )
           .eq('patient_id', context.user.id)
           .maybeSingle();
 
@@ -384,7 +392,9 @@ export class AiToolRegistry {
         if (!context.user) return { error: 'Please sign in as a patient.' };
         const { data, error } = await this.supabase.admin
           .from('lab_reports')
-          .select('id, test_name, test_category, lab_name, report_date, results, interpretation, doctor_action, created_at')
+          .select(
+            'id, test_name, test_category, lab_name, report_date, results, interpretation, doctor_action, created_at',
+          )
           .eq('patient_id', context.user.id)
           .is('deleted_at', null)
           .order('created_at', { ascending: false })
@@ -416,7 +426,9 @@ export class AiToolRegistry {
         if (!context.user) return { error: 'Please sign in as a patient.' };
         const { data, error } = await this.supabase.admin
           .from('cycle_logs')
-          .select('log_date, flow, phase, cramps, mood, symptoms, bbt, lh_ratio, cervical_mucus')
+          .select(
+            'log_date, flow, phase, cramps, mood, symptoms, bbt, lh_ratio, cervical_mucus',
+          )
           .eq('patient_id', context.user.id)
           .is('deleted_at', null)
           .order('log_date', { ascending: false })
@@ -443,32 +455,38 @@ export class AiToolRegistry {
           {
             specialtyId: 'gen_med',
             name: 'General Medicine',
-            description: 'Comprehensive primary care, seasonal illness, chronic conditions, and preventative health checks.',
+            description:
+              'Comprehensive primary care, seasonal illness, chronic conditions, and preventative health checks.',
           },
           {
             specialtyId: 'gyn_obs',
             name: 'Gynecology & Obstetrics',
-            description: 'Women’s reproductive wellness, PCOS / PCOD management, cycle health, fertility, and prenatal care.',
+            description:
+              'Women’s reproductive wellness, PCOS / PCOD management, cycle health, fertility, and prenatal care.',
           },
           {
             specialtyId: 'derm',
             name: 'Dermatology',
-            description: 'Clinical skin therapy, acne, eczema, pigmentation, hair fall, and scalp health.',
+            description:
+              'Clinical skin therapy, acne, eczema, pigmentation, hair fall, and scalp health.',
           },
           {
             specialtyId: 'endo',
             name: 'Endocrinology',
-            description: 'Metabolic disorders, thyroid care (TSH/FT4), diabetes management, and hormonal optimization.',
+            description:
+              'Metabolic disorders, thyroid care (TSH/FT4), diabetes management, and hormonal optimization.',
           },
           {
             specialtyId: 'nutri',
             name: 'Nutrition & Dietetics',
-            description: 'Personalized evidence-based meal plans, gut health, metabolic weight management, and nutrition guidance.',
+            description:
+              'Personalized evidence-based meal plans, gut health, metabolic weight management, and nutrition guidance.',
           },
           {
             specialtyId: 'yoga',
             name: 'Lifestyle & Yoga Therapy',
-            description: 'Stress resilience, Pranayama breathwork, restorative Asanas, sleep hygiene, and holistic recovery.',
+            description:
+              'Stress resilience, Pranayama breathwork, restorative Asanas, sleep hygiene, and holistic recovery.',
           },
         ];
       },
@@ -545,9 +563,25 @@ export class AiToolRegistry {
           .is('deleted_at', null)
           .not('status', 'in', '("Cancelled","No Show")');
 
-        const bookedTimes = new Set((booked || []).map((b: any) => String(b.scheduled_time || '').trim().toUpperCase()));
-        const standardSlots = ['09:00 AM', '10:00 AM', '11:00 AM', '02:00 PM', '03:00 PM', '04:00 PM', '05:00 PM'];
-        const availableSlots = standardSlots.filter((s) => !bookedTimes.has(s.toUpperCase()));
+        const bookedTimes = new Set(
+          (booked || []).map((b: any) =>
+            String(b.scheduled_time || '')
+              .trim()
+              .toUpperCase(),
+          ),
+        );
+        const standardSlots = [
+          '09:00 AM',
+          '10:00 AM',
+          '11:00 AM',
+          '02:00 PM',
+          '03:00 PM',
+          '04:00 PM',
+          '05:00 PM',
+        ];
+        const availableSlots = standardSlots.filter(
+          (s) => !bookedTimes.has(s.toUpperCase()),
+        );
 
         return {
           doctorId: params.doctorId,
@@ -614,9 +648,13 @@ export class AiToolRegistry {
       requiredRole: ProfileRole.PATIENT,
       execute: async (params, context) => {
         if (!context.user) return { error: 'Please sign in as a patient.' };
-        const log = await this.patientsService.logCycle(context.user, params.date, {
-          flow: params.flow || 'Medium',
-        });
+        const log = await this.patientsService.logCycle(
+          context.user,
+          params.date,
+          {
+            flow: params.flow || 'Medium',
+          },
+        );
         return { logged: true, date: params.date, log };
       },
     });
@@ -625,7 +663,7 @@ export class AiToolRegistry {
     this.registerTool({
       name: 'log_biomarkers',
       description:
-        "Logs basal body temperature (BBT), LH surge test status, or cervical mucus consistency for fertility & cycle tracking.",
+        'Logs basal body temperature (BBT), LH surge test status, or cervical mucus consistency for fertility & cycle tracking.',
       parameters: {
         type: SchemaType.OBJECT,
         properties: {
@@ -635,11 +673,13 @@ export class AiToolRegistry {
           },
           bbt: {
             type: SchemaType.NUMBER,
-            description: 'Basal body temperature in Celsius (e.g. 36.4 - 37.2).',
+            description:
+              'Basal body temperature in Celsius (e.g. 36.4 - 37.2).',
           },
           lhRatio: {
             type: SchemaType.NUMBER,
-            description: 'LH test strip optical density or ratio (e.g. 0.2 - 2.5).',
+            description:
+              'LH test strip optical density or ratio (e.g. 0.2 - 2.5).',
           },
           cervicalMucus: {
             type: SchemaType.STRING,
@@ -651,11 +691,15 @@ export class AiToolRegistry {
       requiredRole: ProfileRole.PATIENT,
       execute: async (params, context) => {
         if (!context.user) return { error: 'Please sign in as a patient.' };
-        const log = await this.patientsService.logCycle(context.user, params.date, {
-          bbt: params.bbt,
-          lhRatio: params.lhRatio,
-          cervicalMucus: params.cervicalMucus,
-        });
+        const log = await this.patientsService.logCycle(
+          context.user,
+          params.date,
+          {
+            bbt: params.bbt,
+            lhRatio: params.lhRatio,
+            cervicalMucus: params.cervicalMucus,
+          },
+        );
         if (params.bbt) {
           await this.patientsService.logVital(context.user, 'bbt', {
             value: String(params.bbt),
@@ -741,7 +785,9 @@ export class AiToolRegistry {
 
         const { data: record } = await this.supabase.admin
           .from('patient_records')
-          .select('blood_group, allergies, chronic_conditions, dob, height_cm, weight_kg')
+          .select(
+            'blood_group, allergies, chronic_conditions, dob, height_cm, weight_kg',
+          )
           .eq('patient_id', params.patientId)
           .maybeSingle();
 
@@ -759,7 +805,7 @@ export class AiToolRegistry {
     this.registerTool({
       name: 'get_patient_history',
       description:
-        "Fetches medical history, chronic conditions, and previous clinical notes for an authorized patient.",
+        'Fetches medical history, chronic conditions, and previous clinical notes for an authorized patient.',
       parameters: {
         type: SchemaType.OBJECT,
         properties: {
@@ -860,7 +906,7 @@ export class AiToolRegistry {
     this.registerTool({
       name: 'get_patient_lab_reports',
       description:
-        "Fetches diagnostic lab reports and results for an authorized patient.",
+        'Fetches diagnostic lab reports and results for an authorized patient.',
       parameters: {
         type: SchemaType.OBJECT,
         properties: {
@@ -888,7 +934,9 @@ export class AiToolRegistry {
 
         const { data, error } = await this.supabase.admin
           .from('lab_reports')
-          .select('id, test_name, test_category, lab_name, report_date, interpretation, doctor_action, created_at')
+          .select(
+            'id, test_name, test_category, lab_name, report_date, interpretation, doctor_action, created_at',
+          )
           .eq('patient_id', params.patientId)
           .is('deleted_at', null)
           .order('created_at', { ascending: false })
@@ -909,7 +957,8 @@ export class AiToolRegistry {
         properties: {
           date: {
             type: SchemaType.STRING,
-            description: 'Optional date filter (YYYY-MM-DD). Defaults to today.',
+            description:
+              'Optional date filter (YYYY-MM-DD). Defaults to today.',
           },
         },
       },
@@ -966,8 +1015,12 @@ export class AiToolRegistry {
       },
       requiredRole: 'any',
       execute: async (params) => {
-        const meds = (params.medications || []).map((m: string) => m.toLowerCase());
-        const allergies = (params.patientAllergies || []).map((a: string) => a.toLowerCase());
+        const meds = (params.medications || []).map((m: string) =>
+          m.toLowerCase(),
+        );
+        const allergies = (params.patientAllergies || []).map((a: string) =>
+          a.toLowerCase(),
+        );
 
         const conflict = meds.some((m: string) =>
           allergies.some((a: string) => m.includes(a) || a.includes(m)),
@@ -980,7 +1033,8 @@ export class AiToolRegistry {
           guidance: conflict
             ? 'Warning: Potential allergy contraindication detected with patient allergy profile.'
             : 'No contraindications detected against specified allergy profile.',
-          absorptionRule: 'Take medications consistently with food and adequate water.',
+          absorptionRule:
+            'Take medications consistently with food and adequate water.',
         };
       },
     });
@@ -995,7 +1049,8 @@ export class AiToolRegistry {
         properties: {
           query: {
             type: SchemaType.STRING,
-            description: 'Clinical condition, drug name, or guideline to lookup.',
+            description:
+              'Clinical condition, drug name, or guideline to lookup.',
           },
         },
         required: ['query'],
@@ -1035,7 +1090,8 @@ export class AiToolRegistry {
 
         const { data: appointment, error } = await this.supabase.admin
           .from('appointments')
-          .select(`
+          .select(
+            `
             id,
             scheduled_date,
             scheduled_time,
@@ -1046,7 +1102,8 @@ export class AiToolRegistry {
             patient_id,
             doctor:profiles!appointments_doctor_id_fkey(full_name, specialty),
             patient:profiles!appointments_patient_id_fkey(full_name)
-          `)
+          `,
+          )
           .eq('id', params.appointmentId)
           .is('deleted_at', null)
           .maybeSingle();
@@ -1062,12 +1119,17 @@ export class AiToolRegistry {
 
         if (!isAttendingDoctor && !isConsultingPatient && !isAdmin) {
           return {
-            error: 'Access Denied: You are not an authorized participant in this consultation.',
+            error:
+              'Access Denied: You are not an authorized participant in this consultation.',
           };
         }
 
-        const docObj = Array.isArray(appointment.doctor) ? (appointment.doctor as any)[0] : (appointment.doctor as any);
-        const patObj = Array.isArray(appointment.patient) ? (appointment.patient as any)[0] : (appointment.patient as any);
+        const docObj = Array.isArray(appointment.doctor)
+          ? (appointment.doctor as any)[0]
+          : (appointment.doctor as any);
+        const patObj = Array.isArray(appointment.patient)
+          ? (appointment.patient as any)[0]
+          : (appointment.patient as any);
 
         return {
           appointmentId: appointment.id,

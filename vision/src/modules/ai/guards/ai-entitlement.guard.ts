@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  CanActivate,
-  ExecutionContext,
-} from '@nestjs/common';
+import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AI_FEATURE_KEY } from '@/modules/ai/decorators/require-ai-feature.decorator';
 import { AiEntitlementService } from '@/modules/ai/services/ai-entitlement.service';
@@ -15,10 +11,10 @@ export class AiEntitlementGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const featureKey = this.reflector.getAllAndOverride<string>(AI_FEATURE_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const featureKey = this.reflector.getAllAndOverride<string>(
+      AI_FEATURE_KEY,
+      [context.getHandler(), context.getClass()],
+    );
 
     if (!featureKey) {
       return true;
@@ -30,7 +26,10 @@ export class AiEntitlementGuard implements CanActivate {
       return true; // SupabaseAuthGuard will handle unauthenticated
     }
 
-    const entitlement = await this.entitlementService.enforceAccess(user, featureKey);
+    const entitlement = await this.entitlementService.enforceAccess(
+      user,
+      featureKey,
+    );
     request.aiEntitlement = entitlement;
     return true;
   }

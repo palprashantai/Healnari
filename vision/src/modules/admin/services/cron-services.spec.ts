@@ -17,7 +17,7 @@ describe('Background Cron Services Suite', () => {
         {
           id: 'p-1',
           amount: 1000,
-          platform_fee_amount: 100,   // 10% (Doctor A)
+          platform_fee_amount: 100, // 10% (Doctor A)
           provider_payout_amount: 900,
           status: 'Paid',
           created_at: new Date().toISOString(),
@@ -26,7 +26,7 @@ describe('Background Cron Services Suite', () => {
         {
           id: 'p-2',
           amount: 2000,
-          platform_fee_amount: 300,   // 15% (Doctor B)
+          platform_fee_amount: 300, // 15% (Doctor B)
           provider_payout_amount: 1700,
           status: 'Paid',
           created_at: new Date().toISOString(),

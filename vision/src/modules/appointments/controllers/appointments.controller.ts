@@ -165,7 +165,7 @@ export class AppointmentsController {
   }
 
   @ApiOperation({
-    summary: "Call next patient in queue (alias endpoint)",
+    summary: 'Call next patient in queue (alias endpoint)',
   })
   @Post('queue/call-next')
   async queueCallNext(@CurrentUser() user: AuthUser) {
@@ -198,7 +198,10 @@ export class AppointmentsController {
       user,
       body.delayMinutes,
     );
-    return ResponseHelper.success(data, 'Delay notification broadcast successfully');
+    return ResponseHelper.success(
+      data,
+      'Delay notification broadcast successfully',
+    );
   }
 
   @ApiOperation({

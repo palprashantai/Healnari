@@ -21,10 +21,12 @@ const TOOL_DISPLAY_LABELS: Record<string, string> = {
   get_my_cycle_history: 'Analyzing your menstrual tracking history...',
   get_doctor_directory: 'Searching verified specialists...',
   get_available_slots: 'Checking real-time doctor availability...',
-  calculate_fertility_estimate: 'Calculating fertile window & ovulation timing...',
+  calculate_fertility_estimate:
+    'Calculating fertile window & ovulation timing...',
   log_period_day: 'Recording period date in cycle journal...',
   log_biomarkers: 'Logging temperature and biomarker readings...',
-  search_health_knowledge: 'Searching clinical guidelines and medical evidence...',
+  search_health_knowledge:
+    'Searching clinical guidelines and medical evidence...',
   get_patient_profile: 'Verifying authorized patient record...',
   get_patient_history: 'Accessing patient clinical history...',
   get_patient_prescriptions: 'Checking previous prescription history...',
@@ -145,7 +147,8 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       if (error?.status === 402 || error?.response?.statusCode === 402) {
         client.emit('chat_reply', {
           status: 'paywall',
-          message: error?.response?.message || 'Monthly AI credit limit reached.',
+          message:
+            error?.response?.message || 'Monthly AI credit limit reached.',
           paywallData: error?.response?.paywallData,
         });
       } else {

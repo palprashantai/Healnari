@@ -33,7 +33,8 @@ export const FALLBACK_EMAIL_TEMPLATES: Record<string, FallbackTemplate> = {
 
   consultation_request_received: {
     subject: 'Consultation Request Received — Dr. {{doctorName}}',
-    preheader: 'We have received your appointment request and forwarded it to the specialist.',
+    preheader:
+      'We have received your appointment request and forwarded it to the specialist.',
     content: `
       <div style="margin-bottom: 20px;">
         <div style="display: inline-block; background-color: #FAF5FF; border: 1px solid #E9D8FD; color: #6B46C1; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px;">Request Received</div>
@@ -102,7 +103,8 @@ export const FALLBACK_EMAIL_TEMPLATES: Record<string, FallbackTemplate> = {
   },
 
   consultation_request_accepted: {
-    subject: 'Action Required: Dr. {{doctorName}} accepted your consultation request',
+    subject:
+      'Action Required: Dr. {{doctorName}} accepted your consultation request',
     preheader: 'Complete payment to confirm your scheduled consultation.',
     content: `
       <div style="margin-bottom: 20px;">
@@ -124,7 +126,8 @@ export const FALLBACK_EMAIL_TEMPLATES: Record<string, FallbackTemplate> = {
   },
 
   consultation_request_rejected: {
-    subject: 'Update regarding your consultation request with Dr. {{doctorName}}',
+    subject:
+      'Update regarding your consultation request with Dr. {{doctorName}}',
     preheader: 'Information regarding your consultation request.',
     content: `
       <div style="margin-bottom: 20px;">

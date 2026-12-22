@@ -1,11 +1,9 @@
-import {
-  Injectable,
-  HttpException,
-  HttpStatus,
-  Logger,
-} from '@nestjs/common';
+import { Injectable, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { AiFeatureFlagService } from '@/modules/ai/services/ai-feature-flag.service';
-import { AiSubscriptionService, AI_PLANS } from '@/modules/ai/services/ai-subscription.service';
+import {
+  AiSubscriptionService,
+  AI_PLANS,
+} from '@/modules/ai/services/ai-subscription.service';
 import { AiUsageService } from '@/modules/ai/services/ai-usage.service';
 import { AiPricingService } from '@/modules/ai/services/ai-pricing.service';
 import {
@@ -62,17 +60,27 @@ export class AiEntitlementService {
 
     if (isUnlimited) {
       limit = null;
-    } else if (planLimitConfig?.limit !== undefined && planLimitConfig?.limit !== null) {
+    } else if (
+      planLimitConfig?.limit !== undefined &&
+      planLimitConfig?.limit !== null
+    ) {
       limit = Number(planLimitConfig.limit);
     } else {
       // Legacy fallback: check feature flag free vs premium tier
       const isPremium =
-        subscription.plan_id.includes('premium') || subscription.plan_id.includes('pro');
-      limit = isPremium ? (flag.monthly_limit_premium ?? null) : (flag.monthly_limit_free ?? null);
+        subscription.plan_id.includes('premium') ||
+        subscription.plan_id.includes('pro');
+      limit = isPremium
+        ? (flag.monthly_limit_premium ?? null)
+        : (flag.monthly_limit_free ?? null);
     }
 
-    const used = await this.usageService.getUserFeatureUsageCount(user.id, featureKey);
-    const remaining = isUnlimited || limit === null ? null : Math.max(0, limit - used);
+    const used = await this.usageService.getUserFeatureUsageCount(
+      user.id,
+      featureKey,
+    );
+    const remaining =
+      isUnlimited || limit === null ? null : Math.max(0, limit - used);
 
     return {
       limit,
@@ -97,14 +105,19 @@ export class AiEntitlementService {
     const userRole = user.profile.role;
     const isDoctor = userRole === 'doctor';
     const isPremium =
-      (subscription.status === 'active' || subscription.status === 'trialing') &&
+      (subscription.status === 'active' ||
+        subscription.status === 'trialing') &&
       (subscription.plan_id === AiPlanId.PATIENT_PREMIUM ||
         subscription.plan_id === AiPlanId.DOCTOR_PRO ||
         subscription.plan_id.includes('pro') ||
         subscription.plan_id.includes('premium'));
 
     // Check if subscription has expired or failed payment
-    if (!['active', 'trialing', 'free'].includes(subscription.status || 'free') && flag.required_plan && !flag.required_plan.includes('plan_1')) {
+    if (
+      !['active', 'trialing', 'free'].includes(subscription.status || 'free') &&
+      flag.required_plan &&
+      !flag.required_plan.includes('plan_1')
+    ) {
       return {
         hasAccess: false,
         reason: `Your AI subscription is ${subscription.status || 'inactive'}. Please renew your subscription to access paid features.`,
@@ -129,7 +142,8 @@ export class AiEntitlementService {
         userPlan: subscription.plan_id,
         creditsRemaining: Math.max(
           0,
-          (subscription.monthly_ai_credits || 0) - (subscription.credits_used || 0),
+          (subscription.monthly_ai_credits || 0) -
+            (subscription.credits_used || 0),
         ),
         monthlyLimit: null,
         isRateLimited: false,
@@ -137,7 +151,10 @@ export class AiEntitlementService {
     }
 
     // 2. Role applicability check
-    if (flag.applicable_roles?.length && !flag.applicable_roles.includes(userRole)) {
+    if (
+      flag.applicable_roles?.length &&
+      !flag.applicable_roles.includes(userRole)
+    ) {
       return {
         hasAccess: false,
         reason: `This AI capability is exclusive to ${flag.applicable_roles.join(', ')} accounts.`,
@@ -154,7 +171,10 @@ export class AiEntitlementService {
     // Construct dynamic paywall context tailored to current plan and role
     let upgradePlanId = isDoctor ? 'doctor_plan_2' : 'patient_plan_2';
     if (isDoctor) {
-      if (featureKey === AiFeatureKey.DOCTOR_SOAP_NOTES || subscription.plan_id === 'doctor_plan_2') {
+      if (
+        featureKey === AiFeatureKey.DOCTOR_SOAP_NOTES ||
+        subscription.plan_id === 'doctor_plan_2'
+      ) {
         upgradePlanId = 'doctor_plan_3';
       } else {
         upgradePlanId = 'doctor_plan_2';
@@ -167,13 +187,30 @@ export class AiEntitlementService {
       }
     }
 
-    const upgradePlan = await this.pricingService.getPlan(upgradePlanId).catch(() => null);
-    const userCurrency = (user.profile?.currency || 'INR').toUpperCase() === 'USD' ? 'USD' : 'INR';
+    const upgradePlan = await this.pricingService
+      .getPlan(upgradePlanId)
+      .catch(() => null);
+    const userCurrency =
+      (user.profile?.currency || 'INR').toUpperCase() === 'USD' ? 'USD' : 'INR';
     const isUsd = userCurrency === 'USD';
     const priceAmount = isDoctor
-      ? (upgradePlanId === 'doctor_plan_3' ? (isUsd ? 39 : 2999) : (isUsd ? 19 : 1499))
-      : (upgradePlanId === 'patient_plan_3' ? (isUsd ? 14 : 999) : (isUsd ? 7 : 499));
-    const priceText = isUsd ? `$${priceAmount} / month` : `₹${priceAmount.toLocaleString('en-IN')} / month`;
+      ? upgradePlanId === 'doctor_plan_3'
+        ? isUsd
+          ? 39
+          : 2999
+        : isUsd
+          ? 19
+          : 1499
+      : upgradePlanId === 'patient_plan_3'
+        ? isUsd
+          ? 14
+          : 999
+        : isUsd
+          ? 7
+          : 499;
+    const priceText = isUsd
+      ? `$${priceAmount} / month`
+      : `₹${priceAmount.toLocaleString('en-IN')} / month`;
 
     const paywallData = {
       title: `Unlock ${flag.name} with ${upgradePlan?.name || (isDoctor ? 'Doctor Pro' : 'Patient Pro')}`,
@@ -191,7 +228,8 @@ export class AiEntitlementService {
     // 3. Plan feature inclusion check
     // If the plan has an explicit feature list, verify inclusion
     const planFeatures = plan.features || [];
-    const isFeatureInPlan = planFeatures.length === 0 || planFeatures.includes(featureKey);
+    const isFeatureInPlan =
+      planFeatures.length === 0 || planFeatures.includes(featureKey);
 
     if (!isFeatureInPlan) {
       return {
@@ -259,15 +297,20 @@ export class AiEntitlementService {
     const creditsUsed = subscription.credits_used || 0;
     const monthlyCredits =
       subscription.monthly_ai_credits ||
-      (plan.included_monthly_credits ||
-        (isPremium ? 500 : userRole === 'doctor' ? 25 : 15)); // align with subscription status controller defaults
+      plan.included_monthly_credits ||
+      (isPremium ? 500 : userRole === 'doctor' ? 25 : 15); // align with subscription status controller defaults
     const creditsRemaining = Math.max(0, monthlyCredits - creditsUsed);
 
     // If the feature is not unlimited and credit consumption is required, verify credit balance
-    if (!limitInfo.isUnlimited && creditsRemaining <= 0 && flag.credit_cost > 0) {
+    if (
+      !limitInfo.isUnlimited &&
+      creditsRemaining <= 0 &&
+      flag.credit_cost > 0
+    ) {
       return {
         hasAccess: false,
-        reason: 'You have exhausted your monthly AI credits. Your credits will reset at the start of next month.',
+        reason:
+          'You have exhausted your monthly AI credits. Your credits will reset at the start of next month.',
         featureKey,
         featureName: flag.name,
         requiredPlan: isPremium ? null : upgradePlanId,
@@ -308,10 +351,15 @@ export class AiEntitlementService {
   /**
    * Enforces access check. Throws HTTP 402 PaymentRequiredException if denied.
    */
-  async enforceAccess(user: AuthUser, featureKey: string): Promise<AiEntitlementCheckResult> {
+  async enforceAccess(
+    user: AuthUser,
+    featureKey: string,
+  ): Promise<AiEntitlementCheckResult> {
     const result = await this.canUseAIFeature(user, featureKey);
     if (!result.hasAccess) {
-      this.logger.warn(`AI Access Denied for user ${user.id} on feature ${featureKey}: ${result.reason}`);
+      this.logger.warn(
+        `AI Access Denied for user ${user.id} on feature ${featureKey}: ${result.reason}`,
+      );
       throw new PaymentRequiredException({
         statusCode: HttpStatus.PAYMENT_REQUIRED,
         error: 'Payment Required',
@@ -347,7 +395,8 @@ export class AiEntitlementService {
       subscription,
       creditsRemaining: Math.max(
         0,
-        (subscription.monthly_ai_credits || 10) - (subscription.credits_used || 0),
+        (subscription.monthly_ai_credits || 10) -
+          (subscription.credits_used || 0),
       ),
       features,
     };

@@ -10,17 +10,17 @@ import { randomUUID } from 'crypto';
 import { AiProviderGateway } from '../providers/ai-provider.gateway';
 import { AiToolRegistry } from '../tools/ai-tool.registry';
 import { AiContextBuilderService } from './ai-context-builder.service';
-import { AiEntitlementService, PaymentRequiredException } from './ai-entitlement.service';
+import {
+  AiEntitlementService,
+  PaymentRequiredException,
+} from './ai-entitlement.service';
 import { AiSubscriptionService } from './ai-subscription.service';
 import { AiUsageService } from './ai-usage.service';
 import { AiAnalyticsService } from './ai-analytics.service';
 import { AiPromptService } from './ai-prompt.service';
 import { AuthUser } from '@/core/decorators/current-user.decorator';
 import { ProfileRole } from '@/shared/interfaces/profile.interface';
-import {
-  AiChatMessage,
-  AiToolCall,
-} from '../providers/ai-provider.interface';
+import { AiChatMessage, AiToolCall } from '../providers/ai-provider.interface';
 import { AiFeatureKey } from '../interfaces/ai-monetization.interface';
 import { AIExecutionContext } from '../tools/ai-tool.interface';
 import {
@@ -72,13 +72,18 @@ export class AiOrchestrator {
   /**
    * Central Orchestration Pipeline for All HealNari AI Operations.
    */
-  async processChat(params: OrchestrateChatParams): Promise<OrchestrateChatResult> {
+  async processChat(
+    params: OrchestrateChatParams,
+  ): Promise<OrchestrateChatResult> {
     const startTime = Date.now();
     const requestId = `req_${randomUUID()}`;
     const { message, user, preferredProvider, onEvent } = params;
 
     // 1. Deterministic Agent & Identity Resolution (Zero client spoofing)
-    const resolvedAgent = this.agentResolver.resolveAgent(user, params.agentType);
+    const resolvedAgent = this.agentResolver.resolveAgent(
+      user,
+      params.agentType,
+    );
     const agentType = resolvedAgent.agentType;
     const role: ProfileRole | 'visitor' = user?.profile?.role || 'visitor';
     const isDoctorVerified =
@@ -121,7 +126,9 @@ export class AiOrchestrator {
         throw new PaymentRequiredException({
           statusCode: HttpStatus.PAYMENT_REQUIRED,
           error: 'Payment Required',
-          message: entitlement.reason || 'AI credit allowance reached for current billing cycle.',
+          message:
+            entitlement.reason ||
+            'AI credit allowance reached for current billing cycle.',
           errorCode: ERROR_CODES.AI_CREDITS_INSUFFICIENT,
           paywallData: entitlement.paywallData,
         });
@@ -140,7 +147,9 @@ export class AiOrchestrator {
           `AI ${resolvedAgent.agentName}: ${featureKey}`,
         );
       } catch (deductErr: any) {
-        this.logger.error(`Credit deduction failed for user ${user.id}: ${deductErr?.message}`);
+        this.logger.error(
+          `Credit deduction failed for user ${user.id}: ${deductErr?.message}`,
+        );
         throw new ServiceUnavailableException({
           message: 'Unable to process AI request right now. Please try again.',
           errorCode: ERROR_CODES.AI_PROVIDER_UNAVAILABLE,
@@ -148,8 +157,10 @@ export class AiOrchestrator {
       }
     }
     const provider = this.providerGateway.getProvider(preferredProvider);
-    const availableTools = this.toolRegistry.getAvailableTools(executionContext);
-    const systemInstruction = this.contextBuilder.buildSystemInstruction(executionContext);
+    const availableTools =
+      this.toolRegistry.getAvailableTools(executionContext);
+    const systemInstruction =
+      this.contextBuilder.buildSystemInstruction(executionContext);
 
     // 4. Conversation History Formatting
     const messages: AiChatMessage[] = [...(params.history || [])];
@@ -181,9 +192,16 @@ export class AiOrchestrator {
         // Refund the pre-deducted credit since the AI call failed.
         if (user && creditSub) {
           this.subscriptionService
-            .refundCredits(user, 1, requestId, `Refund: provider failure ${requestId}`)
+            .refundCredits(
+              user,
+              1,
+              requestId,
+              `Refund: provider failure ${requestId}`,
+            )
             .catch((refundErr: any) =>
-              this.logger.error(`Credit refund failed for requestId ${requestId}: ${refundErr?.message}`),
+              this.logger.error(
+                `Credit refund failed for requestId ${requestId}: ${refundErr?.message}`,
+              ),
             );
         }
         throw new ServiceUnavailableException({
@@ -230,7 +248,10 @@ export class AiOrchestrator {
           messages.push({
             role: 'tool',
             name: toolCall.name,
-            content: typeof toolResult === 'string' ? toolResult : JSON.stringify(toolResult),
+            content:
+              typeof toolResult === 'string'
+                ? toolResult
+                : JSON.stringify(toolResult),
           });
         }
       } else {
@@ -242,7 +263,8 @@ export class AiOrchestrator {
     }
 
     if (!finalReply && turns >= maxTurns) {
-      finalReply = 'I have processed your request with the relevant health records. Please let me know if you need more details.';
+      finalReply =
+        'I have processed your request with the relevant health records. Please let me know if you need more details.';
       messages.push({ role: 'model', content: finalReply });
     }
 

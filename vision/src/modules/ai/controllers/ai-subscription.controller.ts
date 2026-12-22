@@ -9,7 +9,13 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiProperty } from '@nestjs/swagger';
-import { IsString, IsOptional, IsIn, IsNotEmpty, Matches } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsIn,
+  IsNotEmpty,
+  Matches,
+} from 'class-validator';
 import { SupabaseAuthGuard } from '@/core/guards/supabase-auth.guard';
 import { CurrentUser } from '@/core/decorators/current-user.decorator';
 import type { AuthUser } from '@/core/decorators/current-user.decorator';
@@ -134,7 +140,6 @@ export class BuyCreditsDto {
 }
 
 @ApiTags('AI Subscriptions & Entitlements')
-
 export class VerifyCheckoutDto {
   @IsOptional()
   @IsString()
@@ -159,14 +164,20 @@ export class AiSubscriptionController {
   ) {}
 
   @Get('subscription/status')
-  @ApiOperation({ summary: 'Get current user AI subscription plan, credit ledger balance, and active perks' })
+  @ApiOperation({
+    summary:
+      'Get current user AI subscription plan, credit ledger balance, and active perks',
+  })
   async getSubscriptionStatus(@CurrentUser() user: AuthUser) {
     const subscription = await this.subscriptionService.getSubscription(user);
-    const totalCredits = subscription.monthly_ai_credits || (user.profile?.role === 'doctor' ? 25 : 15);
+    const totalCredits =
+      subscription.monthly_ai_credits ||
+      (user.profile?.role === 'doctor' ? 25 : 15);
     const creditsUsed = subscription.credits_used || 0;
     const creditsRemaining = Math.max(0, totalCredits - creditsUsed);
 
-    const { countryCode, currencyCode } = this.pricingService.resolveCountryAndCurrency(user);
+    const { countryCode, currencyCode } =
+      this.pricingService.resolveCountryAndCurrency(user);
     const currentPriceQuote = await this.pricingService.getPricingQuote(
       subscription.plan_id,
       countryCode,
@@ -194,7 +205,9 @@ export class AiSubscriptionController {
   }
 
   @Get('pricing')
-  @ApiOperation({ summary: 'Get market pricing quotes for all active AI tiers' })
+  @ApiOperation({
+    summary: 'Get market pricing quotes for all active AI tiers',
+  })
   async getPricing(
     @CurrentUser() user: AuthUser,
     @Query('country') country?: string,
@@ -208,11 +221,8 @@ export class AiSubscriptionController {
         );
       }
     }
-    const { countryCode, currencyCode } = this.pricingService.resolveCountryAndCurrency(
-      user,
-      country,
-      currency,
-    );
+    const { countryCode, currencyCode } =
+      this.pricingService.resolveCountryAndCurrency(user, country, currency);
     const quotes = await this.pricingService.getAllPlansForMarket(
       countryCode,
       currencyCode,
@@ -227,11 +237,12 @@ export class AiSubscriptionController {
     @CurrentUser() user: AuthUser,
     @Body() body: ValidateCouponDto,
   ) {
-    const { countryCode, currencyCode } = this.pricingService.resolveCountryAndCurrency(
-      user,
-      body.countryCode,
-      body.currencyCode,
-    );
+    const { countryCode, currencyCode } =
+      this.pricingService.resolveCountryAndCurrency(
+        user,
+        body.countryCode,
+        body.currencyCode,
+      );
     const coupon = await this.pricingService.validateCoupon(
       body.code,
       body.planId,
@@ -265,12 +276,18 @@ export class AiSubscriptionController {
   @Get('entitlements')
   @ApiOperation({ summary: 'Get user AI feature access matrix and limits' })
   async getEntitlements(@CurrentUser() user: AuthUser) {
-    const entitlements = await this.entitlementService.getUserEntitlements(user);
-    return ResponseHelper.success(entitlements, SUCCESS_MESSAGES.DATA_RETRIEVED);
+    const entitlements =
+      await this.entitlementService.getUserEntitlements(user);
+    return ResponseHelper.success(
+      entitlements,
+      SUCCESS_MESSAGES.DATA_RETRIEVED,
+    );
   }
 
   @Get('credit-ledger')
-  @ApiOperation({ summary: 'Get user auditable double-entry AI credit ledger history' })
+  @ApiOperation({
+    summary: 'Get user auditable double-entry AI credit ledger history',
+  })
   async getCreditLedger(
     @CurrentUser() user: AuthUser,
     @Query('limit') limit?: string,
@@ -283,7 +300,9 @@ export class AiSubscriptionController {
   }
 
   @Post(['subscription/upgrade', 'checkout/create-subscription-order'])
-  @ApiOperation({ summary: 'Initiate payment order for AI Premium plan in local currency' })
+  @ApiOperation({
+    summary: 'Initiate payment order for AI Premium plan in local currency',
+  })
   async initiateUpgrade(
     @CurrentUser() user: AuthUser,
     @Body() body: UpgradeSubscriptionDto,
@@ -317,12 +336,14 @@ export class AiSubscriptionController {
         order_id: order.orderId,
         payment_session_id: order.paymentSessionId,
       },
-      'AI Upgrade checkout order initiated.'
+      'AI Upgrade checkout order initiated.',
     );
   }
 
   @Post('checkout/verify')
-  @ApiOperation({ summary: 'Verify Cashfree payment order (legacy checkout alias)' })
+  @ApiOperation({
+    summary: 'Verify Cashfree payment order (legacy checkout alias)',
+  })
   async verifyCheckoutOrder(
     @CurrentUser() user: AuthUser,
     @Body() body: VerifyCheckoutDto,
@@ -331,24 +352,35 @@ export class AiSubscriptionController {
     if (!targetOrderId) {
       throw new BadRequestException('orderId is required');
     }
-    const subscription = await this.subscriptionService.reconcileSubscriptionOrder(targetOrderId, user.id);
+    const subscription =
+      await this.subscriptionService.reconcileSubscriptionOrder(
+        targetOrderId,
+        user.id,
+      );
     return ResponseHelper.success(
       {
         ...subscription,
-        status: subscription?.status === 'active' ? 'PAID' : subscription?.status,
+        status:
+          subscription?.status === 'active' ? 'PAID' : subscription?.status,
         success: true,
       },
-      'Subscription verified and reconciled successfully.'
+      'Subscription verified and reconciled successfully.',
     );
   }
 
   @Get('subscription/verify/:orderId')
-  @ApiOperation({ summary: 'Verify Cashfree payment and reconcile AI subscription status' })
+  @ApiOperation({
+    summary: 'Verify Cashfree payment and reconcile AI subscription status',
+  })
   async verifyOrder(
     @CurrentUser() user: AuthUser,
     @Param('orderId') orderId: string,
   ) {
-    const subscription = await this.subscriptionService.reconcileSubscriptionOrder(orderId, user.id);
+    const subscription =
+      await this.subscriptionService.reconcileSubscriptionOrder(
+        orderId,
+        user.id,
+      );
     return ResponseHelper.success(
       subscription,
       'Subscription verified and reconciled successfully.',
@@ -356,18 +388,26 @@ export class AiSubscriptionController {
   }
 
   @Get('credits/packs')
-  @ApiOperation({ summary: 'Get available AI credit top-up packs with localized pricing' })
+  @ApiOperation({
+    summary: 'Get available AI credit top-up packs with localized pricing',
+  })
   async getCreditPacks(
     @CurrentUser() user: AuthUser,
     @Query('country') country?: string,
     @Query('currency') currency?: string,
   ) {
-    const packs = await this.subscriptionService.getCreditPacks(user, country, currency);
+    const packs = await this.subscriptionService.getCreditPacks(
+      user,
+      country,
+      currency,
+    );
     return ResponseHelper.success(packs, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   @Post('credits/topup')
-  @ApiOperation({ summary: 'Initiate payment order for instant AI credit top-up pack' })
+  @ApiOperation({
+    summary: 'Initiate payment order for instant AI credit top-up pack',
+  })
   async initiateTopUp(
     @CurrentUser() user: AuthUser,
     @Body() body: BuyCreditsDto,
@@ -383,13 +423,21 @@ export class AiSubscriptionController {
   }
 
   @Post('credits/topup/activate')
-  @ApiOperation({ summary: 'Activate AI credit top-up upon successful payment' })
+  @ApiOperation({
+    summary: 'Activate AI credit top-up upon successful payment',
+  })
   async activateTopUp(
     @CurrentUser() user: AuthUser,
     @Body() body: ActivateTopUpDto,
   ) {
-    const sub = await this.subscriptionService.reconcileSubscriptionOrder(body.orderId, user.id);
-    return ResponseHelper.success(sub, 'AI credits successfully added to your balance.');
+    const sub = await this.subscriptionService.reconcileSubscriptionOrder(
+      body.orderId,
+      user.id,
+    );
+    return ResponseHelper.success(
+      sub,
+      'AI credits successfully added to your balance.',
+    );
   }
 
   @Post('subscription/activate')
@@ -440,14 +488,18 @@ export class AiSubscriptionController {
   }
 
   @Get('billing-history')
-  @ApiOperation({ summary: 'Get user AI subscription invoices and transaction history' })
+  @ApiOperation({
+    summary: 'Get user AI subscription invoices and transaction history',
+  })
   async getBillingHistory(@CurrentUser() user: AuthUser) {
     const history = await this.subscriptionService.getBillingHistory(user.id);
     return ResponseHelper.success(history, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   @Get('usage-history')
-  @ApiOperation({ summary: 'Get user granular AI query usage history filtered by timeframe' })
+  @ApiOperation({
+    summary: 'Get user granular AI query usage history filtered by timeframe',
+  })
   async getUsageHistory(
     @CurrentUser() user: AuthUser,
     @Query('timeframe') timeframe?: 'today' | 'week' | 'month' | 'all',
@@ -462,9 +514,12 @@ export class AiSubscriptionController {
   }
 
   @Post('subscription/cancel')
-  @ApiOperation({ summary: 'Cancel AI subscription at end of current billing period' })
+  @ApiOperation({
+    summary: 'Cancel AI subscription at end of current billing period',
+  })
   async cancelSubscription(@CurrentUser() user: AuthUser) {
-    const subscription = await this.subscriptionService.cancelSubscription(user);
+    const subscription =
+      await this.subscriptionService.cancelSubscription(user);
     await this.analyticsService.track({
       event_type: 'AI_SUBSCRIPTION_CANCELLED',
       user_id: user.id,
@@ -479,7 +534,8 @@ export class AiSubscriptionController {
   @Post('subscription/resume')
   @ApiOperation({ summary: 'Resume previously cancelled AI subscription' })
   async resumeSubscription(@CurrentUser() user: AuthUser) {
-    const subscription = await this.subscriptionService.resumeSubscription(user);
+    const subscription =
+      await this.subscriptionService.resumeSubscription(user);
     await this.analyticsService.track({
       event_type: 'AI_SUBSCRIPTION_RESUMED',
       user_id: user.id,
@@ -492,38 +548,57 @@ export class AiSubscriptionController {
   }
 
   @Post('credits/order')
-  @ApiOperation({ summary: 'Initiate checkout order for one-off AI token top-up pack' })
+  @ApiOperation({
+    summary: 'Initiate checkout order for one-off AI token top-up pack',
+  })
   async orderCredits(
     @CurrentUser() user: AuthUser,
     @Body() body: BuyCreditsDto,
   ) {
-    const order = await this.subscriptionService.initiateTokenPack(user, body.packId);
-    return ResponseHelper.success(order, 'Token pack checkout order initiated.');
+    const order = await this.subscriptionService.initiateTokenPack(
+      user,
+      body.packId,
+    );
+    return ResponseHelper.success(
+      order,
+      'Token pack checkout order initiated.',
+    );
   }
 
   @Post('credits/buy')
   @ApiOperation({ summary: 'Purchase or verify one-off AI token top-up pack' })
-  async buyCredits(
-    @CurrentUser() user: AuthUser,
-    @Body() body: BuyCreditsDto,
-  ) {
+  async buyCredits(@CurrentUser() user: AuthUser, @Body() body: BuyCreditsDto) {
     if (body.paymentReference) {
-      const sub = await this.subscriptionService.reconcileSubscriptionOrder(body.paymentReference, user.id);
+      const sub = await this.subscriptionService.reconcileSubscriptionOrder(
+        body.paymentReference,
+        user.id,
+      );
       return ResponseHelper.success(sub, 'Token pack purchase verified.');
     }
-    const order = await this.subscriptionService.initiateTokenPack(user, body.packId);
-    return ResponseHelper.success(order, 'Token pack checkout order initiated.');
+    const order = await this.subscriptionService.initiateTokenPack(
+      user,
+      body.packId,
+    );
+    return ResponseHelper.success(
+      order,
+      'Token pack checkout order initiated.',
+    );
   }
 
   @Get('features/catalog')
-  @ApiOperation({ summary: 'Get user role-tailored AI feature catalog with token costs and launch routes' })
+  @ApiOperation({
+    summary:
+      'Get user role-tailored AI feature catalog with token costs and launch routes',
+  })
   async getFeaturesCatalog(@CurrentUser() user: AuthUser) {
     const role = user.profile?.role || 'patient';
     const isDoctor = role === 'doctor';
 
     // 1. Fetch user's active subscription and plan from DB
     const sub = await this.subscriptionService.getSubscription(user);
-    const plan = await this.pricingService.getPlan(sub.plan_id).catch(() => null);
+    const plan = await this.pricingService
+      .getPlan(sub.plan_id)
+      .catch(() => null);
     const includedFeatures = plan?.features || [];
 
     // 2. Fetch all feature flags from DB
@@ -533,19 +608,32 @@ export class AiSubscriptionController {
     const roleFlags = allFlags.filter((f) => {
       if (!f.is_enabled) return false;
       if (f.status === 'archived') return false;
-      const roles = Array.isArray(f.applicable_roles) ? f.applicable_roles : ['patient', 'doctor'];
+      const roles = Array.isArray(f.applicable_roles)
+        ? f.applicable_roles
+        : ['patient', 'doctor'];
       return roles.includes(role);
     });
 
     // Presentation UI metadata mapping for icons, category and destination routes
-    const uiMeta: Record<string, { icon: string; accent: string; route: string; actionLabel: string; category: string; tagline?: string }> = {
+    const uiMeta: Record<
+      string,
+      {
+        icon: string;
+        accent: string;
+        route: string;
+        actionLabel: string;
+        category: string;
+        tagline?: string;
+      }
+    > = {
       DOCTOR_SOAP_NOTES: {
         icon: 'fa-file-medical',
         accent: '#6B46C1',
         route: '/doctor-dashboard/telemedicine',
         actionLabel: 'Use in Telemed →',
         category: 'Clinical EMR',
-        tagline: 'Draft comprehensive clinical notes from consultation notes in seconds',
+        tagline:
+          'Draft comprehensive clinical notes from consultation notes in seconds',
       },
       DOCTOR_RX_AUTOCOMPLETE: {
         icon: 'fa-prescription-bottle-medical',
@@ -561,7 +649,8 @@ export class AiSubscriptionController {
         route: '/doctor-dashboard/telemedicine',
         actionLabel: 'Use in Telemed →',
         category: 'Patient Care',
-        tagline: 'Generate patient-friendly takeaway briefs & follow-up milestones',
+        tagline:
+          'Generate patient-friendly takeaway briefs & follow-up milestones',
       },
       DOCTOR_DRUG_SAFETY: {
         icon: 'fa-shield-halved',
@@ -577,7 +666,8 @@ export class AiSubscriptionController {
         route: '/doctor-dashboard/reports',
         actionLabel: 'View Reports →',
         category: 'Preparation',
-        tagline: 'AI summary of patient medical history before your call begins',
+        tagline:
+          'AI summary of patient medical history before your call begins',
       },
       DOCTOR_CHAT: {
         icon: 'fa-comments',
@@ -585,7 +675,8 @@ export class AiSubscriptionController {
         route: '#chat',
         actionLabel: 'Open Assistant →',
         category: 'Assistant',
-        tagline: 'Interactive assistant for dosage formulas and clinical protocols',
+        tagline:
+          'Interactive assistant for dosage formulas and clinical protocols',
       },
       PATIENT_LAB_ANALYSIS: {
         icon: 'fa-flask-vial',
