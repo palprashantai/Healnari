@@ -1,4 +1,4 @@
-﻿import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
@@ -69,8 +69,18 @@ const DoctorTelemedicine = lazy(() => import('./doctor/pages/Telemedicine.jsx'))
 const DoctorReports = lazy(() => import('./doctor/pages/Reports.jsx'));
 const DoctorBilling = lazy(() => import('./doctor/pages/Billing.jsx'));
 const DoctorStaff = lazy(() => import('./doctor/pages/Staff.jsx'));
+const DoctorStaffDetail = lazy(() => import('./doctor/pages/StaffDetail.jsx'));
 const StaffInvitation = lazy(() => import('./doctor/pages/StaffInvitation.jsx'));
+const StaffLayout = lazyWithRetry(() => import('./staff/layouts/StaffLayout.jsx'), 'StaffLayout');
 const StaffDashboard = lazy(() => import('./staff/pages/StaffDashboard.jsx'));
+const StaffAppointmentsPage = lazy(() => import('./staff/pages/StaffSubPages.jsx').then((m) => ({ default: m.StaffAppointmentsPage })));
+const StaffPatientsPage = lazy(() => import('./staff/pages/StaffSubPages.jsx').then((m) => ({ default: m.StaffPatientsPage })));
+const StaffBillingPage = lazy(() => import('./staff/pages/StaffSubPages.jsx').then((m) => ({ default: m.StaffBillingPage })));
+const StaffManagerOpsPage = lazy(() => import('./staff/pages/StaffSubPages.jsx').then((m) => ({ default: m.StaffManagerOpsPage })));
+const StaffAttendancePage = lazy(() => import('./staff/pages/StaffSubPages.jsx').then((m) => ({ default: m.StaffAttendancePage })));
+const StaffLeavesPage = lazy(() => import('./staff/pages/StaffSubPages.jsx').then((m) => ({ default: m.StaffLeavesPage })));
+const StaffTasksPage = lazy(() => import('./staff/pages/StaffSubPages.jsx').then((m) => ({ default: m.StaffTasksPage })));
+const StaffUnauthorized = lazy(() => import('./staff/layouts/StaffLayout.jsx').then((m) => ({ default: m.StaffUnauthorized })));
 const DoctorProfile = lazy(() => import('./doctor/pages/Profile.jsx'));
 const DoctorCommunications = lazy(() => import('./doctor/pages/Communications.jsx'));
 const DoctorSchedule = lazy(() => import('./doctor/pages/Schedule.jsx'));
@@ -229,10 +239,20 @@ function App() {
                     path="/staff-dashboard"
                     element={
                       <ProtectedRoute allowedRole="staff">
-                        <StaffDashboard />
+                        <StaffLayout />
                       </ProtectedRoute>
                     }
-                  />
+                  >
+                    <Route index element={<StaffDashboard />} />
+                    <Route path="appointments" element={<StaffAppointmentsPage />} />
+                    <Route path="patients" element={<StaffPatientsPage />} />
+                    <Route path="billing" element={<StaffBillingPage />} />
+                    <Route path="team" element={<StaffManagerOpsPage />} />
+                    <Route path="attendance" element={<StaffAttendancePage />} />
+                    <Route path="leaves" element={<StaffLeavesPage />} />
+                    <Route path="tasks" element={<StaffTasksPage />} />
+                    <Route path="*" element={<StaffUnauthorized moduleName="this section" />} />
+                  </Route>
                   <Route
                     path="/patient-dashboard"
                     element={
@@ -277,6 +297,7 @@ function App() {
                   <Route path="billing" element={<DoctorBilling />} />
                   <Route path="revenue" element={<Navigate to="/doctor-dashboard/billing" replace />} />
                   <Route path="staff" element={<DoctorStaff />} />
+                  <Route path="staff/:staffId" element={<DoctorStaffDetail />} />
                   <Route path="profile" element={<DoctorProfile />} />
                   <Route path="communications" element={<DoctorCommunications />} />
                   <Route path="ai" element={<DoctorAiProduct />} />

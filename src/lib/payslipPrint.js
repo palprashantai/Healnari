@@ -1,147 +1,129 @@
-import { formatCurrency } from './currency.js';
-
-function escapeHtml(str) {
-  return String(str ?? '').replace(/[&<>"']/g, (c) => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;',
-  }[c]));
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
-/**
- * Opens a clean A4-formatted Salary Slip print/PDF preview window
- * styled in HealNari's Premium Clinical palette (#244C40 / #F6F4EC).
- */
-export function openPayslipPrintWindow({ payroll, staff, clinicName = 'HealNari Partner Clinic' }) {
-  if (!payroll) return;
-  const currency = payroll.salary_currency || staff?.salary_currency || 'INR';
-  const fmt = (val) => formatCurrency(Number(val || 0), currency);
+function fmtMoney(amount, currency = 'INR') {
+  const num = Number(amount || 0);
+  const symbol = currency === 'USD' ? '$' : '₹';
+  return `${symbol}${num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
 
-  const grossEarnings =
+export function openPayslipPrintWindow({ payroll, staff, clinicName = 'HealNari Clinic' }) {
+  if (!payroll || !staff) return;
+  const currency = payroll.salary_currency || staff.salary_currency || 'INR';
+  const gross =
     Number(payroll.base_salary || 0) +
     Number(payroll.allowances || 0) +
     Number(payroll.bonus || 0) +
     Number(payroll.overtime_pay || 0);
-
-  const totalDeductions =
+  const totalDed =
     Number(payroll.deductions || 0) + Number(payroll.loss_of_pay_deduction || 0);
 
-  const periodLabel = (() => {
-    const [yr, mo] = String(payroll.pay_period || '').split('-');
-    if (!yr || !mo) return payroll.pay_period || '';
-    const d = new Date(Number(yr), Number(mo) - 1, 1);
-    return d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
-  })();
-
   const html = `<!doctype html>
-<html lang="en">
+<html>
 <head>
   <meta charset="utf-8" />
-  <title>Salary Slip - ${escapeHtml(staff?.name || payroll.staffName || 'Employee')} (${escapeHtml(periodLabel)})</title>
+  <title>Payslip - ${esc(staff.name)} (${esc(payroll.pay_period)})</title>
   <style>
     @page { size: A4; margin: 16mm; }
-    * { box-sizing: border-box; }
-    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #26352F; background: #fff; margin: 0; padding: 24px; line-height: 1.5; }
-    .sheet { max-width: 780px; margin: 0 auto; border: 1px solid #E5E9E3; border-radius: 16px; overflow: hidden; }
-    .header { background: #244C40; color: #fff; padding: 24px 28px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-    .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
-    .sub { font-size: 12px; color: #C8D9CE; margin-top: 2px; }
-    .badge { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
-    .body { padding: 24px 28px; }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 24px; background: #F6F4EC; border: 1px solid #E5E9E3; border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; font-size: 13px; }
-    .kv-label { font-size: 11px; font-weight: 700; color: #58685F; text-transform: uppercase; letter-spacing: 0.04em; }
-    .kv-val { font-weight: 700; color: #26352F; margin-top: 2px; }
-    .attendance { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
-    .att-box { border: 1px solid #E5E9E3; border-radius: 10px; padding: 10px; text-align: center; }
-    .att-num { font-size: 16px; font-weight: 800; color: #244C40; }
-    .att-lbl { font-size: 10px; font-weight: 700; color: #58685F; text-transform: uppercase; margin-top: 2px; }
-    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; border: 1px solid #E5E9E3; border-radius: 10px; overflow: hidden; }
-    th { background: #F2F6F4; color: #244C40; text-align: left; padding: 10px 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #E5E9E3; }
-    td { padding: 10px 14px; border-bottom: 1px solid #F0EFE9; }
-    tr:last-child td { border-bottom: none; font-weight: 800; background: #FCFBF8; }
-    .amt { text-align: right; font-variant-numeric: tabular-nums; }
-    .net-box { background: #EBF1EE; border: 1px solid #C8D9CE; border-radius: 12px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
-    .net-label { font-size: 12px; font-weight: 700; color: #244C40; text-transform: uppercase; letter-spacing: 0.05em; }
-    .net-val { font-size: 24px; font-weight: 900; color: #244C40; }
-    .footer { margin-top: 20px; padding-top: 14px; border-top: 1px dashed #E5E9E3; display: flex; justify-content: space-between; font-size: 11px; color: #58685F; }
-    .actions { text-align: center; margin-bottom: 16px; }
-    .print-btn { background: #244C40; color: #fff; border: 0; padding: 10px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; }
-    @media print { .actions { display: none; } body { padding: 0; } .sheet { border: none; } }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #26352F; background: #fff; margin: 0; padding: 0; }
+    .sheet { max-width: 780px; margin: 0 auto; border: 1px solid #E5E9E3; border-radius: 14px; overflow: hidden; }
+    .header { background: #244C40; color: #fff; padding: 22px 26px; display: flex; justify-content: space-between; align-items: center; }
+    .header h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+    .header p { margin: 4px 0 0; font-size: 12px; color: #D8E6DF; }
+    .badge { background: rgba(255,255,255,0.16); padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+    .meta { background: #F6F4EC; padding: 16px 26px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 24px; border-bottom: 1px solid #E5E9E3; font-size: 12px; }
+    .meta div span { color: #58685F; display: inline-block; min-width: 115px; }
+    .meta div strong { color: #26352F; }
+    .body { padding: 22px 26px; }
+    .att-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 18px; }
+    .att-box { border: 1px solid #E5E9E3; border-radius: 10px; padding: 10px; text-align: center; background: #FCFBF8; }
+    .att-box p { margin: 0; font-size: 10px; color: #58685F; text-transform: uppercase; font-weight: 700; }
+    .att-box h4 { margin: 4px 0 0; font-size: 15px; color: #244C40; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th { text-align: left; padding: 10px 12px; background: #F6F4EC; color: #244C40; border-bottom: 1px solid #E5E9E3; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    td { padding: 10px 12px; border-bottom: 1px solid #F0EFE9; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .net-box { margin-top: 18px; background: #EBF1EE; border: 1px solid #C8D9CE; border-radius: 12px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .net-box p { margin: 0; font-size: 12px; color: #244C40; font-weight: 600; }
+    .net-box h2 { margin: 0; font-size: 22px; color: #244C40; }
+    .footer { padding: 18px 26px 24px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 11px; color: #58685F; border-top: 1px solid #E5E9E3; }
+    .sig { border-top: 1px solid #718078; padding-top: 6px; min-width: 180px; text-align: center; color: #26352F; font-weight: 600; }
+    @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .sheet { border: none; } }
   </style>
 </head>
 <body>
-  <div class="actions">
-    <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
-  </div>
   <div class="sheet">
     <div class="header">
       <div>
-        <div class="brand">HealNari Clinic HRMS</div>
-        <div class="sub">${escapeHtml(clinicName)} &bull; Salary Statement</div>
+        <h1>${esc(clinicName)}</h1>
+        <p>Employee Salary Slip &bull; Pay Period ${esc(payroll.pay_period)}</p>
       </div>
-      <div class="badge">${escapeHtml(periodLabel)} &bull; ${escapeHtml(payroll.status || 'Draft')}</div>
+      <div class="badge">${esc(payroll.status || 'Draft')}</div>
     </div>
+
+    <div class="meta">
+      <div><span>Employee Name:</span> <strong>${esc(staff.name)}</strong></div>
+      <div><span>Employee ID:</span> <strong>${esc(staff.employee_code || '—')}</strong></div>
+      <div><span>Designation:</span> <strong>${esc(staff.role)}</strong></div>
+      <div><span>Department:</span> <strong>${esc(staff.department || 'Clinical Support')}</strong></div>
+      <div><span>Joining Date:</span> <strong>${esc(staff.joined_on || '—')}</strong></div>
+      <div><span>Payment Mode:</span> <strong>${esc(payroll.payment_method || (staff.upi_id ? 'UPI' : 'Bank Transfer'))}</strong></div>
+      <div><span>Bank / UPI:</span> <strong>${esc(staff.bank_name ? `${staff.bank_name} (••••${staff.bank_account_last4 || ''})` : staff.upi_id || '—')}</strong></div>
+      <div><span>Reference:</span> <strong>${esc(payroll.payment_reference || '—')}</strong></div>
+    </div>
+
     <div class="body">
-      <div class="grid">
-        <div><div class="kv-label">Employee Name</div><div class="kv-val">${escapeHtml(staff?.name || payroll.staffName || '—')}</div></div>
-        <div><div class="kv-label">Employee Code</div><div class="kv-val">${escapeHtml(staff?.employee_code || '—')}</div></div>
-        <div><div class="kv-label">Designation &amp; Dept</div><div class="kv-val">${escapeHtml(staff?.role || '—')} (${escapeHtml(staff?.department || 'Clinic')})</div></div>
-        <div><div class="kv-label">Work Schedule</div><div class="kv-val">${escapeHtml(staff?.shift || 'Standard')}</div></div>
-        <div><div class="kv-label">Payment Mode</div><div class="kv-val">${escapeHtml(payroll.payment_method || (staff?.upi_id ? 'UPI' : 'Bank Transfer'))}</div></div>
-        <div><div class="kv-label">Transaction / Ref #</div><div class="kv-val">${escapeHtml(payroll.payment_reference || 'Pending Disbursement')}</div></div>
+      <div class="att-strip">
+        <div class="att-box"><p>Working Days</p><h4>${esc(payroll.working_days_in_month ?? 26)}</h4></div>
+        <div class="att-box"><p>Present</p><h4>${esc(payroll.present_days ?? 0)}</h4></div>
+        <div class="att-box"><p>Half Days</p><h4>${esc(payroll.half_days ?? 0)}</h4></div>
+        <div class="att-box"><p>Leaves</p><h4>${esc(payroll.leave_days ?? 0)}</h4></div>
+        <div class="att-box"><p>Absent</p><h4>${esc(payroll.absent_days ?? 0)}</h4></div>
       </div>
 
-      <div class="attendance">
-        <div class="att-box"><div class="att-num">${Number(payroll.working_days_in_month || 0)}</div><div class="att-lbl">Month Days</div></div>
-        <div class="att-box"><div class="att-num">${Number(payroll.present_days || 0)}</div><div class="att-lbl">Present</div></div>
-        <div class="att-box"><div class="att-num">${Number(payroll.half_days || 0)}</div><div class="att-lbl">Half Days</div></div>
-        <div class="att-box"><div class="att-num">${Number(payroll.leave_days || 0)}</div><div class="att-lbl">Paid Leave</div></div>
-        <div class="att-box"><div class="att-num">${Number(payroll.absent_days || 0)}</div><div class="att-lbl">Absent / LOP</div></div>
-      </div>
-
-      <div class="cols">
-        <table>
-          <thead><tr><th>Earnings</th><th class="amt">Amount</th></tr></thead>
-          <tbody>
-            <tr><td>Base Salary</td><td class="amt">${escapeHtml(fmt(payroll.base_salary))}</td></tr>
-            <tr><td>Allowances</td><td class="amt">${escapeHtml(fmt(payroll.allowances))}</td></tr>
-            <tr><td>Overtime (${Number(payroll.overtime_hours || 0)} hrs)</td><td class="amt">${escapeHtml(fmt(payroll.overtime_pay))}</td></tr>
-            <tr><td>Performance / Bonus</td><td class="amt">${escapeHtml(fmt(payroll.bonus))}</td></tr>
-            <tr><td>Gross Earnings</td><td class="amt">${escapeHtml(fmt(grossEarnings))}</td></tr>
-          </tbody>
-        </table>
-
-        <table>
-          <thead><tr><th>Deductions</th><th class="amt">Amount</th></tr></thead>
-          <tbody>
-            <tr><td>Standard Deductions</td><td class="amt">${escapeHtml(fmt(payroll.deductions))}</td></tr>
-            <tr><td>Loss of Pay (Absent Days)</td><td class="amt">${escapeHtml(fmt(payroll.loss_of_pay_deduction))}</td></tr>
-            <tr><td>Total Deductions</td><td class="amt">${escapeHtml(fmt(totalDeductions))}</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <table>
+        <thead>
+          <tr><th>Description</th><th class="num">Earnings</th><th class="num">Deductions</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Base Salary</td><td class="num">${fmtMoney(payroll.base_salary, currency)}</td><td class="num">—</td></tr>
+          <tr><td>Allowances</td><td class="num">${fmtMoney(payroll.allowances, currency)}</td><td class="num">—</td></tr>
+          <tr><td>Bonus</td><td class="num">${fmtMoney(payroll.bonus, currency)}</td><td class="num">—</td></tr>
+          <tr><td>Overtime Pay (${esc(payroll.overtime_hours || 0)} hrs)</td><td class="num">${fmtMoney(payroll.overtime_pay, currency)}</td><td class="num">—</td></tr>
+          <tr><td>Standard / Tax Deductions</td><td class="num">—</td><td class="num">${fmtMoney(payroll.deductions, currency)}</td></tr>
+          <tr><td>Loss of Pay (LOP)</td><td class="num">—</td><td class="num">${fmtMoney(payroll.loss_of_pay_deduction, currency)}</td></tr>
+          <tr style="font-weight:700;background:#FCFBF8">
+            <td>Totals</td>
+            <td class="num">${fmtMoney(gross, currency)}</td>
+            <td class="num">${fmtMoney(totalDed, currency)}</td>
+          </tr>
+        </tbody>
+      </table>
 
       <div class="net-box">
         <div>
-          <div class="net-label">Net Payable Salary</div>
-          <div style="font-size:12px;color:#58685F;">${payroll.paid_at ? `Paid on ${new Date(payroll.paid_at).toLocaleDateString('en-IN')}` : 'Generated by HealNari Clinic HRMS'}</div>
+          <p>Net Salary Payable</p>
+          ${payroll.notes ? `<p style="font-weight:400;margin-top:4px">${esc(payroll.notes)}</p>` : ''}
         </div>
-        <div class="net-val">${escapeHtml(fmt(payroll.net_salary))}</div>
-      </div>
-
-      <div class="footer">
-        <span>System-generated payslip via HealNari HRMS</span>
-        <span>${escapeHtml(payroll.notes || 'Confidential Compensation Record')}</span>
+        <h2>${fmtMoney(payroll.net_salary, currency)}</h2>
       </div>
     </div>
+
+    <div class="footer">
+      <div>Generated via HealNari Clinic HRMS &bull; Paid At: ${esc(payroll.paid_at ? String(payroll.paid_at).slice(0, 10) : 'Pending')}</div>
+      <div class="sig">Authorized Signatory (${esc(clinicName)})</div>
+    </div>
   </div>
+  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };</script>
 </body>
 </html>`;
 
-  const w = window.open('', '_blank', 'noopener,noreferrer,width=880,height=920');
+  const w = window.open('', '_blank', 'noopener,noreferrer,width=900,height=720');
   if (!w) return;
   w.document.open();
   w.document.write(html);

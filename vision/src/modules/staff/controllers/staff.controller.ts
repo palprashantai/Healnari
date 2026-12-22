@@ -9,681 +9,45 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiParam, ApiProperty } from '@nestjs/swagger';
-import {
-  IsArray,
-  IsBoolean,
-  IsEmail,
-  IsIn,
-  IsInt,
-  IsNumber,
-  IsOptional,
-  IsString,
-  IsUUID,
-  Matches,
-  Max,
-  MaxLength,
-  Min,
-  MinLength,
-} from 'class-validator';
-import { Type } from 'class-transformer';
+import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { StaffService } from '@/modules/staff/services/staff.service';
-import type { StaffRoleKey } from '@/modules/staff/services/staff.service';
+import {
+  AcceptExistingStaffInvitationDto,
+  AcceptStaffInvitationDto,
+  BulkAttendanceDto,
+  CreateLeaveDto,
+  CreateStaffDto,
+  CreateStaffRoleDto,
+  CreateStaffTaskDto,
+  GenerateStaffPayrollDto,
+  InviteStaffDto,
+  MarkAttendanceDto,
+  RequestAttendanceCorrectionDto,
+  ReviewAttendanceCorrectionDto,
+  StaffApplyLeaveDto,
+  StaffClockDto,
+  StaffCreateAppointmentDto,
+  StaffUpdateAppointmentDto,
+  UpdateLeaveDto,
+  UpdateMembershipDto,
+  UpdateStaffDto,
+  UpdateStaffPayrollDto,
+  UpdateStaffTaskDto,
+} from '@/modules/staff/staff.dto';
 import { ResponseHelper } from '@/core/helpers/response.helper';
 import { SUCCESS_MESSAGES } from '@/core/constants/messages.constant';
 import { CurrentUser } from '@/core/decorators/current-user.decorator';
 import type { AuthUser } from '@/core/decorators/current-user.decorator';
 import { Public } from '@/core/decorators/public.decorator';
 
-const STAFF_ROLE_KEYS: StaffRoleKey[] = [
-  'receptionist',
-  'clinic_assistant',
-  'nurse',
-  'billing',
-];
-
-const EMPLOYMENT_TYPES = ['Full-Time', 'Part-Time', 'Contract', 'Intern'];
-const SALARY_TYPES = ['Monthly', 'Hourly', 'Per-Shift'];
-const ATTENDANCE_STATUSES = [
-  'Present',
-  'Half Day',
-  'Absent',
-  'On Leave',
-  'Week Off',
-  'Holiday',
-];
-const PAYROLL_STATUSES = ['Draft', 'Processed', 'Paid'];
-const PAYMENT_METHODS = ['Bank Transfer', 'UPI', 'Cash', 'Cheque'];
-
-export class CreateStaffDto {
-  @ApiProperty()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(100)
-  name: string;
-
-  @ApiProperty({ description: 'Required work email address' })
-  @IsEmail()
-  @MaxLength(254)
-  email: string;
-
-  @ApiProperty()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(100)
-  role: string;
-
-  @ApiProperty({ required: false, enum: STAFF_ROLE_KEYS })
-  @IsOptional()
-  @IsIn(STAFF_ROLE_KEYS)
-  roleKey?: StaffRoleKey;
-
-  @ApiProperty()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(100)
-  shift: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @Matches(/^[0-9+\s\-()]{7,20}$/)
-  phone?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(40)
-  employeeCode?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(80)
-  department?: string;
-
-  @ApiProperty({ required: false, enum: EMPLOYMENT_TYPES })
-  @IsOptional()
-  @IsIn(EMPLOYMENT_TYPES)
-  employmentType?: string;
-
-  @ApiProperty({ required: false, type: [String] })
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  workingDays?: string[];
-
-  @ApiProperty({ required: false, example: '09:00' })
-  @IsOptional()
-  @IsString()
-  @Matches(/^\d{2}:\d{2}$/)
-  workStartTime?: string;
-
-  @ApiProperty({ required: false, example: '17:00' })
-  @IsOptional()
-  @IsString()
-  @Matches(/^\d{2}:\d{2}$/)
-  workEndTime?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  @Max(168)
-  weeklyHours?: number;
-
-  @ApiProperty({ required: false, enum: SALARY_TYPES })
-  @IsOptional()
-  @IsIn(SALARY_TYPES)
-  salaryType?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  baseSalary?: number;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  allowances?: number;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  defaultDeductions?: number;
-
-  @ApiProperty({ required: false, example: 'INR' })
-  @IsOptional()
-  @IsString()
-  @MaxLength(8)
-  salaryCurrency?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(31)
-  payDay?: number;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  bankAccountHolder?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  bankName?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(10)
-  bankAccountLast4?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(30)
-  bankIfsc?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  upiId?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(0)
-  @Max(365)
-  annualLeaveQuota?: number;
-
-  @ApiProperty({ required: false, example: '2026-12-22' })
-  @IsOptional()
-  @IsString()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
-  joiningDate?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(500)
-  notes?: string;
-
-  @ApiProperty({ required: false, default: true })
-  @IsOptional()
-  @IsBoolean()
-  sendLoginEmail?: boolean;
-}
-
-export class UpdateStaffDto {
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(100)
-  name?: string;
-
-  @ApiProperty({ required: false, description: 'Required work email address' })
-  @IsOptional()
-  @IsEmail()
-  @MaxLength(254)
-  email?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(100)
-  role?: string;
-
-  @ApiProperty({ required: false, enum: STAFF_ROLE_KEYS })
-  @IsOptional()
-  @IsIn(STAFF_ROLE_KEYS)
-  roleKey?: StaffRoleKey;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(100)
-  shift?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @Matches(/^[0-9+\s\-()]{7,20}$/)
-  phone?: string;
-
-  @ApiProperty({ required: false, enum: ['On Duty', 'Off Duty'] })
-  @IsOptional()
-  @IsIn(['On Duty', 'Off Duty'])
-  status?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(40)
-  employeeCode?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(80)
-  department?: string;
-
-  @ApiProperty({ required: false, enum: EMPLOYMENT_TYPES })
-  @IsOptional()
-  @IsIn(EMPLOYMENT_TYPES)
-  employmentType?: string;
-
-  @ApiProperty({ required: false, type: [String] })
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  workingDays?: string[];
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @Matches(/^\d{2}:\d{2}$/)
-  workStartTime?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @Matches(/^\d{2}:\d{2}$/)
-  workEndTime?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  @Max(168)
-  weeklyHours?: number;
-
-  @ApiProperty({ required: false, enum: SALARY_TYPES })
-  @IsOptional()
-  @IsIn(SALARY_TYPES)
-  salaryType?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  baseSalary?: number;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  allowances?: number;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  defaultDeductions?: number;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(8)
-  salaryCurrency?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(31)
-  payDay?: number;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  bankAccountHolder?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  bankName?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(10)
-  bankAccountLast4?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(30)
-  bankIfsc?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  upiId?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(0)
-  @Max(365)
-  annualLeaveQuota?: number;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
-  joiningDate?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(500)
-  notes?: string;
-}
-
-export class CreateLeaveDto {
-  @ApiProperty()
-  @IsUUID()
-  staffId: string;
-
-  @ApiProperty()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(100)
-  leaveType: string;
-
-  @ApiProperty({ example: '2026-09-10' })
-  @IsString()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
-  fromDate: string;
-
-  @ApiProperty({ example: '2026-09-15' })
-  @IsString()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
-  toDate: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(400)
-  reason?: string;
-}
-
-export class UpdateLeaveDto {
-  @ApiProperty({ enum: ['Approved', 'Rejected'] })
-  @IsIn(['Approved', 'Rejected'])
-  status: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(300)
-  reviewerNote?: string;
-}
-
-export class MarkAttendanceDto {
-  @ApiProperty()
-  @IsUUID()
-  staffId: string;
-
-  @ApiProperty({ example: '2026-12-22' })
-  @IsString()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
-  attendanceDate: string;
-
-  @ApiProperty({ enum: ATTENDANCE_STATUSES })
-  @IsIn(ATTENDANCE_STATUSES)
-  status: string;
-
-  @ApiProperty({ required: false, example: '09:00' })
-  @IsOptional()
-  @IsString()
-  @Matches(/^\d{2}:\d{2}$/)
-  checkInTime?: string;
-
-  @ApiProperty({ required: false, example: '17:00' })
-  @IsOptional()
-  @IsString()
-  @Matches(/^\d{2}:\d{2}$/)
-  checkOutTime?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  @Max(24)
-  hoursWorked?: number;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  @Max(16)
-  overtimeHours?: number;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(300)
-  notes?: string;
-}
-
-export class BulkAttendanceDto {
-  @ApiProperty({ example: '2026-12-22' })
-  @IsString()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
-  attendanceDate: string;
-
-  @ApiProperty({ enum: ATTENDANCE_STATUSES })
-  @IsIn(ATTENDANCE_STATUSES)
-  status: string;
-
-  @ApiProperty({ required: false, type: [String] })
-  @IsOptional()
-  @IsArray()
-  @IsUUID('4', { each: true })
-  staffIds?: string[];
-}
-
-export class GeneratePayrollDto {
-  @ApiProperty({ example: '2026-12' })
-  @IsString()
-  @Matches(/^\d{4}-\d{2}$/)
-  month: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsUUID()
-  staffId?: string;
-}
-
-export class UpdatePayrollDto {
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  bonus?: number;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  overtimePay?: number;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  deductions?: number;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  lossOfPayDeduction?: number;
-
-  @ApiProperty({ required: false, enum: PAYROLL_STATUSES })
-  @IsOptional()
-  @IsIn(PAYROLL_STATUSES)
-  status?: 'Draft' | 'Processed' | 'Paid';
-
-  @ApiProperty({ required: false, enum: PAYMENT_METHODS })
-  @IsOptional()
-  @IsIn(PAYMENT_METHODS)
-  paymentMethod?: 'Bank Transfer' | 'UPI' | 'Cash' | 'Cheque';
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(120)
-  paymentReference?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(400)
-  notes?: string;
-}
-
-export class StaffClockDto {
-  @ApiProperty()
-  @IsUUID()
-  doctorId: string;
-
-  @ApiProperty({ enum: ['clock_in', 'clock_out'] })
-  @IsIn(['clock_in', 'clock_out'])
-  action: 'clock_in' | 'clock_out';
-}
-
-export class StaffApplyLeaveDto {
-  @ApiProperty()
-  @IsUUID()
-  doctorId: string;
-
-  @ApiProperty()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(100)
-  leaveType: string;
-
-  @ApiProperty({ example: '2026-12-26' })
-  @IsString()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
-  fromDate: string;
-
-  @ApiProperty({ example: '2026-12-27' })
-  @IsString()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
-  toDate: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @MaxLength(400)
-  reason?: string;
-}
-
-export class InviteStaffDto {
-  @ApiProperty()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(100)
-  name: string;
-
-  @ApiProperty({ description: 'Required work email address' })
-  @IsEmail()
-  @MaxLength(254)
-  email: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @IsString()
-  @Matches(/^[0-9+\s\-()]{7,20}$/)
-  phone?: string;
-
-  @ApiProperty()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(100)
-  designation: string;
-
-  @ApiProperty({ enum: STAFF_ROLE_KEYS })
-  @IsIn(STAFF_ROLE_KEYS)
-  roleKey: StaffRoleKey;
-}
-
-export class AcceptStaffInvitationDto {
-  @ApiProperty()
-  @IsString()
-  @MinLength(32)
-  @MaxLength(128)
-  token: string;
-
-  @ApiProperty({ minLength: 8, maxLength: 128 })
-  @IsString()
-  @MinLength(8)
-  @MaxLength(128)
-  password: string;
-}
-
-export class AcceptExistingStaffInvitationDto {
-  @ApiProperty()
-  @IsString()
-  @MinLength(32)
-  @MaxLength(128)
-  token: string;
-}
-
-export class UpdateMembershipDto {
-  @ApiProperty({ required: false, enum: STAFF_ROLE_KEYS })
-  @IsOptional()
-  @IsIn(STAFF_ROLE_KEYS)
-  roleKey?: StaffRoleKey;
-
-  @ApiProperty({ required: false, enum: ['active', 'inactive', 'revoked'] })
-  @IsOptional()
-  @IsIn(['active', 'inactive', 'revoked'])
-  status?: 'active' | 'inactive' | 'revoked';
-}
-
-@ApiTags('Doctor staff')
+@ApiTags('Doctor & Clinic Staff HRMS')
 @Controller('api/staff')
 export class StaffController {
   constructor(private readonly staffService: StaffService) {}
 
-  @ApiOperation({ summary: "List the caller doctor's clinic HRMS roster" })
+  // ── Doctor Overview & Directory ─────────────────────────────
+
+  @ApiOperation({ summary: "List the caller doctor's clinic HRMS directory" })
   @Get()
   async list(@CurrentUser() user: AuthUser) {
     return ResponseHelper.success(
@@ -699,6 +63,54 @@ export class StaffController {
       SUCCESS_MESSAGES.DATA_RETRIEVED,
     );
   }
+
+  // ── Roles & 14x8 RBAC Matrix ────────────────────────────────
+
+  @Get('roles')
+  async listRoles(@CurrentUser() user: AuthUser) {
+    return ResponseHelper.success(
+      await this.staffService.listRoles(user),
+      SUCCESS_MESSAGES.DATA_RETRIEVED,
+    );
+  }
+
+  @Post('roles')
+  async createRole(
+    @CurrentUser() user: AuthUser,
+    @Body() body: CreateStaffRoleDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.createCustomRole(user, body),
+      'Custom role created.',
+    );
+  }
+
+  @Put('roles/:id')
+  @ApiParam({ name: 'id' })
+  async updateRole(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: Partial<CreateStaffRoleDto>,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.updateCustomRole(user, id, body),
+      'Custom role updated.',
+    );
+  }
+
+  @Delete('roles/:id')
+  @ApiParam({ name: 'id' })
+  async deleteRole(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.deleteCustomRole(user, id),
+      'Custom role removed.',
+    );
+  }
+
+  // ── Invitations & Team Memberships ──────────────────────────
 
   @Get('invitations')
   async listInvitations(@CurrentUser() user: AuthUser) {
@@ -734,6 +146,15 @@ export class StaffController {
     return ResponseHelper.success(
       await this.staffService.invite(user, body),
       'Invitation sent.',
+    );
+  }
+
+  @Get('invitations/verify')
+  @Public()
+  async verifyInvitation(@Query('token') token: string) {
+    return ResponseHelper.success(
+      await this.staffService.verifyInvitationToken(token),
+      SUCCESS_MESSAGES.DATA_RETRIEVED,
     );
   }
 
@@ -784,6 +205,8 @@ export class StaffController {
     );
   }
 
+  // ── Staff Self-Service & Team-Scoped Portal Endpoints ───────
+
   @Get('me/memberships')
   async memberships(@CurrentUser() user: AuthUser) {
     return ResponseHelper.success(
@@ -808,6 +231,17 @@ export class StaffController {
     );
   }
 
+  @Post('me/attendance/correction')
+  async staffRequestCorrection(
+    @CurrentUser() user: AuthUser,
+    @Body() body: RequestAttendanceCorrectionDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.requestAttendanceCorrection(user, body),
+      'Attendance correction submitted for approval.',
+    );
+  }
+
   @Post('me/leaves')
   async staffApplyLeave(
     @CurrentUser() user: AuthUser,
@@ -819,6 +253,31 @@ export class StaffController {
     );
   }
 
+  @Put('me/tasks/:taskId')
+  @ApiParam({ name: 'taskId' })
+  async staffUpdateTask(
+    @CurrentUser() user: AuthUser,
+    @Param('taskId', new ParseUUIDPipe()) taskId: string,
+    @Body() body: UpdateStaffTaskDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffUpdateOwnTask(user, taskId, body),
+      'Task updated.',
+    );
+  }
+
+  @Get('me/teams/:doctorId/overview')
+  @ApiParam({ name: 'doctorId' })
+  async staffTeamOverview(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffTeamOverview(user, doctorId),
+      SUCCESS_MESSAGES.DATA_RETRIEVED,
+    );
+  }
+
   @Get('me/teams/:doctorId/appointments')
   @ApiParam({ name: 'doctorId' })
   async staffAppointments(
@@ -827,6 +286,49 @@ export class StaffController {
   ) {
     return ResponseHelper.success(
       await this.staffService.staffAppointments(user, doctorId),
+      SUCCESS_MESSAGES.DATA_RETRIEVED,
+    );
+  }
+
+  @Post('me/teams/:doctorId/appointments')
+  @ApiParam({ name: 'doctorId' })
+  async staffCreateAppointment(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+    @Body() body: StaffCreateAppointmentDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffCreateAppointment(user, doctorId, body),
+      SUCCESS_MESSAGES.APPOINTMENT_BOOKED,
+    );
+  }
+
+  @Put('me/teams/:doctorId/appointments/:appointmentId')
+  async staffUpdateAppointment(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+    @Param('appointmentId', new ParseUUIDPipe()) appointmentId: string,
+    @Body() body: StaffUpdateAppointmentDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffUpdateAppointment(
+        user,
+        doctorId,
+        appointmentId,
+        body,
+      ),
+      SUCCESS_MESSAGES.APPOINTMENT_UPDATED,
+    );
+  }
+
+  @Get('me/teams/:doctorId/patients')
+  @ApiParam({ name: 'doctorId' })
+  async staffPatientsList(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffPatientsList(user, doctorId),
       SUCCESS_MESSAGES.DATA_RETRIEVED,
     );
   }
@@ -854,6 +356,57 @@ export class StaffController {
       SUCCESS_MESSAGES.DATA_RETRIEVED,
     );
   }
+
+  @Get('me/teams/:doctorId/operations')
+  @ApiParam({ name: 'doctorId' })
+  async staffManagerOperations(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffManagerOperations(user, doctorId),
+      SUCCESS_MESSAGES.DATA_RETRIEVED,
+    );
+  }
+
+  @Put('me/teams/:doctorId/leaves/:leaveId')
+  async staffReviewLeave(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+    @Param('leaveId', new ParseUUIDPipe()) leaveId: string,
+    @Body() body: UpdateLeaveDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffReviewLeave(
+        user,
+        doctorId,
+        leaveId,
+        body.status,
+        body.reviewerNote,
+      ),
+      SUCCESS_MESSAGES.LEAVE_UPDATED,
+    );
+  }
+
+  @Put('me/teams/:doctorId/attendance/:attendanceId/correction')
+  async staffReviewCorrection(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+    @Param('attendanceId', new ParseUUIDPipe()) attendanceId: string,
+    @Body() body: ReviewAttendanceCorrectionDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffReviewCorrection(
+        user,
+        doctorId,
+        attendanceId,
+        body.decision,
+      ),
+      `Attendance correction ${body.decision.toLowerCase()}.`,
+    );
+  }
+
+  // ── Attendance & Corrections ────────────────────────────────
 
   @Get('attendance')
   async listAttendance(
@@ -889,51 +442,70 @@ export class StaffController {
     );
   }
 
-  @Get('payroll')
-  async listPayroll(
-    @CurrentUser() user: AuthUser,
-    @Query('month') month?: string,
-  ) {
-    return ResponseHelper.success(
-      await this.staffService.listPayroll(user, month),
-      SUCCESS_MESSAGES.DATA_RETRIEVED,
-    );
-  }
-
-  @Post('payroll/generate')
-  async generatePayroll(
-    @CurrentUser() user: AuthUser,
-    @Body() body: GeneratePayrollDto,
-  ) {
-    return ResponseHelper.success(
-      await this.staffService.generatePayroll(user, body.month, body.staffId),
-      'Monthly payroll generated.',
-    );
-  }
-
-  @Put('payroll/:id')
+  @Put('attendance/:id/correction')
   @ApiParam({ name: 'id' })
-  async updatePayroll(
+  async reviewCorrection(
     @CurrentUser() user: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
-    @Body() body: UpdatePayrollDto,
+    @Body() body: ReviewAttendanceCorrectionDto,
   ) {
     return ResponseHelper.success(
-      await this.staffService.updatePayroll(user, id, body),
-      'Payroll record updated.',
+      await this.staffService.reviewAttendanceCorrection(
+        user,
+        id,
+        body.decision,
+      ),
+      'Attendance correction reviewed.',
     );
   }
 
-  @Get('activity')
-  async activity(
-    @CurrentUser() user: AuthUser,
-    @Query('limit') limit?: string,
-  ) {
+  // ── Staff Tasks ─────────────────────────────────────────────
+
+  @Get('tasks')
+  async listTasks(@CurrentUser() user: AuthUser) {
     return ResponseHelper.success(
-      await this.staffService.activity(user, Number(limit) || 50),
+      await this.staffService.listTasks(user),
       SUCCESS_MESSAGES.DATA_RETRIEVED,
     );
   }
+
+  @Post('tasks')
+  async createTask(
+    @CurrentUser() user: AuthUser,
+    @Body() body: CreateStaffTaskDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.createTask(user, body),
+      'Task assigned.',
+    );
+  }
+
+  @Put('tasks/:id')
+  @ApiParam({ name: 'id' })
+  async updateTask(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: UpdateStaffTaskDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.updateTask(user, id, body),
+      'Task updated.',
+    );
+  }
+
+  @Delete('tasks/:id')
+  @ApiParam({ name: 'id' })
+  async deleteTask(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.deleteTask(user, id),
+      'Task deleted.',
+    );
+  }
+
+  // ── Leaves & Audit Activity ─────────────────────────────────
 
   @Get('leaves')
   async listLeaves(@CurrentUser() user: AuthUser) {
@@ -972,6 +544,19 @@ export class StaffController {
     );
   }
 
+  @Get('activity')
+  async activity(
+    @CurrentUser() user: AuthUser,
+    @Query('limit') limit?: string,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.activity(user, Number(limit) || 50),
+      SUCCESS_MESSAGES.DATA_RETRIEVED,
+    );
+  }
+
+  // ── Staff Directory Record Creation & Lifecycle Updates ─────
+
   @Post()
   async create(@CurrentUser() user: AuthUser, @Body() body: CreateStaffDto) {
     return ResponseHelper.success(
@@ -980,15 +565,54 @@ export class StaffController {
     );
   }
 
-  @Post(':id/send-credentials')
+  @Get(':id/detail')
   @ApiParam({ name: 'id' })
-  async sendCredentials(
+  async detail(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Query('month') month?: string,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.detail(user, id, month),
+      SUCCESS_MESSAGES.DATA_RETRIEVED,
+    );
+  }
+
+  @Post(':id/payroll')
+  @ApiParam({ name: 'id' })
+  async generatePayroll(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: GenerateStaffPayrollDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.generatePayrollSlip(user, id, body),
+      'Payslip generated.',
+    );
+  }
+
+  @Put('payroll/:payrollId')
+  @ApiParam({ name: 'payrollId' })
+  async updatePayroll(
+    @CurrentUser() user: AuthUser,
+    @Param('payrollId', new ParseUUIDPipe()) payrollId: string,
+    @Body() body: UpdateStaffPayrollDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.updatePayrollSlip(user, payrollId, body),
+      'Payslip updated.',
+    );
+  }
+
+  @Post(':id/send-invitation')
+  @ApiParam({ name: 'id' })
+  async sendInvitationFromStaff(
     @CurrentUser() user: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
     return ResponseHelper.success(
-      await this.staffService.sendLoginCredentials(user, id),
-      'Staff login details emailed.',
+      await this.staffService.sendInvitationForRosterStaff(user, id),
+      'Invitation sent.',
     );
   }
 
