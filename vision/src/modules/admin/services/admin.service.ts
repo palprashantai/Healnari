@@ -4076,7 +4076,7 @@ export class AdminService {
         this.supabase.admin
           .from('profiles')
           .select(
-            'id, full_name, avatar_url, specialty, registration_no, qualifications, bio, experience_years, consultation_fee, currency, clinic_name, clinic_address, medical_council, languages, location, ethos, availability, timezone, country, kyc_verified, created_at',
+            'id, full_name, avatar_url, specialty, registration_no, bio, experience_years, consultation_fee, currency, clinic_name, clinic_address, medical_council, languages, location, ethos, availability, timezone, country, kyc_verified, created_at',
           )
           .eq('role', 'doctor')
           .eq('kyc_verified', true)
@@ -4107,7 +4107,7 @@ export class AdminService {
           avatar_url: d.avatar_url,
           specialty: d.specialty,
           registration_no: d.registration_no,
-          qualifications: d.qualifications || 'MBBS, MD',
+          qualifications: null,
           bio: d.bio,
           experience_years: d.experience_years || 10,
           consultation_fee: d.consultation_fee || 799,

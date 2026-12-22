@@ -563,7 +563,7 @@ export class PatientsService {
     if (user.profile.role !== ProfileRole.PATIENT)
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
 
-    const [logsResult, recordResult] = await Promise.all([
+    const [logsResult, recordResult, baselineResult] = await Promise.all([
       this.supabase.admin
         .from('cycle_logs')
         .select('log_date, flow, bbt, lh_ratio, cervical_mucus')
@@ -572,13 +572,19 @@ export class PatientsService {
         .order('log_date', { ascending: true }),
       this.supabase.admin
         .from('patient_records')
-        .select('chronic_conditions, luteal_phase_days, cycle_baseline_last_period_start, cycle_baseline_length_days, cycle_baseline_period_days')
+        .select('chronic_conditions, luteal_phase_days')
         .eq('patient_id', user.id)
         .is('deleted_at', null)
+        .maybeSingle(),
+      this.supabase.admin
+        .from('cycle_prediction_baselines')
+        .select('last_period_start, cycle_length_days, period_duration_days')
+        .eq('patient_id', user.id)
         .maybeSingle(),
     ]);
     this.requireDatabaseResult(logsResult.error, 'Failed to load cycle logs for prediction');
     this.requireDatabaseResult(recordResult.error, 'Failed to load patient history for prediction');
+    this.requireDatabaseResult(baselineResult.error, 'Failed to load cycle baseline');
     const logs = logsResult.data;
     const record = recordResult.data;
 
@@ -605,14 +611,14 @@ export class PatientsService {
     );
     if (
       prediction.classification === 'insufficient_data' &&
-      record?.cycle_baseline_last_period_start &&
-      record?.cycle_baseline_length_days &&
-      record?.cycle_baseline_period_days
+      baselineResult.data?.last_period_start &&
+      baselineResult.data?.cycle_length_days &&
+      baselineResult.data?.period_duration_days
     ) {
       return computeQuickEstimate(
-        record.cycle_baseline_last_period_start,
-        record.cycle_baseline_period_days,
-        record.cycle_baseline_length_days,
+        baselineResult.data.last_period_start,
+        baselineResult.data.period_duration_days,
+        baselineResult.data.cycle_length_days,
         pcosFlag,
         record?.luteal_phase_days || 14,
       );
@@ -630,20 +636,19 @@ export class PatientsService {
 
     const { data: record, error: recordError } = await this.supabase.admin
       .from('patient_records')
-      .select('id, chronic_conditions, luteal_phase_days')
+      .select('chronic_conditions, luteal_phase_days')
       .eq('patient_id', user.id)
       .is('deleted_at', null)
       .maybeSingle();
     this.requireDatabaseResult(recordError, 'Failed to load patient history for estimate');
-    if (!record) throw new NotFoundException(ERROR_MESSAGES.PATIENT_NOT_FOUND);
     const { error: baselineError } = await this.supabase.admin
-      .from('patient_records')
-      .update({
-        cycle_baseline_last_period_start: body.lastPeriodStart,
-        cycle_baseline_length_days: body.cycleLengthDays,
-        cycle_baseline_period_days: body.periodDurationDays,
-      })
-      .eq('id', record.id);
+      .from('cycle_prediction_baselines')
+      .upsert({
+        patient_id: user.id,
+        last_period_start: body.lastPeriodStart,
+        cycle_length_days: body.cycleLengthDays,
+        period_duration_days: body.periodDurationDays,
+      }, { onConflict: 'patient_id' });
     this.requireDatabaseResult(baselineError, 'Failed to save cycle estimate inputs');
     const pcosFlag = (record?.chronic_conditions || []).some((c: string) =>
       /pcos|pcod/i.test(c),
