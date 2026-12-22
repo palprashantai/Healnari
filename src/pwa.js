@@ -1,5 +1,28 @@
 import { registerSW } from 'virtual:pwa-register';
 
+function showOfflineReadyNotice() {
+  if (document.getElementById('pwa-offline-ready')) return;
+  const notice = document.createElement('div');
+  notice.id = 'pwa-offline-ready';
+  notice.className = 'fixed top-[max(0.75rem,env(safe-area-inset-top,0.75rem))] inset-x-3 sm:inset-x-auto sm:right-4 sm:w-96 z-[9998] rounded-2xl border border-[#C8D9CE] bg-white p-4 shadow-xl';
+  notice.setAttribute('role', 'status');
+  notice.setAttribute('aria-live', 'polite');
+
+  const text = document.createElement('p');
+  text.className = 'pr-8 text-sm font-semibold text-[#26352F]';
+  text.textContent = 'HealNari is ready to open offline. Appointments, records, payments and consultations need an internet connection.';
+
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'absolute right-2 top-2 min-h-11 min-w-11 rounded-xl text-[#58685F] hover:bg-[#F0F4F1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#244C40]';
+  close.setAttribute('aria-label', 'Dismiss offline availability message');
+  close.textContent = '×';
+  close.addEventListener('click', () => notice.remove(), { once: true });
+
+  notice.append(text, close);
+  document.body.appendChild(notice);
+}
+
 export function setupPWA() {
   const updateSW = registerSW({
     immediate: true,
@@ -49,7 +72,7 @@ export function setupPWA() {
       });
     },
     onOfflineReady() {
-      console.log('App is ready to work offline.');
+      showOfflineReadyNotice();
     },
   });
 }

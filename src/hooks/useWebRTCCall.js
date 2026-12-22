@@ -104,7 +104,9 @@ export function useWebRTCCall({ appointmentId, active }) {
     if (!active || !appointmentId) return undefined;
     let cancelled = false;
 
-    const log = (...args) => console.log(`[WebRTC ${appointmentId}]`, ...args);
+    const log = (...args) => {
+      if (import.meta.env.DEV) console.debug(`[WebRTC ${appointmentId}]`, ...args);
+    };
 
     const localCandidateStats = { host: 0, srflx: 0, relay: 0, prflx: 0, unknown: 0 };
     const remoteCandidateStats = { host: 0, srflx: 0, relay: 0, prflx: 0, unknown: 0 };
@@ -304,6 +306,26 @@ export function useWebRTCCall({ appointmentId, active }) {
           socket.emit('call:join', { appointmentId });
         });
 
+        socket.on('disconnect', (reason) => {
+          log('Signaling disconnected:', reason);
+          if (pcRef.current?.connectionState !== 'connected') {
+            setConnectionState('reconnecting');
+            setReconnecting(true);
+          }
+        });
+
+        socket.on('connect_error', (err) => {
+          log('Signaling reconnect attempt failed:', err?.message);
+          setConnectionState('reconnecting');
+          setReconnecting(true);
+        });
+
+        socket.io.on('reconnect_failed', () => {
+          setError('The call connection could not be restored. Check your internet and retry.');
+          setConnectionState('failed');
+          setReconnecting(false);
+        });
+
         socket.on('call:error', (payload) => {
           log('call:error from server:', payload?.message);
           setError(payload?.message || 'Could not connect this call.');
@@ -418,8 +440,8 @@ export function useWebRTCCall({ appointmentId, active }) {
           setReconnecting(false);
         });
 
-        socket.on('call:ended', () => {
-          log('call:ended received (consultation completed)');
+        socket.on('call:doctor-ending', () => {
+          log('call:doctor-ending received after doctor finalized the visit');
           cleanupMediaAndPeer();
           setConnectionState('ended');
           setIsDoctorEnded(true);

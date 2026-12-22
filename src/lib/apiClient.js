@@ -19,10 +19,21 @@ export function setTokens(tokens) {
   saveTokensToIndexedDb(tokens);
 }
 
+export function clearServiceWorkerRuntimeCaches() {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+  const postClear = (registration) => {
+    const worker = navigator.serviceWorker.controller || registration?.active;
+    worker?.postMessage({ type: 'CLEAR_CACHES' });
+  };
+  postClear();
+  navigator.serviceWorker.ready.then(postClear).catch(() => {});
+}
+
 export function clearTokens() {
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem('healnari_user');
   clearTokensFromIndexedDb();
+  clearServiceWorkerRuntimeCaches();
 
   // Women's Health & EHR Data Isolation: purge any health logs, drafts, and user preferences on logout
   const sensitivePrefixes = ['meds_taken_', 'kicks_', 'telemed_draft_', 'healnari_', 'pregnancy_', 'doctor_quick_notes', 'patient_life_mode'];

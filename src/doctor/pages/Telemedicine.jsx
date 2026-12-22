@@ -5,6 +5,7 @@ import { useClinicData } from '../../context/ClinicDataContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useNotifications } from '../../context/NotificationsContext.jsx';
 import { Modal } from '../../components/Modal.jsx';
+import { PreJoinCheck } from '../../components/PreJoinCheck.jsx';
 import { apiFetch } from '../../lib/apiClient.js';
 import { todayLocalStr } from '../../lib/dateUtils.js';
 import { useWebRTCCall } from '../../hooks/useWebRTCCall.js';
@@ -1296,8 +1297,10 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
         followUpAdvice
       });
       setShowSignModal(false);
-    } finally {
       call.endConsultation();
+    } catch (err) {
+      toast(err.message || 'Could not complete this consultation. Your call is still open.');
+    } finally {
       setIsFinalizing(false);
     }
   };
@@ -1333,20 +1336,13 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
             <h3 className="font-serif-brand font-black text-2xl text-slate-800 tracking-tight">{session.patient}</h3>
             <p className="text-slate-500 font-medium text-sm mt-1">{session.type} • {session.age || 'Female'}</p>
 
-            <div className="bg-slate-50 rounded-2xl p-4 my-6 border border-slate-100 flex items-center justify-around text-xs font-bold text-slate-600">
+            <div className="my-5">
+              <PreJoinCheck dark />
+            </div>
+            <div className="bg-slate-50 rounded-2xl p-4 my-6 border border-slate-100 flex items-center justify-center text-xs font-bold text-slate-600">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Camera Ready</span>
-              </div>
-              <div className="h-4 w-px bg-slate-200"></div>
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Mic Verified</span>
-              </div>
-              <div className="h-4 w-px bg-slate-200"></div>
-              <div className="flex items-center gap-2 text-[#244C40]">
-                <i className="fas fa-shield-halved"></i>
-                <span>Private session</span>
+                <i className="fas fa-shield-halved text-[#244C40]"></i>
+                <span>Only the appointment patient and doctor can join</span>
               </div>
             </div>
 
@@ -3650,7 +3646,7 @@ function DoctorTelemedicine() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
-  const { updateAppointmentStatus, addRx, finalizeRx, addClinicalNote, requestLabReport, patients, appointments, refreshPatientsOnly } = useClinicData();
+  const { updateAppointmentStatus, addRx, requestLabReport, patients, appointments, refreshPatientsOnly } = useClinicData();
   const [activeCall, setActiveCall] = useState(null);
   // Calls arrived at via an already-answered ring screen (instant call, or
   // "Accept" on the incoming-call overlay) skip the device pre-check below —
@@ -3959,26 +3955,10 @@ function DoctorTelemedicine() {
                         patients?.find(p => p.name?.toLowerCase() === (activeCall?.patient || activeCall?.patientName)?.toLowerCase())?.id;
 
       if (notes) {
-        await apiFetch(`/telemedicine/${activeCall.id}/notes`, { method: 'POST', body: { note: notes } }).catch(err => {
-          console.warn('Could not save separate note record:', err);
-        });
-
-        if (patientId && addClinicalNote) {
-          let plainClinicalNote = notes;
-          try {
-            if (notes.startsWith('{')) {
-              const parsed = JSON.parse(notes);
-              if (parsed.type === 'healnari-holistic-v1') {
-                plainClinicalNote = parsed.clinicalNotes || '';
-              }
-            }
-          } catch (e) {}
-
-          if (plainClinicalNote.trim()) {
-            await addClinicalNote(patientId, plainClinicalNote).catch(err => {
-              console.warn('Could not save clinical note directly to EMR:', err);
-            });
-          }
+        const savedNotes = await apiFetch(`/telemedicine/${activeCall.id}/notes`);
+        const rows = Array.isArray(savedNotes) ? savedNotes : (savedNotes?.data || []);
+        if (!rows.some((row) => row.note === notes)) {
+          await apiFetch(`/telemedicine/${activeCall.id}/notes`, { method: 'POST', body: { note: notes } });
         }
       }
 
@@ -3988,61 +3968,55 @@ function DoctorTelemedicine() {
       }
 
       let hasLifestylePlan = false;
+      let consultationPayload = null;
       try {
         if (notes && notes.startsWith('{')) {
-          const parsed = JSON.parse(notes);
-          if (parsed.type === 'healnari-holistic-v1' && (parsed.dietPlan || parsed.exercisePlan)) {
+          consultationPayload = JSON.parse(notes);
+          if (consultationPayload.type === 'healnari-holistic-v1' && (consultationPayload.dietPlan || consultationPayload.exercisePlan)) {
             hasLifestylePlan = true;
           }
         }
       } catch (e) {}
 
-      // Always ensure a prescription item is created for the consultation
-      if (hasLifestylePlan || (notes && effectiveMeds.length === 0)) {
-        effectiveMeds.push({
-          name: hasLifestylePlan ? 'Personalized Lifestyle & Nutrition Protocol' : 'Clinical Consultation & Follow-Up Protocol',
-          dosage: 'Standard',
-          frequency: 'Daily regimen',
-          duration: 'Course until follow-up',
-          instructions: notes || (meta?.followUpAdvice ? `Follow-up: ${meta.followUpAdvice}` : 'Follow doctor consultation advice'),
-        });
-      } else if (effectiveMeds.length === 0) {
-        effectiveMeds.push({
-          name: 'Teleconsultation Summary & Advice',
-          dosage: 'Standard',
-          frequency: 'As advised',
-          duration: 'Course until follow-up',
-          instructions: meta?.followUpAdvice || notes || 'Consultation completed as advised by doctor during the call.',
-        });
+      // Do not create a prescription when the clinician did not prescribe a medication.
+      if (effectiveMeds.length > 0 && !patientId) {
+        throw new Error('The patient record could not be resolved. Prescription was not saved.');
       }
-
-      if (patientId) {
+      if (patientId && effectiveMeds.length > 0) {
         const imageAttachment = meta?.freehandRx || effectiveMeds.find(m => m.imageAttachment)?.imageAttachment || null;
-        await addRx(patientId, {
-          appointmentId: activeCall.id,
-          diagnosis: meta?.diagnosis || activeCall.diagnosis || activeCall.type || 'Teleconsultation',
-          instructions: notes || '',
-          isDraft: false,
-          handwrittenImage: imageAttachment || undefined,
-          attachmentUrl: imageAttachment || undefined,
-          medicines: effectiveMeds.map(m => ({
-            name: m.name || m.rawText || 'Medication',
-            dosage: m.dosage || '',
-            frequency: m.frequency || m.schedule || '',
-            duration: m.duration || '',
-            instructions: m.instructions || m.timing || 'As prescribed',
-          })),
-        }).catch(err => {
-          console.warn('Could not save prescription directly:', err);
-        });
+        const prescriptionRowsResponse = await apiFetch('/records/prescriptions');
+        const prescriptionRows = Array.isArray(prescriptionRowsResponse)
+          ? prescriptionRowsResponse
+          : (prescriptionRowsResponse?.data || []);
+        const issuedForCall = prescriptionRows.some((row) =>
+          row.appointment_id === activeCall.id &&
+          row.group_id === activeCall.id &&
+          row.status === 'Finalized'
+        );
+        if (!issuedForCall) {
+          await addRx(patientId, {
+            appointmentId: activeCall.id,
+            idempotencyKey: activeCall.id,
+            diagnosis: meta?.diagnosis || activeCall.diagnosis || activeCall.type || 'Teleconsultation',
+            instructions: notes || '',
+            isDraft: false,
+            handwrittenImage: imageAttachment || undefined,
+            attachmentUrl: imageAttachment || undefined,
+            medicines: effectiveMeds.map(m => ({
+              name: m.name || m.rawText || 'Medication',
+              dosage: m.dosage || '',
+              frequency: m.frequency || m.schedule || '',
+              duration: m.duration || '',
+              instructions: m.instructions || m.timing || 'As prescribed',
+            })),
+          });
+        }
       }
 
       if (draftLabs && draftLabs.length > 0 && patientId) {
         await requestLabReport(patientId, { 
           requestedTests: draftLabs.join(', '),
           appointmentId: activeCall.id,
-        }).catch(err => {
-          console.warn('Could not request lab report:', err);
         });
         await apiFetch('/communications/broadcasts', {
           method: 'POST',
@@ -4056,36 +4030,76 @@ function DoctorTelemedicine() {
         }).catch(() => {});
       }
 
-      if (notes || (draftMeds && draftMeds.length > 0) || (draftLabs && draftLabs.length > 0) || effectiveMeds.length > 0) {
-        let hasLifestylePlan = false;
-        try {
-          if (notes && notes.startsWith('{')) {
-            const parsed = JSON.parse(notes);
-            if (parsed.type === 'healnari-holistic-v1' && (parsed.dietPlan || parsed.exercisePlan)) {
-              hasLifestylePlan = true;
-            }
-          }
-        } catch (e) {}
+      if (draftLabs?.length && !patientId) {
+        throw new Error('The patient record could not be resolved. Lab requests were not saved.');
+      }
 
+      if (notes || (draftMeds && draftMeds.length > 0) || (draftLabs && draftLabs.length > 0) || effectiveMeds.length > 0) {
         if (hasLifestylePlan) {
-          await apiFetch('/communications/broadcasts', {
-            method: 'POST',
-            body: {
-              subject: '🥗 Your Lifestyle Plan is Ready — HealNari',
-              body: `Dear ${activeCall.patient},\n\nDr. ${user?.name || 'your doctor'} has prescribed a personalised Diet & Yoga Protocol for you.\n\nLog in to view and download your Lifestyle Plan:\nhttps://app.healnari.com/patient-dashboard/prescriptions`,
-              audience: `Patient ${patientId || activeCall.patientId}`,
-              channels: ['Push Notification', 'Email'],
-              scheduleType: 'immediate',
-              patientIds: [patientId || activeCall.patientId],
+          if (!patientId) {
+            throw new Error('The patient record could not be resolved. Lifestyle plan was not saved.');
+          }
+          const lifestylePlan = {
+            patientId,
+            appointmentId: activeCall.id,
+            title: `${meta?.diagnosis || activeCall.diagnosis || 'Personalized'} — Lifestyle & Wellness Plan`,
+            nutritionPlan: {
+              dietText: consultationPayload.dietPlan || '',
+              meals: consultationPayload.dietSchedule || [],
+              macroTargets: consultationPayload.macroTargets || {},
+              dietType: consultationPayload.dietType || null,
+              dos: consultationPayload.dos || [],
+              donts: consultationPayload.donts || [],
             },
-          }).catch(() => {});
+            activityPlan: {
+              yogaText: consultationPayload.exercisePlan || '',
+              phase: consultationPayload.yogaPhase || null,
+              frequency: consultationPayload.yogaFrequency || null,
+              asanas: consultationPayload.yogaAsanas || [],
+              pranayama: consultationPayload.pranayama || [],
+              cardio: consultationPayload.cardio || null,
+              precautions: consultationPayload.precautions || [],
+            },
+            followUpNotes: consultationPayload.followUpAdvice || undefined,
+            doctorNotes: consultationPayload.clinicalNotes || undefined,
+          };
+          const existingPlansResponse = await apiFetch(`/lifestyle-plans?patientId=${encodeURIComponent(patientId)}`);
+          const existingPlans = Array.isArray(existingPlansResponse)
+            ? existingPlansResponse
+            : (existingPlansResponse?.data || []);
+          const existingPlan = existingPlans.find((plan) => plan.appointment_id === activeCall.id);
+          if (existingPlan?.status === 'draft') {
+            const draftUpdate = { ...lifestylePlan };
+            delete draftUpdate.patientId;
+            delete draftUpdate.appointmentId;
+            await apiFetch(`/lifestyle-plans/${existingPlan.id}`, {
+              method: 'PUT',
+              body: draftUpdate,
+            });
+            await apiFetch(`/lifestyle-plans/${existingPlan.id}/publish`, { method: 'POST' });
+          } else if (!existingPlan) {
+            const createdPlan = await apiFetch('/lifestyle-plans', {
+              method: 'POST',
+              body: lifestylePlan,
+            });
+            const planId = createdPlan?.id || createdPlan?.data?.id;
+            if (!planId) throw new Error('Lifestyle plan was not returned after saving.');
+            await apiFetch(`/lifestyle-plans/${planId}/publish`, { method: 'POST' });
+          } else if (
+            JSON.stringify(existingPlan.nutrition_plan || {}) !== JSON.stringify(lifestylePlan.nutritionPlan) ||
+            JSON.stringify(existingPlan.activity_plan || {}) !== JSON.stringify(lifestylePlan.activityPlan) ||
+            (existingPlan.follow_up_notes || null) !== (lifestylePlan.followUpNotes || null) ||
+            (existingPlan.doctor_notes || null) !== (lifestylePlan.doctorNotes || null)
+          ) {
+            throw new Error('A different lifestyle plan is already published for this appointment. Use the records amendment workflow to preserve its history.');
+          }
         } 
         
         await apiFetch('/communications/broadcasts', {
           method: 'POST',
           body: {
-            subject: 'Prescription Ready',
-            body: `Dear ${activeCall.patient}, your prescription and consultation notes from today's teleconsultation are now available in your portal.\n\nView here: https://app.healnari.com/patient-dashboard/prescriptions`,
+            subject: 'Consultation Update',
+            body: `Your consultation with ${user?.name || 'your clinician'} has been completed. Any issued documents are available in your HealNari records when ready.`,
             audience: `Patient ${patientId || activeCall.patientId}`,
             channels: ['Push Notification', 'Email'],
             scheduleType: 'immediate',
@@ -4097,24 +4111,26 @@ function DoctorTelemedicine() {
       await updateAppointmentStatus(activeCall.id, 'Done');
       sessionStorage.removeItem('healnari_active_consultation_id');
       try { localStorage.removeItem(`healnari_rx_draft_${activeCall.id}`); } catch (_) {}
-      await loadQueue();
+      await loadQueue().catch((err) => console.warn('Consultation completed, but queue refresh failed:', err));
       if (refreshPatientsOnly) refreshPatientsOnly();
 
       // Dispatch cross-tab and real-time events
       window.dispatchEvent(new CustomEvent('healnari_appointments_updated'));
-      window.dispatchEvent(new CustomEvent('healnari_prescription_updated', { detail: { patientId, appointmentId: activeCall.id } }));
-      try {
-        const ch = new BroadcastChannel('healnari-rx-sync');
-        ch.postMessage({ type: 'prescription_created', patientId, appointmentId: activeCall.id });
-        ch.close();
-      } catch (_) {}
+      if (effectiveMeds.length > 0) {
+        window.dispatchEvent(new CustomEvent('healnari_prescription_updated', { detail: { patientId, appointmentId: activeCall.id } }));
+        try {
+          const ch = new BroadcastChannel('healnari-rx-sync');
+          ch.postMessage({ type: 'prescription_created', patientId, appointmentId: activeCall.id });
+          ch.close();
+        } catch (_) {}
+      }
 
-      toast('Consultation ended. Prescription sent to patient!', 'success');
+      toast('Consultation completed. Any issued notes and documents are available in the patient records.', 'success');
       setActiveCall(null);
       setSkipPreJoin(false);
     } catch (err) {
       console.error('Failed to finalize consultation:', err);
-      toast(err.message || 'Failed to finalize consultation', 'error');
+      throw err;
     } finally {
       sessionStorage.removeItem('healnari_active_consultation_id');
     }

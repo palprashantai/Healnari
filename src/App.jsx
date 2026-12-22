@@ -1,6 +1,5 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
-import AIUsageUpgradePage from './components/ai/AIUsageUpgradePage.jsx';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { ToastProvider } from './components/Toast.jsx';
@@ -57,6 +56,7 @@ const PatientBilling = lazy(() => import('./patient/pages/Billing.jsx'));
 const PatientProfile = lazy(() => import('./patient/pages/Profile.jsx'));
 const PatientAiProduct = lazy(() => import('./patient/pages/AiProduct.jsx'));
 const PatientLifestyle = lazy(() => import('./patient/pages/Lifestyle.jsx'));
+const AIUsageUpgradePage = lazy(() => import('./components/ai/AIUsageUpgradePage.jsx'));
 
 // Doctor Pages
 const DoctorDashboard = lazy(() => import('./doctor/pages/Dashboard.jsx'));

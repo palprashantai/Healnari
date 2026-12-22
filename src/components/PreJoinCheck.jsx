@@ -15,6 +15,11 @@ export function PreJoinCheck({ dark = false }) {
 
   useEffect(() => {
     let cancelled = false;
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError('This browser does not support camera and microphone access. Try a supported, up-to-date browser.');
+      setChecking(false);
+      return undefined;
+    }
     navigator.mediaDevices.getUserMedia({ video: true, audio: true })
       .then((s) => {
         if (cancelled) { s.getTracks().forEach((t) => t.stop()); return; }

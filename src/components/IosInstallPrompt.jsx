@@ -6,14 +6,17 @@ export function IosInstallPrompt() {
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    // Check if device is iOS
-    const userAgent = window.navigator.userAgent.toLowerCase();
-    const isIosDevice = /iphone|ipad|ipod/.test(userAgent);
+    const userAgent = window.navigator.userAgent;
+    const isIosDevice = /iPhone|iPad|iPod/.test(userAgent) ||
+      (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+    const isSafari = /Safari/i.test(userAgent) &&
+      !/(CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo)/i.test(userAgent);
     
-    // Check if app is already installed (standalone mode)
-    const isStandaloneMode = ('standalone' in window.navigator) && (window.navigator.standalone === true);
+    const isStandaloneMode = window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      window.navigator.standalone === true;
 
-    setIsIos(isIosDevice);
+    setIsIos(isIosDevice && isSafari);
     setIsStandalone(isStandaloneMode);
 
     // Check if user previously dismissed this prompt
@@ -56,7 +59,7 @@ export function IosInstallPrompt() {
             <span className="bg-aubergine-100 text-aubergine-700 text-[10px] font-extrabold px-1.5 py-0.2 rounded">iOS</span>
           </h4>
           <p className="text-xs text-slate-600 leading-snug">
-            Tap <i className="fa-solid fa-arrow-up-from-bracket text-aubergine-600 mx-1"></i> in Safari, then select <strong className="font-bold text-slate-800">"Add to Home Screen"</strong> for full offline access & instant care.
+            In Safari, tap <i className="fa-solid fa-arrow-up-from-bracket text-aubergine-600 mx-1"></i>, then choose <strong className="font-bold text-slate-800">"Add to Home Screen"</strong> for quicker app-like access. Appointments and records still need an internet connection.
           </p>
         </div>
       </div>

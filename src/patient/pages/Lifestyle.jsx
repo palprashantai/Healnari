@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useClinicData } from '../../context/ClinicDataContext.jsx';
 import { apiFetch } from '../../lib/apiClient.js';
@@ -10,6 +10,7 @@ export default function PatientLifestyle() {
   const { user } = useAuth();
   const { lifestyleLogs, logLifestyle } = useClinicData();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('diet'); // 'diet', 'yoga', 'habits'
@@ -141,7 +142,8 @@ export default function PatientLifestyle() {
     return () => clearInterval(interval);
   }, [breathingActive]);
 
-  const activePlan = plans[0] || null;
+  const requestedPlanId = searchParams.get('planId');
+  const activePlan = (requestedPlanId && plans.find((plan) => plan.id === requestedPlanId)) || plans[0] || null;
 
   const handleDownloadA4Pdf = (planToPrint = activePlan) => {
     if (!planToPrint) return;
@@ -234,7 +236,11 @@ export default function PatientLifestyle() {
                 <i className="fas fa-user-doctor"></i>
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 block">{activePlan.status === 'completed' ? 'Completed Lifestyle Protocol' : 'Active Lifestyle Protocol'}</span>
+                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 block">
+                  {activePlan.status === 'active'
+                    ? 'Active Lifestyle Protocol'
+                    : `${activePlan.status || 'Published'} Lifestyle Protocol`}
+                </span>
                 <p className="font-bold text-slate-900 text-sm">Prescribed by {activePlan.doctor}</p>
                 <p className="text-[11px] text-slate-500">Date: {activePlan.date}
                   {activePlan.dietType && <span className="ml-2 bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold">{activePlan.dietType}</span>}

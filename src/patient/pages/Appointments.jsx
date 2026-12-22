@@ -605,6 +605,7 @@ function VideoCallModal({ isOpen, onClose, doctor, appointmentId, toast, autoJoi
   const navigate = useNavigate();
   const { refreshAppointments, refreshPatientsOnly } = useClinicData();
   const [joined, setJoined] = useState(false);
+  const [joining, setJoining] = useState(false);
   const call = useWebRTCCall({ appointmentId, active: joined });
   const { callDeclinedId, clearCallDeclined } = useNotifications() || {};
   const [elapsed, setElapsed] = useState(0);
@@ -612,12 +613,19 @@ function VideoCallModal({ isOpen, onClose, doctor, appointmentId, toast, autoJoi
   const { isFullscreen, toggle: toggleFullscreen, supported: fullscreenSupported } = useFullscreen(callViewRef);
 
   // Manual "Join Now" tap — enter waiting room lobby so doctor is notified
-  const join = () => {
-    setJoined(true);
-    apiFetch(`/appointments/${appointmentId}/status`, {
-      method: 'PUT',
-      body: { status: 'Waiting' },
-    }).catch(() => {});
+  const join = async () => {
+    setJoining(true);
+    try {
+      await apiFetch(`/appointments/${appointmentId}/status`, {
+        method: 'PUT',
+        body: { status: 'Waiting' },
+      });
+      setJoined(true);
+    } catch (err) {
+      toast(err.message || 'Could not enter the waiting room. Please retry.', 'error');
+    } finally {
+      setJoining(false);
+    }
   };
 
   // Accepted from the incoming-call ring screen — skip the "Join Now" tap,
@@ -719,8 +727,8 @@ function VideoCallModal({ isOpen, onClose, doctor, appointmentId, toast, autoJoi
             <div className="flex items-center gap-2 text-slate-600"><i className="fas fa-shield-halved text-emerald-500"></i> Private, doctor-only session</div>
             <div className="flex items-center gap-2 text-slate-600"><i className="fas fa-lock text-emerald-500"></i> Appointment access is account protected</div>
           </div>
-          <button onClick={join} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-4 rounded-2xl text-base transition-all flex items-center justify-center gap-3 shadow-lg">
-            <i className="fas fa-video"></i> Join Now
+          <button onClick={join} disabled={joining} className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-black py-4 rounded-2xl text-base transition-all flex items-center justify-center gap-3 shadow-lg">
+            <i className={`fas ${joining ? 'fa-spinner fa-spin' : 'fa-video'}`}></i> {joining ? 'Entering waiting room…' : 'Join Now'}
           </button>
         </div>
       </Modal>
@@ -796,7 +804,7 @@ function VideoCallModal({ isOpen, onClose, doctor, appointmentId, toast, autoJoi
             </div>
             <h3 className="font-black text-xl text-white">Consultation Concluded</h3>
             <p className="text-slate-400 text-sm mt-2 max-w-sm">
-              Your doctor has concluded this consultation. Your official prescription and consultation notes are ready and available in your portal.
+              Your doctor has concluded this consultation. Any notes or documents they issued will appear in your records when available.
             </p>
             <div className="flex flex-col sm:flex-row items-center gap-3 mt-6">
               <button
@@ -806,8 +814,8 @@ function VideoCallModal({ isOpen, onClose, doctor, appointmentId, toast, autoJoi
                 }}
                 className="bg-gradient-to-r from-emerald-600 to-sage-600 hover:from-emerald-500 hover:to-sage-500 text-white font-bold px-6 py-3.5 rounded-xl text-sm transition-all shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2"
               >
-                <i className="fas fa-file-prescription text-base"></i>
-                <span>View & Download Prescription</span>
+                <i className="fas fa-folder-open text-base"></i>
+                <span>View your records</span>
               </button>
               <button
                 onClick={end}

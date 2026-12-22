@@ -8,12 +8,26 @@ import { ExpirationPlugin } from 'workbox-expiration';
 import { readTokensFromIndexedDb } from './lib/tokenStore.js';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
+const RUNTIME_CACHE_NAMES = [
+  'google-fonts-stylesheets',
+  'google-fonts-webfonts',
+  'fontawesome-cdn',
+  'healnari-public-images',
+  // Remove entries written by the previous overly broad image cache rule.
+  'healnari-images',
+];
 
 // Controlled client takeover on activation (skipWaiting is user-confirmed via message to protect active sessions)
 clientsClaim();
 
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
+
+// Purge the prior broad image cache on this worker's first activation. That
+// cache could contain private signed document URLs from older app sessions.
+self.addEventListener('activate', (event) => {
+  event.waitUntil(caches.delete('healnari-images'));
+});
 
 // ─── Offline SPA Navigation Fallback ───
 // Guarantees all dashboard & condition deep-links load the cached App Shell offline
@@ -79,9 +93,11 @@ registerRoute(
 
 // Cache static brand assets and images
 registerRoute(
-  ({ request, url }) => request.destination === 'image' || url.pathname.startsWith('/brand/'),
+  ({ url }) =>
+    url.origin === self.location.origin &&
+    (url.pathname.startsWith('/brand/') || url.pathname.startsWith('/generated/')),
   new StaleWhileRevalidate({
-    cacheName: 'healnari-images',
+    cacheName: 'healnari-public-images',
     plugins: [
       new CacheableResponsePlugin({
         statuses: [0, 200],
@@ -101,7 +117,7 @@ self.addEventListener('message', (event) => {
   }
   if (event.data && event.data.type === 'CLEAR_CACHES') {
     event.waitUntil(
-      caches.keys().then((names) => Promise.all(names.map((name) => caches.delete(name))))
+      Promise.all(RUNTIME_CACHE_NAMES.map((name) => caches.delete(name))),
     );
   }
 });

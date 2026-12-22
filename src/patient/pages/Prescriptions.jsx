@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '../../components/Toast.jsx';
 import { Modal } from '../../components/Modal.jsx';
 import { DoseSchedule, parseDoseSchedule } from '../../components/DoseSchedule.jsx';
@@ -452,6 +452,7 @@ function RefillModal({ rx, onClose, onSubmit, submitting }) {
 /* ─── Main Component ─────────────────────────── */
 function PatientPrescriptions() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const toast = useToast();
   const { patients, requestRefill, lifestyleLogs, refreshPatientsOnly } = useClinicData();
   const prescriptions = useMemo(() => toRxCards(patients[0]), [patients]);
@@ -461,6 +462,13 @@ function PatientPrescriptions() {
   const [submittingRefill, setSubmittingRefill] = useState(false);
   const [tab, setTab] = useState('All');
   const [labRequests, setLabRequests] = useState([]);
+
+  React.useEffect(() => {
+    const prescriptionId = searchParams.get('prescriptionId');
+    if (!prescriptionId) return;
+    const prescription = prescriptions.find((item) => item.id === prescriptionId);
+    if (prescription) setDetailRx(prescription);
+  }, [prescriptions, searchParams]);
 
   const { listLabReportRequests } = useClinicData();
 

@@ -608,7 +608,7 @@ function DoctorLayout() {
               end={tab.end}
               onClick={() => triggerHaptic(tab.isFab ? 'medium' : 'light')}
               className={({ isActive }) =>
-                `relative flex flex-col items-center justify-center transition-all duration-200 ${
+                `relative flex min-h-11 min-w-[44px] flex-col items-center justify-center transition-all duration-200 ${
                   tab.isFab ? '-mt-6' : 'flex-1 py-1 px-0.5'
                 } ${isActive ? 'text-aubergine-700 font-extrabold' : 'text-slate-500 font-medium'}`
               }

@@ -475,7 +475,9 @@ function PatientDiscovery() {
   const { data: rawDoctors = [], isLoading: loading } = useQuery({
     queryKey: ['doctors', 'search'],
     queryFn: () => apiFetch('/doctors/search'),
-    staleTime: 5 * 60 * 1000,
+    // Keep verified-provider visibility reasonably fresh; the API's own
+    // directory cache expires after 60 seconds and booking still revalidates.
+    staleTime: 60 * 1000,
   });
 
   const { data: dbSpecialties = [] } = useQuery({

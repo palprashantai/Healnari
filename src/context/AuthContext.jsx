@@ -1,5 +1,12 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import { apiFetch, getTokens, setTokens, clearTokens, API_URL } from '../lib/apiClient.js';
+import {
+  apiFetch,
+  getTokens,
+  setTokens,
+  clearTokens,
+  clearServiceWorkerRuntimeCaches,
+  API_URL,
+} from '../lib/apiClient.js';
 import { readTokensFromIndexedDb } from '../lib/tokenStore.js';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePushSubscription } from '../hooks/usePushSubscription.js';
@@ -116,6 +123,7 @@ export function AuthProvider({ children }) {
         skipAuth: true,
         body: { email, password, role, ...extra },
       });
+      if (user?.id && user.id !== data.user?.id) clearServiceWorkerRuntimeCaches();
       setTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken });
       setAndCacheUser(data.user);
       return { user: data.user };
@@ -123,7 +131,7 @@ export function AuthProvider({ children }) {
       console.error('Registration failed', error);
       throw error;
     }
-  }, [setAndCacheUser]);
+  }, [setAndCacheUser, user]);
 
   const signIn = useCallback(async (email, password) => {
     const cleanEmail = typeof email === 'string' ? email.trim() : email;
@@ -134,6 +142,7 @@ export function AuthProvider({ children }) {
         skipAuth: true,
         body: { email: cleanEmail, password: cleanPassword },
       });
+      if (user?.id && user.id !== data.user?.id) clearServiceWorkerRuntimeCaches();
       setTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken });
       setAndCacheUser(data.user);
       return { user: data.user };
@@ -141,7 +150,7 @@ export function AuthProvider({ children }) {
       console.error('Login failed', error);
       throw error;
     }
-  }, [setAndCacheUser]);
+  }, [setAndCacheUser, user]);
 
   const logout = useCallback(async () => {
     try {

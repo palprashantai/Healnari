@@ -37,14 +37,16 @@ export class TelemedicineService {
       .order('scheduled_time', { ascending: true });
 
     if (error) {
-      this.logger.error(`Failed to load telemedicine queue for doctor ${user.id}: ${error.message}`);
-      throw new InternalServerErrorException('Unable to load the consultation queue. Please retry.');
+      this.logger.error(`Failed to load telemedicine queue: ${error.message}`);
+      throw new InternalServerErrorException(
+        'Unable to load the consultation queue. Please retry.',
+      );
     }
 
     if (!sessions || !sessions.length) return [];
 
     const patientIds = [...new Set(sessions.map((s) => s.patient_id))];
-    const [{ data: profiles }, { data: records }] = await Promise.all([
+    const [profilesResult, recordsResult] = await Promise.all([
       this.supabase.admin
         .from('profiles')
         .select('id, full_name, phone')
@@ -55,6 +57,17 @@ export class TelemedicineService {
         .is('deleted_at', null)
         .in('patient_id', patientIds),
     ]);
+    if (profilesResult.error || recordsResult.error) {
+      const error = profilesResult.error || recordsResult.error;
+      this.logger.error(
+        `Failed to load telemedicine queue patient details: ${error?.message || 'database operation failed'}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to load consultation patient details. Please retry.',
+      );
+    }
+    const profiles = profilesResult.data;
+    const records = recordsResult.data;
     const profileById = new Map((profiles || []).map((p) => [p.id, p]));
     const dobById = new Map((records || []).map((r) => [r.patient_id, r.dob]));
 
@@ -88,14 +101,18 @@ export class TelemedicineService {
       .order('scheduled_time', { ascending: false });
 
     if (error) {
-      this.logger.error(`Failed to load telemedicine history for doctor ${user.id}: ${error.message}`);
-      throw new InternalServerErrorException('Unable to load consultation history. Please retry.');
+      this.logger.error(
+        `Failed to load telemedicine history: ${error.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to load consultation history. Please retry.',
+      );
     }
 
     if (!sessions || !sessions.length) return [];
 
     const patientIds = [...new Set(sessions.map((s) => s.patient_id))];
-    const [{ data: profiles }, { data: records }] = await Promise.all([
+    const [profilesResult, recordsResult] = await Promise.all([
       this.supabase.admin
         .from('profiles')
         .select('id, full_name, phone')
@@ -106,6 +123,17 @@ export class TelemedicineService {
         .is('deleted_at', null)
         .in('patient_id', patientIds),
     ]);
+    if (profilesResult.error || recordsResult.error) {
+      const error = profilesResult.error || recordsResult.error;
+      this.logger.error(
+        `Failed to load telemedicine history patient details: ${error?.message || 'database operation failed'}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to load consultation history patient details. Please retry.',
+      );
+    }
+    const profiles = profilesResult.data;
+    const records = recordsResult.data;
     const profileById = new Map((profiles || []).map((p) => [p.id, p]));
     const dobById = new Map((records || []).map((r) => [r.patient_id, r.dob]));
 
@@ -124,12 +152,20 @@ export class TelemedicineService {
   }
 
   private async guardAppointmentAccess(user: AuthUser, appointmentId: string) {
-    const { data: appointment } = await this.supabase.admin
+    const { data: appointment, error } = await this.supabase.admin
       .from('appointments')
       .select()
       .is('deleted_at', null)
       .eq('id', appointmentId)
       .maybeSingle();
+    if (error) {
+      this.logger.error(
+        `Failed to verify consultation appointment: ${error.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to verify this appointment. Please retry.',
+      );
+    }
     if (!appointment)
       throw new NotFoundException(ERROR_MESSAGES.APPOINTMENT_NOT_FOUND);
     if (appointment.patient_id !== user.id && appointment.doctor_id !== user.id)
@@ -147,8 +183,10 @@ export class TelemedicineService {
       .eq('doctor_id', appointment.doctor_id)
       .order('created_at', { ascending: false });
     if (error) {
-      this.logger.error(`Failed to load consultation notes for appointment ${appointmentId}: ${error.message}`);
-      throw new InternalServerErrorException('Unable to load consultation notes. Please retry.');
+      this.logger.error(`Failed to load consultation notes: ${error.message}`);
+      throw new InternalServerErrorException(
+        'Unable to load consultation notes. Please retry.',
+      );
     }
     return data || [];
   }
@@ -169,8 +207,12 @@ export class TelemedicineService {
       .select()
       .maybeSingle();
     if (error || !data) {
-      this.logger.error(`Failed to save consultation note for appointment ${appointmentId}: ${error?.message || 'no row returned'}`);
-      throw new InternalServerErrorException('The consultation note could not be saved. Please retry.');
+      this.logger.error(
+        `Failed to save consultation note: ${error?.message || 'no row returned'}`,
+      );
+      throw new InternalServerErrorException(
+        'The consultation note could not be saved. Please retry.',
+      );
     }
     return data;
   }
@@ -278,20 +320,25 @@ export class TelemedicineService {
         .select()
         .maybeSingle();
       if (error || !session) {
-        throw error || new Error('No consultation session was returned after saving the draft.');
+        throw (
+          error ||
+          new Error(
+            'No consultation session was returned after saving the draft.',
+          )
+        );
       }
 
-      await this.recordSessionEvent(
-        appointmentId,
-        'DRAFT_SAVED',
-        user.id,
-        { hasMeds: !!draftData?.draftMeds?.length, hasNotes: !!draftData?.clinicalNotes },
-      );
+      await this.recordSessionEvent(appointmentId, 'DRAFT_SAVED', user.id, {
+        hasMeds: !!draftData?.draftMeds?.length,
+        hasNotes: !!draftData?.clinicalNotes,
+      });
 
       return session;
     } catch (err) {
-      this.logger.warn(`Could not save draft to consultation_sessions: ${err.message}`);
-      throw new InternalServerErrorException('The consultation draft could not be saved. Please retry.');
+      this.logger.warn(`Could not save consultation draft: ${err.message}`);
+      throw new InternalServerErrorException(
+        'The consultation draft could not be saved. Please retry.',
+      );
     }
   }
 
@@ -299,7 +346,9 @@ export class TelemedicineService {
    * Retrieve active draft for an appointment
    */
   async getDraft(user: AuthUser, appointmentId: string) {
-    const appointment = await this.guardAppointmentAccess(user, appointmentId);
+    if (user.profile.role !== ProfileRole.DOCTOR)
+      throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+    await this.guardAppointmentAccess(user, appointmentId);
     try {
       const { data, error } = await this.supabase.admin
         .from('consultation_sessions')
@@ -307,12 +356,18 @@ export class TelemedicineService {
         .eq('appointment_id', appointmentId)
         .maybeSingle();
       if (error) {
-        this.logger.error(`Failed to load consultation draft for appointment ${appointmentId}: ${error.message}`);
-        throw new InternalServerErrorException('Unable to load the consultation draft. Please retry.');
+        this.logger.error(
+          `Failed to load consultation draft: ${error.message}`,
+        );
+        throw new InternalServerErrorException(
+          'Unable to load the consultation draft. Please retry.',
+        );
       }
       return data?.draft_notes || null;
     } catch {
-      throw new InternalServerErrorException('Unable to load the consultation draft. Please retry.');
+      throw new InternalServerErrorException(
+        'Unable to load the consultation draft. Please retry.',
+      );
     }
   }
 
@@ -322,45 +377,79 @@ export class TelemedicineService {
   async recordHeartbeat(
     user: AuthUser,
     appointmentId: string,
-    stats?: { elapsedSeconds?: number; quality?: string; isAudioOnly?: boolean },
+    stats?: {
+      elapsedSeconds?: number;
+      quality?: string;
+      isAudioOnly?: boolean;
+    },
   ) {
     const appointment = await this.guardAppointmentAccess(user, appointmentId);
-    const now = new Date().toISOString();
-    const elapsed = Math.max(0, Number(stats?.elapsedSeconds) || 0);
-
-    try {
-      // Update consultation_sessions
-      await this.supabase.admin
-        .from('consultation_sessions')
-        .upsert(
-          {
-            appointment_id: appointmentId,
-            doctor_id: appointment.doctor_id,
-            patient_id: appointment.patient_id,
-            status: 'connected',
-            last_connected_at: now,
-            total_connected_seconds: elapsed,
-            media_mode: stats?.isAudioOnly ? 'audio_only' : 'video',
-            updated_at: now,
-          },
-          { onConflict: 'appointment_id' },
-        );
-
-      // Update appointment table summary column
-      if (elapsed > 0) {
-        await this.supabase.admin
-          .from('appointments')
-          .update({
-            consultation_duration_seconds: elapsed,
-            started_at: appointment.started_at || now,
-          })
-          .eq('id', appointmentId);
-      }
-    } catch (err) {
-      this.logger.warn(`Heartbeat update skipped: ${err.message}`);
+    const now = new Date();
+    const { data: session, error: sessionError } = await this.supabase.admin
+      .from('consultation_sessions')
+      .select('started_at, total_connected_seconds, status')
+      .eq('appointment_id', appointmentId)
+      .maybeSingle();
+    if (
+      sessionError ||
+      !session?.started_at ||
+      session.status !== 'connected'
+    ) {
+      this.logger.error(
+        `Cannot record consultation heartbeat: ${sessionError?.message || 'session not connected'}`,
+      );
+      throw new InternalServerErrorException(
+        'The consultation connection is not active. Please reconnect.',
+      );
     }
 
-    return { ok: true, serverTime: now, recordedSeconds: elapsed };
+    // Never trust elapsed time sent by a browser. Bound the stored duration by
+    // server time since the authoritative connection start and keep it monotonic.
+    const elapsed = Math.max(
+      Number(session.total_connected_seconds) || 0,
+      Math.floor(
+        (now.getTime() - new Date(session.started_at).getTime()) / 1000,
+      ),
+    );
+    const timestamp = now.toISOString();
+    const { error: updateError } = await this.supabase.admin
+      .from('consultation_sessions')
+      .update({
+        last_connected_at: timestamp,
+        total_connected_seconds: elapsed,
+        media_mode: stats?.isAudioOnly ? 'audio_only' : 'video',
+        updated_at: timestamp,
+      })
+      .eq('appointment_id', appointmentId)
+      .eq('status', 'connected');
+    if (updateError) {
+      this.logger.error(
+        `Failed to persist consultation heartbeat: ${updateError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to save consultation connection status. Please retry.',
+      );
+    }
+
+    if (elapsed > 0) {
+      const { error: appointmentError } = await this.supabase.admin
+        .from('appointments')
+        .update({
+          consultation_duration_seconds: elapsed,
+          started_at: appointment.started_at || session.started_at,
+        })
+        .eq('id', appointmentId);
+      if (appointmentError) {
+        this.logger.error(
+          `Failed to persist appointment consultation duration: ${appointmentError.message}`,
+        );
+        throw new InternalServerErrorException(
+          'Unable to save consultation duration. Please retry.',
+        );
+      }
+    }
+
+    return { ok: true, serverTime: timestamp, recordedSeconds: elapsed };
   }
 
   /**
@@ -377,8 +466,12 @@ export class TelemedicineService {
         .eq('appointment_id', appointmentId)
         .maybeSingle();
       if (error) {
-        this.logger.error(`Failed to load consultation session for appointment ${appointmentId}: ${error.message}`);
-        throw new InternalServerErrorException('Unable to load consultation connection status. Please retry.');
+        this.logger.error(
+          `Failed to load consultation session: ${error.message}`,
+        );
+        throw new InternalServerErrorException(
+          'Unable to load consultation connection status. Please retry.',
+        );
       }
 
       return {
@@ -386,7 +479,10 @@ export class TelemedicineService {
         appointmentStatus: appointment.status,
         sessionStatus: session?.status || 'waiting',
         startedAt: session?.started_at || appointment.started_at || null,
-        totalConnectedSeconds: session?.total_connected_seconds || appointment.consultation_duration_seconds || 0,
+        totalConnectedSeconds:
+          session?.total_connected_seconds ||
+          appointment.consultation_duration_seconds ||
+          0,
         doctorJoinedAt: session?.doctor_joined_at || null,
         patientJoinedAt: session?.patient_joined_at || null,
         lastConnectedAt: session?.last_connected_at || null,
@@ -394,8 +490,12 @@ export class TelemedicineService {
       };
     } catch (error) {
       if (error instanceof InternalServerErrorException) throw error;
-      this.logger.error(`Failed to load consultation session for appointment ${appointmentId}: ${error?.message || error}`);
-      throw new InternalServerErrorException('Unable to load consultation connection status. Please retry.');
+      this.logger.error(
+        `Failed to load consultation session: ${error?.message || error}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to load consultation connection status. Please retry.',
+      );
     }
   }
 
@@ -416,7 +516,9 @@ export class TelemedicineService {
         payload: payload || {},
       });
     } catch (err) {
-      this.logger.debug(`Could not write to consultation_events: ${err.message}`);
+      this.logger.debug(
+        `Could not write to consultation_events: ${err.message}`,
+      );
     }
   }
 }

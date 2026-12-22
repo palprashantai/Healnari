@@ -19,7 +19,9 @@ function DoctorPublicProfile() {
   const { data: searchList = [], isLoading: queryLoading, isError: queryError, refetch } = useQuery({
     queryKey: ['doctors', 'search'],
     queryFn: () => apiFetch('/doctors/search', { skipAuth: true }),
-    staleTime: 5 * 60 * 1000,
+    // Match the backend doctor's directory cache so suspension/verification
+    // changes do not remain cached in an already-open browser for five minutes.
+    staleTime: 60 * 1000,
   });
 
   const doctor = useMemo(() => {
