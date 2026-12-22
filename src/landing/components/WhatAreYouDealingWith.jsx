@@ -192,7 +192,7 @@ const CATEGORIES = [
 
 export default function WhatAreYouDealingWith() {
   const navigate = useNavigate();
-  const [activeCategory, setActiveCategory] = useState('all');
+  const [activeCategory, setActiveCategory] = useState('periods');
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredProblems = useMemo(() => {
