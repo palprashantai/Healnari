@@ -1,5 +1,6 @@
 import {
   Body,
+  BadRequestException,
   Controller,
   Get,
   Param,
@@ -8,7 +9,13 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiProperty } from '@nestjs/swagger';
-import { IsBoolean, IsOptional, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsOptional,
+  IsString,
+  IsTimeZone,
+  Matches,
+} from 'class-validator';
 import { NotificationsService } from '@/modules/notifications/services/notifications.service';
 import { ResponseHelper } from '@/core/helpers/response.helper';
 import { SUCCESS_MESSAGES } from '@/core/constants/messages.constant';
@@ -55,12 +62,18 @@ export class UpdateNotificationPreferencesDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
   quiet_hours_start?: string;
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
   quiet_hours_end?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() timezone?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @IsTimeZone()
+  timezone?: string;
 }
 
 @ApiTags('Notifications')
@@ -77,8 +90,11 @@ export class NotificationsController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
-    const pageNum = page ? parseInt(page, 10) : 1;
-    const limitNum = limit ? parseInt(limit, 10) : 20;
+    const pageNum = page === undefined ? 1 : Number(page);
+    const limitNum = limit === undefined ? 20 : Number(limit);
+    if (!Number.isInteger(pageNum) || !Number.isInteger(limitNum)) {
+      throw new BadRequestException('Page and limit must be integers.');
+    }
     const data = await this.notificationsService.list(user, pageNum, limitNum);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }

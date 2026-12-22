@@ -23,6 +23,30 @@ function arrayBufferToBase64(buffer) {
   return btoa(binary);
 }
 
+function getSessionValue(key) {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function setSessionValue(key, value) {
+  try {
+    window.sessionStorage.setItem(key, value);
+  } catch {
+    // Push registration remains authoritative on the server when storage is unavailable.
+  }
+}
+
+function removeSessionValue(key) {
+  try {
+    window.sessionStorage.removeItem(key);
+  } catch {
+    // The local browser subscription can still be removed without session storage.
+  }
+}
+
 function detectPlatform() {
   if (typeof navigator === 'undefined') return 'unknown';
   const ua = navigator.userAgent || '';
@@ -253,7 +277,7 @@ export function usePushSubscription(user) {
       // Session cache check: prevent repeating identical network registrations during rapid navigation
       const syncKey = `healnari_push_synced_${user?.id}`;
       const endpointHash = subscription.endpoint.slice(-24);
-      const lastSynced = sessionStorage.getItem(syncKey);
+      const lastSynced = getSessionValue(syncKey);
 
       if (!options?.force && lastSynced === endpointHash) {
         subscribedForRef.current = user?.id;
@@ -273,7 +297,7 @@ export function usePushSubscription(user) {
             userAgent,
           },
         });
-        sessionStorage.setItem(syncKey, endpointHash);
+        setSessionValue(syncKey, endpointHash);
       } catch (postErr) {
         if (postErr?.status === 401) {
           subscribedForRef.current = user?.id;
@@ -291,7 +315,7 @@ export function usePushSubscription(user) {
               keys: { p256dh, auth },
             },
           });
-          sessionStorage.setItem(syncKey, endpointHash);
+          setSessionValue(syncKey, endpointHash);
         } else {
           throw postErr;
         }
@@ -321,16 +345,17 @@ export function usePushSubscription(user) {
       if (registration && registration.pushManager) {
         const subscription = await registration.pushManager.getSubscription();
         if (subscription) {
+          await subscription.unsubscribe();
+          setIsSubscribed(false);
+          subscribedForRef.current = null;
           await apiFetch(`/push-subscriptions?endpoint=${encodeURIComponent(subscription.endpoint)}`, {
             method: 'DELETE',
-          }).catch(() => {});
-
-          await subscription.unsubscribe().catch(() => {});
+          });
         }
       }
 
       if (user?.id) {
-        sessionStorage.removeItem(`healnari_push_synced_${user.id}`);
+        removeSessionValue(`healnari_push_synced_${user.id}`);
       }
       subscribedForRef.current = null;
       setIsSubscribed(false);

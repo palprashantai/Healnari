@@ -1,6 +1,8 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
+  InternalServerErrorException,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
@@ -63,6 +65,8 @@ export class NotificationsService {
       case 'appointment_delayed':
       case 'appointment_requested':
       case 'appointment_approved':
+      case 'appointment_confirmed':
+      case 'appointment_rescheduled':
       case 'appointment_cancelled':
         return 'appointment_reminders';
 
@@ -89,16 +93,21 @@ export class NotificationsService {
       case 'lab_report_pending':
       case 'urgent_lab_result':
       case 'lifestyle_daily_reminder':
+      case 'lifestyle_plan_published':
       case 'follow_up_recommended':
         return 'health_reminders';
 
       case 'payment_success':
       case 'payment_received':
       case 'payment_refund_processed':
+      case 'refund_processed':
+      case 'payout_processed':
       case 'care_plan_renewal_due':
       case 'admin_daily_revenue_summary':
       case 'admin_kyc_escalation':
       case 'admin_message':
+      case 'admin_new_doctor_registration':
+      case 'admin_new_patient_registration':
         return 'consultation_updates';
 
       case 'broadcast':
@@ -119,22 +128,36 @@ export class NotificationsService {
       case 'prescription_issued':
       case 'prescription_refill_due':
       case 'refill_requested':
+      case 'medication_reminder':
       case 'lab_report_requested':
       case 'lab_report_uploaded':
       case 'lab_report_reviewed':
       case 'lab_report_pending':
       case 'urgent_lab_result':
-        return 'high';
-
+      case 'appointment_called':
+      case 'call_cancelled':
       case 'appointment_reminder':
       case 'appointment_delayed':
-      case 'appointment_called':
       case 'appointment_requested':
       case 'appointment_approved':
+      case 'appointment_confirmed':
       case 'appointment_cancelled':
+      case 'appointment_rescheduled':
+      case 'patient_waiting':
+      case 'doctor_message':
+      case 'admin_message':
+      case 'doctor_daily_agenda':
+      case 'lifestyle_plan_published':
+      case 'payment_success':
+      case 'payment_received':
+      case 'payment_refund_processed':
+      case 'refund_processed':
+      case 'payout_processed':
       case 'follow_up_recommended':
       case 'lifestyle_daily_reminder':
-        return 'medium';
+      case 'admin_daily_revenue_summary':
+      case 'admin_kyc_escalation':
+        return 'high';
 
       default:
         return 'low';
@@ -153,7 +176,10 @@ export class NotificationsService {
     sensitivity: NotificationSensitivity,
   ): { title: string; body: string } {
     if (sensitivity !== 'high') {
-      return { title, body: message };
+      return {
+        title: title.trim().slice(0, 80),
+        body: message.trim().slice(0, 180),
+      };
     }
 
     switch (type) {
@@ -182,6 +208,49 @@ export class NotificationsService {
         return {
           title: 'HealNari Clinical Update',
           body: 'A new lab investigation or clinical report update is available.',
+        };
+
+      case 'appointment_called':
+      case 'call_cancelled':
+        return {
+          title: 'HealNari Consultation',
+          body: 'Your consultation has an update. Open HealNari to respond.',
+        };
+
+      case 'appointment_reminder':
+      case 'appointment_delayed':
+      case 'appointment_requested':
+      case 'appointment_approved':
+      case 'appointment_confirmed':
+      case 'appointment_cancelled':
+      case 'appointment_rescheduled':
+      case 'patient_waiting':
+        return {
+          title: 'HealNari Appointment Update',
+          body: 'You have an appointment update. Open HealNari to review it securely.',
+        };
+
+      case 'doctor_message':
+      case 'admin_message':
+        return {
+          title: 'HealNari Secure Message',
+          body: 'You have a secure message. Open HealNari to view it.',
+        };
+
+      case 'lifestyle_plan_published':
+        return {
+          title: 'HealNari Care Update',
+          body: 'A new care-plan update is available. Open HealNari to view it.',
+        };
+
+      case 'payment_success':
+      case 'payment_received':
+      case 'payment_refund_processed':
+      case 'refund_processed':
+      case 'payout_processed':
+        return {
+          title: 'HealNari Account Update',
+          body: 'You have a secure account update. Open HealNari to view it.',
         };
 
       default:
@@ -232,13 +301,67 @@ export class NotificationsService {
     }
   }
 
+  /** Keep push payloads limited to routing identifiers and non-clinical metadata. */
+  private getSafePushData(
+    data: Record<string, unknown> | undefined,
+    notification: {
+      id: string;
+      type: string;
+      category: NotificationCategory;
+      sensitivity: NotificationSensitivity;
+    },
+  ): Record<string, unknown> {
+    const safe: Record<string, unknown> = {
+      id: notification.id,
+      type: notification.type,
+      category: notification.category,
+      sensitivity: notification.sensitivity,
+    };
+
+    for (const key of ['appointmentId', 'reportId', 'labReportId', 'labId']) {
+      const value = data?.[key];
+      if (typeof value === 'string' && value.length <= 100) safe[key] = value;
+    }
+
+    if (
+      data?.calleeRole === 'patient' ||
+      data?.calleeRole === 'doctor' ||
+      data?.calleeRole === 'admin'
+    ) {
+      safe.calleeRole = data.calleeRole;
+    }
+
+    const path = data?.path;
+    if (
+      typeof path === 'string' &&
+      path.startsWith('/') &&
+      !path.startsWith('//') &&
+      !path.includes('\\') &&
+      !Array.from(path).some((character) => character.charCodeAt(0) < 32) &&
+      path.length <= 500
+    ) {
+      safe.path = path;
+    }
+
+    return safe;
+  }
+
   /** Retrieves or initializes user's notification preferences */
   async getPreferences(userId: string) {
-    const { data } = await this.supabase.admin
+    const { data, error } = await this.supabase.admin
       .from('notification_preferences')
       .select()
       .eq('user_id', userId)
       .maybeSingle();
+
+    if (error) {
+      this.logger.error(
+        `Could not load notification preferences: ${error.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to load notification preferences.',
+      );
+    }
 
     if (data) return data;
 
@@ -275,7 +398,14 @@ export class NotificationsService {
       .select()
       .maybeSingle();
 
-    if (error) throw error;
+    if (error) {
+      this.logger.error(
+        `Could not save notification preferences: ${error.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to save notification preferences.',
+      );
+    }
     return data;
   }
 
@@ -352,7 +482,21 @@ export class NotificationsService {
         .select()
         .maybeSingle();
 
-      if (error) throw error;
+      if (error) {
+        // The database's unique idempotency index is the authority when two
+        // workers race. Return the winner instead of losing a valid event.
+        if (error.code === '23505' && input.idempotencyKey) {
+          const { data: existing, error: lookupError } =
+            await this.supabase.admin
+              .from('notifications')
+              .select()
+              .eq('user_id', userId)
+              .eq('idempotency_key', input.idempotencyKey)
+              .maybeSingle();
+          if (!lookupError && existing) return existing;
+        }
+        throw error;
+      }
 
       // 4. Emit live in-app notification over WebSocket Gateway
       this.gateway.emitToUser(userId, data);
@@ -385,19 +529,22 @@ export class NotificationsService {
       );
 
       // 7. Deliver Web Push Notification
-      this.push
+      void this.push
         .sendToUser(userId, {
           title: pushContent.title,
           body: pushContent.body,
-          data: {
-            ...input.data,
+          data: this.getSafePushData(input.data, {
             id: data.id,
             type: input.type,
             category,
             sensitivity,
-          },
+          }),
         })
-        .catch(() => {});
+        .catch((pushError: unknown) => {
+          this.logger.warn(
+            `Web Push delivery failed for notification ${data.id}: ${pushError instanceof Error ? pushError.message : 'unknown error'}`,
+          );
+        });
 
       return data;
     } catch (err: any) {
@@ -409,15 +556,26 @@ export class NotificationsService {
   }
 
   async list(user: AuthUser, page: number = 1, limit: number = 20) {
+    if (!Number.isInteger(page) || page < 1) {
+      throw new BadRequestException('Page must be a positive integer.');
+    }
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+      throw new BadRequestException('Limit must be between 1 and 100.');
+    }
     const from = (page - 1) * limit;
     const to = from + limit - 1;
 
-    const { data, count } = await this.supabase.admin
+    const { data, count, error } = await this.supabase.admin
       .from('notifications')
       .select('*', { count: 'exact' })
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .range(from, to);
+
+    if (error) {
+      this.logger.error(`Could not list notifications: ${error.message}`);
+      throw new InternalServerErrorException('Unable to load notifications.');
+    }
 
     return {
       items: data || [],
@@ -429,31 +587,53 @@ export class NotificationsService {
   }
 
   async markRead(user: AuthUser, id: string) {
-    const { data: existing } = await this.supabase.admin
+    const { data: existing, error: lookupError } = await this.supabase.admin
       .from('notifications')
       .select()
       .eq('id', id)
       .maybeSingle();
+    if (lookupError) {
+      this.logger.error(
+        `Could not load notification ${id}: ${lookupError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to update the notification.',
+      );
+    }
     if (!existing)
       throw new NotFoundException(ERROR_MESSAGES.NOTIFICATION_NOT_FOUND);
     if (existing.user_id !== user.id)
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
 
-    const { data } = await this.supabase.admin
+    const { data, error } = await this.supabase.admin
       .from('notifications')
       .update({ read: true, opened_at: new Date().toISOString() })
       .eq('id', id)
       .select()
       .maybeSingle();
+    if (error) {
+      this.logger.error(
+        `Could not mark notification ${id} as read: ${error.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to update the notification.',
+      );
+    }
     return data;
   }
 
   async markAllRead(user: AuthUser) {
-    await this.supabase.admin
+    const { error } = await this.supabase.admin
       .from('notifications')
       .update({ read: true, opened_at: new Date().toISOString() })
       .eq('user_id', user.id)
       .eq('read', false);
+    if (error) {
+      this.logger.error(
+        `Could not mark notifications as read: ${error.message}`,
+      );
+      throw new InternalServerErrorException('Unable to update notifications.');
+    }
     return this.list(user, 1, 20);
   }
 }

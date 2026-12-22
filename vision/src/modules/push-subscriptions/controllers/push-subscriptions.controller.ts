@@ -1,6 +1,14 @@
 import { Body, Controller, Delete, Post, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiProperty, ApiQuery } from '@nestjs/swagger';
-import { IsOptional, IsString, ValidateNested } from 'class-validator';
+import {
+  IsIn,
+  IsOptional,
+  IsString,
+  IsUrl,
+  Matches,
+  MaxLength,
+  ValidateNested,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { PushSubscriptionsService } from '@/modules/push-subscriptions/services/push-subscriptions.service';
 import { ResponseHelper } from '@/core/helpers/response.helper';
@@ -9,20 +17,35 @@ import { CurrentUser } from '@/core/decorators/current-user.decorator';
 import type { AuthUser } from '@/core/decorators/current-user.decorator';
 
 export class PushSubscriptionKeysDto {
-  @ApiProperty() @IsString() p256dh: string;
-  @ApiProperty() @IsString() auth: string;
+  @ApiProperty()
+  @IsString()
+  @Matches(/^[A-Za-z0-9_-]{20,200}$/)
+  p256dh: string;
+
+  @ApiProperty()
+  @IsString()
+  @Matches(/^[A-Za-z0-9_-]{10,100}$/)
+  auth: string;
 }
 
 export class SubscribeDto {
-  @ApiProperty() @IsString() endpoint: string;
+  @ApiProperty()
+  @IsString()
+  @IsUrl({ protocols: ['https'], require_protocol: true })
+  @MaxLength(4096)
+  endpoint: string;
   @ApiProperty({ type: PushSubscriptionKeysDto })
   @ValidateNested()
   @Type(() => PushSubscriptionKeysDto)
   keys: PushSubscriptionKeysDto;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() platform?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsIn(['ios', 'android', 'macos', 'windows', 'linux', 'web', 'unknown'])
+  platform?: string;
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
+  @MaxLength(512)
   userAgent?: string;
 }
 
@@ -56,7 +79,8 @@ export class PushSubscriptionsController {
   }
 
   @ApiOperation({
-    summary: "Send a test lockscreen push notification to the caller's registered devices",
+    summary:
+      "Send a test lockscreen push notification to the caller's registered devices",
   })
   @Post('test')
   async testPush(@CurrentUser() user: AuthUser) {

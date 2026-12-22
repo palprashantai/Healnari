@@ -12,6 +12,7 @@ import { ERROR_MESSAGES, ERROR_CODES } from '@/core/constants/errors.constant';
 import { AuthUser } from '@/core/decorators/current-user.decorator';
 import { RegisterDto, UpdateMeDto } from '@/core/auth/auth.controller';
 import { Profile, ProfileRole } from '@/shared/interfaces/profile.interface';
+import { NotificationsService } from '@/modules/notifications/services/notifications.service';
 
 const AVATAR_BUCKET = 'avatars';
 
@@ -19,7 +20,10 @@ const AVATAR_BUCKET = 'avatars';
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
 
-  constructor(private readonly supabase: SupabaseService) {}
+  constructor(
+    private readonly supabase: SupabaseService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   toAppUser(user: AuthUser) {
     const p = user.profile;
@@ -53,7 +57,8 @@ export class AuthService {
       consultationFee: p.consultation_fee || 799,
       consultFee: p.consultation_fee || 799,
       videoFee: p.consultation_fee || 799,
-      clinicConsultationFee: meta.clinicConsultationFee || p.consultation_fee || 799,
+      clinicConsultationFee:
+        meta.clinicConsultationFee || p.consultation_fee || 799,
       bio: p.bio || '',
       languages: meta.languages || [],
       city: meta.city || '',
@@ -62,7 +67,10 @@ export class AuthService {
       address: meta.address || '',
       bloodGroup: meta.bloodGroup || '',
       currency: (p.currency || 'INR').toUpperCase() === 'USD' ? 'USD' : 'INR',
-      country: p.country || meta.country || ((p.currency || 'INR').toUpperCase() === 'USD' ? 'US' : 'IN'),
+      country:
+        p.country ||
+        meta.country ||
+        ((p.currency || 'INR').toUpperCase() === 'USD' ? 'US' : 'IN'),
       age: age ? Number(age) : null,
       dob: dob || null,
       gender: meta.gender || (p as any).gender || 'Female',
@@ -125,19 +133,26 @@ export class AuthService {
             : 'An account with this email address is already registered. Please sign in instead.',
         );
       }
-      this.logger.error(`Registration failed for email ${cleanEmail}: ${error.message}`, error);
+      this.logger.error(
+        `Registration failed for email ${cleanEmail}: ${error.message}`,
+        error,
+      );
       throw new BadRequestException({
-        message: 'Registration failed. Please check your details and try again.',
+        message:
+          'Registration failed. Please check your details and try again.',
         errorCode: ERROR_CODES.BAD_REQUEST,
       });
     }
 
     const profileUpdates: any = {};
-    if (body.country) profileUpdates.country = body.country.trim().toUpperCase();
+    if (body.country)
+      profileUpdates.country = body.country.trim().toUpperCase();
     if (body.phone) profileUpdates.phone = body.phone.trim();
-    if (body.registrationNo) profileUpdates.registration_no = body.registrationNo.trim();
+    if (body.registrationNo)
+      profileUpdates.registration_no = body.registrationNo.trim();
     if (body.specialty) profileUpdates.specialty = body.specialty.trim();
-    if (body.medicalCouncil) profileUpdates.medical_council = body.medicalCouncil.trim();
+    if (body.medicalCouncil)
+      profileUpdates.medical_council = body.medicalCouncil.trim();
 
     if (Object.keys(profileUpdates).length > 0) {
       await this.supabase.admin
@@ -147,18 +162,25 @@ export class AuthService {
     }
 
     if (body.role === ProfileRole.PATIENT && (body.age || body.dob)) {
-      const dob = body.dob || (body.age ? `${new Date().getFullYear() - Number(body.age)}-01-01` : null);
+      const dob =
+        body.dob ||
+        (body.age
+          ? `${new Date().getFullYear() - Number(body.age)}-01-01`
+          : null);
       if (dob) {
         try {
-          await this.supabase.admin
-            .from('patient_records')
-            .upsert({
+          await this.supabase.admin.from('patient_records').upsert(
+            {
               patient_id: data.user.id,
               dob,
               updated_at: new Date().toISOString(),
-            }, { onConflict: 'patient_id' });
+            },
+            { onConflict: 'patient_id' },
+          );
         } catch (e: any) {
-          this.logger.warn(`Could not sync patient_records dob on register: ${e?.message}`);
+          this.logger.warn(
+            `Could not sync patient_records dob on register: ${e?.message}`,
+          );
         }
       }
     }
@@ -186,6 +208,14 @@ export class AuthService {
         'Failed to fetch profile after registration',
       );
 
+    void this.notifyAdminsOfRegistration(data.user.id, body.role).catch(
+      (error: unknown) => {
+        this.logger.warn(
+          `Could not notify administrators of a new ${body.role} registration: ${error instanceof Error ? error.message : 'unknown error'}`,
+        );
+      },
+    );
+
     return {
       accessToken: session.session.access_token,
       refreshToken: session.session.refresh_token,
@@ -195,6 +225,42 @@ export class AuthService {
         profile,
       }),
     };
+  }
+
+  private async notifyAdminsOfRegistration(
+    registeredUserId: string,
+    role: ProfileRole,
+  ) {
+    const { data: admins, error } = await this.supabase.admin
+      .from('profiles')
+      .select('id')
+      .eq('role', ProfileRole.ADMIN)
+      .eq('status', 'Active');
+    if (error) throw error;
+    if (!admins?.length) return;
+
+    const isDoctor = role === ProfileRole.DOCTOR;
+    const type = isDoctor
+      ? 'admin_new_doctor_registration'
+      : 'admin_new_patient_registration';
+    const title = isDoctor
+      ? 'Doctor registration received'
+      : 'New patient registration';
+    const message = isDoctor
+      ? 'A doctor account is ready for credential review.'
+      : 'A new patient account has been created.';
+
+    await Promise.all(
+      admins.map((admin) =>
+        this.notifications.create(admin.id, {
+          type,
+          title,
+          message,
+          idempotencyKey: `${type}_${registeredUserId}_${admin.id}`,
+          data: { calleeRole: 'admin', path: '/admin-dashboard' },
+        }),
+      ),
+    );
   }
 
   async login(email: string, password: string) {
@@ -230,11 +296,17 @@ export class AuthService {
 
   async forgotPassword(email: string) {
     try {
-      const clientUrl = process.env.CLIENT_URL || process.env.FRONTEND_URL || 'http://localhost:5173';
+      const clientUrl =
+        process.env.CLIENT_URL ||
+        process.env.FRONTEND_URL ||
+        'http://localhost:5173';
       const redirectTo = `${clientUrl.replace(/\/$/, '')}/reset-password`;
-      await this.supabase.anon.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-        redirectTo,
-      });
+      await this.supabase.anon.auth.resetPasswordForEmail(
+        email.trim().toLowerCase(),
+        {
+          redirectTo,
+        },
+      );
     } catch {
       // Gracefully swallow error to prevent account enumeration
     }
@@ -293,14 +365,18 @@ export class AuthService {
     // Persist dob: sync to patient_records table
     if (body.dob !== undefined && body.dob) {
       try {
-        await this.supabase.admin
-          .from('patient_records')
-          .upsert(
-            { patient_id: userId, dob: body.dob, updated_at: new Date().toISOString() },
-            { onConflict: 'patient_id' },
-          );
+        await this.supabase.admin.from('patient_records').upsert(
+          {
+            patient_id: userId,
+            dob: body.dob,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'patient_id' },
+        );
       } catch (e: any) {
-        this.logger.warn(`Could not sync dob to patient_records for ${userId}: ${e?.message}`);
+        this.logger.warn(
+          `Could not sync dob to patient_records for ${userId}: ${e?.message}`,
+        );
       }
     }
 
@@ -310,21 +386,30 @@ export class AuthService {
       if (body.dob !== undefined) metaUpdates.dob = body.dob;
       if (body.gender !== undefined) metaUpdates.gender = body.gender;
       if (body.age !== undefined) metaUpdates.age = body.age;
-      if (body.qualifications !== undefined) metaUpdates.qualifications = body.qualifications;
-      if (body.experienceYears !== undefined) metaUpdates.experienceYears = body.experienceYears;
-      if (body.clinicName !== undefined) metaUpdates.clinicName = body.clinicName;
-      if (body.clinicAddress !== undefined) metaUpdates.clinicAddress = body.clinicAddress;
-      if (body.clinicConsultationFee !== undefined) metaUpdates.clinicConsultationFee = body.clinicConsultationFee;
-      if (body.medicalCouncil !== undefined) metaUpdates.medicalCouncil = body.medicalCouncil;
-      if (body.bloodGroup !== undefined) metaUpdates.bloodGroup = body.bloodGroup;
+      if (body.qualifications !== undefined)
+        metaUpdates.qualifications = body.qualifications;
+      if (body.experienceYears !== undefined)
+        metaUpdates.experienceYears = body.experienceYears;
+      if (body.clinicName !== undefined)
+        metaUpdates.clinicName = body.clinicName;
+      if (body.clinicAddress !== undefined)
+        metaUpdates.clinicAddress = body.clinicAddress;
+      if (body.clinicConsultationFee !== undefined)
+        metaUpdates.clinicConsultationFee = body.clinicConsultationFee;
+      if (body.medicalCouncil !== undefined)
+        metaUpdates.medicalCouncil = body.medicalCouncil;
+      if (body.bloodGroup !== undefined)
+        metaUpdates.bloodGroup = body.bloodGroup;
       if (body.languages !== undefined) metaUpdates.languages = body.languages;
       if (body.city !== undefined) metaUpdates.city = body.city;
       if (body.state !== undefined) metaUpdates.state = body.state;
       if (body.pincode !== undefined) metaUpdates.pincode = body.pincode;
       if (body.address !== undefined) metaUpdates.address = body.address;
-      if (body.emergencyContact !== undefined) metaUpdates.emergencyContact = body.emergencyContact;
+      if (body.emergencyContact !== undefined)
+        metaUpdates.emergencyContact = body.emergencyContact;
       if (body.allergies !== undefined) metaUpdates.allergies = body.allergies;
-      if (body.chronicConditions !== undefined) metaUpdates.chronicConditions = body.chronicConditions;
+      if (body.chronicConditions !== undefined)
+        metaUpdates.chronicConditions = body.chronicConditions;
 
       if (Object.keys(metaUpdates).length > 0) {
         await this.supabase.admin.auth.admin.updateUserById(userId, {
@@ -332,7 +417,9 @@ export class AuthService {
         });
       }
     } catch (e: any) {
-      this.logger.warn(`Could not sync user_metadata for ${userId}: ${e?.message}`);
+      this.logger.warn(
+        `Could not sync user_metadata for ${userId}: ${e?.message}`,
+      );
     }
 
     if (body.consultationFee !== undefined)
@@ -346,7 +433,8 @@ export class AuthService {
     }
     if (body.currency !== undefined) {
       // Only allow INR or USD — never store a third currency
-      const cleanCurrency = body.currency.toUpperCase() === 'USD' ? 'USD' : 'INR';
+      const cleanCurrency =
+        body.currency.toUpperCase() === 'USD' ? 'USD' : 'INR';
       patch.currency = cleanCurrency;
       // If no explicit country was given alongside, derive a fallback country from currency
       if (body.country === undefined) {
@@ -355,9 +443,15 @@ export class AuthService {
     }
 
     // Safely sync notification preferences to notification_preferences table (not profiles table)
-    if (body.emailNotifications !== undefined || body.smsNotifications !== undefined) {
+    if (
+      body.emailNotifications !== undefined ||
+      body.smsNotifications !== undefined
+    ) {
       try {
-        const notifPatch: any = { user_id: userId, updated_at: new Date().toISOString() };
+        const notifPatch: any = {
+          user_id: userId,
+          updated_at: new Date().toISOString(),
+        };
         if (body.emailNotifications !== undefined) {
           notifPatch.appointment_reminders = body.emailNotifications;
           notifPatch.consultation_updates = body.emailNotifications;
@@ -366,7 +460,9 @@ export class AuthService {
           .from('notification_preferences')
           .upsert(notifPatch, { onConflict: 'user_id' });
       } catch (err: any) {
-        this.logger.warn(`Could not sync notification preferences for ${userId}: ${err?.message}`);
+        this.logger.warn(
+          `Could not sync notification preferences for ${userId}: ${err?.message}`,
+        );
       }
     }
 
@@ -398,7 +494,11 @@ export class AuthService {
       });
     }
 
-    return this.toAppUser({ id: profile.id, email: profile.email || '', profile });
+    return this.toAppUser({
+      id: profile.id,
+      email: profile.email || '',
+      profile,
+    });
   }
 
   /** Re-verifies the current password via a real sign-in before allowing the change. */
@@ -425,7 +525,8 @@ export class AuthService {
         error,
       );
       throw new BadRequestException({
-        message: 'Unable to update password. Please check password requirements and try again.',
+        message:
+          'Unable to update password. Please check password requirements and try again.',
         errorCode: ERROR_CODES.BAD_REQUEST,
       });
     }

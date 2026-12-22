@@ -181,11 +181,10 @@ self.addEventListener('push', (event) => {
 
   const notificationOptions = {
     body: payload.body || '',
-    icon: notifData.callerAvatarUrl || '/brand/healnari-icon-v2.png',
+    icon: '/brand/healnari-icon-v2.png',
     badge: '/brand/healnari-icon-v2.png',
-    image: notifData.imageUrl || undefined,
     tag: appointmentId ? `call-${appointmentId}` : `notif-${notifData.id || notifType || Date.now()}`,
-    renotify: true,
+    renotify: false,
     requireInteraction: isIncomingCall || isUrgentLab,
     timestamp: notifData.timestamp || Date.now(),
     vibrate: vibratePattern,
@@ -209,7 +208,7 @@ self.addEventListener('notificationclick', (event) => {
   const reportId = notifData.reportId || notifData.labReportId || notifData.labId;
   const calleeRole = notifData.calleeRole;
   const notifType = notifData.type;
-  const targetPath = notifData.path || notifData.url;
+  const targetPath = getSafeInternalPath(notifData.path || notifData.url);
 
   if (event.action === 'decline') {
     if (appointmentId) {
@@ -272,6 +271,24 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
+function getSafeInternalPath(value) {
+  if (
+    typeof value !== 'string' ||
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    value.includes('\\')
+  ) {
+    return null;
+  }
+  try {
+    const target = new URL(value, self.location.origin);
+    if (target.origin !== self.location.origin) return null;
+    return `${target.pathname}${target.search}${target.hash}`;
+  } catch {
+    return null;
+  }
+}
+
 function isAppointmentType(type) {
   return [
     'appointment_called',
@@ -330,5 +347,7 @@ function isAdminType(type) {
     'admin_daily_revenue_summary',
     'admin_kyc_escalation',
     'admin_message',
+    'admin_new_doctor_registration',
+    'admin_new_patient_registration',
   ].includes(type);
 }

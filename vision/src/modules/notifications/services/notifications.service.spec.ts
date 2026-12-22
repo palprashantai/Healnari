@@ -97,4 +97,60 @@ describe('NotificationsService', () => {
       }),
     );
   });
+
+  it('does not copy clinical fields into the push payload data', async () => {
+    await service.create('user-123', {
+      type: 'lab_report_reviewed',
+      title: 'Lab update',
+      message: 'Sensitive clinical text',
+      data: {
+        reportId: 'report-1',
+        diagnosis: 'private diagnosis',
+        result: 'private result',
+      },
+    });
+
+    expect(mockPush.sendToUser).toHaveBeenCalledWith(
+      'user-123',
+      expect.objectContaining({
+        data: expect.objectContaining({
+          id: 'notif-1',
+          type: 'lab_report_reviewed',
+          reportId: 'report-1',
+        }),
+      }),
+    );
+    const pushPayload = mockPush.sendToUser.mock.calls[0][1];
+    expect(pushPayload.data).not.toHaveProperty('diagnosis');
+    expect(pushPayload.data).not.toHaveProperty('result');
+  });
+
+  it('keeps caller identity and appointment details off the lock screen', async () => {
+    await service.create('user-123', {
+      type: 'appointment_called',
+      title: 'Incoming Video Call',
+      message: 'Dr. Example is calling about your private consultation.',
+      data: {
+        appointmentId: 'appointment-1',
+        calleeRole: 'patient',
+        path: '/patient-dashboard/appointments?joinCall=appointment-1',
+        callerAvatarUrl: 'https://example.test/private-avatar.png',
+      },
+    });
+
+    expect(mockPush.sendToUser).toHaveBeenCalledWith(
+      'user-123',
+      expect.objectContaining({
+        title: 'HealNari Consultation',
+        body: 'Your consultation has an update. Open HealNari to respond.',
+        data: expect.objectContaining({
+          appointmentId: 'appointment-1',
+          calleeRole: 'patient',
+        }),
+      }),
+    );
+    const pushPayload = mockPush.sendToUser.mock.calls[0][1];
+    expect(pushPayload.data).not.toHaveProperty('callerAvatarUrl');
+    expect(pushPayload.body).not.toContain('Dr. Example');
+  });
 });
