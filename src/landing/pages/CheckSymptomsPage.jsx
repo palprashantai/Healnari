@@ -73,7 +73,7 @@ export default function CheckSymptomsPage() {
   const [activeConditionModal, setActiveConditionModal] = useState(null);
 
   // Active Category Filter for Step 1
-  const [activeCategoryFilter, setActiveCategoryFilter] = useState('all');
+  const [activeCategoryFilter, setActiveCategoryFilter] = useState('periods_hormones');
 
   // Modals for Booking, Auth, Success
   const [isBookingOpen, setIsBookingOpen] = useState(false);
@@ -561,9 +561,9 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
           <div className="flex items-center gap-2">
             <div className="bg-slate-100/80 p-1 rounded-full border border-slate-200/70 flex items-center gap-1 shadow-inner">
               {[
-                { num: 1, label: 'Concerns', step: 1, icon: 'fa-list-check' },
-                { num: 2, label: 'Context', step: 2, icon: 'fa-sliders' },
-                { num: 3, label: 'Care Plan', step: 3, icon: 'fa-clipboard-medical' }
+                { num: 1, label: 'Symptoms', step: 1, icon: 'fa-list-check' },
+                { num: 2, label: 'A little more', step: 2, icon: 'fa-sliders' },
+                { num: 3, label: 'Next steps', step: 3, icon: 'fa-clipboard-medical' }
               ].map(st => {
                 const isCurrent = currentStep === st.step;
                 const isPast = currentStep > st.step;
@@ -593,10 +593,6 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
               })}
             </div>
 
-            <div className="hidden lg:flex items-center gap-1 text-[11px] font-bold text-forest-900 bg-forest-50/90 px-2.5 py-1 rounded-full border border-forest-200/80 shadow-2xs">
-              <i className="far fa-clock text-healnari-purple text-[10px]" />
-              <span>~2 min</span>
-            </div>
           </div>
 
           {/* Right: Actions & Auth */}
@@ -635,7 +631,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
         </div>
 
         {/* Silky 2px Progress Accent Line */}
-        <div className="w-full bg-slate-100 h-[2.5px] relative overflow-hidden">
+        <div className="w-full bg-slate-100 h-1 relative overflow-hidden" role="progressbar" aria-label="Symptom check progress" aria-valuemin={1} aria-valuemax={3} aria-valuenow={currentStep}>
           <div 
             className="bg-gradient-to-r from-healnari-purple via-healnari-magenta to-forest-600 h-[2.5px] transition-all duration-500 ease-out shadow-[0_0_8px_rgba(226,62,140,0.5)]"
             style={{ width: `${(currentStep / 3) * 100}%` }}
@@ -665,7 +661,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
       </div>
 
       {/* ── MAIN CONTENT CONTAINER ────────────────────────────────────── */}
-      <main className="flex-grow max-w-5xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-9 pb-36 md:pb-32">
+      <main className="flex-grow max-w-5xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-9 pb-40 md:pb-32">
         
         {/* ════════════════════════════════════════════════════════════════════
             STEP 1: HEALTH CONCERN TAXONOMY & SYMPTOM SELECTION
@@ -731,10 +727,11 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                   <input
                     ref={searchInputRef}
                     type="text"
+                    aria-label="Search symptoms"
                     value={searchFilter}
                     onChange={(e) => setSearchFilter(e.target.value)}
                     placeholder="Search problems (e.g. hair fall, acne, cramps, itching, feeling tired, pelvic pain)..."
-                    className="w-full bg-slate-50/80 border border-slate-200/80 rounded-2xl pl-11 pr-9 py-3 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-forest-300 transition-all"
+                    className="w-full min-h-12 bg-slate-50 border border-slate-200 rounded-xl pl-11 pr-9 py-3 text-sm text-slate-800 placeholder:text-slate-500 focus:outline-none focus:bg-white focus:border-[#244C40] focus:ring-2 focus:ring-[#244C40]/15 transition-all"
                   />
                   {searchFilter && (
                     <button
@@ -769,8 +766,8 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
               </div>
 
               {/* Fast Quick-Filter Problem Pills */}
-              <div className="pt-3.5 mt-3.5 border-t border-slate-100 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
+              <div className="pt-3.5 mt-3.5 border-t border-slate-100 flex flex-wrap items-center gap-2 pb-1">
+                <span className="w-full text-[10px] font-black text-slate-500 uppercase tracking-wider mr-1 flex items-center gap-1">
                   <i className="fas fa-bolt text-amber-500 text-[10px]" />
                   <span>Popular:</span>
                 </span>
@@ -790,7 +787,8 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                           toggleSymptom(item.id);
                         }
                       }}
-                      className={`text-xs font-bold px-3 py-1.5 rounded-full shrink-0 transition-all flex items-center gap-1.5 ${
+                      aria-pressed={isSelected}
+                      className={`min-h-11 text-xs font-bold px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5 ${
                         isSelected
                           ? 'bg-gradient-to-r from-forest-700 to-forest-700 text-white shadow-sm ring-2 ring-forest-400/40'
                           : 'bg-slate-100/80 hover:bg-forest-50 text-slate-700 hover:text-healnari-purple border border-slate-200/60 hover:-translate-y-0.5'
@@ -862,7 +860,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                       }}
                       className={`px-3.5 py-2 rounded-2xl text-xs font-bold shrink-0 transition-all flex items-center gap-2 ${
                         isSelected
-                          ? 'bg-gradient-to-r from-forest-700 to-forest-700 text-white shadow-md ring-2 ring-forest-400/40'
+                          ? 'bg-[#111827] text-white shadow-sm ring-2 ring-[#111827]/10'
                           : 'bg-slate-100/80 hover:bg-forest-50 text-slate-700 hover:text-healnari-purple border border-slate-200/60'
                       }`}
                     >
@@ -1997,8 +1995,8 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
 
       {/* ── FLOATING SMART ACTION DOCK (Luxury Glass Capsule) ─────────── */}
       {currentStep === 1 && selectedSymptoms.length > 0 && (
-        <div className="fixed bottom-5 inset-x-3 sm:inset-x-6 z-40 max-w-4xl mx-auto smart-dock animate-slide-up">
-          <div className="bg-white/95 backdrop-blur-xl border border-forest-200/90 shadow-[0_16px_50px_rgba(42,22,71,0.2)] rounded-3xl p-3 sm:p-4 flex items-center justify-between gap-3">
+        <div className="fixed bottom-0 inset-x-0 z-40 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:bottom-4 sm:inset-x-6 sm:px-0 sm:pb-0 max-w-4xl sm:mx-auto smart-dock animate-slide-up">
+          <div className="bg-white/95 backdrop-blur-xl border border-[#E5E9E3] shadow-[0_8px_28px_rgba(22,46,39,0.14)] rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
               <span className="w-9 h-9 rounded-2xl bg-gradient-to-r from-forest-700 to-forest-700 text-white flex items-center justify-center shrink-0 font-black text-xs shadow-md">
                 {selectedSymptoms.length}
@@ -2008,12 +2006,12 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                   {selectedSymptoms.length} {selectedSymptoms.length === 1 ? 'health concern' : 'health concerns'} selected
                 </p>
                 <p className="text-[11px] text-slate-500 hidden sm:block truncate">
-                  Ready to review clinical context and relevant health areas
+                  Continue to a few relevant follow-up questions
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center justify-end gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setSelectedSymptoms([])}
@@ -2025,9 +2023,9 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
               <button
                 type="button"
                 onClick={handleProceedToStep2}
-                className="bg-gradient-to-r from-forest-700 via-healnari-purple to-magenta-600 hover:from-forest-800 hover:to-magenta-700 text-white font-extrabold text-xs sm:text-sm px-5 sm:px-7 py-2.5 sm:py-3 rounded-2xl shadow-lg shadow-forest-500/25 transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
+                className="min-h-11 w-full sm:w-auto justify-center bg-[#244C40] hover:bg-[#1B3B31] text-white font-bold text-xs sm:text-sm px-4 sm:px-7 py-2.5 sm:py-3 rounded-xl transition-colors active:scale-[0.98] flex items-center gap-2"
               >
-                <span>Continue to Context (Step 2)</span>
+                <span>Continue</span>
                 <i className="fas fa-arrow-right text-xs" />
               </button>
             </div>
@@ -2036,12 +2034,12 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
       )}
 
       {currentStep === 2 && (
-        <div className="fixed bottom-5 inset-x-3 sm:inset-x-6 z-40 max-w-4xl mx-auto smart-dock animate-slide-up">
-          <div className="bg-white/95 backdrop-blur-xl border border-forest-200/90 shadow-[0_16px_50px_rgba(42,22,71,0.2)] rounded-3xl p-3 sm:p-4 flex items-center justify-between gap-3">
+        <div className="fixed bottom-0 inset-x-0 z-40 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:bottom-4 sm:inset-x-6 sm:px-0 sm:pb-0 max-w-4xl sm:mx-auto smart-dock animate-slide-up">
+          <div className="bg-white/95 backdrop-blur-xl border border-[#E5E9E3] shadow-[0_8px_28px_rgba(22,46,39,0.14)] rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={handleBack}
-              className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl transition-all flex items-center gap-1.5"
+              className="min-h-11 flex-1 sm:flex-none justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm px-2 sm:px-6 py-2.5 sm:py-3 rounded-xl transition-colors flex items-center gap-1.5"
             >
               <i className="fas fa-arrow-left text-xs" />
               <span>Back to Symptoms</span>
@@ -2050,9 +2048,9 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
             <button
               type="button"
               onClick={handleProceedToStep3}
-              className="bg-gradient-to-r from-forest-700 via-healnari-purple to-magenta-600 hover:from-forest-800 hover:to-magenta-700 text-white font-extrabold text-xs sm:text-sm px-6 sm:px-8 py-2.5 sm:py-3 rounded-2xl shadow-lg shadow-forest-500/25 transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
+              className="min-h-11 flex-1 sm:flex-none justify-center bg-[#244C40] hover:bg-[#1B3B31] text-white font-bold text-xs sm:text-sm px-2 sm:px-8 py-2.5 sm:py-3 rounded-xl transition-colors active:scale-[0.98] flex items-center gap-2"
             >
-              <span>View My Health Snapshot</span>
+              <span>See next steps</span>
               <i className="fas fa-arrow-right text-xs" />
             </button>
           </div>
