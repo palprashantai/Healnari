@@ -63,7 +63,7 @@ export default function ResetPasswordPage() {
       <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8 space-y-6">
         <div className="text-center space-y-2">
           <img
-            src="/brand/logo-full.jpg"
+            src="/brand/healnari-logo-v2.png"
             alt="HealNari"
             className="w-32 mx-auto rounded-xl border border-slate-100"
           />

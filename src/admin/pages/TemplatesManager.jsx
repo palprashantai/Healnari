@@ -456,7 +456,7 @@ function AdminTemplates() {
                           {/* Master Header */}
                           <div className="p-5 text-center border-b border-slate-100 flex items-center justify-center gap-3.5">
                             <img 
-                              src="/brand/logo-icon.png" 
+                              src="/brand/healnari-icon-v2.png"
                               alt="HealNari Logo" 
                               className="w-12 h-12 rounded-full object-contain shrink-0" 
                             />

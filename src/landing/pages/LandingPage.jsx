@@ -85,7 +85,7 @@ function LandingPage() {
       "@type": "MedicalClinic",
       "name": "HealNari",
       "url": "https://healnari.vercel.app",
-      "logo": "https://healnari.vercel.app/brand/logo-full.jpg",
+      "logo": "https://healnari.vercel.app/brand/healnari-logo-v2.png",
       "description": "Multi-specialty digital healthcare platform connecting patients with qualified specialists across Gynaecology, Endocrinology, Dermatology, Trichology, Clinical Nutrition, General Physician, and Yoga therapy.",
       "medicalSpecialty": [
         "https://schema.org/Gynecologic",

@@ -26,7 +26,7 @@ function SuccessModal({ details, onClose }) {
       <div className="bg-white rounded-3xl w-full max-w-md p-8 text-center space-y-6 shadow-2xl border border-slate-100 animate-slide-up">
 
         {/* Brand mark */}
-        <img src="/brand/logo-full.jpg" alt="HealNari" className="w-36 mx-auto rounded-2xl object-cover shadow-sm border border-slate-100" />
+        <img src="/brand/healnari-logo-v2.png" alt="HealNari" className="w-36 h-auto mx-auto object-contain" />
 
         {/* Animated Checkmark Circle */}
         <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full mx-auto flex items-center justify-center text-3xl shadow-sm shadow-emerald-50">

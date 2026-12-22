@@ -181,8 +181,8 @@ self.addEventListener('push', (event) => {
 
   const notificationOptions = {
     body: payload.body || '',
-    icon: notifData.callerAvatarUrl || '/brand/logo-icon.jpg',
-    badge: '/brand/logo-icon.jpg',
+    icon: notifData.callerAvatarUrl || '/brand/healnari-icon-v2.png',
+    badge: '/brand/healnari-icon-v2.png',
     image: notifData.imageUrl || undefined,
     tag: appointmentId ? `call-${appointmentId}` : `notif-${notifData.id || notifType || Date.now()}`,
     renotify: true,

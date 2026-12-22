@@ -987,7 +987,7 @@ export function ClinicDataProvider({ children }) {
       {loading && user ? (
         <div className="fixed inset-0 bg-slate-900/10 backdrop-blur-xs flex flex-col items-center justify-center z-50 animate-fade-in">
           <div className="w-12 h-12 rounded-2xl bg-white shadow-xl border border-slate-100 flex items-center justify-center p-2 mb-3 animate-pulse">
-            <img src="/brand/logo-icon.svg" alt="HealNari" className="w-full h-full object-contain" onError={(e) => { e.target.src = "/favicon.svg"; }} />
+            <img src="/brand/healnari-icon-v2.png" alt="HealNari" className="w-full h-full object-contain" onError={(e) => { e.target.src = "/brand/logo-icon.png"; }} />
           </div>
           <div className="flex items-center gap-2 text-aubergine-700 font-bold text-xs tracking-wide">
             <div className="w-2 h-2 rounded-full bg-aubergine-600 animate-ping"></div>

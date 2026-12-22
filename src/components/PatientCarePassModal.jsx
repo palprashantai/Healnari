@@ -39,7 +39,7 @@ export function PatientCarePassModal({ isOpen, onClose, patient, doctorName }) {
       return;
     }
 
-    const logoSvgUrl = `${origin}/brand/logo.svg`;
+    const logoSvgUrl = `${origin}/brand/healnari-logo-v2.png`;
 
     printWindow.document.write(`
       <!DOCTYPE html>
@@ -167,7 +167,7 @@ export function PatientCarePassModal({ isOpen, onClose, patient, doctorName }) {
           <div class="card-wrapper">
             <div class="care-card">
               <div class="top-bar">
-                <img src="${logoSvgUrl}" class="pass-brand-logo" alt="HealNari" onerror="this.onerror=null;this.src='/brand/logo.svg';" />
+                <img src="${logoSvgUrl}" class="pass-brand-logo" alt="HealNari" onerror="this.onerror=null;this.src='/brand/healnari-logo-v2.png';" />
                 <div class="badge">● Emergency Care Pass</div>
               </div>
 
@@ -281,7 +281,7 @@ export function PatientCarePassModal({ isOpen, onClose, patient, doctorName }) {
               
               <div className="flex justify-between items-center border-b border-white/10 pb-3">
                 <div className="flex items-center gap-2">
-                  <img src="/brand/logo.svg" alt="HealNari" className="h-5 w-auto object-contain brightness-0 invert" />
+                  <img src="/brand/healnari-logo-v2.png" alt="HealNari" className="h-5 w-auto object-contain brightness-0 invert" />
                   <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[9px] font-black px-2 py-0.5 rounded-full">
                     DIGITAL CARE PASS
                   </span>

@@ -90,7 +90,7 @@ export default function PWASplashScreen() {
         }`}>
           <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-[2rem] p-1 bg-gradient-to-tr from-white/30 via-white/10 to-transparent shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-md">
             <img 
-              src="/brand/logo-icon.jpg" 
+              src="/brand/healnari-icon-v2.png"
               alt="HealNari Logo" 
               className="w-full h-full rounded-[1.8rem] object-cover shadow-2xl border border-white/20"
             />

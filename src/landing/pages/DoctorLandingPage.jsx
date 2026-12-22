@@ -221,7 +221,7 @@ function DoctorLandingPage() {
                 "@id": "https://healnari.vercel.app/for-doctors#organization",
                 "name": "HealNari Provider Network",
                 "url": "https://healnari.vercel.app/for-doctors",
-                "logo": "https://healnari.vercel.app/brand/logo-full.jpg",
+                "logo": "https://healnari.vercel.app/brand/healnari-logo-v2.png",
                 "medicalSpecialty": [
                   "https://schema.org/PrimaryCare",
                   "https://schema.org/Gynecologic",

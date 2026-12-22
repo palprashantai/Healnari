@@ -145,3 +145,16 @@ The user approved implementation after this audit. Source changes now:
 - Add a readable mobile card view for doctor-specific payout history, while retaining the detailed desktop table.
 
 The P0 implementation has source/build validation only. An installed-browser test proving old CacheStorage contents are removed and private signed images never enter CacheStorage is still required. The wider viewport screenshots, native-device checks, and remaining admin table-to-card redesigns are still unverified/unimplemented because no browser/device renderer is available in this environment. Do not mark the full mobile roadmap complete until those checks and remaining responsive screen work are finished.
+
+## Six requested areas — status
+
+| Area | Implemented in this pass | Still needed for closure |
+|---|---|---|
+| 01 Visual mobile experience | Payout history now has phone cards; touch target sizing improved in each role dock. Existing audit catalogs screen-level risks. | Render every screen at requested widths and fix verified layout defects; authenticated screenshots/device access required. |
+| 02 App-like navigation | Existing role-specific docks/drawers retained; dock links now meet 44px minimum dimensions. | Validate reachability, overlap, active state and screen-reader behavior at 320–430px and with keyboard open. |
+| 03 PWA functionality | Cache scope, old-cache purge, runtime cleanup, install copy and offline-ready feedback fixed. Manifest/update configuration retained. | Verify actual install flows and update activation on Android Chrome and iOS Safari. |
+| 04 Patient and doctor workflows | No business logic or clinical workflow behavior changed in this mobile pass; existing API and call behavior is preserved. | Complete end-to-end mobile booking, payment return, join/reconnect, prescription and plan flows with sandbox/test identities. |
+| 05 Mobile performance | Production build still succeeds; route chunks and manifest generation remain intact. | Capture Web Vitals and cold/warm route transfer on target devices; review 4.14 MB precache before tuning it. No performance gain is claimed. |
+| 06 Security and offline behavior | Private/cross-origin images excluded from service-worker runtime caching; logout/account switch clears runtime caches; API/socket remain network-only; offline notice states limits. | Validate CacheStorage before/after logout and account switch in installed browser; test failed network/retry UI across clinical screens. |
+
+Headless Chrome was found on the workstation, but its request to the local Vite server failed with `ERR_NETWORK_ACCESS_DENIED`, and no screenshot artifact was produced. The Vite server was stopped afterward. This leaves the visual and device-specific acceptance items open; no source-only inference is recorded as a viewport pass.

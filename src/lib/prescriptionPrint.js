@@ -198,7 +198,7 @@ export function generatePrescriptionHtml({
   signatureHash = null,
 }) {
   const safeOrigin = origin || ((typeof window !== 'undefined' && window.location?.origin) ? window.location.origin : '');
-  const logoSvgUrl = `${safeOrigin}/brand/logo.svg`;
+  const logoSvgUrl = `${safeOrigin}/brand/healnari-logo-v2.png`;
 
   // Parse Consultation Date & Time
   const now = new Date();
@@ -937,7 +937,7 @@ export function generatePrescriptionHtml({
         <!-- Header -->
         <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #cbd5e1; padding-bottom: 15px; margin-bottom: 15px;">
           <div style="display: flex; gap: 15px; align-items: center;">
-            <img src="${logoSvgUrl}" alt="Clinic Logo" style="height: 50px; max-width: 150px; object-fit: contain;" onerror="this.onerror=null;this.src='/brand/logo.svg';" />
+            <img src="${logoSvgUrl}" alt="Clinic Logo" style="height: 50px; max-width: 150px; object-fit: contain;" onerror="this.onerror=null;this.src='/brand/healnari-logo-v2.png';" />
             <div>
               <div style="font-size: 24px; font-weight: 800; color: #162E27; letter-spacing: 0.5px;">${escapeHtml(safeOrigin.replace(/^https?:\/\//, '').split('.')[0].toUpperCase() || 'HEALNARI CLINIC')}</div>
               <div style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase;">Multispecialty Care</div>
@@ -1211,7 +1211,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
   }
 
   const origin = customOrigin || ((typeof window !== 'undefined' && window.location?.origin) ? window.location.origin : '');
-  const logoSvgUrl = `${origin}/brand/logo.svg`;
+  const logoSvgUrl = `${origin}/brand/healnari-logo-v2.png`;
 
   const now = new Date();
   const planDate = date || now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -2014,7 +2014,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
                 src="${logoSvgUrl}" 
                 alt="HealNari Logo" 
                 class="clinic-brand-logo" 
-                onerror="this.onerror=null;this.src='/brand/logo.svg';" 
+                onerror="this.onerror=null;this.src='/brand/healnari-logo-v2.png';"
               />
               <div class="clinic-sub-details">
                 <div class="clinic-type">Multi-Specialty Healthcare Platform</div>
@@ -2256,7 +2256,7 @@ export function openLifestylePlanPrintWindow({ rxId, date, doctor, patient, diet
  */
 export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = '' }) {
   const safeOrigin = origin || ((typeof window !== 'undefined' && window.location?.origin) ? window.location.origin : '');
-  const logoSvgUrl = `${safeOrigin}/brand/logo.svg`;
+  const logoSvgUrl = `${safeOrigin}/brand/healnari-logo-v2.png`;
 
   const now = new Date();
   const printDate = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -2966,7 +2966,7 @@ export function generatePatientEmrHtml({ patient, doctor, groupedRx, origin = ''
                 src="${logoSvgUrl}" 
                 alt="HealNari Logo" 
                 class="clinic-brand-logo" 
-                onerror="this.onerror=null;this.src='/brand/logo.svg';" 
+                onerror="this.onerror=null;this.src='/brand/healnari-logo-v2.png';"
               />
               <div class="clinic-sub-details">
                 <div class="clinic-type">Digital Health Clinic</div>
@@ -3233,7 +3233,7 @@ export function openInvoicePrintWindow({ invoice, patient, doctor, currency }) {
   if (!win) return;
 
   const origin = (typeof window !== 'undefined' && window.location?.origin) ? window.location.origin : '';
-  const logoSvgUrl = `${origin}/brand/logo.svg`;
+  const logoSvgUrl = `${origin}/brand/healnari-logo-v2.png`;
 
   const now = new Date();
   const invoiceId = invoice?.id || invoice?.txnRef || `INV-${Math.floor(100000 + Math.random() * 900000)}`;
@@ -3383,7 +3383,7 @@ export function openInvoicePrintWindow({ invoice, patient, doctor, currency }) {
               src="${logoSvgUrl}" 
               alt="HealNari Logo" 
               class="clinic-brand-logo" 
-              onerror="this.onerror=null;this.src='/brand/logo.svg';" 
+              onerror="this.onerror=null;this.src='/brand/healnari-logo-v2.png';"
             />
             <div class="clinic-sub-details">
               <div class="clinic-type">Digital Health Clinic</div>

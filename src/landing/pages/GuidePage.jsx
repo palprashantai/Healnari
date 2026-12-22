@@ -141,7 +141,7 @@ function GuidePage() {
           "name": "HealNari",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://healnari.vercel.app/brand/logo-full.jpg"
+            "url": "https://healnari.vercel.app/brand/healnari-logo-v2.png"
           }
         }
       });

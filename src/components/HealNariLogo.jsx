@@ -3,11 +3,11 @@ import React from 'react';
 export function HealNariLogoMark({ className = "w-9 h-9" }) {
   return (
     <img
-      src="/brand/logo-icon.png"
+      src="/brand/healnari-icon-v2.png"
       alt="HealNari Logo"
       className={`rounded-full object-contain shrink-0 transition-transform duration-300 group-hover:scale-105 ${className}`}
       onError={(e) => {
-        e.target.src = "/favicon.svg";
+        e.target.src = "/brand/logo-icon.png";
       }}
     />
   );
@@ -25,11 +25,11 @@ export function HealNariLogo({ showTagline = false, size = "md", variant = "ligh
     return (
       <div className="flex flex-col">
         <img
-          src={isDark ? "/brand/logo-dark.svg" : "/brand/logo.svg"}
+          src={isDark ? "/brand/logo-dark.svg" : "/brand/healnari-logo-v2.png"}
           alt="HealNari"
           className={`${sizeClasses.fullHeight} w-auto object-contain shrink-0`}
           onError={(e) => {
-            e.target.src = "/brand/logo-icon.png";
+            e.target.src = "/brand/healnari-icon-v2.png";
           }}
         />
         {showTagline && (

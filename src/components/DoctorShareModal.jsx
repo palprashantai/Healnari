@@ -127,7 +127,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
     }
 
     const doctorPhotoUrl = selectedPhoto.startsWith('data:') ? selectedPhoto : `${origin}${selectedPhoto}`;
-    const logoSvgUrl = `${origin}/brand/logo.svg`;
+    const logoSvgUrl = `${origin}/brand/healnari-logo-v2.png`;
 
     let templateHtml = '';
 
@@ -140,7 +140,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
             <!-- HealNari Brand Header -->
             <div class="header-strip">
               <div class="brand-row">
-                <img src="${logoSvgUrl}" class="clinic-brand-logo" alt="HealNari" onerror="this.onerror=null;this.src='/brand/logo.svg';" />
+                <img src="${logoSvgUrl}" class="clinic-brand-logo" alt="HealNari" onerror="this.onerror=null;this.src='/brand/healnari-logo-v2.png';" />
               </div>
               <div class="verified-pill">● VERIFIED CLINIC</div>
             </div>
@@ -202,7 +202,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
             
             <div class="wall-top">
               <div class="brand-row">
-                <img src="${logoSvgUrl}" class="clinic-brand-logo" alt="HealNari" onerror="this.onerror=null;this.src='/brand/logo.svg';" />
+                <img src="${logoSvgUrl}" class="clinic-brand-logo" alt="HealNari" onerror="this.onerror=null;this.src='/brand/healnari-logo-v2.png';" />
                 <span class="wall-sub-tag">Care Network</span>
               </div>
               <span class="wall-tag">OFFICIAL CLINICAL BOOKING POINT</span>
@@ -281,7 +281,7 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
       const renderCard = () => `
         <div class="mini-card">
           <div class="mini-top">
-            <img src="${logoSvgUrl}" class="mini-card-logo" alt="HealNari" onerror="this.onerror=null;this.src='/brand/logo.svg';" />
+            <img src="${logoSvgUrl}" class="mini-card-logo" alt="HealNari" onerror="this.onerror=null;this.src='/brand/healnari-logo-v2.png';" />
             <span class="mini-badge">Doctor Direct</span>
           </div>
           <div class="mini-doc-row">
@@ -1042,10 +1042,10 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
                 {/* Header with Official HealNari Logo */}
                 <div className="flex justify-between items-center border-b border-slate-100 pb-3">
                   <img
-                    src="/brand/logo.svg"
+                    src="/brand/healnari-logo-v2.png"
                     alt="HealNari"
                     className="h-6 w-auto max-w-[130px] object-contain"
-                    onError={(e) => { e.target.src = '/brand/logo-icon.png'; }}
+                    onError={(e) => { e.target.src = '/brand/healnari-icon-v2.png'; }}
                   />
                   <span className="text-[9px] font-black uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                     ● VERIFIED CLINIC

@@ -207,7 +207,7 @@ function AuthModal({ onClose, initialEmail = '', initialRole = 'patient', initia
                 {mode === 'register' && role === 'doctor' ? (
                   <i className="fas fa-user-doctor text-lg"></i>
                 ) : (
-                  <img src="/brand/logo-icon.png" alt="HealNari" className="w-8 h-8 object-contain rounded-full" onError={(e) => { e.target.src = "/favicon.svg"; }} />
+                  <img src="/brand/healnari-icon-v2.png" alt="HealNari" className="w-8 h-8 object-contain rounded-full" onError={(e) => { e.target.src = "/brand/logo-icon.png"; }} />
                 )}
               </div>
               <div className="min-w-0">

@@ -115,7 +115,7 @@ function AdminPatientConsultationDetail() {
           <div className="flex justify-between items-start pt-6 pb-8 border-b border-slate-200">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <img src="/brand/logo.svg" alt="HealNari" className="h-8 w-auto object-contain" />
+                <img src="/brand/healnari-logo-v2.png" alt="HealNari" className="h-8 w-auto object-contain" />
               </div>
               <p className="text-sm font-bold text-slate-600 mb-2">Multi-Specialty Healthcare Platform</p>
               <p className="text-xs text-slate-500">123 Wellness Avenue, Health City</p>

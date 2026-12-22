@@ -61,7 +61,9 @@ export default defineConfig(({ command, mode }) => {
           'pwa-maskable-512x512.png',
           'apple-touch-icon.png',
           'brand/logo-icon.png',
-          'brand/logo-full.png'
+          'brand/logo-full.png',
+          'brand/healnari-logo-v2.png',
+          'brand/healnari-icon-v2.png'
         ],
         manifest: {
           id: '/?source=pwa',
