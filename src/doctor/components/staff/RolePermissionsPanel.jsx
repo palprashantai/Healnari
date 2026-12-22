@@ -84,7 +84,7 @@ export function RolePermissionsPanel({
         <div>
           <h3 className="text-base font-extrabold text-[#26352F]">Role Templates &amp; Custom RBAC</h3>
           <p className="text-xs text-[#58685F]">
-            Review the 14-module × 8-action security matrix or create custom least-privilege clinic roles.
+            Review the 22-module × 8-action hospital RBAC matrix or create custom least-privilege clinic roles.
           </p>
         </div>
         <button

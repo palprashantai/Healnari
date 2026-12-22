@@ -9,7 +9,10 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiProperty } from '@nestjs/swagger';
 import {
+  IsBoolean,
+  IsEmail,
   IsEnum,
+  IsIn,
   IsNumber,
   IsOptional,
   IsString,
@@ -121,6 +124,89 @@ export class DelayBroadcastDto {
   delayMinutes: number;
 }
 
+export class DoctorWalkInDto {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsUUID()
+  patientId?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  patientName?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @Matches(/^[0-9+\s\-()]{7,20}$/, {
+    message: 'patientPhone must be a valid contact number',
+  })
+  patientPhone?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsEmail()
+  patientEmail?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsBoolean()
+  isWalkIn?: boolean;
+
+  @ApiProperty({ required: false, example: '2026-12-22' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  scheduledDate?: string;
+
+  @ApiProperty({ required: false, example: '10:30 AM' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  scheduledTime?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  type?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  reason?: string;
+
+  @ApiProperty({ required: false, enum: ['Cash', 'UPI', 'Card'] })
+  @IsOptional()
+  @IsIn(['Cash', 'UPI', 'Card'])
+  paymentMethod?: 'Cash' | 'UPI' | 'Card';
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  txnRef?: string;
+}
+
+export class DoctorCollectOfflineDto {
+  @ApiProperty({ enum: ['Cash', 'UPI', 'Card'] })
+  @IsIn(['Cash', 'UPI', 'Card'])
+  method: 'Cash' | 'UPI' | 'Card';
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  txnRef?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsBoolean()
+  checkIn?: boolean;
+}
+
 @ApiTags('Appointments')
 @Controller('api/appointments')
 export class AppointmentsController {
@@ -144,6 +230,41 @@ export class AppointmentsController {
   ) {
     const data = await this.appointmentsService.create(user, body);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.APPOINTMENT_BOOKED);
+  }
+
+  @ApiOperation({
+    summary:
+      'Doctor creates a clinic walk-in queue entry or offline scheduled appointment (existing or new patient)',
+  })
+  @Post('doctor/walk-in')
+  async doctorCreateWalkIn(
+    @CurrentUser() user: AuthUser,
+    @Body() body: DoctorWalkInDto,
+  ) {
+    const data = await this.appointmentsService.doctorCreateOfflineOrWalkIn(
+      user,
+      body,
+    );
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.APPOINTMENT_BOOKED);
+  }
+
+  @ApiOperation({
+    summary:
+      'Doctor marks a pending appointment fee as Paid offline (Cash/UPI/Card) and optionally checks patient in',
+  })
+  @ApiParam({ name: 'id' })
+  @Post(':id/collect-offline')
+  async doctorCollectOffline(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: DoctorCollectOfflineDto,
+  ) {
+    const data = await this.appointmentsService.doctorCollectOfflinePayment(
+      user,
+      id,
+      body,
+    );
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.APPOINTMENT_UPDATED);
   }
 
   @ApiOperation({

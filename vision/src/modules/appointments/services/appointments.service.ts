@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -38,7 +39,11 @@ export function parseTimeToMinutes(timeStr: string): number {
 }
 import { AuthUser } from '@/core/decorators/current-user.decorator';
 import { ERROR_MESSAGES, ERROR_CODES } from '@/core/constants/errors.constant';
-import { CreateAppointmentDto } from '@/modules/appointments/controllers/appointments.controller';
+import {
+  CreateAppointmentDto,
+  DoctorCollectOfflineDto,
+  DoctorWalkInDto,
+} from '@/modules/appointments/controllers/appointments.controller';
 import { NotificationsService } from '@/modules/notifications/services/notifications.service';
 import { AiService } from '@/modules/ai/services/ai.service';
 import { EmailService } from '@/core/email/email.service';
@@ -1802,6 +1807,379 @@ export class AppointmentsService {
     });
 
     return this.list(user);
+  }
+
+  private async allocateDoctorDailyToken(
+    doctorId: string,
+    scheduledDate: string,
+  ): Promise<string> {
+    const { data } = await this.supabase.admin
+      .from('appointments')
+      .select('queue_token')
+      .eq('doctor_id', doctorId)
+      .eq('scheduled_date', scheduledDate)
+      .is('deleted_at', null);
+
+    const used = new Set(
+      (data || [])
+        .map((r: any) => String(r.queue_token || '').trim())
+        .filter(Boolean),
+    );
+    let seq = 1;
+    while (used.has(`T-${String(seq).padStart(2, '0')}`)) {
+      seq += 1;
+    }
+    return `T-${String(seq).padStart(2, '0')}`;
+  }
+
+  async doctorCreateOfflineOrWalkIn(user: AuthUser, body: DoctorWalkInDto) {
+    if (user.profile.role !== ProfileRole.DOCTOR) {
+      throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+    }
+    if (!user.profile.kyc_verified) {
+      throw new ForbiddenException(ERROR_MESSAGES.DOCTOR_NOT_VERIFIED);
+    }
+
+    let targetPatientId = body.patientId;
+    let patientProfile: {
+      id: string;
+      full_name: string;
+      phone?: string | null;
+      email?: string | null;
+    } | null = null;
+
+    if (targetPatientId) {
+      const { data: existing } = await this.supabase.admin
+        .from('profiles')
+        .select('id, full_name, phone, email, role')
+        .eq('id', targetPatientId)
+        .eq('role', ProfileRole.PATIENT)
+        .maybeSingle();
+      if (!existing) {
+        throw new NotFoundException('Selected patient not found.');
+      }
+      patientProfile = existing;
+    } else {
+      const cleanName = body.patientName?.trim();
+      const cleanPhone = body.patientPhone?.trim();
+      const cleanEmail = body.patientEmail
+        ? body.patientEmail.trim().toLowerCase()
+        : null;
+      if (!cleanName || !cleanPhone) {
+        throw new BadRequestException(
+          'Select an existing patient or provide patient name and phone number.',
+        );
+      }
+
+      if (cleanEmail) {
+        const { data: byEmail } = await this.supabase.admin
+          .from('profiles')
+          .select('id, full_name, phone, email, role')
+          .ilike('email', cleanEmail)
+          .maybeSingle();
+        if (byEmail) {
+          if (byEmail.role !== ProfileRole.PATIENT) {
+            throw new ConflictException(
+              'This email belongs to a doctor, staff, or admin account.',
+            );
+          }
+          patientProfile = byEmail;
+          targetPatientId = byEmail.id;
+        }
+      }
+
+      if (!patientProfile) {
+        const { data: byPhone } = await this.supabase.admin
+          .from('profiles')
+          .select('id, full_name, phone, email, role')
+          .eq('phone', cleanPhone)
+          .eq('role', ProfileRole.PATIENT)
+          .maybeSingle();
+        if (byPhone) {
+          patientProfile = byPhone;
+          targetPatientId = byPhone.id;
+        }
+      }
+
+      if (!patientProfile) {
+        const authEmail =
+          cleanEmail ||
+          `walkin.${randomBytes(6).toString('hex')}@patient.healnari.local`;
+        const { data: authRes, error: authErr } =
+          await this.supabase.admin.auth.admin.createUser({
+            email: authEmail,
+            password: randomBytes(16).toString('base64url') + 'A1!',
+            email_confirm: true,
+            user_metadata: {
+              role: ProfileRole.PATIENT,
+              full_name: cleanName,
+              phone: cleanPhone,
+            },
+          });
+        if (authErr || !authRes?.user) {
+          throw new InternalServerErrorException(
+            'Unable to register offline patient profile. Please retry.',
+          );
+        }
+        await this.supabase.admin
+          .from('profiles')
+          .update({ full_name: cleanName, phone: cleanPhone })
+          .eq('id', authRes.user.id);
+        await this.supabase.admin
+          .from('patient_records')
+          .update({ created_by_doctor_id: user.id })
+          .eq('patient_id', authRes.user.id);
+
+        targetPatientId = authRes.user.id;
+        patientProfile = {
+          id: authRes.user.id,
+          full_name: cleanName,
+          phone: cleanPhone,
+          email: cleanEmail,
+        };
+      }
+    }
+
+    const doctorTz = user.profile.timezone || 'Asia/Kolkata';
+    const today = this.getDoctorTimezoneDate(doctorTz);
+    const isWalkIn = body.isWalkIn !== false;
+    const scheduledDate = isWalkIn ? today : body.scheduledDate || today;
+    const nowTimeFormatted = new Date().toLocaleTimeString('en-US', {
+      timeZone: doctorTz,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    });
+    const scheduledTime = isWalkIn
+      ? nowTimeFormatted
+      : body.scheduledTime || '10:00 AM';
+
+    const { data: docProfile } = await this.supabase.admin
+      .from('profiles')
+      .select('consultation_fee, specialty')
+      .eq('id', user.id)
+      .maybeSingle();
+    const fee = Number(docProfile?.consultation_fee || 0);
+    const paymentCompleted = fee <= 0 || Boolean(body.paymentMethod);
+
+    const token =
+      isWalkIn && paymentCompleted
+        ? await this.allocateDoctorDailyToken(user.id, scheduledDate)
+        : null;
+    const normalizedType = String(body.type || '')
+      .toLowerCase()
+      .includes('video')
+      ? AppointmentType.VIDEO
+      : AppointmentType.CLINIC;
+
+    const notePrefix = isWalkIn ? '[Walk-In]' : `[${body.type || 'Clinic'}]`;
+    const reasonText =
+      `${notePrefix} ${body.reason?.trim() || 'Offline clinic consultation'}`.trim();
+
+    const targetStatus = isWalkIn
+      ? paymentCompleted
+        ? AppointmentStatus.WAITING
+        : AppointmentStatus.APPROVED
+      : paymentCompleted
+        ? AppointmentStatus.UPCOMING
+        : AppointmentStatus.APPROVED;
+
+    const { data: apt, error } = await this.supabase.admin
+      .from('appointments')
+      .insert({
+        doctor_id: user.id,
+        patient_id: targetPatientId,
+        specialty: docProfile?.specialty || null,
+        type: normalizedType,
+        scheduled_date: scheduledDate,
+        scheduled_time: scheduledTime,
+        reason: reasonText,
+        notes: reasonText,
+        status: targetStatus,
+        check_in_status:
+          targetStatus === AppointmentStatus.WAITING
+            ? CheckInStatus.CHECKED_IN
+            : CheckInStatus.PENDING,
+        checked_in_at:
+          targetStatus === AppointmentStatus.WAITING
+            ? new Date().toISOString()
+            : null,
+        queue_token: token,
+        fee,
+      })
+      .select(
+        '*, patient:profiles!appointments_patient_id_fkey(full_name, avatar_url, phone), doctor:profiles!appointments_doctor_id_fkey(full_name, avatar_url)',
+      )
+      .single();
+
+    if (error || !apt) {
+      throw new InternalServerErrorException(
+        'Unable to create clinic appointment.',
+      );
+    }
+
+    let payment: any = null;
+    if (fee > 0) {
+      const { data: payRow } = await this.supabase.admin
+        .from('payments')
+        .insert({
+          patient_id: targetPatientId,
+          doctor_id: user.id,
+          appointment_id: apt.id,
+          service: isWalkIn
+            ? 'Walk-In Clinic Consultation'
+            : 'Clinic Consultation',
+          category: 'Consultation',
+          amount: fee,
+          status: body.paymentMethod ? 'Paid' : 'Pending',
+          method: body.paymentMethod || null,
+          txn_ref: body.txnRef?.trim() || null,
+        })
+        .select('*')
+        .maybeSingle();
+      payment = payRow || null;
+      if (payment?.id && body.paymentMethod) {
+        await this.supabase.admin
+          .from('appointments')
+          .update({ payment_id: payment.id })
+          .eq('id', apt.id);
+        apt.payment_id = payment.id;
+      }
+    }
+
+    const [enriched] = await this.withNames([apt]);
+    return {
+      appointment: enriched,
+      payment,
+      token,
+      patient: patientProfile,
+    };
+  }
+
+  async doctorCollectOfflinePayment(
+    user: AuthUser,
+    appointmentId: string,
+    body: DoctorCollectOfflineDto,
+  ) {
+    if (user.profile.role !== ProfileRole.DOCTOR) {
+      throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+    }
+    const { data: existing } = await this.supabase.admin
+      .from('appointments')
+      .select('*')
+      .eq('id', appointmentId)
+      .eq('doctor_id', user.id)
+      .is('deleted_at', null)
+      .maybeSingle();
+
+    if (!existing) {
+      throw new NotFoundException(ERROR_MESSAGES.APPOINTMENT_NOT_FOUND);
+    }
+    if (
+      [
+        AppointmentStatus.DONE,
+        AppointmentStatus.CANCELLED,
+        AppointmentStatus.NO_SHOW,
+      ].includes(existing.status)
+    ) {
+      throw new BadRequestException(
+        `Cannot collect payment for an appointment that is ${existing.status}.`,
+      );
+    }
+
+    const { data: pendingPay } = await this.supabase.admin
+      .from('payments')
+      .select('*')
+      .eq('appointment_id', existing.id)
+      .eq('doctor_id', user.id)
+      .eq('status', 'Pending')
+      .maybeSingle();
+
+    let paymentId = existing.payment_id;
+    let paymentRow: any = null;
+    if (pendingPay) {
+      const { data: updatedPay, error: payErr } = await this.supabase.admin
+        .from('payments')
+        .update({
+          status: 'Paid',
+          method: body.method,
+          txn_ref: body.txnRef?.trim() || null,
+        })
+        .eq('id', pendingPay.id)
+        .select('*')
+        .single();
+      if (payErr || !updatedPay) {
+        throw new InternalServerErrorException('Unable to update payment.');
+      }
+      paymentId = updatedPay.id;
+      paymentRow = updatedPay;
+    } else if (!paymentId && Number(existing.fee || 0) > 0) {
+      const { data: createdPay, error: payErr } = await this.supabase.admin
+        .from('payments')
+        .insert({
+          patient_id: existing.patient_id,
+          doctor_id: user.id,
+          appointment_id: existing.id,
+          service: 'Clinic Consultation',
+          category: 'Consultation',
+          amount: Number(existing.fee),
+          status: 'Paid',
+          method: body.method,
+          txn_ref: body.txnRef?.trim() || null,
+        })
+        .select('*')
+        .single();
+      if (payErr || !createdPay) {
+        throw new InternalServerErrorException('Unable to record payment.');
+      }
+      paymentId = createdPay.id;
+      paymentRow = createdPay;
+    }
+
+    const shouldCheckIn = Boolean(body.checkIn);
+    const token =
+      existing.queue_token ||
+      (shouldCheckIn
+        ? await this.allocateDoctorDailyToken(user.id, existing.scheduled_date)
+        : null);
+
+    const nextStatus = shouldCheckIn
+      ? AppointmentStatus.WAITING
+      : [
+            AppointmentStatus.REQUESTED,
+            AppointmentStatus.APPROVED,
+            AppointmentStatus.HOLD,
+          ].includes(existing.status)
+        ? AppointmentStatus.UPCOMING
+        : existing.status;
+
+    const { data: updatedApt, error: aptErr } = await this.supabase.admin
+      .from('appointments')
+      .update({
+        payment_id: paymentId,
+        status: nextStatus,
+        ...(token ? { queue_token: token } : {}),
+        ...(shouldCheckIn
+          ? {
+              check_in_status: CheckInStatus.CHECKED_IN,
+              checked_in_at: existing.checked_in_at || new Date().toISOString(),
+            }
+          : {}),
+      })
+      .eq('id', existing.id)
+      .select(
+        '*, patient:profiles!appointments_patient_id_fkey(full_name, avatar_url, phone), doctor:profiles!appointments_doctor_id_fkey(full_name, avatar_url)',
+      )
+      .single();
+
+    if (aptErr || !updatedApt) {
+      throw new InternalServerErrorException(
+        'Unable to confirm appointment after payment.',
+      );
+    }
+
+    const [enriched] = await this.withNames([updatedApt]);
+    return { appointment: enriched, payment: paymentRow, token };
   }
 
   /**

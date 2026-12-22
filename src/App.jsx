@@ -73,13 +73,17 @@ const DoctorStaffDetail = lazy(() => import('./doctor/pages/StaffDetail.jsx'));
 const StaffInvitation = lazy(() => import('./doctor/pages/StaffInvitation.jsx'));
 const StaffLayout = lazyWithRetry(() => import('./staff/layouts/StaffLayout.jsx'), 'StaffLayout');
 const StaffDashboard = lazy(() => import('./staff/pages/StaffDashboard.jsx'));
+const StaffQueuePage = lazy(() => import('./staff/pages/StaffQueuePage.jsx'));
 const StaffAppointmentsPage = lazy(() => import('./staff/pages/StaffSubPages.jsx').then((m) => ({ default: m.StaffAppointmentsPage })));
 const StaffPatientsPage = lazy(() => import('./staff/pages/StaffSubPages.jsx').then((m) => ({ default: m.StaffPatientsPage })));
+const StaffPatientDetailPage = lazy(() => import('./staff/pages/StaffPatientDetailPage.jsx'));
 const StaffBillingPage = lazy(() => import('./staff/pages/StaffSubPages.jsx').then((m) => ({ default: m.StaffBillingPage })));
 const StaffManagerOpsPage = lazy(() => import('./staff/pages/StaffSubPages.jsx').then((m) => ({ default: m.StaffManagerOpsPage })));
 const StaffAttendancePage = lazy(() => import('./staff/pages/StaffSubPages.jsx').then((m) => ({ default: m.StaffAttendancePage })));
 const StaffLeavesPage = lazy(() => import('./staff/pages/StaffSubPages.jsx').then((m) => ({ default: m.StaffLeavesPage })));
 const StaffTasksPage = lazy(() => import('./staff/pages/StaffSubPages.jsx').then((m) => ({ default: m.StaffTasksPage })));
+const StaffPayslipsPage = lazy(() => import('./staff/pages/StaffSubPages.jsx').then((m) => ({ default: m.StaffPayslipsPage })));
+const StaffClinicalPage = lazy(() => import('./staff/pages/StaffSubPages.jsx').then((m) => ({ default: m.StaffClinicalPage })));
 const StaffUnauthorized = lazy(() => import('./staff/layouts/StaffLayout.jsx').then((m) => ({ default: m.StaffUnauthorized })));
 const DoctorProfile = lazy(() => import('./doctor/pages/Profile.jsx'));
 const DoctorCommunications = lazy(() => import('./doctor/pages/Communications.jsx'));
@@ -244,13 +248,17 @@ function App() {
                     }
                   >
                     <Route index element={<StaffDashboard />} />
+                    <Route path="queue" element={<StaffQueuePage />} />
                     <Route path="appointments" element={<StaffAppointmentsPage />} />
+                    <Route path="clinical" element={<StaffClinicalPage />} />
                     <Route path="patients" element={<StaffPatientsPage />} />
+                    <Route path="patients/:patientId" element={<StaffPatientDetailPage />} />
                     <Route path="billing" element={<StaffBillingPage />} />
                     <Route path="team" element={<StaffManagerOpsPage />} />
                     <Route path="attendance" element={<StaffAttendancePage />} />
                     <Route path="leaves" element={<StaffLeavesPage />} />
                     <Route path="tasks" element={<StaffTasksPage />} />
+                    <Route path="payslips" element={<StaffPayslipsPage />} />
                     <Route path="*" element={<StaffUnauthorized moduleName="this section" />} />
                   </Route>
                   <Route

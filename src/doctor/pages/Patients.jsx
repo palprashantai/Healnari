@@ -14,6 +14,7 @@ import { AiButton } from '../../components/AiButton.jsx';
 import { RxInstructionsDisplay } from '../../components/RxInstructionsDisplay.jsx';
 import DietAndYogaMakerPage from './DietAndYogaMakerPage.jsx';
 import { getProviderCapabilities } from '../../lib/providerCapabilities.js';
+import { DoctorOfflineWalkInModal } from '../components/DoctorOfflineWalkInModal.jsx';
 
 /* ─── Bulk Message Modal ──────────────────────── */
 function BulkMessageModal({ isOpen, onClose, channel, selectedCount, onSend }) {
@@ -2251,7 +2252,14 @@ function RecordVitalsModal({ isOpen, onClose, patient, onSaveVitals }) {
 }
 
 /* ─── FULL PAGE EMR COMPONENT ───────────────────────── */
-function PatientEMRFullPage({ patient, onBack, toast, onUpdatePatient }) {
+function PatientEMRFullPage({
+  patient,
+  onBack,
+  toast,
+  onUpdatePatient,
+  initialWriteRx = false,
+  initialAppointmentId = null,
+}) {
   const { user } = useAuth();
   const userCurrency = user?.profile?.currency || user?.currency || 'INR';
   const capabilities = useMemo(() => getProviderCapabilities(user), [user]);
@@ -2294,7 +2302,10 @@ function PatientEMRFullPage({ patient, onBack, toast, onUpdatePatient }) {
   const [labRequests, setLabRequests] = useState([]);
 
   // Sub-modals state
-  const [showWriteRx, setShowWriteRx] = useState(false);
+  const [showWriteRx, setShowWriteRx] = useState(Boolean(initialWriteRx));
+  useEffect(() => {
+    if (initialWriteRx) setShowWriteRx(true);
+  }, [initialWriteRx, patient?.id]);
   const [showDietYogaMaker, setShowDietYogaMaker] = useState(false);
   const [showDietYogaModal, setShowDietYogaModal] = useState(false);
   const [showOrderLab, setShowOrderLab] = useState(false);
@@ -2353,7 +2364,7 @@ function PatientEMRFullPage({ patient, onBack, toast, onUpdatePatient }) {
         : [{ name: newRx.medName, dosage: newRx.dosage, frequency: newRx.schedule, duration: newRx.duration }];
 
       await addRx(patientId, {
-        appointmentId: newRx.appointmentId || activeAppt?.id,
+        appointmentId: newRx.appointmentId || initialAppointmentId || activeAppt?.id,
         diagnosis: newRx.diagnosis,
         instructions: newRx.instructions,
         isDraft: newRx.isDraft !== undefined ? newRx.isDraft : false,
@@ -3765,18 +3776,44 @@ function PatientEMRFullPage({ patient, onBack, toast, onUpdatePatient }) {
 
 /* ─── Add Patient Modal ─────────────────────────── */
 function AddPatientModal({ isOpen, onClose, onAdd }) {
-  const [form, setForm] = useState({ name: '', phone: '', email: '', age: '', blood: '', diagnosis: '', address: '' });
+  const [form, setForm] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    age: '',
+    blood: '',
+    diagnosis: '',
+    addWalkInNow: true,
+    paymentMethod: 'Cash',
+    txnRef: '',
+  });
+  const [busy, setBusy] = useState(false);
   const handle = (k, v) => setForm((p) => ({ ...p, [k]: v }));
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.phone.trim()) return;
-    onAdd({ ...form, age: form.age ? Number(form.age) : '—' });
-    setForm({ name: '', phone: '', email: '', age: '', blood: '', diagnosis: '', address: '' });
+    setBusy(true);
+    try {
+      await onAdd({ ...form, age: form.age ? Number(form.age) : '—' });
+      setForm({
+        name: '',
+        phone: '',
+        email: '',
+        age: '',
+        blood: '',
+        diagnosis: '',
+        addWalkInNow: true,
+        paymentMethod: 'Cash',
+        txnRef: '',
+      });
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Add New Patient" size="md">
+    <Modal isOpen={isOpen} onClose={onClose} title="Add Offline / Walk-In Patient" size="md">
       <form onSubmit={submit} className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <div>
@@ -3798,13 +3835,18 @@ function AddPatientModal({ isOpen, onClose, onAdd }) {
           </div>
           <div className="col-span-2">
             <label className="text-xs font-bold text-slate-500 mb-1 block">Blood Group</label>
-            <input value={form.blood} onChange={(e) => handle('blood', e.target.value)} placeholder="e.g. B+"
-              className="w-full border border-slate-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-aubergine-300" />
+            <select value={form.blood} onChange={(e) => handle('blood', e.target.value)}
+              className="w-full border border-slate-200 rounded-xl px-4 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-aubergine-300">
+              <option value="">Optional</option>
+              {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((b) => (
+                <option key={b} value={b}>{b}</option>
+              ))}
+            </select>
           </div>
         </div>
         <div>
-          <label className="text-xs font-bold text-slate-500 mb-1 block">Email</label>
-          <input type="email" value={form.email} onChange={(e) => handle('email', e.target.value)}
+          <label className="text-xs font-bold text-slate-500 mb-1 block">Email (Optional for walk-ins)</label>
+          <input type="email" value={form.email} onChange={(e) => handle('email', e.target.value)} placeholder="Leave blank if phone-only patient"
             className="w-full border border-slate-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-aubergine-300" />
         </div>
         <div>
@@ -3812,10 +3854,42 @@ function AddPatientModal({ isOpen, onClose, onAdd }) {
           <input value={form.diagnosis} onChange={(e) => handle('diagnosis', e.target.value)} placeholder="e.g. Irregular Cycles"
             className="w-full border border-slate-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-aubergine-300" />
         </div>
+
+        <div className="p-3 rounded-xl bg-[#F6F4EC] border border-[#E5E9E3] space-y-2.5">
+          <label className="flex items-center gap-2 text-xs font-bold text-[#26352F] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.addWalkInNow}
+              onChange={(e) => handle('addWalkInNow', e.target.checked)}
+              className="accent-[#244C40]"
+            />
+            Add straight to Today&apos;s Live Queue &amp; issue token
+          </label>
+          {form.addWalkInNow && (
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="text-[11px] font-semibold text-[#58685F] block mb-1">Fee Payment Mode</label>
+                <select value={form.paymentMethod} onChange={(e) => handle('paymentMethod', e.target.value)}
+                  className="w-full border border-[#E5E9E3] rounded-xl px-3 py-1.5 text-xs bg-white">
+                  <option value="Cash">Cash (Settled)</option>
+                  <option value="UPI">UPI (Settled)</option>
+                  <option value="Card">Card (Settled)</option>
+                  <option value="">Awaiting Payment</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-[#58685F] block mb-1">UTR / Receipt Ref</label>
+                <input value={form.txnRef} onChange={(e) => handle('txnRef', e.target.value)} placeholder="Optional"
+                  className="w-full border border-[#E5E9E3] rounded-xl px-3 py-1.5 text-xs bg-white" />
+              </div>
+            </div>
+          )}
+        </div>
+
         <div className="flex gap-3 pt-3 border-t border-slate-100">
           <button type="button" onClick={onClose} className="flex-1 border border-slate-200 text-slate-600 font-bold py-2 rounded-xl text-sm hover:bg-slate-50">Cancel</button>
-          <button type="submit" className="flex-1 bg-aubergine-700 hover:bg-aubergine-800 text-white font-bold py-2 rounded-xl text-sm transition-colors flex items-center justify-center gap-1.5">
-            <i className="fas fa-user-plus"></i> Add to Registry
+          <button type="submit" disabled={busy} className="flex-1 bg-[#244C40] hover:bg-[#1b3b31] disabled:opacity-50 text-white font-bold py-2 rounded-xl text-sm transition-colors flex items-center justify-center gap-1.5">
+            <i className="fas fa-user-plus"></i> {busy ? 'Saving…' : form.addWalkInNow ? 'Add Patient & Queue Token' : 'Add to Registry'}
           </button>
         </div>
       </form>
@@ -3828,12 +3902,13 @@ function DoctorPatients() {
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
-  const { patients, updatePatient, addPatient } = useClinicData();
+  const { patients, updatePatient, addPatient, fetchData } = useClinicData();
   const [search, setSearch] = useState('');
   const [callingPatientId, setCallingPatientId] = useState(null);
   const [filterStatus, setFilterStatus] = useState('all');
   const [selectedPatientId, setSelectedPatientId] = useState(location.state?.selectedPatientId || null);
   const [showAddPatient, setShowAddPatient] = useState(false);
+  const [walkInTarget, setWalkInTarget] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
   const [showActionsMenu, setShowActionsMenu] = useState(false);
   const [bulkModalParams, setBulkModalParams] = useState({ isOpen: false, channel: '' });
@@ -3896,6 +3971,29 @@ function DoctorPatients() {
 
   const handleAddPatient = async (form) => {
     try {
+      if (form.addWalkInNow) {
+        const res = await apiFetch('/appointments/doctor/walk-in', {
+          method: 'POST',
+          body: {
+            patientName: form.name.trim(),
+            patientPhone: form.phone.trim(),
+            patientEmail: form.email?.trim() || undefined,
+            isWalkIn: true,
+            reason: form.diagnosis?.trim() || undefined,
+            paymentMethod: form.paymentMethod || undefined,
+            txnRef: form.txnRef?.trim() || undefined,
+          },
+        });
+        await fetchData();
+        setShowAddPatient(false);
+        toast(
+          res?.token
+            ? `${form.name.trim()} added & queued with token ${res.token}.`
+            : `${form.name.trim()} registered as Approved walk-in.`,
+          'success',
+        );
+        return;
+      }
       const created = await addPatient(form);
       setShowAddPatient(false);
       toast(`${created.name} added to the patient registry.`, 'success');
@@ -3909,9 +4007,16 @@ function DoctorPatients() {
     return (
       <PatientEMRFullPage
         patient={selectedPatient}
-        onBack={() => setSelectedPatientId(null)}
+        onBack={() => {
+          setSelectedPatientId(null);
+          if (location.state?.openWriteRx || location.state?.selectedPatientId) {
+            navigate('/doctor-dashboard/patients', { replace: true, state: null });
+          }
+        }}
         toast={toast}
         onUpdatePatient={handleUpdatePatient}
+        initialWriteRx={Boolean(location.state?.openWriteRx)}
+        initialAppointmentId={location.state?.appointmentId || null}
       />
     );
   }
@@ -4348,6 +4453,15 @@ function DoctorPatients() {
               {/* Right Column: Actions */}
               <div className="flex items-center gap-2 self-end sm:self-center shrink-0 w-full sm:w-auto justify-end">
                 <button
+                  onClick={() => setWalkInTarget(p)}
+                  className="h-9 px-3 rounded-xl bg-[#F6F4EC] hover:bg-[#EBF1EE] text-[#244C40] border border-[#E5E9E3] flex items-center gap-1.5 transition-all font-bold text-xs"
+                  title={`Add offline visit or walk-in token for ${p.name}`}
+                >
+                  <i className="fas fa-ticket text-[11px]"></i>
+                  <span>Walk-In / Book</span>
+                </button>
+
+                <button
                   onClick={() => startInstantCall(p)}
                   disabled={callingPatientId === p.id}
                   className="h-9 px-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 disabled:opacity-50 flex items-center gap-1.5 transition-all font-bold text-xs shadow-xs"
@@ -4407,6 +4521,12 @@ function DoctorPatients() {
         isOpen={showAddPatient}
         onClose={() => setShowAddPatient(false)}
         onAdd={handleAddPatient}
+      />
+
+      <DoctorOfflineWalkInModal
+        isOpen={!!walkInTarget}
+        onClose={() => setWalkInTarget(null)}
+        initialPatient={walkInTarget}
       />
     </div>
   );

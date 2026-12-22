@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../components/Toast.jsx';
 import { Modal, ConfirmModal } from '../../components/Modal.jsx';
 import { useClinicData } from '../../context/ClinicDataContext.jsx';
+import { DoctorOfflineWalkInModal } from '../components/DoctorOfflineWalkInModal.jsx';
 import { apiFetch } from '../../lib/apiClient.js';
 import { todayLocalStr } from '../../lib/dateUtils.js';
 
@@ -235,10 +236,15 @@ function DoctorAppointments() {
     callNextForDoctor,
     updateAppointmentStatus,
     broadcastDelay,
+    fetchData,
   } = useClinicData();
 
   const [tab, setTab] = useState('queue');
   const [actionLoadingId, setActionLoadingId] = useState(null);
+  const [walkInOpen, setWalkInOpen] = useState(false);
+  const [collectTarget, setCollectTarget] = useState(null); // appointment row
+  const [collectForm, setCollectForm] = useState({ method: 'Cash', txnRef: '', checkIn: true });
+  const [collectBusy, setCollectBusy] = useState(false);
 
   const ageByPatientId = useMemo(() => new Map(patients.map(p => [p.id, p.age])), [patients]);
   const todayStr = todayLocalStr();
@@ -606,13 +612,21 @@ function DoctorAppointments() {
           <p className="text-sm text-slate-500 mt-1">Live patient waiting lobby, consultation flow, and appointment approvals.</p>
         </div>
 
-        {/* Primary Call Next Button with Strict Eligibility Guard */}
-        <div className="flex items-center gap-3 w-full sm:w-auto">
+        {/* Primary Call Next + Walk-In Offline Patient Actions */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={() => setWalkInOpen(true)}
+            className="bg-[#244C40] hover:bg-[#1b3b31] text-white font-bold px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 text-sm"
+          >
+            <i className="fas fa-user-plus"></i>
+            Add Walk-In / Offline
+          </button>
           <button 
             onClick={callNext}
             disabled={!nextPatient}
             title={!nextPatient ? "No patients currently waiting in queue" : `Call ${nextPatient.name} (${nextPatient.token})`}
-            className={`w-full sm:w-auto font-bold px-6 py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm ${
+            className={`font-bold px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm ${
               nextPatient
                 ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-emerald-600/25 hover:-translate-y-0.5 cursor-pointer'
                 : 'bg-slate-200 text-slate-400 border border-slate-300 shadow-none cursor-not-allowed opacity-75'
@@ -690,6 +704,21 @@ function DoctorAppointments() {
                   <i className="fas fa-video text-emerald-600 animate-pulse"></i> Open Video Session
                 </button>
               )}
+
+              <button
+                onClick={() =>
+                  navigate('/doctor-dashboard/patients', {
+                    state: {
+                      selectedPatientId: activeConsultation.patientId,
+                      openWriteRx: true,
+                      appointmentId: activeConsultation.id,
+                    },
+                  })
+                }
+                className="bg-white hover:bg-[#F6F4EC] text-[#244C40] font-bold px-4 py-2.5 rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2"
+              >
+                <i className="fas fa-prescription"></i> Write Rx
+              </button>
 
               <button 
                 onClick={() => setNotesTarget(activeConsultation)}
@@ -911,6 +940,20 @@ function DoctorAppointments() {
                     </button>
                   )}
                   <button
+                    onClick={() =>
+                      navigate('/doctor-dashboard/patients', {
+                        state: {
+                          selectedPatientId: p.patientId,
+                          openWriteRx: true,
+                          appointmentId: p.id,
+                        },
+                      })
+                    }
+                    className="crm-btn-secondary text-xs font-bold py-2.5 px-3 flex items-center justify-center gap-1.5 text-[#244C40] border-[#C8D9CE]"
+                  >
+                    <i className="fas fa-prescription"></i> Write Rx
+                  </button>
+                  <button
                     onClick={() => setNotesTarget(p)}
                     className="crm-btn-secondary text-xs font-bold py-2.5 px-3 flex items-center justify-center gap-1.5 text-aubergine-700"
                   >
@@ -965,7 +1008,15 @@ function DoctorAppointments() {
                   <span className="font-bold text-aubergine-700">{p.date} • {p.time}</span>
                 </div>
               </div>
-              <div className="pt-1 flex justify-end">
+              <div className="pt-1 flex justify-end gap-2">
+                {!p.paid && (
+                  <button
+                    onClick={() => { setCollectTarget(p); setCollectForm({ method: 'Cash', txnRef: '', checkIn: p.rawDate === todayStr }); }}
+                    className="bg-[#244C40] text-white font-bold text-xs py-2 px-3 rounded-xl"
+                  >
+                    Collect Fee
+                  </button>
+                )}
                 <button onClick={() => setCancelTarget(p)} className="crm-btn-secondary text-xs text-rose-600 hover:bg-rose-50 py-2 px-4">
                   Cancel Booking
                 </button>
@@ -1028,6 +1079,20 @@ function DoctorAppointments() {
                 </span>
               </div>
               <div className="pt-1 flex justify-end gap-2 mt-2">
+                <button
+                  onClick={() =>
+                    navigate('/doctor-dashboard/patients', {
+                      state: {
+                        selectedPatientId: p.patientId,
+                        openWriteRx: true,
+                        appointmentId: p.id,
+                      },
+                    })
+                  }
+                  className="bg-[#244C40] text-white font-bold text-xs py-2 px-3 rounded-xl flex items-center justify-center gap-1.5"
+                >
+                  <i className="fas fa-prescription"></i> Write Rx
+                </button>
                 <button
                   onClick={() => setNotesTarget(p)}
                   className="crm-btn-secondary text-xs font-bold py-2 px-3 text-slate-600 flex items-center justify-center gap-1.5"
@@ -1133,6 +1198,20 @@ function DoctorAppointments() {
                     </td>
                     <td className="px-4 py-3 rounded-r-2xl align-middle text-right">
                       <div className="flex justify-end gap-2 items-center">
+                        <button
+                          onClick={() =>
+                            navigate('/doctor-dashboard/patients', {
+                              state: {
+                                selectedPatientId: p.patientId,
+                                openWriteRx: true,
+                                appointmentId: p.id,
+                              },
+                            })
+                          }
+                          className="bg-[#244C40] hover:bg-[#1b3b31] text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"
+                        >
+                          <i className="fas fa-prescription"></i> Write Rx
+                        </button>
                         <button onClick={() => setNotesTarget(p)} className="text-aubergine-600 font-bold text-[11px] px-3 py-1.5 rounded-lg hover:bg-aubergine-50 transition-colors border border-aubergine-100 flex items-center gap-1.5 shadow-sm">
                           <i className="fas fa-pen"></i> Notes
                         </button>
@@ -1211,6 +1290,14 @@ function DoctorAppointments() {
                   </td>
                   <td className="px-4 py-3 rounded-r-2xl align-middle text-right">
                     <div className="flex justify-end gap-2 items-center">
+                      {!p.paid && (
+                        <button
+                          onClick={() => { setCollectTarget(p); setCollectForm({ method: 'Cash', txnRef: '', checkIn: p.rawDate === todayStr }); }}
+                          className="bg-[#244C40] hover:bg-[#1b3b31] text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition-colors shadow-xs"
+                        >
+                          Collect Fee
+                        </button>
+                      )}
                       <button onClick={() => setCancelTarget(p)} title="Cancel Appointment" className="text-rose-400 hover:text-rose-600 hover:bg-rose-50 w-8 h-8 rounded-full flex items-center justify-center transition-colors">
                         <i className="fas fa-times"></i>
                       </button>
@@ -1333,6 +1420,20 @@ function DoctorAppointments() {
                   </td>
                   <td className="px-4 py-3 rounded-r-2xl align-middle text-right">
                     <div className="flex justify-end gap-2">
+                      <button
+                        onClick={() =>
+                          navigate('/doctor-dashboard/patients', {
+                            state: {
+                              selectedPatientId: p.patientId,
+                              openWriteRx: true,
+                              appointmentId: p.id,
+                            },
+                          })
+                        }
+                        className="bg-[#244C40] hover:bg-[#1b3b31] text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition-colors shadow-sm flex items-center gap-1.5 inline-flex"
+                      >
+                        <i className="fas fa-prescription"></i> Write Rx
+                      </button>
                       <button onClick={() => setNotesTarget(p)} className="text-slate-600 font-bold text-[11px] px-3 py-1.5 rounded-lg hover:bg-slate-100 transition-colors border border-slate-200 shadow-sm flex items-center gap-1.5 inline-flex">
                         <i className="fas fa-pen"></i> Notes
                       </button>
@@ -1374,6 +1475,83 @@ function DoctorAppointments() {
         selectedCount={selectedIds.length}
         onSend={(messageText) => sendBulkMessage(bulkModalParams.channel, messageText)}
       />
+
+      <DoctorOfflineWalkInModal
+        isOpen={walkInOpen}
+        onClose={() => setWalkInOpen(false)}
+      />
+
+      <Modal
+        isOpen={!!collectTarget}
+        onClose={() => setCollectTarget(null)}
+        title={`Collect Offline Fee — ${collectTarget?.name || ''}`}
+        size="sm"
+      >
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!collectTarget) return;
+            setCollectBusy(true);
+            try {
+              const res = await apiFetch(`/appointments/${collectTarget.id}/collect-offline`, {
+                method: 'POST',
+                body: {
+                  method: collectForm.method,
+                  txnRef: collectForm.txnRef.trim() || undefined,
+                  checkIn: collectForm.checkIn,
+                },
+              });
+              await fetchData();
+              toast(
+                res?.token
+                  ? `Fee marked Paid & checked into queue (${res.token}).`
+                  : 'Offline payment collected & appointment confirmed.',
+                'success',
+              );
+              setCollectTarget(null);
+            } catch (err) {
+              toast(err.message || 'Unable to collect payment.', 'error');
+            } finally {
+              setCollectBusy(false);
+            }
+          }}
+          className="space-y-3 text-xs"
+        >
+          <div>
+            <label className="font-semibold text-[#58685F]">Payment Mode *</label>
+            <select
+              value={collectForm.method}
+              onChange={(e) => setCollectForm((p) => ({ ...p, method: e.target.value }))}
+              className="crm-input mt-1"
+            >
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Card">Card</option>
+            </select>
+          </div>
+          <div>
+            <label className="font-semibold text-[#58685F]">UTR / Receipt Ref</label>
+            <input
+              value={collectForm.txnRef}
+              onChange={(e) => setCollectForm((p) => ({ ...p, txnRef: e.target.value }))}
+              placeholder="Optional reference"
+              className="crm-input mt-1"
+            />
+          </div>
+          <label className="flex items-center gap-2 font-semibold text-[#26352F] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={collectForm.checkIn}
+              onChange={(e) => setCollectForm((p) => ({ ...p, checkIn: e.target.checked }))}
+              className="accent-[#244C40]"
+            />
+            Check patient into Live Queue &amp; issue token immediately
+          </label>
+          <button disabled={collectBusy} className="btn-primary w-full">
+            {collectBusy ? 'Saving…' : 'Mark Paid & Confirm'}
+          </button>
+        </form>
+      </Modal>
     </div>
   );
 }

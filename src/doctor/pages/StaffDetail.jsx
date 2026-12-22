@@ -429,7 +429,7 @@ export default function DoctorStaffDetail() {
   const permsMap = membership?.permissions_map || tpl?.permissionsMap || {};
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pb-16 animate-fade-in">
       {/* Top Breadcrumb & Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button

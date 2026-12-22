@@ -1,17 +1,25 @@
 export const RBAC_MODULES = [
   'dashboard',
   'appointments',
+  'doctor_queue',
+  'patient_registration',
   'patients',
   'consultations',
+  'clinical_records',
+  'vitals',
   'prescriptions',
   'lifestyle_plans',
   'doctor_calendar',
   'billing',
+  'payments',
+  'refunds',
+  'receipts',
   'reports',
   'staff_management',
   'attendance',
   'leave_management',
   'notifications',
+  'audit_logs',
   'settings',
 ] as const;
 
@@ -81,41 +89,51 @@ export const SYSTEM_ROLE_TEMPLATES: Record<
     slug: 'receptionist',
     name: 'Receptionist / Front Desk',
     description:
-      'Manages appointment schedules, check-ins, rescheduling, and basic patient intake.',
+      'Manages appointments, live doctor queue tokens, patient registration, offline payments, and receipts.',
     dataScope: 'scheduling_and_basic_intake',
     permissionsMap: {
       dashboard: ['view'],
       appointments: ['view', 'create', 'edit', 'manage'],
-      patients: ['view', 'create', 'edit'],
+      doctor_queue: ['view', 'create', 'edit', 'manage'],
+      patient_registration: ['view', 'create'],
+      patients: ['view', 'edit'],
       doctor_calendar: ['view'],
       billing: ['view'],
+      payments: ['view', 'create', 'edit'],
+      refunds: ['view', 'create'],
+      receipts: ['view', 'create', 'download'],
       attendance: ['view', 'create'],
       leave_management: ['view', 'create'],
-      notifications: ['view'],
+      notifications: ['view', 'create'],
     },
     restrictions: [
       'No access to full medical records or private consultation notes',
       'No prescription creation or approval',
-      'No doctor financial payouts or staff permission management',
+      'Cannot approve own refunds or alter doctor fees',
     ],
   },
   clinic_manager: {
     slug: 'clinic_manager',
     name: 'Clinic Manager / Practice Manager',
     description:
-      'Coordinates clinic operations, staff scheduling, attendance/leave reviews, and operational reports.',
+      'Coordinates clinic operations, staff scheduling, attendance/leave reviews, operational reports, and audit logs.',
     dataScope: 'clinic_operations',
     permissionsMap: {
       dashboard: ['view'],
       appointments: ['view', 'create', 'edit', 'manage'],
+      doctor_queue: ['view', 'manage'],
       patients: ['view'],
       doctor_calendar: ['view'],
       billing: ['view', 'export'],
+      payments: ['view', 'export'],
+      refunds: ['view'],
+      receipts: ['view', 'download'],
       reports: ['view', 'export', 'download'],
       staff_management: ['view', 'edit'],
       attendance: ['view', 'edit', 'approve', 'manage'],
       leave_management: ['view', 'create', 'approve', 'manage'],
       notifications: ['view', 'create'],
+      audit_logs: ['view', 'export'],
     },
     restrictions: [
       'No independent diagnosis, prescription approval, or consultation editing',
@@ -126,13 +144,16 @@ export const SYSTEM_ROLE_TEMPLATES: Record<
     slug: 'nurse',
     name: 'Nurse / Clinical Assistant',
     description:
-      'Supports assigned consultation preparation, clinical triage observations, and care plans.',
+      'Records triage vitals, prepares consultations, and views authorized care plans & issued Rx (read-only).',
     dataScope: 'assigned_clinical_support',
     permissionsMap: {
       dashboard: ['view'],
       appointments: ['view', 'edit'],
+      doctor_queue: ['view'],
       patients: ['view'],
       consultations: ['view', 'create'],
+      vitals: ['view', 'create', 'edit'],
+      clinical_records: ['view'],
       prescriptions: ['view'],
       lifestyle_plans: ['view', 'download'],
       doctor_calendar: ['view'],
@@ -150,12 +171,14 @@ export const SYSTEM_ROLE_TEMPLATES: Record<
     slug: 'clinic_assistant',
     name: 'Clinic Assistant',
     description:
-      'Assists with appointment preparation, basic patient check-in, and assigned clinic tasks.',
+      'Assists with appointment preparation, queue check-in, and assigned clinic support tasks.',
     dataScope: 'scheduling_and_basic_intake',
     permissionsMap: {
       dashboard: ['view'],
       appointments: ['view', 'edit'],
+      doctor_queue: ['view', 'edit'],
       patients: ['view'],
+      consultations: ['view'],
       doctor_calendar: ['view'],
       attendance: ['view', 'create'],
       leave_management: ['view', 'create'],
@@ -169,41 +192,46 @@ export const SYSTEM_ROLE_TEMPLATES: Record<
   },
   billing: {
     slug: 'billing',
-    name: 'Billing Executive',
+    name: 'Billing / Accounts Executive',
     description:
-      'Manages payment status, patient invoices, billing operations, and financial reports.',
+      'Manages payment verification, patient invoices, offline collections, receipts, refunds, and financial reports.',
     dataScope: 'billing_records_only',
     permissionsMap: {
       dashboard: ['view'],
       appointments: ['view'],
       patients: ['view'],
       billing: ['view', 'create', 'edit', 'download', 'manage'],
+      payments: ['view', 'create', 'edit', 'export'],
+      refunds: ['view', 'create'],
+      receipts: ['view', 'create', 'download'],
       reports: ['view', 'export', 'download'],
       attendance: ['view', 'create'],
       leave_management: ['view', 'create'],
       notifications: ['view'],
     },
     restrictions: [
-      'No access to private consultation notes, prescriptions, or full medical records',
-      'No unauthorized refunds or doctor payout configuration',
+      'No access to private consultation notes, vitals, or prescriptions',
+      'No self-approval of refunds or doctor payout configuration',
     ],
   },
   patient_coordinator: {
     slug: 'patient_coordinator',
     name: 'Patient Coordinator',
     description:
-      'Coordinates follow-ups, patient reminders, appointment preparation, and outreach tasks.',
+      'Coordinates follow-ups, patient reminders, intake coordination, and lifestyle plan check-ins.',
     dataScope: 'follow_up_coordination',
     permissionsMap: {
       dashboard: ['view'],
       appointments: ['view', 'create', 'edit'],
+      doctor_queue: ['view'],
+      patient_registration: ['view', 'create'],
       patients: ['view'],
       consultations: ['view'],
       lifestyle_plans: ['view'],
       doctor_calendar: ['view'],
       attendance: ['view', 'create'],
       leave_management: ['view', 'create'],
-      notifications: ['view'],
+      notifications: ['view', 'create'],
     },
     restrictions: [
       'Limited to patient contact and scheduling coordination',
@@ -212,21 +240,26 @@ export const SYSTEM_ROLE_TEMPLATES: Record<
   },
 };
 
-/**
- * Legacy flat permission keys kept in sync with permissions_map for
- * backward-compatibility with existing endpoint guards and tests.
- */
 export const STAFF_ROLE_PERMISSIONS = {
-  receptionist: ['appointments.view', 'patients.basic.view'],
+  receptionist: [
+    'appointments.view',
+    'patients.basic.view',
+    'doctor_queue.view',
+  ],
   clinic_manager: [
     'appointments.view',
     'patients.basic.view',
     'billing.view',
     'staff.manage',
+    'audit_logs.view',
   ],
-  clinic_assistant: ['appointments.view', 'patients.basic.view'],
-  nurse: ['appointments.view', 'patients.basic.view'],
-  billing: ['billing.view', 'payments.status.view'],
+  clinic_assistant: [
+    'appointments.view',
+    'patients.basic.view',
+    'doctor_queue.view',
+  ],
+  nurse: ['appointments.view', 'patients.basic.view', 'vitals.create'],
+  billing: ['billing.view', 'payments.status.view', 'receipts.view'],
   patient_coordinator: ['appointments.view', 'patients.basic.view'],
 } as const;
 
@@ -235,14 +268,13 @@ const DISALLOWED_STAFF_PERMISSIONS: Partial<Record<RbacModule, RbacAction[]>> =
   {
     prescriptions: ['create', 'edit', 'delete', 'approve', 'manage'],
     consultations: ['delete', 'approve', 'manage'],
+    clinical_records: ['create', 'edit', 'delete', 'approve', 'manage'],
+    refunds: ['approve', 'delete', 'manage'],
+    audit_logs: ['create', 'edit', 'delete', 'approve', 'manage'],
     settings: ['create', 'edit', 'delete', 'approve', 'manage'],
     staff_management: ['create', 'delete', 'approve', 'manage'],
   };
 
-/**
- * Strips unknown modules/actions and blocks clinical-safety / privilege-escalation grants
- * (e.g., prescription issuance/approval or modifying doctor security settings).
- */
 export function sanitizePermissionsMap(raw: unknown): PermissionsMap {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
   const cleaned: PermissionsMap = {};
@@ -287,11 +319,105 @@ export function flattenPermissionsMap(map: PermissionsMap): string[] {
   return Array.from(new Set(flat));
 }
 
+export function normalizeStaffRoleKey(
+  roleKey?: string | null,
+  roleName?: string | null,
+): StaffRoleKey {
+  const rawKey = String(roleKey || '')
+    .trim()
+    .toLowerCase();
+  if (
+    rawKey === 'receptionist' ||
+    rawKey === 'clinic_manager' ||
+    rawKey === 'clinic_assistant' ||
+    rawKey === 'nurse' ||
+    rawKey === 'billing' ||
+    rawKey === 'patient_coordinator' ||
+    rawKey === 'custom'
+  ) {
+    return rawKey;
+  }
+  const title = `${rawKey} ${String(roleName || '').toLowerCase()}`;
+  if (title.includes('recept') || title.includes('front')) {
+    return 'receptionist';
+  }
+  if (title.includes('manager')) return 'clinic_manager';
+  if (title.includes('nurse')) return 'nurse';
+  if (title.includes('bill') || title.includes('account')) return 'billing';
+  if (title.includes('coord')) return 'patient_coordinator';
+  if (title.includes('custom')) return 'custom';
+  return 'clinic_assistant';
+}
+
 export function defaultPermissionsForRole(
-  roleKey: StaffRoleKey,
+  roleKey: string | null | undefined,
 ): PermissionsMap {
-  if (roleKey === 'custom') return {};
-  return { ...(SYSTEM_ROLE_TEMPLATES[roleKey]?.permissionsMap || {}) };
+  const normalized = normalizeStaffRoleKey(roleKey);
+  if (normalized === 'custom') return {};
+  return { ...(SYSTEM_ROLE_TEMPLATES[normalized]?.permissionsMap || {}) };
+}
+
+const HOSPITAL_EXPANSION_MODULES: readonly RbacModule[] = [
+  'doctor_queue',
+  'patient_registration',
+  'payments',
+  'refunds',
+  'receipts',
+  'vitals',
+  'clinical_records',
+  'audit_logs',
+];
+
+/**
+ * Resolves the effective runtime permissions map for a staff membership:
+ * 1) Empty/legacy `{}` maps inherit the system role template defaults.
+ * 2) Pre-expansion 14-module system-role maps (no hospital modules & no custom roleId)
+ *    are upgraded cleanly with the system role's hospital modules (`doctor_queue`,
+ *    `payments`, `patient_registration`, `receipts`, `refunds`).
+ * 3) Explicit custom roles (`roleKey === 'custom'` or custom `roleId`) are preserved as saved.
+ */
+export function resolveEffectivePermissionsMap(
+  roleKey?: string | null,
+  storedMap?: PermissionsMap | Record<string, unknown> | null,
+  roleId?: string | null,
+  roleName?: string | null,
+): PermissionsMap {
+  const normalized = normalizeStaffRoleKey(roleKey, roleName);
+  const rawObj =
+    storedMap && typeof storedMap === 'object' && !Array.isArray(storedMap)
+      ? (storedMap as PermissionsMap)
+      : {};
+  const hasStoredEntries = Object.keys(rawObj).length > 0;
+  const baseMap =
+    normalized === 'custom' ? {} : defaultPermissionsForRole(normalized);
+
+  if (!hasStoredEntries) {
+    return normalized === 'custom' ? {} : sanitizePermissionsMap(baseMap);
+  }
+
+  const sanitizedStored = sanitizePermissionsMap(rawObj);
+  if (normalized === 'custom' || roleId) {
+    return sanitizedStored;
+  }
+
+  const hasExpandedModules = HOSPITAL_EXPANSION_MODULES.some((mod) => {
+    const acts = sanitizedStored[mod];
+    return Array.isArray(acts) && acts.length > 0;
+  });
+  if (hasExpandedModules) {
+    return sanitizedStored;
+  }
+
+  const merged: PermissionsMap = { ...baseMap };
+  for (const mod of RBAC_MODULES) {
+    const baseActions = baseMap[mod] || [];
+    const savedActions = sanitizedStored[mod] || [];
+    const combined = Array.from(new Set([...baseActions, ...savedActions]));
+    if (combined.length > 0) {
+      merged[mod] = combined;
+    }
+  }
+  return sanitizePermissionsMap(merged);
 }
 
 export function hasModulePermission(

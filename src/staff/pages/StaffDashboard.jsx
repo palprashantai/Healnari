@@ -11,6 +11,8 @@ import {
   ShieldCheck,
   ArrowRight,
   CalendarDays,
+  Stethoscope,
+  FileText,
 } from 'lucide-react';
 import { apiFetch } from '../../lib/apiClient.js';
 import { useStaffScope } from '../context/StaffScopeContext.jsx';
@@ -58,8 +60,11 @@ export default function StaffDashboard() {
 
   const kpis = [];
   if (can('appointments', 'view')) {
-    kpis.push({ label: "Today's Appointments", value: ov.todayAppointments ?? 0, icon: CalendarCheck, path: '/staff-dashboard/appointments', tone: 'bg-[#EBF1EE] text-[#244C40]' });
-    kpis.push({ label: 'Check-In / Waiting', value: ov.waitingQueue ?? 0, icon: Users, path: '/staff-dashboard/appointments', tone: 'bg-[#EDF6F2] text-[#2E7D5B]' });
+    kpis.push({ label: 'Pending Requests', value: ov.pendingApprovals ?? 0, icon: CalendarCheck, path: '/staff-dashboard/appointments', tone: 'bg-[#FBF5EA] text-[#8F601C]' });
+    kpis.push({ label: "Today's Visits", value: ov.todayAppointments ?? 0, icon: Users, path: '/staff-dashboard/appointments', tone: 'bg-[#EBF1EE] text-[#244C40]' });
+  }
+  if (can('consultations', 'view') || can('prescriptions', 'view')) {
+    kpis.push({ label: 'Clinical Prep & Rx', value: ov.waitingQueue ?? 0, icon: Stethoscope, path: '/staff-dashboard/clinical', tone: 'bg-[#EDF6F2] text-[#246649]' });
   }
   if (can('billing', 'view')) {
     kpis.push({ label: 'Billing Records', value: ov.billingRecordsCount ?? 0, icon: Wallet, path: '/staff-dashboard/billing', tone: 'bg-[#FBF2F1] text-[#824B45]' });
@@ -69,8 +74,64 @@ export default function StaffDashboard() {
   }
   kpis.push({ label: 'Assigned Tasks', value: ov.pendingTasks ?? 0, icon: CheckSquare, path: '/staff-dashboard/tasks', tone: 'bg-[#FBF5EA] text-[#8F601C]' });
   if (activeHrms) {
-    kpis.push({ label: 'Leave Balance', value: `${activeHrms.remainingLeaveDays}d`, icon: CalendarDays, path: '/staff-dashboard/leaves', tone: 'bg-[#F0F4F1] text-[#496655]' });
+    kpis.push({ label: 'Payslips & Leave', value: `${activeHrms.remainingLeaveDays}d`, icon: FileText, path: '/staff-dashboard/payslips', tone: 'bg-[#F0F4F1] text-[#496655]' });
   }
+
+  const rolePlaybook = {
+    receptionist: {
+      title: 'Front Desk Command Center',
+      steps: [
+        'Open Doctor Live Queue to add walk-in patients, generate T-01+ tokens, and monitor waiting durations.',
+        'Approve pending appointment requests, check in arrivals, reschedule or cancel with patient notifications.',
+        'Register new patients, record Cash/UPI/Card clinic payments, and print payment receipts.',
+      ],
+      cta: { label: 'Open Live Doctor Queue', path: '/staff-dashboard/queue' },
+    },
+    clinic_manager: {
+      title: 'Clinic Operations Workflow',
+      steps: [
+        'Review and approve pending staff leave requests and attendance corrections.',
+        'Assign clinic operational tasks and monitor daily roster check-ins.',
+        'Oversee appointment queue and clinic billing summaries.',
+      ],
+      cta: { label: 'Open Clinic Operations', path: '/staff-dashboard/team' },
+    },
+    nurse: {
+      title: 'Clinical Support Workflow',
+      steps: [
+        'Open Clinical Prep & Rx to log pre-consultation vitals (BP, Pulse, Temp, Weight).',
+        'Review Waiting / Upcoming consultation prep queues for the clinic doctor.',
+        'View issued prescriptions and active lifestyle plans (read-only).',
+      ],
+      cta: { label: 'Open Clinical Prep & Rx', path: '/staff-dashboard/clinical' },
+    },
+    billing: {
+      title: 'Billing & Collections Workflow',
+      steps: [
+        'Track pending, paid, and refund-pending clinic invoices.',
+        'Collect in-clinic Cash / UPI / Card payments and mark them Paid.',
+        'Export authorized clinic billing CSV reports.',
+      ],
+      cta: { label: 'Open Billing Console', path: '/staff-dashboard/billing' },
+    },
+    patient_coordinator: {
+      title: 'Patient Follow-Up Workflow',
+      steps: [
+        'Coordinate follow-up appointments and reschedule patient visits.',
+        'Call patients using authorized contact numbers and view active lifestyle plans.',
+        'Keep daily tasks and reminders up to date.',
+      ],
+      cta: { label: 'View Follow-Up Schedule', path: '/staff-dashboard/appointments' },
+    },
+  };
+  const guide = rolePlaybook[roleKey] || {
+    title: 'Your Clinic Workspace',
+    steps: [
+      'Use the left sidebar to open modules granted by your clinic doctor.',
+      'Clock in at shift start and submit attendance corrections or leave requests cleanly.',
+    ],
+    cta: { label: 'Open Attendance & Shift', path: '/staff-dashboard/attendance' },
+  };
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -123,6 +184,31 @@ export default function StaffDashboard() {
             </button>
           );
         })}
+      </section>
+
+      {/* Role Action Guide */}
+      <section className="bg-white rounded-2xl border border-[#C8D9CE] p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <h2 className="font-bold text-base text-[#244C40]">{guide.title}</h2>
+          <ul className="space-y-1 text-xs text-[#58685F] list-disc pl-4">
+            {guide.steps.map((st) => <li key={st}>{st}</li>)}
+          </ul>
+        </div>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          {roleKey === 'receptionist' && (
+            <>
+              <button onClick={() => navigate('/staff-dashboard/patients')} className="btn-secondary text-xs">
+                Register Patient
+              </button>
+              <button onClick={() => navigate('/staff-dashboard/billing')} className="btn-outline text-xs">
+                Collect Payment
+              </button>
+            </>
+          )}
+          <button onClick={() => navigate(guide.cta.path)} className="btn-primary text-xs">
+            {guide.cta.label} <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </section>
 
       {/* Shift & Permissions Breakdown */}

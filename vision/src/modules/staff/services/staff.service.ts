@@ -22,8 +22,15 @@ import {
   InviteStaffDto,
   MarkAttendanceDto,
   RequestAttendanceCorrectionDto,
+  StaffCheckInDto,
+  StaffCollectBillingDto,
   StaffCreateAppointmentDto,
+  StaffInitiateRefundDto,
+  StaffRecordTriageDto,
+  StaffRegisterPatientDto,
   StaffUpdateAppointmentDto,
+  StaffUpdatePatientDto,
+  StaffWalkInDto,
   UpdateMembershipDto,
   UpdateStaffDto,
   UpdateStaffPayrollDto,
@@ -33,6 +40,7 @@ import {
   defaultPermissionsForRole,
   flattenPermissionsMap,
   hasModulePermission,
+  resolveEffectivePermissionsMap,
   sanitizePermissionsMap,
   STAFF_ROLE_PERMISSIONS,
   SYSTEM_ROLE_TEMPLATES,
@@ -152,11 +160,19 @@ export class StaffService {
     if (roleId) {
       const { data: roleRow } = await this.supabase.admin
         .from('staff_roles')
-        .select('name, permissions_map, doctor_id')
+        .select('slug, name, is_system, permissions_map, doctor_id')
         .eq('id', roleId)
         .maybeSingle();
       if (roleRow && (!roleRow.doctor_id || roleRow.doctor_id === doctorId)) {
-        const cleaned = sanitizePermissionsMap(roleRow.permissions_map);
+        const rawMap =
+          roleRow.is_system &&
+          roleRow.slug &&
+          SYSTEM_ROLE_TEMPLATES[roleRow.slug as Exclude<StaffRoleKey, 'custom'>]
+            ? SYSTEM_ROLE_TEMPLATES[
+                roleRow.slug as Exclude<StaffRoleKey, 'custom'>
+              ].permissionsMap
+            : roleRow.permissions_map;
+        const cleaned = sanitizePermissionsMap(rawMap);
         return {
           permissionsMap: cleaned,
           legacyPermissions: flattenPermissionsMap(cleaned),
@@ -353,15 +369,25 @@ export class StaffService {
     doctorId: string,
     module: RbacModule,
     action: RbacAction,
+    fallbackChecks: Array<[RbacModule, RbacAction]> = [],
   ): Promise<any> {
     this.requireStaff(user);
     const { data, error } = await this.supabase.admin
       .from('doctor_staff_memberships')
-      .select('id, role_key, role_name, permissions, permissions_map, status')
+      .select(
+        'id, role_key, role_id, role_name, designation, permissions, permissions_map, status',
+      )
       .eq('doctor_id', doctorId)
       .eq('staff_user_id', user.id)
       .eq('status', 'active')
       .maybeSingle();
+
+    const matches = (
+      map: PermissionsMap | null | undefined,
+      legacy: string[] | null | undefined,
+    ) =>
+      hasModulePermission(map, legacy, module, action) ||
+      fallbackChecks.some(([m, a]) => hasModulePermission(map, legacy, m, a));
 
     if (error && isMissingSchemaError(error)) {
       const legacy = await this.supabase.admin
@@ -376,10 +402,14 @@ export class StaffService {
           'Unable to verify clinic access. Please retry.',
         );
       }
-      if (
-        !legacy.data ||
-        !hasModulePermission(undefined, legacy.data.permissions, module, action)
-      ) {
+      const legacyEffective = legacy.data
+        ? resolveEffectivePermissionsMap(
+            legacy.data.role_key,
+            undefined,
+            undefined,
+          )
+        : {};
+      if (!legacy.data || !matches(legacyEffective, legacy.data.permissions)) {
         await this.writeActivity(
           doctorId,
           user.id,
@@ -392,7 +422,7 @@ export class StaffService {
         );
         throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
       }
-      return legacy.data;
+      return { ...legacy.data, permissions_map: legacyEffective };
     }
 
     if (error) {
@@ -401,15 +431,16 @@ export class StaffService {
       );
     }
 
-    if (
-      !data ||
-      !hasModulePermission(
-        data.permissions_map as PermissionsMap,
-        data.permissions,
-        module,
-        action,
-      )
-    ) {
+    const effectiveMap = data
+      ? resolveEffectivePermissionsMap(
+          data.role_key,
+          data.permissions_map as PermissionsMap,
+          data.role_id,
+          data.role_name || data.designation,
+        )
+      : {};
+
+    if (!data || !matches(effectiveMap, data.permissions)) {
       await this.writeActivity(
         doctorId,
         user.id,
@@ -421,10 +452,14 @@ export class StaffService {
           safeDetails: { module, action },
         },
       );
-      throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+      throw new ForbiddenException(
+        data
+          ? `Your ${data.role_name || data.role_key || 'staff'} role does not have "${module}.${action}" permission.`
+          : ERROR_MESSAGES.FORBIDDEN,
+      );
     }
 
-    return data;
+    return { ...data, permissions_map: effectiveMap };
   }
 
   // ── Roles & 14x8 RBAC Matrix ────────────────────────────────
@@ -453,7 +488,13 @@ export class StaffService {
     if (error) {
       throw new InternalServerErrorException('Unable to load staff roles.');
     }
-    return data || [];
+    return (data || []).map((row: any) => {
+      const tpl =
+        row.is_system && row.slug
+          ? SYSTEM_ROLE_TEMPLATES[row.slug as Exclude<StaffRoleKey, 'custom'>]
+          : null;
+      return tpl ? { ...row, permissions_map: tpl.permissionsMap } : row;
+    });
   }
 
   async createCustomRole(user: AuthUser, body: CreateStaffRoleDto) {
@@ -631,6 +672,18 @@ export class StaffService {
     if (existingProfile && existingProfile.role !== ProfileRole.STAFF) {
       throw new ConflictException(
         'This email already belongs to another HealNari account type. Use a dedicated work email for clinic staff.',
+      );
+    }
+
+    const { data: existingRoster } = await this.supabase.admin
+      .from('staff_members')
+      .select('id')
+      .eq('doctor_id', user.id)
+      .ilike('email', email)
+      .maybeSingle();
+    if (existingRoster) {
+      throw new ConflictException(
+        'This email is already on your clinic staff list.',
       );
     }
 
@@ -2274,13 +2327,39 @@ export class StaffService {
         'Clinic Access Updated',
         `Your clinic access with ${user.profile.full_name || 'your clinic'} is now ${body.status}.`,
       );
-    } else if (body.roleKey || body.permissionsMap || body.roleId) {
-      await this.notifyUserSafe(
-        data.staff_user_id,
-        'staff_role_changed',
-        'Role & Permissions Updated',
-        `Your role permissions at ${user.profile.full_name || 'your clinic'} were updated to ${data.role_name || data.role_key}.`,
-      );
+    } else {
+      const rosterSync: Record<string, unknown> = {};
+      if (body.roleKey || body.permissionsMap || body.roleId) {
+        rosterSync.role_key = data.role_key;
+      }
+      if (body.status === 'active') {
+        rosterSync.status = 'On Duty';
+        rosterSync.lifecycle_status = 'Active';
+        rosterSync.deactivated_at = null;
+        rosterSync.deactivation_reason = null;
+      }
+      if (Object.keys(rosterSync).length > 0 && data.staff_user_id) {
+        await this.supabase.admin
+          .from('staff_members')
+          .update(rosterSync)
+          .eq('doctor_id', user.id)
+          .eq('staff_user_id', data.staff_user_id);
+      }
+      if (body.roleKey || body.permissionsMap || body.roleId) {
+        await this.notifyUserSafe(
+          data.staff_user_id,
+          'staff_role_changed',
+          'Role & Permissions Updated',
+          `Your role permissions at ${user.profile.full_name || 'your clinic'} were updated to ${data.role_name || data.role_key}.`,
+        );
+      } else if (body.status === 'active') {
+        await this.notifyUserSafe(
+          data.staff_user_id,
+          'staff_access_restored',
+          'Clinic Access Restored',
+          `Your clinic portal access with ${user.profile.full_name || 'your clinic'} is active again.`,
+        );
+      }
     }
 
     await this.writeActivity(
@@ -2585,14 +2664,14 @@ export class StaffService {
       );
     }
     return (data || []).map(({ doctor, ...membership }: any) => {
-      const hasMap =
-        membership.permissions_map &&
-        Object.keys(membership.permissions_map).length > 0;
       return {
         ...membership,
-        permissions_map: hasMap
-          ? membership.permissions_map
-          : defaultPermissionsForRole(membership.role_key),
+        permissions_map: resolveEffectivePermissionsMap(
+          membership.role_key,
+          membership.permissions_map,
+          membership.role_id,
+          membership.role_name || membership.designation,
+        ),
         doctorName: doctor?.full_name || 'Clinic',
         doctorSpecialty: doctor?.specialty || null,
       };
@@ -2604,7 +2683,7 @@ export class StaffService {
     const { data: membership, error: memErr } = await this.supabase.admin
       .from('doctor_staff_memberships')
       .select(
-        'id, doctor_id, staff_email, role_key, permissions, permissions_map',
+        'id, doctor_id, staff_email, designation, role_key, role_id, role_name, permissions, permissions_map',
       )
       .eq('doctor_id', doctorId)
       .eq('staff_user_id', user.id)
@@ -2616,6 +2695,16 @@ export class StaffService {
     }
     if (!membership) throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
 
+    const effectiveMembership = {
+      ...membership,
+      permissions_map: resolveEffectivePermissionsMap(
+        membership.role_key,
+        membership.permissions_map as PermissionsMap,
+        membership.role_id,
+        membership.role_name || membership.designation,
+      ),
+    };
+
     let { data: staffRow } = await this.supabase.admin
       .from('staff_members')
       .select(STAFF_SELECT_FIELDS)
@@ -2623,12 +2712,13 @@ export class StaffService {
       .eq('staff_user_id', user.id)
       .maybeSingle();
 
-    if (!staffRow && membership.staff_email) {
+    const lookupEmail = membership.staff_email || user.email;
+    if (!staffRow && lookupEmail) {
       const { data: byEmail } = await this.supabase.admin
         .from('staff_members')
         .select(STAFF_SELECT_FIELDS)
         .eq('doctor_id', doctorId)
-        .ilike('email', membership.staff_email)
+        .ilike('email', lookupEmail)
         .maybeSingle();
       staffRow = byEmail || null;
     }
@@ -2637,7 +2727,7 @@ export class StaffService {
         'Staff HRMS profile not found for this clinic.',
       );
     }
-    return { membership, staffRow };
+    return { membership: effectiveMembership, staffRow };
   }
 
   async staffSelfHrms(user: AuthUser) {
@@ -2664,25 +2754,33 @@ export class StaffService {
 
       if (!staffRow) continue;
 
-      const [attendanceRes, leaveRes, tasksRes] = await Promise.all([
-        this.supabase.admin
-          .from('staff_attendance')
-          .select('*')
-          .eq('staff_id', staffRow.id)
-          .order('attendance_date', { ascending: false })
-          .limit(31),
-        this.supabase.admin
-          .from('leave_requests')
-          .select('*')
-          .eq('staff_id', staffRow.id)
-          .order('created_at', { ascending: false })
-          .limit(30),
-        this.supabase.admin
-          .from('staff_tasks')
-          .select('*')
-          .eq('staff_id', staffRow.id)
-          .order('due_date', { ascending: true }),
-      ]);
+      const [attendanceRes, leaveRes, tasksRes, payrollRes] = await Promise.all(
+        [
+          this.supabase.admin
+            .from('staff_attendance')
+            .select('*')
+            .eq('staff_id', staffRow.id)
+            .order('attendance_date', { ascending: false })
+            .limit(31),
+          this.supabase.admin
+            .from('leave_requests')
+            .select('*')
+            .eq('staff_id', staffRow.id)
+            .order('created_at', { ascending: false })
+            .limit(30),
+          this.supabase.admin
+            .from('staff_tasks')
+            .select('*')
+            .eq('staff_id', staffRow.id)
+            .order('due_date', { ascending: true }),
+          this.supabase.admin
+            .from('staff_payroll')
+            .select('*')
+            .eq('staff_id', staffRow.id)
+            .order('pay_period', { ascending: false })
+            .limit(24),
+        ],
+      );
 
       const leaves = leaveRes.data || [];
       const approvedLeaveDays = leaves
@@ -2703,6 +2801,10 @@ export class StaffService {
           Number(staffRow.annual_leave_quota || 18) - approvedLeaveDays,
         ),
         tasks: tasksRes.error ? [] : tasksRes.data || [],
+        payslips:
+          payrollRes.error && isMissingSchemaError(payrollRes.error)
+            ? []
+            : payrollRes.data || [],
       });
     }
 
@@ -2954,6 +3056,12 @@ export class StaffService {
       hasModulePermission(
         membership.permissions_map,
         membership.permissions,
+        'doctor_queue',
+        'view',
+      ) ||
+      hasModulePermission(
+        membership.permissions_map,
+        membership.permissions,
         'appointments',
         'view',
       )
@@ -2965,6 +3073,12 @@ export class StaffService {
             .gte('scheduled_date', today)
             .limit(50)
         : Promise.resolve({ data: [] }),
+      hasModulePermission(
+        membership.permissions_map,
+        membership.permissions,
+        'payments',
+        'view',
+      ) ||
       hasModulePermission(
         membership.permissions_map,
         membership.permissions,
@@ -2998,13 +3112,514 @@ export class StaffService {
         .length,
       upcomingAppointments: appts.length,
       waitingQueue: appts.filter((a: any) => a.status === 'Waiting').length,
-      pendingApprovals: appts.filter((a: any) => a.status === 'Requested')
+      inConsultation: appts.filter((a: any) => a.status === 'In Progress')
         .length,
+      completedToday: appts.filter(
+        (a: any) => a.scheduled_date === today && a.status === 'Done',
+      ).length,
+      pendingApprovals: appts.filter(
+        (a: any) => a.status === 'Requested' || a.status === 'HOLD',
+      ).length,
       billingRecordsCount: billing.length,
+      todayCollectionAmount: billing
+        .filter(
+          (b: any) =>
+            b.status === 'Paid' &&
+            String(b.created_at || '').slice(0, 10) === today,
+        )
+        .reduce((s: number, b: any) => s + Number(b.amount || 0), 0),
+      pendingPaymentsCount: billing.filter((b: any) => b.status === 'Pending')
+        .length,
       pendingTasks: myTasks.filter(
         (t: any) => t.status !== 'Completed' && t.status !== 'Cancelled',
       ).length,
     };
+  }
+
+  private async allocateDailyQueueToken(
+    doctorId: string,
+    scheduledDate: string,
+  ): Promise<string> {
+    const { data } = await this.supabase.admin
+      .from('appointments')
+      .select('queue_token')
+      .eq('doctor_id', doctorId)
+      .eq('scheduled_date', scheduledDate)
+      .is('deleted_at', null);
+
+    const used = new Set(
+      (data || [])
+        .map((r: any) => String(r.queue_token || '').trim())
+        .filter(Boolean),
+    );
+    let seq = 1;
+    while (used.has(`T-${String(seq).padStart(2, '0')}`)) {
+      seq += 1;
+    }
+    return `T-${String(seq).padStart(2, '0')}`;
+  }
+
+  async staffDoctorQueue(user: AuthUser, doctorId: string, date?: string) {
+    const membership = await this.requireStaffPermission(
+      user,
+      doctorId,
+      'doctor_queue',
+      'view',
+      [['appointments', 'view']],
+    );
+    const targetDate =
+      date && /^\d{4}-\d{2}-\d{2}$/.test(date)
+        ? date
+        : new Date().toISOString().slice(0, 10);
+
+    const [docRes, apptsRes, paymentsRes] = await Promise.all([
+      this.supabase.admin
+        .from('profiles')
+        .select('id, full_name, specialty, consultation_fee, currency, status')
+        .eq('id', doctorId)
+        .maybeSingle(),
+      this.supabase.admin
+        .from('appointments')
+        .select(
+          'id, patient_id, doctor_id, type, status, scheduled_date, scheduled_time, reason, notes, fee, payment_id, queue_token, queue_priority, checked_in_at, check_in_status, started_at, patient:profiles!appointments_patient_id_fkey(full_name, phone)',
+        )
+        .eq('doctor_id', doctorId)
+        .eq('scheduled_date', targetDate)
+        .is('deleted_at', null)
+        .order('scheduled_time', { ascending: true }),
+      hasModulePermission(
+        membership.permissions_map,
+        membership.permissions,
+        'payments',
+        'view',
+      ) ||
+      hasModulePermission(
+        membership.permissions_map,
+        membership.permissions,
+        'billing',
+        'view',
+      )
+        ? this.supabase.admin
+            .from('payments')
+            .select('id, appointment_id, status, method, amount')
+            .eq('doctor_id', doctorId)
+        : Promise.resolve({ data: [] }),
+    ]);
+
+    const canSeeContact = hasModulePermission(
+      membership.permissions_map,
+      membership.permissions,
+      'patients',
+      'view',
+    );
+    const paymentByAppt = new Map<string, any>(
+      (paymentsRes.data || [])
+        .filter((p: any) => p.appointment_id)
+        .map((p: any) => [p.appointment_id, p]),
+    );
+
+    const nowMs = Date.now();
+    const list = (apptsRes.data || []).map((apt: any, idx: number) => {
+      const pay = paymentByAppt.get(apt.id);
+      const checkedAtMs = apt.checked_in_at
+        ? new Date(apt.checked_in_at).getTime()
+        : null;
+      const waitingMinutes =
+        apt.status === 'Waiting' && checkedAtMs
+          ? Math.max(0, Math.floor((nowMs - checkedAtMs) / 60000))
+          : 0;
+      const isWalkIn =
+        String(apt.reason || '').includes('[Walk-In]') ||
+        String(apt.notes || '').includes('[Walk-In]');
+      return {
+        id: apt.id,
+        patient_id: apt.patient_id,
+        patientName: apt.patient?.full_name || 'Patient',
+        patientPhone: canSeeContact ? apt.patient?.phone || null : null,
+        type: apt.type,
+        isWalkIn,
+        status: apt.status,
+        scheduled_date: apt.scheduled_date,
+        scheduled_time: apt.scheduled_time,
+        queue_token: apt.queue_token || `T-${String(idx + 1).padStart(2, '0')}`,
+        queue_priority: apt.queue_priority || 0,
+        checked_in_at: apt.checked_in_at || null,
+        check_in_status: apt.check_in_status || 'pending',
+        waitingMinutes,
+        fee: apt.fee || docRes.data?.consultation_fee || 0,
+        paymentStatus:
+          pay?.status ||
+          (apt.payment_id ? 'Paid' : apt.fee > 0 ? 'Pending' : 'Free'),
+        paymentMethod: pay?.method || null,
+        paymentId: pay?.id || apt.payment_id || null,
+      };
+    });
+
+    const activeConsultation =
+      list.find((a) => a.status === 'In Progress') || null;
+    const waitingQueue = list
+      .filter((a) => a.status === 'Waiting')
+      .sort((a, b) => (b.queue_priority || 0) - (a.queue_priority || 0));
+    const requests = list.filter((a) =>
+      ['Requested', 'HOLD'].includes(a.status),
+    );
+    const upcoming = list.filter((a) =>
+      ['Approved', 'Upcoming'].includes(a.status),
+    );
+    const completed = list.filter((a) => a.status === 'Done');
+    const noShowOrCancelled = list.filter((a) =>
+      ['No Show', 'Cancelled'].includes(a.status),
+    );
+
+    return {
+      date: targetDate,
+      doctor: {
+        id: docRes.data?.id || doctorId,
+        name: docRes.data?.full_name || 'Clinic Doctor',
+        specialty: docRes.data?.specialty || '',
+        consultationFee: docRes.data?.consultation_fee || 0,
+        currency: docRes.data?.currency || 'INR',
+        status: activeConsultation
+          ? 'In Consultation'
+          : docRes.data?.status || 'Active',
+      },
+      activeConsultation,
+      nextPatient: waitingQueue[0] || null,
+      waitingQueue,
+      requests,
+      upcoming,
+      completed,
+      noShowOrCancelled,
+      metrics: {
+        scheduled: list.length,
+        checkedIn: list.filter((a) => a.check_in_status === 'checked_in')
+          .length,
+        waiting: waitingQueue.length,
+        inConsultation: activeConsultation ? 1 : 0,
+        completed: completed.length,
+        walkIns: list.filter((a) => a.isWalkIn).length,
+        pendingRequests: requests.length,
+        noShow: noShowOrCancelled.length,
+      },
+    };
+  }
+
+  private async ensureAppointmentPaymentSettled(
+    user: AuthUser,
+    doctorId: string,
+    appointment: {
+      id: string;
+      patient_id: string;
+      fee?: number | null;
+      payment_id?: string | null;
+    },
+    paymentMethod?: 'Cash' | 'UPI' | 'Card',
+    txnRef?: string,
+  ): Promise<string | null> {
+    if (appointment.payment_id) return appointment.payment_id;
+
+    const { data: paidRow } = await this.supabase.admin
+      .from('payments')
+      .select('id')
+      .eq('appointment_id', appointment.id)
+      .eq('status', 'Paid')
+      .maybeSingle();
+    if (paidRow?.id) return paidRow.id;
+
+    let fee = Number(appointment.fee || 0);
+    if (fee <= 0) {
+      const { data: doc } = await this.supabase.admin
+        .from('profiles')
+        .select('consultation_fee')
+        .eq('id', doctorId)
+        .maybeSingle();
+      fee = Number(doc?.consultation_fee || 0);
+    }
+    if (fee <= 0) return null;
+
+    if (!paymentMethod) {
+      throw new BadRequestException(
+        'Payment must be completed (online or offline Cash/UPI/Card) before confirming or checking in this appointment.',
+      );
+    }
+
+    await this.requireStaffPermission(user, doctorId, 'payments', 'edit', [
+      ['billing', 'edit'],
+    ]);
+
+    const { data: pendingRow } = await this.supabase.admin
+      .from('payments')
+      .select('id')
+      .eq('appointment_id', appointment.id)
+      .eq('status', 'Pending')
+      .maybeSingle();
+
+    if (pendingRow?.id) {
+      await this.supabase.admin
+        .from('payments')
+        .update({
+          status: 'Paid',
+          method: paymentMethod,
+          txn_ref: txnRef?.trim() || null,
+        })
+        .eq('id', pendingRow.id)
+        .eq('doctor_id', doctorId);
+      return pendingRow.id;
+    }
+
+    const { data: createdPay, error } = await this.supabase.admin
+      .from('payments')
+      .insert({
+        patient_id: appointment.patient_id,
+        doctor_id: doctorId,
+        appointment_id: appointment.id,
+        service: 'Clinic Consultation',
+        category: 'Consultation',
+        amount: fee,
+        status: 'Paid',
+        method: paymentMethod,
+        txn_ref: txnRef?.trim() || null,
+      })
+      .select('id')
+      .single();
+
+    if (error || !createdPay) {
+      throw new InternalServerErrorException(
+        'Unable to record consultation payment.',
+      );
+    }
+    return createdPay.id;
+  }
+
+  async staffCheckInAppointment(
+    user: AuthUser,
+    doctorId: string,
+    appointmentId: string,
+    body?: StaffCheckInDto,
+  ) {
+    const membership = await this.requireStaffPermission(
+      user,
+      doctorId,
+      'doctor_queue',
+      'edit',
+      [['appointments', 'edit']],
+    );
+    const { data: existing } = await this.supabase.admin
+      .from('appointments')
+      .select(
+        'id, doctor_id, patient_id, status, fee, payment_id, scheduled_date, scheduled_time, queue_token, patient:profiles!appointments_patient_id_fkey(full_name)',
+      )
+      .eq('id', appointmentId)
+      .eq('doctor_id', doctorId)
+      .is('deleted_at', null)
+      .maybeSingle();
+
+    if (!existing) {
+      throw new NotFoundException('Appointment not found in this clinic.');
+    }
+    if (
+      ['Done', 'Cancelled', 'No Show', 'In Progress'].includes(existing.status)
+    ) {
+      throw new BadRequestException(
+        `Cannot check in an appointment with status ${existing.status}.`,
+      );
+    }
+
+    const settledPaymentId = await this.ensureAppointmentPaymentSettled(
+      user,
+      doctorId,
+      existing,
+      body?.paymentMethod,
+      body?.txnRef,
+    );
+
+    const token =
+      existing.queue_token ||
+      (await this.allocateDailyQueueToken(doctorId, existing.scheduled_date));
+
+    const { data: updated, error } = await this.supabase.admin
+      .from('appointments')
+      .update({
+        status: 'Waiting',
+        check_in_status: 'checked_in',
+        checked_in_at: new Date().toISOString(),
+        queue_token: token,
+        ...(settledPaymentId ? { payment_id: settledPaymentId } : {}),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', appointmentId)
+      .eq('doctor_id', doctorId)
+      .select('*')
+      .single();
+
+    if (error || !updated) {
+      throw new InternalServerErrorException('Unable to check in patient.');
+    }
+
+    const patName = (existing.patient as any)?.full_name || 'Patient';
+    await this.notifyUserSafe(
+      doctorId,
+      'appointment_called',
+      `Patient Checked In (${token})`,
+      `${patName} checked in by front desk for ${existing.scheduled_time}.`,
+      '/doctor-dashboard/appointments',
+    );
+    await this.notifyUserSafe(
+      existing.patient_id,
+      'appointment_approved',
+      `Checked In — Token ${token}`,
+      `You are checked into the waiting queue with token ${token}.`,
+      '/patient-dashboard/appointments',
+    );
+
+    await this.writeActivity(doctorId, user.id, 'staff_patient_checked_in', {
+      membershipId: membership.id,
+      targetType: 'appointment',
+      targetId: appointmentId,
+      safeDetails: { token },
+    });
+
+    return updated;
+  }
+
+  async staffWalkInAppointment(
+    user: AuthUser,
+    doctorId: string,
+    body: StaffWalkInDto,
+  ) {
+    const membership = await this.requireStaffPermission(
+      user,
+      doctorId,
+      'doctor_queue',
+      'create',
+      [['appointments', 'create']],
+    );
+
+    let patientId = body.patientId;
+    let patientName = body.patientName?.trim() || '';
+
+    if (!patientId) {
+      if (!patientName || !body.patientPhone) {
+        throw new BadRequestException(
+          'Select an existing patient or provide patient name and phone number.',
+        );
+      }
+      await this.requireStaffPermission(
+        user,
+        doctorId,
+        'patient_registration',
+        'create',
+        [['patients', 'create']],
+      );
+      const reg = await this.staffRegisterPatient(user, doctorId, {
+        fullName: patientName,
+        phone: body.patientPhone,
+        email: body.patientEmail,
+      });
+      patientId = reg.patient.id;
+      patientName = reg.patient.full_name;
+    } else {
+      const { data: pat } = await this.supabase.admin
+        .from('profiles')
+        .select('id, full_name, role')
+        .eq('id', patientId)
+        .eq('role', ProfileRole.PATIENT)
+        .maybeSingle();
+      if (!pat) throw new NotFoundException('Selected patient not found.');
+      patientName = pat.full_name;
+    }
+
+    const { data: doctor } = await this.supabase.admin
+      .from('profiles')
+      .select('consultation_fee, specialty')
+      .eq('id', doctorId)
+      .maybeSingle();
+
+    const now = new Date();
+    const today = now.toISOString().slice(0, 10);
+    const nowTime = now.toTimeString().slice(0, 5);
+    const fee = Number(doctor?.consultation_fee || 0);
+    const paymentCompleted = fee <= 0 || Boolean(body.paymentMethod);
+    if (body.paymentMethod) {
+      await this.requireStaffPermission(user, doctorId, 'payments', 'edit', [
+        ['billing', 'edit'],
+      ]);
+    }
+    const token = paymentCompleted
+      ? await this.allocateDailyQueueToken(doctorId, today)
+      : null;
+    const walkInReason = `[Walk-In] ${body.reason?.trim() || 'Front-desk walk-in visit'}`;
+
+    const { data: apt, error } = await this.supabase.admin
+      .from('appointments')
+      .insert({
+        doctor_id: doctorId,
+        patient_id: patientId,
+        specialty: doctor?.specialty || null,
+        type: 'clinic',
+        scheduled_date: today,
+        scheduled_time: nowTime,
+        reason: walkInReason,
+        notes: walkInReason,
+        status: paymentCompleted ? 'Waiting' : 'Approved',
+        check_in_status: paymentCompleted ? 'checked_in' : 'pending',
+        checked_in_at: paymentCompleted ? now.toISOString() : null,
+        queue_token: token,
+        fee,
+      })
+      .select('*')
+      .single();
+
+    if (error || !apt) {
+      throw new InternalServerErrorException(
+        'Unable to create walk-in queue entry.',
+      );
+    }
+
+    let payment: any = null;
+    if (fee > 0) {
+      const { data: payRow } = await this.supabase.admin
+        .from('payments')
+        .insert({
+          patient_id: patientId,
+          doctor_id: doctorId,
+          appointment_id: apt.id,
+          service: 'Walk-In Clinic Consultation',
+          category: 'Consultation',
+          amount: fee,
+          status: body.paymentMethod ? 'Paid' : 'Pending',
+          method: body.paymentMethod || null,
+          txn_ref: body.txnRef?.trim() || null,
+        })
+        .select('*')
+        .maybeSingle();
+      payment = payRow || null;
+      if (payment?.id && body.paymentMethod) {
+        await this.supabase.admin
+          .from('appointments')
+          .update({ payment_id: payment.id })
+          .eq('id', apt.id);
+      }
+    }
+
+    if (paymentCompleted) {
+      await this.notifyUserSafe(
+        doctorId,
+        'appointment_called',
+        `Walk-In Added (${token})`,
+        `${patientName} registered as walk-in (${token}) by clinic front desk.`,
+        '/doctor-dashboard/appointments',
+      );
+    }
+
+    await this.writeActivity(doctorId, user.id, 'staff_walkin_added', {
+      membershipId: membership.id,
+      targetType: 'appointment',
+      targetId: apt.id,
+      safeDetails: { token, fee, paid: Boolean(body.paymentMethod) },
+    });
+
+    return { appointment: apt, payment, token };
   }
 
   async staffAppointments(user: AuthUser, doctorId: string) {
@@ -3017,7 +3632,7 @@ export class StaffService {
     const { data, error } = await this.supabase.admin
       .from('appointments')
       .select(
-        'id, patient_id, doctor_id, type, status, scheduled_date, scheduled_time, created_at, patient:profiles!appointments_patient_id_fkey(full_name, phone)',
+        'id, patient_id, doctor_id, type, status, scheduled_date, scheduled_time, fee, payment_id, queue_token, checked_in_at, check_in_status, reason, notes, cancellation_reason, created_at, patient:profiles!appointments_patient_id_fkey(full_name, phone)',
       )
       .eq('doctor_id', doctorId)
       .is('deleted_at', null)
@@ -3053,36 +3668,159 @@ export class StaffService {
     doctorId: string,
     body: StaffCreateAppointmentDto,
   ) {
+    if (body.isWalkIn) {
+      return this.staffWalkInAppointment(user, doctorId, {
+        patientId: body.patientId,
+        patientName: body.patientName,
+        patientPhone: body.patientPhone,
+        patientEmail: body.patientEmail,
+        reason: body.notes,
+        paymentMethod: body.paymentMethod,
+        txnRef: body.txnRef,
+      });
+    }
+
     const membership = await this.requireStaffPermission(
       user,
       doctorId,
       'appointments',
       'create',
     );
-    const { data: patient } = await this.supabase.admin
-      .from('profiles')
-      .select('id, role')
-      .eq('id', body.patientId)
-      .eq('role', ProfileRole.PATIENT)
+
+    let targetPatientId = body.patientId;
+    if (!targetPatientId) {
+      if (!body.patientName?.trim() || !body.patientPhone?.trim()) {
+        throw new BadRequestException(
+          'Select an existing clinic patient or provide full name and phone number.',
+        );
+      }
+      const reg = await this.staffRegisterPatient(user, doctorId, {
+        fullName: body.patientName.trim(),
+        phone: body.patientPhone.trim(),
+        email: body.patientEmail?.trim() || undefined,
+      });
+      targetPatientId = reg.patient.id;
+    } else {
+      const [{ data: clinicPatient }, { data: registeredPatient }] =
+        await Promise.all([
+          this.supabase.admin
+            .from('appointments')
+            .select('id')
+            .eq('doctor_id', doctorId)
+            .eq('patient_id', targetPatientId)
+            .is('deleted_at', null)
+            .limit(1)
+            .maybeSingle(),
+          this.supabase.admin
+            .from('doctor_staff_activity')
+            .select('id')
+            .eq('doctor_id', doctorId)
+            .eq('target_type', 'patient')
+            .eq('target_id', targetPatientId)
+            .limit(1)
+            .maybeSingle(),
+        ]);
+
+      if (!clinicPatient && !registeredPatient) {
+        throw new ForbiddenException(
+          'Patient does not belong to this clinic roster.',
+        );
+      }
+    }
+
+    const { data: slotConflict } = await this.supabase.admin
+      .from('appointments')
+      .select('id')
+      .eq('doctor_id', doctorId)
+      .eq('scheduled_date', body.scheduledDate)
+      .eq('scheduled_time', body.scheduledTime)
+      .in('status', ['Requested', 'Approved', 'Upcoming', 'Waiting'])
+      .is('deleted_at', null)
+      .limit(1)
       .maybeSingle();
-    if (!patient) throw new NotFoundException('Patient not found.');
+    if (slotConflict) {
+      throw new ConflictException(
+        'This consultation slot already has an active booking.',
+      );
+    }
+
+    const { data: doctorProfile } = await this.supabase.admin
+      .from('profiles')
+      .select('consultation_fee, specialty')
+      .eq('id', doctorId)
+      .maybeSingle();
+    const fee = Number(doctorProfile?.consultation_fee || 0);
+    const paymentCompleted = fee <= 0 || Boolean(body.paymentMethod);
+
+    if (body.paymentMethod) {
+      await this.requireStaffPermission(user, doctorId, 'payments', 'edit', [
+        ['billing', 'edit'],
+      ]);
+    }
+
+    const normalizedType = String(body.type || '')
+      .toLowerCase()
+      .includes('video')
+      ? 'video'
+      : 'clinic';
+    const noteLabel = body.type?.trim()
+      ? `[${body.type.trim()}] ${body.notes?.trim() || ''}`.trim()
+      : body.notes?.trim() || null;
 
     const { data, error } = await this.supabase.admin
       .from('appointments')
       .insert({
         doctor_id: doctorId,
-        patient_id: body.patientId,
+        patient_id: targetPatientId,
+        specialty: doctorProfile?.specialty || null,
         scheduled_date: body.scheduledDate,
         scheduled_time: body.scheduledTime,
-        type: body.type?.trim() || 'In-Clinic Consultation',
-        status: 'Upcoming',
-        notes: body.notes?.trim() || null,
+        type: normalizedType,
+        status: paymentCompleted ? 'Upcoming' : 'Approved',
+        fee,
+        reason: noteLabel,
+        notes: noteLabel,
       })
       .select('*')
       .single();
 
     if (error || !data) {
       throw new InternalServerErrorException('Unable to create appointment.');
+    }
+
+    if (fee > 0) {
+      const { data: payRow } = await this.supabase.admin
+        .from('payments')
+        .insert({
+          patient_id: targetPatientId,
+          doctor_id: doctorId,
+          appointment_id: data.id,
+          service: 'Clinic Consultation',
+          category: 'Consultation',
+          amount: fee,
+          status: body.paymentMethod ? 'Paid' : 'Pending',
+          method: body.paymentMethod || null,
+          txn_ref: body.txnRef?.trim() || null,
+        })
+        .select('id')
+        .maybeSingle();
+      if (payRow?.id && body.paymentMethod) {
+        await this.supabase.admin
+          .from('appointments')
+          .update({ payment_id: payRow.id })
+          .eq('id', data.id);
+        data.payment_id = payRow.id;
+      }
+    }
+
+    if (!paymentCompleted) {
+      await this.notifyUserSafe(
+        targetPatientId,
+        'appointment_approved',
+        'Appointment Approved — Complete Payment to Confirm',
+        `Your slot on ${body.scheduledDate} at ${body.scheduledTime} is reserved. Complete payment online or at the clinic desk to confirm.`,
+        '/patient-dashboard/appointments',
+      );
     }
 
     await this.writeActivity(doctorId, user.id, 'staff_appointment_created', {
@@ -3107,12 +3845,103 @@ export class StaffService {
       'appointments',
       'edit',
     );
+    const { data: existing, error: fetchErr } = await this.supabase.admin
+      .from('appointments')
+      .select('*, patient:profiles!appointments_patient_id_fkey(id, full_name)')
+      .eq('id', appointmentId)
+      .eq('doctor_id', doctorId)
+      .is('deleted_at', null)
+      .maybeSingle();
+
+    if (fetchErr || !existing) {
+      throw new NotFoundException('Appointment not found in this clinic.');
+    }
+
+    if (['Done', 'Cancelled', 'No Show'].includes(existing.status)) {
+      throw new BadRequestException(
+        `Cannot modify an appointment that is already ${existing.status}.`,
+      );
+    }
+
     const patch: Record<string, unknown> = {
       updated_at: new Date().toISOString(),
     };
-    if (body.status) patch.status = body.status;
-    if (body.scheduledDate) patch.scheduled_date = body.scheduledDate;
-    if (body.scheduledTime) patch.scheduled_time = body.scheduledTime;
+
+    const nextDate = body.scheduledDate || existing.scheduled_date;
+    const nextTime = body.scheduledTime || existing.scheduled_time;
+    const isReschedule =
+      (body.scheduledDate && body.scheduledDate !== existing.scheduled_date) ||
+      (body.scheduledTime && body.scheduledTime !== existing.scheduled_time);
+
+    if (isReschedule) {
+      const { data: conflict } = await this.supabase.admin
+        .from('appointments')
+        .select('id')
+        .eq('doctor_id', doctorId)
+        .eq('scheduled_date', nextDate)
+        .eq('scheduled_time', nextTime)
+        .neq('id', appointmentId)
+        .in('status', ['Requested', 'Approved', 'Upcoming', 'Waiting'])
+        .is('deleted_at', null)
+        .limit(1)
+        .maybeSingle();
+      if (conflict) {
+        throw new ConflictException(
+          'Target consultation slot already has an active booking.',
+        );
+      }
+      patch.scheduled_date = nextDate;
+      patch.scheduled_time = nextTime;
+      patch.rescheduled_from_date = existing.scheduled_date;
+      patch.rescheduled_from_time = existing.scheduled_time;
+      patch.rescheduled_at = new Date().toISOString();
+      patch.rescheduled_by = user.id;
+    }
+
+    if (body.status && body.status !== existing.status) {
+      const allowedTransitions: Record<string, string[]> = {
+        Approved: ['Requested', 'HOLD'],
+        Upcoming: ['Requested', 'Approved', 'HOLD'],
+        Waiting: ['Requested', 'Approved', 'HOLD', 'Upcoming'],
+        'No Show': ['Approved', 'Upcoming', 'Waiting'],
+        Cancelled: ['Requested', 'Approved', 'HOLD', 'Upcoming', 'Waiting'],
+      };
+      const validFrom = allowedTransitions[body.status];
+      if (!validFrom || !validFrom.includes(existing.status)) {
+        throw new BadRequestException(
+          `Cannot move appointment from ${existing.status} to ${body.status}.`,
+        );
+      }
+      patch.status = body.status;
+      if (body.status === 'Upcoming' || body.status === 'Waiting') {
+        const settledPaymentId = await this.ensureAppointmentPaymentSettled(
+          user,
+          doctorId,
+          existing,
+          body.paymentMethod,
+          body.txnRef,
+        );
+        if (settledPaymentId) {
+          patch.payment_id = settledPaymentId;
+        }
+      }
+      if (body.status === 'Waiting') {
+        patch.checked_in_at = new Date().toISOString();
+        patch.check_in_status = 'checked_in';
+        if (!existing.queue_token) {
+          patch.queue_token = await this.allocateDailyQueueToken(
+            doctorId,
+            nextDate,
+          );
+        }
+      }
+      if (body.status === 'Cancelled' && body.reason) {
+        patch.cancellation_reason = body.reason.trim();
+        patch.cancelled_by = user.id;
+        patch.cancelled_at = new Date().toISOString();
+      }
+    }
+
     if (body.notes !== undefined) patch.notes = body.notes.trim() || null;
 
     const { data, error } = await this.supabase.admin
@@ -3125,40 +3954,489 @@ export class StaffService {
       .maybeSingle();
 
     if (error || !data) {
-      throw new NotFoundException('Appointment not found in this clinic.');
+      throw new InternalServerErrorException(
+        'Unable to update clinic appointment.',
+      );
+    }
+
+    const patientName = existing.patient?.full_name || 'Patient';
+    const when = `${nextDate} at ${nextTime}`;
+
+    if (body.status === 'Cancelled') {
+      const { data: paidPayment } = await this.supabase.admin
+        .from('payments')
+        .select('id, amount')
+        .eq('appointment_id', appointmentId)
+        .eq('status', 'Paid')
+        .maybeSingle();
+      if (paidPayment) {
+        const { data: dupReq } = await this.supabase.admin
+          .from('refund_requests')
+          .select('id')
+          .eq('payment_id', paidPayment.id)
+          .maybeSingle();
+        if (!dupReq) {
+          await this.supabase.admin
+            .from('payments')
+            .update({ status: 'Refund Pending' })
+            .eq('id', paidPayment.id);
+          await this.supabase.admin.from('refund_requests').insert({
+            patient_id: existing.patient_id,
+            patient_name: patientName,
+            payment_id: paidPayment.id,
+            amount: paidPayment.amount,
+            reason: `Cancelled by clinic staff — ${when}`,
+          });
+        }
+      }
+      await this.notifyUserSafe(
+        existing.patient_id,
+        'appointment_cancelled',
+        'Appointment Cancelled',
+        `Your appointment on ${when} was cancelled by the clinic front desk.`,
+        '/patient-dashboard/appointments',
+      );
+    } else if (body.status === 'Approved' || body.status === 'Upcoming') {
+      await this.notifyUserSafe(
+        existing.patient_id,
+        'appointment_approved',
+        body.status === 'Approved'
+          ? 'Appointment Request Approved'
+          : 'Appointment Confirmed',
+        `Your appointment on ${when} has been ${body.status === 'Approved' ? 'approved' : 'confirmed'} by the clinic.`,
+        '/patient-dashboard/appointments',
+      );
+    } else if (body.status === 'Waiting') {
+      await this.notifyUserSafe(
+        doctorId,
+        'appointment_called',
+        'Patient Checked In',
+        `${patientName} checked in for ${when}.`,
+        '/doctor-dashboard/appointments',
+      );
+    } else if (isReschedule) {
+      await this.notifyUserSafe(
+        existing.patient_id,
+        'appointment_approved',
+        'Appointment Rescheduled',
+        `Your appointment was rescheduled to ${when} by the clinic.`,
+        '/patient-dashboard/appointments',
+      );
     }
 
     await this.writeActivity(doctorId, user.id, 'staff_appointment_updated', {
       membershipId: membership.id,
       targetType: 'appointment',
       targetId: appointmentId,
-      safeDetails: { status: data.status },
+      safeDetails: {
+        fromStatus: existing.status,
+        status: data.status,
+        rescheduled: isReschedule,
+      },
     });
 
     return data;
   }
 
-  async staffPatientsList(user: AuthUser, doctorId: string) {
-    await this.requireStaffPermission(user, doctorId, 'patients', 'view');
-    const { data, error } = await this.supabase.admin
+  async staffRecordTriagePrep(
+    user: AuthUser,
+    doctorId: string,
+    appointmentId: string,
+    body: StaffRecordTriageDto,
+  ) {
+    const membership = await this.requireStaffPermission(
+      user,
+      doctorId,
+      'vitals',
+      'create',
+      [['consultations', 'create']],
+    );
+    const { data: apt } = await this.supabase.admin
       .from('appointments')
-      .select(
-        'patient_id, patient:profiles!appointments_patient_id_fkey(id, full_name, phone)',
-      )
+      .select('id, notes, doctor_id, scheduled_date, scheduled_time')
+      .eq('id', appointmentId)
       .eq('doctor_id', doctorId)
       .is('deleted_at', null)
-      .limit(200);
-    if (error) {
+      .maybeSingle();
+
+    if (!apt) {
+      throw new NotFoundException('Appointment not found in this clinic.');
+    }
+
+    const parts = [
+      body.bp ? `BP: ${body.bp.trim()}` : null,
+      body.pulse ? `Pulse: ${body.pulse.trim()}` : null,
+      body.temp ? `Temp: ${body.temp.trim()}` : null,
+      body.weight ? `Weight: ${body.weight.trim()}` : null,
+      body.prepNotes ? `Notes: ${body.prepNotes.trim()}` : null,
+    ].filter(Boolean);
+
+    if (parts.length === 0) {
+      throw new BadRequestException(
+        'Enter at least one triage vital or prep note.',
+      );
+    }
+
+    const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    const entry = `[Triage Prep by ${user.profile.full_name || 'Nurse'} @ ${stamp}]: ${parts.join(' | ')}`;
+    const nextNotes = apt.notes ? `${apt.notes}\n${entry}` : entry;
+
+    const { data, error } = await this.supabase.admin
+      .from('appointments')
+      .update({ notes: nextNotes, updated_at: new Date().toISOString() })
+      .eq('id', appointmentId)
+      .eq('doctor_id', doctorId)
+      .select('id, notes, status')
+      .single();
+
+    if (error || !data) {
+      throw new InternalServerErrorException('Unable to save triage prep.');
+    }
+
+    await this.notifyUserSafe(
+      doctorId,
+      'staff_triage_recorded',
+      'Pre-Consultation Triage Ready',
+      `${user.profile.full_name || 'Nurse'} recorded prep vitals for ${apt.scheduled_date} at ${apt.scheduled_time}.`,
+      '/doctor-dashboard/appointments',
+    );
+
+    await this.writeActivity(doctorId, user.id, 'staff_triage_recorded', {
+      membershipId: membership.id,
+      targetType: 'appointment',
+      targetId: appointmentId,
+    });
+
+    return data;
+  }
+
+  async staffClinicalSupport(user: AuthUser, doctorId: string) {
+    const membership = await this.resolveStaffRosterForDoctor(user, doctorId);
+    const map = membership.membership.permissions_map;
+    const flat = membership.membership.permissions;
+    const canConsult =
+      hasModulePermission(map, flat, 'vitals', 'view') ||
+      hasModulePermission(map, flat, 'consultations', 'view') ||
+      hasModulePermission(map, flat, 'clinical_records', 'view') ||
+      hasModulePermission(map, flat, 'appointments', 'view');
+    const canRx = hasModulePermission(map, flat, 'prescriptions', 'view');
+    const canPlans = hasModulePermission(map, flat, 'lifestyle_plans', 'view');
+
+    if (!canConsult && !canRx && !canPlans) {
+      throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const [consultRes, rxRes, planRes] = await Promise.all([
+      canConsult
+        ? this.supabase.admin
+            .from('appointments')
+            .select(
+              'id, patient_id, type, status, scheduled_date, scheduled_time, notes, patient:profiles!appointments_patient_id_fkey(full_name)',
+            )
+            .eq('doctor_id', doctorId)
+            .gte('scheduled_date', today)
+            .is('deleted_at', null)
+            .order('scheduled_date', { ascending: true })
+            .limit(80)
+        : Promise.resolve({ data: [] }),
+      canRx
+        ? this.supabase.admin
+            .from('prescriptions')
+            .select(
+              'id, patient_id, med_name, dosage, schedule, duration, status, prescribed_at, patient:profiles!prescriptions_patient_id_fkey(full_name)',
+            )
+            .eq('doctor_id', doctorId)
+            .order('created_at', { ascending: false })
+            .limit(60)
+        : Promise.resolve({ data: [] }),
+      canPlans
+        ? this.supabase.admin
+            .from('lifestyle_plans')
+            .select(
+              'id, patient_id, title, diet_type, status, follow_up_date, patient:profiles!lifestyle_plans_patient_id_fkey(full_name)',
+            )
+            .eq('doctor_id', doctorId)
+            .eq('status', 'active')
+            .is('deleted_at', null)
+            .order('created_at', { ascending: false })
+            .limit(60)
+        : Promise.resolve({ data: [] }),
+    ]);
+
+    return {
+      consultations: (consultRes.data || []).map((c: any) => ({
+        ...c,
+        patientName: c.patient?.full_name || 'Patient',
+      })),
+      prescriptions: (rxRes.data || []).map((r: any) => ({
+        ...r,
+        patientName: r.patient?.full_name || 'Patient',
+      })),
+      lifestylePlans: ((planRes as any).data || []).map((l: any) => ({
+        ...l,
+        patientName: l.patient?.full_name || 'Patient',
+      })),
+    };
+  }
+
+  async staffPatientsList(user: AuthUser, doctorId: string, q?: string) {
+    await this.requireStaffPermission(user, doctorId, 'patients', 'view');
+    const [apptsRes, regRes] = await Promise.all([
+      this.supabase.admin
+        .from('appointments')
+        .select(
+          'patient_id, scheduled_date, patient:profiles!appointments_patient_id_fkey(id, full_name, phone, email)',
+        )
+        .eq('doctor_id', doctorId)
+        .is('deleted_at', null)
+        .order('scheduled_date', { ascending: false })
+        .limit(300),
+      this.supabase.admin
+        .from('doctor_staff_activity')
+        .select('target_id')
+        .eq('doctor_id', doctorId)
+        .eq('target_type', 'patient')
+        .limit(200),
+    ]);
+
+    if (apptsRes.error) {
       throw new InternalServerErrorException('Unable to load clinic patients.');
     }
+
     const seen = new Map<string, any>();
-    for (const row of data || []) {
+    for (const row of apptsRes.data || []) {
       const p: any = (row as any).patient;
-      if (p?.id && !seen.has(p.id)) {
-        seen.set(p.id, { id: p.id, full_name: p.full_name, phone: p.phone });
+      if (p?.id) {
+        const cur = seen.get(p.id);
+        if (cur) {
+          cur.visitCount += 1;
+        } else {
+          seen.set(p.id, {
+            id: p.id,
+            full_name: p.full_name,
+            phone: p.phone,
+            email: p.email || null,
+            visitCount: 1,
+            lastVisit: (row as any).scheduled_date || null,
+          });
+        }
       }
     }
-    return Array.from(seen.values());
+
+    const missingIds = (regRes.data || [])
+      .map((r: any) => r.target_id)
+      .filter((id: string) => id && !seen.has(id));
+    if (missingIds.length > 0) {
+      const { data: extraProfiles } = await this.supabase.admin
+        .from('profiles')
+        .select('id, full_name, phone, email')
+        .in('id', missingIds.slice(0, 100))
+        .eq('role', ProfileRole.PATIENT);
+      for (const p of extraProfiles || []) {
+        if (!seen.has(p.id)) {
+          seen.set(p.id, {
+            id: p.id,
+            full_name: p.full_name,
+            phone: p.phone,
+            email: p.email || null,
+            visitCount: 0,
+            lastVisit: null,
+          });
+        }
+      }
+    }
+
+    const all = Array.from(seen.values());
+    const needle = (q || '').trim().toLowerCase();
+    if (!needle) return all;
+    return all.filter((p) => {
+      const hay =
+        `${p.full_name || ''} ${p.phone || ''} ${p.email || ''} ${p.id}`.toLowerCase();
+      return hay.includes(needle);
+    });
+  }
+
+  async staffRegisterPatient(
+    user: AuthUser,
+    doctorId: string,
+    body: StaffRegisterPatientDto,
+  ) {
+    const membership = await this.requireStaffPermission(
+      user,
+      doctorId,
+      'patient_registration',
+      'create',
+      [['patients', 'create']],
+    );
+    const cleanPhone = body.phone.trim();
+    const cleanEmail = body.email ? this.cleanEmail(body.email) : null;
+
+    if (cleanEmail) {
+      const { data: byEmail } = await this.supabase.admin
+        .from('profiles')
+        .select('id, role, full_name, phone, email')
+        .ilike('email', cleanEmail)
+        .maybeSingle();
+      if (byEmail) {
+        if (byEmail.role !== ProfileRole.PATIENT) {
+          throw new ConflictException(
+            'This email belongs to a doctor, staff, or admin account.',
+          );
+        }
+        await this.writeActivity(
+          doctorId,
+          user.id,
+          'front_desk_patient_linked',
+          {
+            membershipId: membership.id,
+            targetType: 'patient',
+            targetId: byEmail.id,
+          },
+        );
+        return { existing: true, patient: byEmail };
+      }
+    }
+
+    const { data: byPhone } = await this.supabase.admin
+      .from('profiles')
+      .select('id, role, full_name, phone, email')
+      .eq('phone', cleanPhone)
+      .eq('role', ProfileRole.PATIENT)
+      .maybeSingle();
+    if (byPhone) {
+      await this.writeActivity(doctorId, user.id, 'front_desk_patient_linked', {
+        membershipId: membership.id,
+        targetType: 'patient',
+        targetId: byPhone.id,
+      });
+      return { existing: true, patient: byPhone };
+    }
+
+    const internalEmail =
+      cleanEmail ||
+      `walkin.${randomBytes(6).toString('hex')}@patient.healnari.local`;
+    const secret = randomBytes(24).toString('hex');
+
+    const { data: authRes, error: authErr } =
+      await this.supabase.admin.auth.admin.createUser({
+        email: internalEmail,
+        password: secret,
+        email_confirm: true,
+        user_metadata: {
+          role: ProfileRole.PATIENT,
+          full_name: body.fullName.trim(),
+          phone: cleanPhone,
+          gender: body.gender || 'Female',
+          registered_by_staff: user.id,
+        },
+      });
+
+    if (authErr || !authRes?.user) {
+      throw new InternalServerErrorException(
+        'Unable to register patient profile. Please retry.',
+      );
+    }
+
+    await this.supabase.admin
+      .from('profiles')
+      .update({
+        full_name: body.fullName.trim(),
+        phone: cleanPhone,
+      })
+      .eq('id', authRes.user.id);
+
+    const { data: patient } = await this.supabase.admin
+      .from('profiles')
+      .select('id, full_name, phone, email')
+      .eq('id', authRes.user.id)
+      .maybeSingle();
+
+    await this.writeActivity(
+      doctorId,
+      user.id,
+      'front_desk_patient_registered',
+      {
+        membershipId: membership.id,
+        targetType: 'patient',
+        targetId: authRes.user.id,
+        safeDetails: { hasEmail: Boolean(cleanEmail) },
+      },
+    );
+
+    return {
+      existing: false,
+      patient: patient || {
+        id: authRes.user.id,
+        full_name: body.fullName.trim(),
+        phone: cleanPhone,
+        email: cleanEmail,
+      },
+    };
+  }
+
+  async staffUpdatePatientBasic(
+    user: AuthUser,
+    doctorId: string,
+    patientId: string,
+    body: StaffUpdatePatientDto,
+  ) {
+    const membership = await this.requireStaffPermission(
+      user,
+      doctorId,
+      'patients',
+      'edit',
+    );
+    const [{ data: careLink }, { data: regLink }] = await Promise.all([
+      this.supabase.admin
+        .from('appointments')
+        .select('id')
+        .eq('doctor_id', doctorId)
+        .eq('patient_id', patientId)
+        .is('deleted_at', null)
+        .limit(1)
+        .maybeSingle(),
+      this.supabase.admin
+        .from('doctor_staff_activity')
+        .select('id')
+        .eq('doctor_id', doctorId)
+        .eq('target_type', 'patient')
+        .eq('target_id', patientId)
+        .limit(1)
+        .maybeSingle(),
+    ]);
+    if (!careLink && !regLink) {
+      throw new ForbiddenException(
+        'Patient does not belong to this clinic roster.',
+      );
+    }
+
+    const patch: Record<string, unknown> = {};
+    if (body.fullName !== undefined) patch.full_name = body.fullName.trim();
+    if (body.phone !== undefined) patch.phone = body.phone.trim();
+    if (Object.keys(patch).length === 0) {
+      throw new BadRequestException('No contact fields provided to update.');
+    }
+
+    const { data: updated, error } = await this.supabase.admin
+      .from('profiles')
+      .update(patch)
+      .eq('id', patientId)
+      .eq('role', ProfileRole.PATIENT)
+      .select('id, full_name, phone, email')
+      .maybeSingle();
+
+    if (error || !updated) {
+      throw new NotFoundException('Patient not found.');
+    }
+
+    await this.writeActivity(doctorId, user.id, 'front_desk_patient_updated', {
+      membershipId: membership.id,
+      targetType: 'patient',
+      targetId: patientId,
+      safeDetails: { fields: Object.keys(patch) },
+    });
+    return updated;
   }
 
   async staffPatientBasic(user: AuthUser, doctorId: string, patientId: string) {
@@ -3211,17 +4489,169 @@ export class StaffService {
     return patient;
   }
 
+  async staffPatientHistory(
+    user: AuthUser,
+    doctorId: string,
+    patientId: string,
+  ) {
+    const membership = await this.requireStaffPermission(
+      user,
+      doctorId,
+      'patients',
+      'view',
+    );
+    const [{ data: careLink, error: linkError }, { data: regLink }] =
+      await Promise.all([
+        this.supabase.admin
+          .from('appointments')
+          .select('id')
+          .eq('doctor_id', doctorId)
+          .eq('patient_id', patientId)
+          .is('deleted_at', null)
+          .limit(1)
+          .maybeSingle(),
+        this.supabase.admin
+          .from('doctor_staff_activity')
+          .select('id')
+          .eq('doctor_id', doctorId)
+          .eq('target_type', 'patient')
+          .eq('target_id', patientId)
+          .limit(1)
+          .maybeSingle(),
+      ]);
+
+    if (linkError) {
+      throw new InternalServerErrorException(
+        'Unable to verify the clinic patient relationship. Please retry.',
+      );
+    }
+    if (!careLink && !regLink) {
+      throw new NotFoundException('Patient not found in this clinic.');
+    }
+
+    const { data: patient, error: patError } = await this.supabase.admin
+      .from('profiles')
+      .select('id, full_name, phone, email, avatar_url, created_at')
+      .eq('id', patientId)
+      .eq('role', ProfileRole.PATIENT)
+      .maybeSingle();
+
+    if (patError || !patient) {
+      throw new NotFoundException('Patient not found in this clinic.');
+    }
+
+    const canViewAppointments = hasModulePermission(
+      membership.permissions_map,
+      membership.permissions,
+      'appointments',
+      'view',
+    );
+    const canViewPayments =
+      hasModulePermission(
+        membership.permissions_map,
+        membership.permissions,
+        'payments',
+        'view',
+      ) ||
+      hasModulePermission(
+        membership.permissions_map,
+        membership.permissions,
+        'billing',
+        'view',
+      ) ||
+      hasModulePermission(
+        membership.permissions_map,
+        membership.permissions,
+        'receipts',
+        'view',
+      );
+
+    const [apptsRes, paymentsRes] = await Promise.all([
+      canViewAppointments
+        ? this.supabase.admin
+            .from('appointments')
+            .select(
+              'id, patient_id, doctor_id, type, status, scheduled_date, scheduled_time, fee, payment_id, queue_token, check_in_status, checked_in_at, reason, notes, cancellation_reason, created_at',
+            )
+            .eq('doctor_id', doctorId)
+            .eq('patient_id', patientId)
+            .is('deleted_at', null)
+            .order('scheduled_date', { ascending: false })
+            .order('scheduled_time', { ascending: false })
+            .limit(100)
+        : Promise.resolve({ data: [] as any[], error: null }),
+      canViewPayments
+        ? this.supabase.admin
+            .from('payments')
+            .select(
+              'id, patient_id, doctor_id, appointment_id, amount, status, method, txn_ref, service, category, created_at',
+            )
+            .eq('doctor_id', doctorId)
+            .eq('patient_id', patientId)
+            .order('created_at', { ascending: false })
+            .limit(100)
+        : Promise.resolve({ data: [] as any[], error: null }),
+    ]);
+
+    const appointments = apptsRes.data || [];
+    const payments = (paymentsRes.data || []).map((row: any) => ({
+      ...row,
+      patientName: patient.full_name,
+    }));
+
+    const totalPaid = payments
+      .filter((p: any) => p.status === 'Paid')
+      .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
+    const totalPending = payments
+      .filter((p: any) => p.status === 'Pending')
+      .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
+    const totalRefunded = payments
+      .filter((p: any) => p.status === 'Refunded')
+      .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
+
+    await this.writeActivity(doctorId, user.id, 'patient_history_viewed', {
+      membershipId: membership.id,
+      targetType: 'patient',
+      targetId: patientId,
+      safeDetails: {
+        appointmentCount: appointments.length,
+        paymentCount: payments.length,
+      },
+    });
+
+    return {
+      patient,
+      appointments,
+      payments,
+      canViewAppointments,
+      canViewPayments,
+      summary: {
+        visitCount: appointments.length,
+        totalPaid,
+        totalPending,
+        totalRefunded,
+        refundPendingCount: payments.filter(
+          (p: any) => p.status === 'Refund Pending',
+        ).length,
+      },
+    };
+  }
+
   async staffBilling(user: AuthUser, doctorId: string) {
     const membership = await this.requireStaffPermission(
       user,
       doctorId,
       'billing',
       'view',
+      [
+        ['payments', 'view'],
+        ['receipts', 'view'],
+      ],
     );
     const { data, error } = await this.supabase.admin
       .from('payments')
       .select(
-        'id, appointment_id, amount, status, method, service, category, created_at',
+        'id, patient_id, appointment_id, amount, status, method, txn_ref, service, category, created_at, patient:profiles!payments_patient_id_fkey(full_name)',
       )
       .eq('doctor_id', doctorId)
       .order('created_at', { ascending: false })
@@ -3231,13 +4661,268 @@ export class StaffService {
         'Unable to load clinic billing records. Please retry.',
       );
     }
-    const result = data || [];
+    const result = (data || []).map(({ patient, ...row }: any) => ({
+      ...row,
+      patientName: patient?.full_name || 'Patient',
+    }));
     await this.writeActivity(doctorId, user.id, 'billing_records_viewed', {
       membershipId: membership.id,
       targetType: 'billing',
       safeDetails: { recordCount: result.length },
     });
     return result;
+  }
+
+  async staffBillingCollect(
+    user: AuthUser,
+    doctorId: string,
+    paymentId: string,
+    body: StaffCollectBillingDto,
+  ) {
+    const membership = await this.requireStaffPermission(
+      user,
+      doctorId,
+      'payments',
+      'edit',
+      [['billing', 'edit']],
+    );
+    const { data: existing } = await this.supabase.admin
+      .from('payments')
+      .select('id, doctor_id, patient_id, appointment_id, amount, status')
+      .eq('id', paymentId)
+      .eq('doctor_id', doctorId)
+      .maybeSingle();
+
+    if (!existing) {
+      throw new NotFoundException('Billing record not found.');
+    }
+    if (existing.status !== 'Pending') {
+      throw new BadRequestException(
+        `Only Pending payments can be collected (currently ${existing.status}).`,
+      );
+    }
+
+    const { data: updated, error } = await this.supabase.admin
+      .from('payments')
+      .update({
+        status: 'Paid',
+        method: body.method,
+        txn_ref: body.txnRef?.trim() || null,
+      })
+      .eq('id', paymentId)
+      .eq('doctor_id', doctorId)
+      .select('*')
+      .single();
+
+    if (error || !updated) {
+      throw new InternalServerErrorException(
+        'Unable to record offline collection.',
+      );
+    }
+
+    if (existing.appointment_id) {
+      const { data: linkedAppt } = await this.supabase.admin
+        .from('appointments')
+        .select('id, status, scheduled_date, reason, notes, queue_token')
+        .eq('id', existing.appointment_id)
+        .eq('doctor_id', doctorId)
+        .maybeSingle();
+
+      if (linkedAppt) {
+        const isWalkIn =
+          String(linkedAppt.reason || '').includes('[Walk-In]') ||
+          String(linkedAppt.notes || '').includes('[Walk-In]');
+        if (
+          isWalkIn &&
+          ['Requested', 'Approved', 'HOLD'].includes(linkedAppt.status)
+        ) {
+          const token =
+            linkedAppt.queue_token ||
+            (await this.allocateDailyQueueToken(
+              doctorId,
+              linkedAppt.scheduled_date,
+            ));
+          await this.supabase.admin
+            .from('appointments')
+            .update({
+              payment_id: paymentId,
+              status: 'Waiting',
+              check_in_status: 'checked_in',
+              checked_in_at: new Date().toISOString(),
+              queue_token: token,
+            })
+            .eq('id', existing.appointment_id)
+            .eq('doctor_id', doctorId);
+        } else {
+          await this.supabase.admin
+            .from('appointments')
+            .update({
+              payment_id: paymentId,
+              ...(['Requested', 'Approved', 'HOLD'].includes(linkedAppt.status)
+                ? { status: 'Upcoming' }
+                : {}),
+            })
+            .eq('id', existing.appointment_id)
+            .eq('doctor_id', doctorId);
+        }
+      }
+    }
+
+    await this.notifyUserSafe(
+      existing.patient_id,
+      'payment_success',
+      'Clinic Payment Received',
+      `Your clinic payment (${body.method}) was recorded by the billing desk.`,
+      '/patient-dashboard/billing',
+    );
+
+    await this.writeActivity(doctorId, user.id, 'staff_payment_collected', {
+      membershipId: membership.id,
+      targetType: 'payment',
+      targetId: paymentId,
+      safeDetails: { method: body.method, amount: existing.amount },
+    });
+
+    return updated;
+  }
+
+  async staffInitiateRefund(
+    user: AuthUser,
+    doctorId: string,
+    paymentId: string,
+    body: StaffInitiateRefundDto,
+  ) {
+    const membership = await this.requireStaffPermission(
+      user,
+      doctorId,
+      'refunds',
+      'create',
+      [['billing', 'edit']],
+    );
+    const { data: payment } = await this.supabase.admin
+      .from('payments')
+      .select(
+        'id, doctor_id, patient_id, appointment_id, amount, status, patient:profiles!payments_patient_id_fkey(full_name)',
+      )
+      .eq('id', paymentId)
+      .eq('doctor_id', doctorId)
+      .maybeSingle();
+
+    if (!payment) throw new NotFoundException('Billing record not found.');
+    if (payment.status !== 'Paid') {
+      throw new BadRequestException(
+        `Refund requests can only be submitted for Paid transactions (currently ${payment.status}).`,
+      );
+    }
+
+    const { data: dupReq } = await this.supabase.admin
+      .from('refund_requests')
+      .select('id')
+      .eq('payment_id', paymentId)
+      .maybeSingle();
+    if (dupReq) {
+      throw new ConflictException(
+        'A refund request already exists for this payment.',
+      );
+    }
+
+    await this.supabase.admin
+      .from('payments')
+      .update({ status: 'Refund Pending' })
+      .eq('id', paymentId)
+      .eq('doctor_id', doctorId);
+
+    const { data: refundRow, error } = await this.supabase.admin
+      .from('refund_requests')
+      .insert({
+        patient_id: payment.patient_id,
+        patient_name: (payment.patient as any)?.full_name || 'Patient',
+        payment_id: paymentId,
+        amount: payment.amount,
+        reason: body.reason.trim(),
+      })
+      .select('*')
+      .single();
+
+    if (error || !refundRow) {
+      throw new InternalServerErrorException(
+        'Unable to submit refund request.',
+      );
+    }
+
+    await this.notifyUserSafe(
+      doctorId,
+      'staff_refund_requested',
+      'Refund Request Submitted',
+      `Billing/Front Desk initiated a refund request (${payment.amount}) for ${(payment.patient as any)?.full_name || 'Patient'}.`,
+      '/doctor-dashboard/billing',
+    );
+
+    await this.writeActivity(doctorId, user.id, 'staff_refund_requested', {
+      membershipId: membership.id,
+      targetType: 'payment',
+      targetId: paymentId,
+      safeDetails: { amount: payment.amount },
+    });
+
+    return refundRow;
+  }
+
+  async staffManagerCreateTask(
+    user: AuthUser,
+    doctorId: string,
+    body: CreateStaffTaskDto,
+  ) {
+    const membership = await this.requireStaffPermission(
+      user,
+      doctorId,
+      'staff_management',
+      'edit',
+    );
+    const { data: target } = await this.supabase.admin
+      .from('staff_members')
+      .select('id, staff_user_id')
+      .eq('id', body.staffId)
+      .eq('doctor_id', doctorId)
+      .maybeSingle();
+    if (!target) {
+      throw new NotFoundException('Staff member not found in this clinic.');
+    }
+
+    const { data, error } = await this.supabase.admin
+      .from('staff_tasks')
+      .insert({
+        doctor_id: doctorId,
+        staff_id: body.staffId,
+        assigned_by: user.id,
+        title: body.title.trim(),
+        description: body.description?.trim() || null,
+        category: body.category || 'Operations',
+        priority: body.priority || 'Medium',
+        due_date: body.dueDate || null,
+      })
+      .select('*')
+      .single();
+
+    if (error || !data) {
+      throw new InternalServerErrorException('Unable to assign clinic task.');
+    }
+
+    await this.notifyUserSafe(
+      target.staff_user_id,
+      'staff_task_assigned',
+      'New Clinic Task Assigned',
+      `Task: ${body.title.trim()}`,
+      '/staff-dashboard/tasks',
+    );
+
+    await this.writeActivity(doctorId, user.id, 'staff_task_assigned', {
+      membershipId: membership.id,
+      targetType: 'staff_task',
+      targetId: data.id,
+    });
+
+    return data;
   }
 
   async staffManagerOperations(user: AuthUser, doctorId: string) {

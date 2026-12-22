@@ -354,3 +354,129 @@ describe('AppointmentsService.list', () => {
     );
   });
 });
+
+describe('AppointmentsService doctor offline & walk-in operations', () => {
+  it('blocks unverified doctors and creates a Waiting walk-in token with Cash settlement', async () => {
+    const unverifiedDoctor: AuthUser = {
+      id: 'doc-unverified',
+      email: 'u@x.com',
+      profile: {
+        id: 'doc-unverified',
+        role: ProfileRole.DOCTOR,
+        kyc_verified: false,
+      } as any,
+    };
+
+    const unverifiedSvc = new AppointmentsService(
+      { admin: { from: jest.fn() } } as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+    );
+
+    await expect(
+      unverifiedSvc.doctorCreateOfflineOrWalkIn(unverifiedDoctor, {
+        patientId: 'pat-1',
+      }),
+    ).rejects.toThrow();
+
+    const verifiedDoctor: AuthUser = {
+      id: 'doc-1',
+      email: 'doc@x.com',
+      profile: {
+        id: 'doc-1',
+        role: ProfileRole.DOCTOR,
+        kyc_verified: true,
+        timezone: 'Asia/Kolkata',
+      } as any,
+    };
+
+    const from = jest.fn((table: string) => {
+      if (table === 'profiles') {
+        const node: any = {
+          select: jest.fn((cols: string) => ({
+            eq: jest.fn(() => ({
+              eq: jest.fn(() => ({
+                maybeSingle: jest.fn().mockResolvedValue({
+                  data: {
+                    id: 'pat-1',
+                    full_name: 'Meera Nair',
+                    phone: '9876543210',
+                    email: null,
+                    role: ProfileRole.PATIENT,
+                  },
+                  error: null,
+                }),
+              })),
+              maybeSingle: jest.fn().mockResolvedValue({
+                data: cols.includes('consultation_fee')
+                  ? { consultation_fee: 700, specialty: 'Gynecology' }
+                  : null,
+                error: null,
+              }),
+            })),
+          })),
+        };
+        return node;
+      }
+      if (table === 'appointments') {
+        const chain: any = {
+          select: jest.fn(() => chain),
+          eq: jest.fn(() => chain),
+          is: jest.fn(() => chain),
+          update: jest.fn(() => chain),
+          then: (resolve: any) =>
+            Promise.resolve({ data: [], error: null }).then(resolve),
+          insert: jest.fn((payload: any) => ({
+            select: jest.fn(() => ({
+              single: jest.fn().mockResolvedValue({
+                data: {
+                  id: 'apt-doc-walk',
+                  ...payload,
+                  patient: { full_name: 'Meera Nair', avatar_url: null },
+                  doctor: { full_name: 'Dr. Sarah', avatar_url: null },
+                },
+                error: null,
+              }),
+            })),
+          })),
+        };
+        return chain;
+      }
+      if (table === 'payments') {
+        return {
+          insert: jest.fn((payload: any) => ({
+            select: jest.fn(() => ({
+              maybeSingle: jest.fn().mockResolvedValue({
+                data: { id: 'pay-doc-walk', ...payload },
+                error: null,
+              }),
+            })),
+          })),
+        };
+      }
+      return { select: jest.fn() };
+    });
+
+    const svc = new AppointmentsService(
+      { admin: { from } } as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+    );
+
+    const res = await svc.doctorCreateOfflineOrWalkIn(verifiedDoctor, {
+      patientId: 'pat-1',
+      isWalkIn: true,
+      paymentMethod: 'Cash',
+      reason: 'Walk-in PCOS follow-up',
+    });
+
+    expect(res.token).toBe('T-01');
+    expect(res.appointment.status).toBe('Waiting');
+    expect(res.payment?.status).toBe('Paid');
+    expect(res.payment?.method).toBe('Cash');
+  });
+});

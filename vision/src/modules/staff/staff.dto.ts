@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsArray,
+  IsBoolean,
   IsEmail,
   IsIn,
   IsInt,
@@ -595,6 +596,17 @@ export class MarkAttendanceDto {
   @IsString()
   @MaxLength(300)
   notes?: string;
+
+  @ApiProperty({ required: false, enum: ['Cash', 'UPI', 'Card'] })
+  @IsOptional()
+  @IsIn(['Cash', 'UPI', 'Card'])
+  paymentMethod?: 'Cash' | 'UPI' | 'Card';
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  txnRef?: string;
 }
 
 export class BulkAttendanceDto {
@@ -829,12 +841,109 @@ export class StaffUpdateAppointmentDto {
   @IsString()
   @MaxLength(300)
   notes?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  reason?: string;
+
+  @ApiProperty({ required: false, enum: ['Cash', 'UPI', 'Card'] })
+  @IsOptional()
+  @IsIn(['Cash', 'UPI', 'Card'])
+  paymentMethod?: 'Cash' | 'UPI' | 'Card';
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  txnRef?: string;
+}
+
+export class StaffCheckInDto {
+  @ApiProperty({ required: false, enum: ['Cash', 'UPI', 'Card'] })
+  @IsOptional()
+  @IsIn(['Cash', 'UPI', 'Card'])
+  paymentMethod?: 'Cash' | 'UPI' | 'Card';
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  txnRef?: string;
+}
+
+export class StaffRecordTriageDto {
+  @ApiProperty({ required: false, example: '120/80 mmHg' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  bp?: string;
+
+  @ApiProperty({ required: false, example: '76 bpm' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  pulse?: string;
+
+  @ApiProperty({ required: false, example: '98.4 F' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  temp?: string;
+
+  @ApiProperty({ required: false, example: '62 kg' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  weight?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(400)
+  prepNotes?: string;
+}
+
+export class StaffCollectBillingDto {
+  @ApiProperty({ enum: ['Cash', 'UPI', 'Card'] })
+  @IsIn(['Cash', 'UPI', 'Card'])
+  method: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  txnRef?: string;
 }
 
 export class StaffCreateAppointmentDto {
-  @ApiProperty()
+  @ApiProperty({ required: false })
+  @IsOptional()
   @IsUUID()
-  patientId: string;
+  patientId?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  patientName?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  patientPhone?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsEmail()
+  patientEmail?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsBoolean()
+  isWalkIn?: boolean;
 
   @ApiProperty({ example: '2026-12-25' })
   @IsString()
@@ -857,6 +966,17 @@ export class StaffCreateAppointmentDto {
   @IsString()
   @MaxLength(300)
   notes?: string;
+
+  @ApiProperty({ required: false, enum: ['Cash', 'UPI', 'Card'] })
+  @IsOptional()
+  @IsIn(['Cash', 'UPI', 'Card'])
+  paymentMethod?: 'Cash' | 'UPI' | 'Card';
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  txnRef?: string;
 }
 
 export class GenerateStaffPayrollDto {
@@ -958,4 +1078,94 @@ export class UpdateStaffPayrollDto {
   @IsString()
   @MaxLength(400)
   notes?: string;
+}
+
+export class StaffRegisterPatientDto {
+  @ApiProperty()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  fullName: string;
+
+  @ApiProperty()
+  @IsString()
+  @Matches(/^[0-9+\s\-()]{7,20}$/)
+  phone: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsEmail()
+  @MaxLength(254)
+  email?: string;
+
+  @ApiProperty({ required: false, enum: ['Female', 'Male', 'Other'] })
+  @IsOptional()
+  @IsIn(['Female', 'Male', 'Other'])
+  gender?: string;
+}
+
+export class StaffUpdatePatientDto {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  fullName?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @Matches(/^[0-9+\s\-()]{7,20}$/)
+  phone?: string;
+}
+
+export class StaffWalkInDto {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsUUID()
+  patientId?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  patientName?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @Matches(/^[0-9+\s\-()]{7,20}$/)
+  patientPhone?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsEmail()
+  @MaxLength(254)
+  patientEmail?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  reason?: string;
+
+  @ApiProperty({ required: false, enum: ['Cash', 'UPI', 'Card'] })
+  @IsOptional()
+  @IsIn(['Cash', 'UPI', 'Card'])
+  paymentMethod?: 'Cash' | 'UPI' | 'Card';
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  txnRef?: string;
+}
+
+export class StaffInitiateRefundDto {
+  @ApiProperty()
+  @IsString()
+  @MinLength(3)
+  @MaxLength(300)
+  reason: string;
 }

@@ -13,6 +13,9 @@ import {
   ChevronDown,
   ShieldAlert,
   Bell,
+  ListOrdered,
+  FileText,
+  Stethoscope,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useNotifications } from '../../context/NotificationsContext.jsx';
@@ -81,13 +84,19 @@ function StaffLayoutInner() {
     const clinicItems = [
       { name: 'Dashboard', icon: LayoutDashboard, path: '/staff-dashboard', end: true },
     ];
+    if (can('doctor_queue', 'view') || can('appointments', 'view')) {
+      clinicItems.push({ name: 'Doctor Live Queue', icon: ListOrdered, path: '/staff-dashboard/queue' });
+    }
     if (can('appointments', 'view')) {
       clinicItems.push({ name: 'Appointments', icon: CalendarCheck, path: '/staff-dashboard/appointments' });
     }
-    if (can('patients', 'view')) {
+    if (can('vitals', 'view') || can('consultations', 'view') || can('prescriptions', 'view') || can('lifestyle_plans', 'view')) {
+      clinicItems.push({ name: 'Clinical Prep & Rx', icon: Stethoscope, path: '/staff-dashboard/clinical' });
+    }
+    if (can('patients', 'view') || can('patient_registration', 'view')) {
       clinicItems.push({ name: 'Patients', icon: Users, path: '/staff-dashboard/patients' });
     }
-    if (can('billing', 'view')) {
+    if (can('billing', 'view') || can('payments', 'view') || can('receipts', 'view')) {
       clinicItems.push({ name: 'Billing & Payments', icon: Wallet, path: '/staff-dashboard/billing' });
     }
     if (can('staff_management', 'view')) {
@@ -98,6 +107,7 @@ function StaffLayoutInner() {
       { name: 'Attendance & Shift', icon: Clock, path: '/staff-dashboard/attendance' },
       { name: 'My Leaves', icon: CalendarDays, path: '/staff-dashboard/leaves' },
       { name: 'My Tasks', icon: CheckSquare, path: '/staff-dashboard/tasks' },
+      { name: 'My Payslips', icon: FileText, path: '/staff-dashboard/payslips' },
     ];
 
     return [
@@ -139,7 +149,11 @@ function StaffLayoutInner() {
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
         user={{ name: user?.name || 'Team Member' }}
-        userSubtitle={activeTeam ? activeTeam.doctorName : 'Staff Portal'}
+        userSubtitle={
+          activeTeam
+            ? activeTeam.role_name || activeTeam.designation || 'Clinic Staff'
+            : 'Clinic Staff'
+        }
         avatarUrl={user?.avatarUrl}
         onLogout={handleLogout}
       />

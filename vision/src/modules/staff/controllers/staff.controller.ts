@@ -25,9 +25,16 @@ import {
   RequestAttendanceCorrectionDto,
   ReviewAttendanceCorrectionDto,
   StaffApplyLeaveDto,
+  StaffCheckInDto,
   StaffClockDto,
+  StaffCollectBillingDto,
   StaffCreateAppointmentDto,
+  StaffInitiateRefundDto,
+  StaffRecordTriageDto,
+  StaffRegisterPatientDto,
   StaffUpdateAppointmentDto,
+  StaffUpdatePatientDto,
+  StaffWalkInDto,
   UpdateLeaveDto,
   UpdateMembershipDto,
   UpdateStaffDto,
@@ -278,6 +285,50 @@ export class StaffController {
     );
   }
 
+  @Get('me/teams/:doctorId/queue')
+  @ApiParam({ name: 'doctorId' })
+  async staffDoctorQueue(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+    @Query('date') date?: string,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffDoctorQueue(user, doctorId, date),
+      SUCCESS_MESSAGES.DATA_RETRIEVED,
+    );
+  }
+
+  @Post('me/teams/:doctorId/walk-in')
+  @ApiParam({ name: 'doctorId' })
+  async staffWalkIn(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+    @Body() body: StaffWalkInDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffWalkInAppointment(user, doctorId, body),
+      'Walk-in patient added to live doctor queue.',
+    );
+  }
+
+  @Post('me/teams/:doctorId/appointments/:appointmentId/check-in')
+  async staffCheckInAppointment(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+    @Param('appointmentId', new ParseUUIDPipe()) appointmentId: string,
+    @Body() body?: StaffCheckInDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffCheckInAppointment(
+        user,
+        doctorId,
+        appointmentId,
+        body,
+      ),
+      'Patient checked in and queue token assigned.',
+    );
+  }
+
   @Get('me/teams/:doctorId/appointments')
   @ApiParam({ name: 'doctorId' })
   async staffAppointments(
@@ -321,15 +372,77 @@ export class StaffController {
     );
   }
 
+  @Post('me/teams/:doctorId/appointments/:appointmentId/triage')
+  async staffRecordTriage(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+    @Param('appointmentId', new ParseUUIDPipe()) appointmentId: string,
+    @Body() body: StaffRecordTriageDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffRecordTriagePrep(
+        user,
+        doctorId,
+        appointmentId,
+        body,
+      ),
+      'Pre-consultation vitals recorded.',
+    );
+  }
+
+  @Get('me/teams/:doctorId/clinical')
+  @ApiParam({ name: 'doctorId' })
+  async staffClinicalSupport(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffClinicalSupport(user, doctorId),
+      SUCCESS_MESSAGES.DATA_RETRIEVED,
+    );
+  }
+
   @Get('me/teams/:doctorId/patients')
   @ApiParam({ name: 'doctorId' })
   async staffPatientsList(
     @CurrentUser() user: AuthUser,
     @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+    @Query('q') q?: string,
   ) {
     return ResponseHelper.success(
-      await this.staffService.staffPatientsList(user, doctorId),
+      await this.staffService.staffPatientsList(user, doctorId, q),
       SUCCESS_MESSAGES.DATA_RETRIEVED,
+    );
+  }
+
+  @Post('me/teams/:doctorId/patients')
+  @ApiParam({ name: 'doctorId' })
+  async staffRegisterPatient(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+    @Body() body: StaffRegisterPatientDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffRegisterPatient(user, doctorId, body),
+      'Patient registered for clinic front desk.',
+    );
+  }
+
+  @Put('me/teams/:doctorId/patients/:patientId')
+  async staffUpdatePatientBasic(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+    @Param('patientId', new ParseUUIDPipe()) patientId: string,
+    @Body() body: StaffUpdatePatientDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffUpdatePatientBasic(
+        user,
+        doctorId,
+        patientId,
+        body,
+      ),
+      'Patient contact information updated.',
     );
   }
 
@@ -345,6 +458,18 @@ export class StaffController {
     );
   }
 
+  @Get('me/teams/:doctorId/patients/:patientId/history')
+  async staffPatientHistory(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+    @Param('patientId', new ParseUUIDPipe()) patientId: string,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffPatientHistory(user, doctorId, patientId),
+      SUCCESS_MESSAGES.DATA_RETRIEVED,
+    );
+  }
+
   @Get('me/teams/:doctorId/billing')
   @ApiParam({ name: 'doctorId' })
   async staffBilling(
@@ -354,6 +479,55 @@ export class StaffController {
     return ResponseHelper.success(
       await this.staffService.staffBilling(user, doctorId),
       SUCCESS_MESSAGES.DATA_RETRIEVED,
+    );
+  }
+
+  @Put('me/teams/:doctorId/billing/:paymentId/collect')
+  async staffCollectBilling(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+    @Param('paymentId', new ParseUUIDPipe()) paymentId: string,
+    @Body() body: StaffCollectBillingDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffBillingCollect(
+        user,
+        doctorId,
+        paymentId,
+        body,
+      ),
+      'Payment recorded as Paid.',
+    );
+  }
+
+  @Post('me/teams/:doctorId/billing/:paymentId/refund-request')
+  async staffInitiateRefund(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+    @Param('paymentId', new ParseUUIDPipe()) paymentId: string,
+    @Body() body: StaffInitiateRefundDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffInitiateRefund(
+        user,
+        doctorId,
+        paymentId,
+        body,
+      ),
+      'Refund request submitted for approval.',
+    );
+  }
+
+  @Post('me/teams/:doctorId/tasks')
+  @ApiParam({ name: 'doctorId' })
+  async staffManagerCreateTask(
+    @CurrentUser() user: AuthUser,
+    @Param('doctorId', new ParseUUIDPipe()) doctorId: string,
+    @Body() body: CreateStaffTaskDto,
+  ) {
+    return ResponseHelper.success(
+      await this.staffService.staffManagerCreateTask(user, doctorId, body),
+      'Task assigned.',
     );
   }
 

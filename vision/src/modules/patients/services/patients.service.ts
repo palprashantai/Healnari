@@ -302,12 +302,72 @@ export class PatientsService {
   async create(user: AuthUser, body: CreatePatientDto) {
     this.requireVerifiedDoctor(user);
 
-    if (!body.email) {
+    const rawEmail = body.email ? body.email.trim().toLowerCase() : null;
+    const rawPhone = body.phone ? body.phone.trim() : null;
+    if (!rawEmail && !rawPhone) {
       throw new BadRequestException(
-        'A patient email is required to create an account the patient can access.',
+        'Provide either a phone number or an email address to add an offline patient.',
       );
     }
-    const email = body.email.trim().toLowerCase();
+
+    // Reuse an existing patient profile instead of failing for returning walk-ins.
+    if (rawEmail) {
+      const { data: existingByEmail } = await this.supabase.admin
+        .from('profiles')
+        .select('*')
+        .ilike('email', rawEmail)
+        .maybeSingle();
+      if (existingByEmail) {
+        if (existingByEmail.role !== ProfileRole.PATIENT) {
+          throw new ConflictException({
+            message:
+              'This email address belongs to a doctor, staff, or admin account.',
+            errorCode: ERROR_CODES.CONFLICT_DUPLICATE_EMAIL,
+          });
+        }
+        const { data: rec } = await this.supabase.admin
+          .from('patient_records')
+          .select()
+          .eq('patient_id', existingByEmail.id)
+          .is('deleted_at', null)
+          .maybeSingle();
+        if (rec && !rec.created_by_doctor_id) {
+          await this.supabase.admin
+            .from('patient_records')
+            .update({ created_by_doctor_id: user.id })
+            .eq('patient_id', existingByEmail.id);
+        }
+        return this.assemble(existingByEmail as Profile, rec || null);
+      }
+    }
+
+    if (rawPhone) {
+      const { data: existingByPhone } = await this.supabase.admin
+        .from('profiles')
+        .select('*')
+        .eq('phone', rawPhone)
+        .eq('role', ProfileRole.PATIENT)
+        .maybeSingle();
+      if (existingByPhone) {
+        const { data: rec } = await this.supabase.admin
+          .from('patient_records')
+          .select()
+          .eq('patient_id', existingByPhone.id)
+          .is('deleted_at', null)
+          .maybeSingle();
+        if (rec && !rec.created_by_doctor_id) {
+          await this.supabase.admin
+            .from('patient_records')
+            .update({ created_by_doctor_id: user.id })
+            .eq('patient_id', existingByPhone.id);
+        }
+        return this.assemble(existingByPhone as Profile, rec || null);
+      }
+    }
+
+    const email =
+      rawEmail ||
+      `walkin.${randomBytes(6).toString('hex')}@patient.healnari.local`;
     const password = randomBytes(12).toString('base64url') + 'A1!';
     const { data, error } = await this.supabase.admin.auth.admin.createUser({
       email,
@@ -348,10 +408,10 @@ export class PatientsService {
     let createdProfile: Profile | null = null;
     let setupEmailDelivered = false;
     try {
-      if (body.phone || body.bloodGroup) {
+      if (rawPhone || body.bloodGroup) {
         const { error: updateProfileError } = await this.supabase.admin
           .from('profiles')
-          .update({ phone: body.phone })
+          .update({ phone: rawPhone })
           .eq('id', data.user.id);
         this.requireDatabaseResult(
           updateProfileError,
@@ -381,40 +441,42 @@ export class PatientsService {
           'Patient record was not available to establish care. Please retry.',
         );
 
-      const { data: setupLink, error: setupLinkError } =
-        await this.supabase.admin.auth.admin.generateLink({
-          type: 'recovery',
-          email,
-          options: { redirectTo: this.email.getUrl('/reset-password') },
+      if (rawEmail) {
+        const { data: setupLink, error: setupLinkError } =
+          await this.supabase.admin.auth.admin.generateLink({
+            type: 'recovery',
+            email: rawEmail,
+            options: { redirectTo: this.email.getUrl('/reset-password') },
+          });
+        if (setupLinkError || !setupLink?.properties?.action_link) {
+          this.logger.error(
+            `Patient account created but password setup link failed for ${data.user.id}: ${setupLinkError?.message || 'missing action link'}`,
+          );
+          throw new InternalServerErrorException(
+            'Patient account was created but password setup could not be sent. Use password recovery to activate it.',
+          );
+        }
+        const setupEmailSent = await this.email.sendTemplateEmail({
+          templateKey: 'patient_account_setup',
+          to: rawEmail,
+          variables: {
+            patientName: body.name,
+            setupUrl: setupLink.properties.action_link,
+          },
+          entityType: 'patient',
+          entityId: data.user.id,
+          event: 'patient_account_created',
         });
-      if (setupLinkError || !setupLink?.properties?.action_link) {
-        this.logger.error(
-          `Patient account created but password setup link failed for ${data.user.id}: ${setupLinkError?.message || 'missing action link'}`,
-        );
-        throw new InternalServerErrorException(
-          'Patient account was created but password setup could not be sent. Use password recovery to activate it.',
-        );
+        if (!setupEmailSent) {
+          this.logger.error(
+            `Patient account created but setup email failed for ${data.user.id}`,
+          );
+          throw new InternalServerErrorException(
+            'Patient account was created but password setup email could not be sent. Use password recovery to activate it.',
+          );
+        }
+        setupEmailDelivered = true;
       }
-      const setupEmailSent = await this.email.sendTemplateEmail({
-        templateKey: 'patient_account_setup',
-        to: email,
-        variables: {
-          patientName: body.name,
-          setupUrl: setupLink.properties.action_link,
-        },
-        entityType: 'patient',
-        entityId: data.user.id,
-        event: 'patient_account_created',
-      });
-      if (!setupEmailSent) {
-        this.logger.error(
-          `Patient account created but setup email failed for ${data.user.id}`,
-        );
-        throw new InternalServerErrorException(
-          'Patient account was created but password setup email could not be sent. Use password recovery to activate it.',
-        );
-      }
-      setupEmailDelivered = true;
 
       const { data: profile, error: profileReadError } =
         await this.supabase.admin
@@ -445,9 +507,6 @@ export class PatientsService {
 
       return this.assemble(profile, record || null);
     } catch (err: any) {
-      // Before an account is returned, remove partially created auth/profile/
-      // record rows. Once the setup email stage is reached, preserve the
-      // account so the patient can recover access through password reset.
       if (!createdProfile && !setupEmailDelivered) {
         const { error: cleanupError } =
           await this.supabase.admin.auth.admin.deleteUser(data.user.id);

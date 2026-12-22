@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Users,
-  UserPlus,
   ShieldCheck,
   Clock,
   CalendarDays,
@@ -11,14 +9,13 @@ import {
   Pencil,
   Mail,
   Trash2,
-  Building2,
   ChevronLeft,
   ChevronRight,
   ArrowUpDown,
   UserCheck,
-  UserX,
+  Users,
+  UserPlus,
   CheckCircle2,
-  History,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../components/Toast.jsx';
@@ -51,7 +48,7 @@ export default function DoctorStaff() {
   const [monthAttendanceRows, setMonthAttendanceRows] = useState([]);
 
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState('overview'); // overview | directory | roles | attendance | shifts | leaves | audit
+  const [tab, setTab] = useState('directory'); // directory | attendance | shifts | leaves | roles | audit
   const [attendanceDate, setAttendanceDate] = useState(() => todayLocalStr());
 
   // Directory filters, search, sort & pagination
@@ -338,51 +335,72 @@ export default function DoctorStaff() {
 
   const pendingLeaves = rawLeaves.filter((l) => l.status === 'Pending');
   const pendingInvitesList = invitations.filter((i) => i.status === 'pending');
+  const openTasksCount = tasks.filter((t) => t.status !== 'Completed').length;
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+    <div className="space-y-5 pb-16 animate-fade-in">
+      {/* Compact Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#244C40] bg-[#EBF1EE] border border-[#C8D9CE] px-3 py-1 rounded-full mb-2">
-            <Building2 className="w-3.5 h-3.5" /> Clinic HRMS &amp; RBAC
-          </span>
-          <h1 className="text-2xl font-extrabold text-[#26352F] font-display">Staff Management &amp; Operations</h1>
-          <p className="text-sm text-[#58685F] mt-0.5">
-            Manage clinic roles, least-privilege RBAC permissions, independent staff logins, attendance, shifts, leaves, and tasks.
+          <h1 className="text-2xl font-extrabold text-[#26352F] font-display tracking-tight">
+            Staff Management
+          </h1>
+          <p className="text-xs sm:text-sm text-[#58685F] mt-0.5">
+            Clinic team directory, attendance, shift schedules, payslips, leaves, and RBAC permissions.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2.5">
-          <button onClick={() => setTab('roles')} className="btn-outline text-xs">
-            <ShieldCheck className="w-4 h-4" /> Manage Roles
-          </button>
-          <button onClick={() => { setEditTarget(null); setWizardOpen(true); }} className="btn-primary text-xs">
-            <UserPlus className="w-4 h-4" /> Add / Invite Staff
-          </button>
-        </div>
+        <button
+          onClick={() => { setEditTarget(null); setWizardOpen(true); }}
+          className="btn-primary text-xs shrink-0"
+        >
+          <UserPlus className="w-4 h-4" /> Add / Invite Staff
+        </button>
       </div>
 
-      {/* 6 Overview Summary KPIs */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      {/* Unified 4-Card KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: 'Total Staff', value: summary.total ?? staff.length, icon: Users, tone: 'bg-[#EBF1EE] text-[#244C40]' },
-          { label: 'Active Staff', value: summary.active ?? 0, icon: UserCheck, tone: 'bg-[#EDF6F2] text-[#2E7D5B]' },
-          { label: 'Inactive', value: summary.inactive ?? 0, icon: UserX, tone: 'bg-[#F0EFE9] text-[#58685F]' },
-          { label: 'Pending Invites', value: summary.pendingInvitations ?? 0, icon: Mail, tone: 'bg-[#FBF5EA] text-[#8F601C]' },
-          { label: 'Present Today', value: summary.presentToday ?? 0, icon: CheckCircle2, tone: 'bg-[#EDF6F2] text-[#2E7D5B]' },
-          { label: 'On Leave Today', value: summary.onLeaveToday ?? 0, icon: CalendarDays, tone: 'bg-[#FBF2F1] text-[#824B45]' },
+          {
+            label: 'Team Roster',
+            value: summary.total ?? staff.length,
+            sub: `${summary.active ?? 0} active · ${summary.inactive ?? 0} inactive`,
+            icon: Users,
+            tone: 'bg-[#EBF1EE] text-[#244C40]',
+          },
+          {
+            label: 'Present Today',
+            value: summary.presentToday ?? 0,
+            sub: `${summary.onLeaveToday ?? 0} on leave today`,
+            icon: CheckCircle2,
+            tone: 'bg-[#EDF6F2] text-[#246649]',
+          },
+          {
+            label: 'Pending Invites',
+            value: summary.pendingInvitations ?? pendingInvitesList.length,
+            sub: '7-day email invite links',
+            icon: Mail,
+            tone: 'bg-[#FBF5EA] text-[#8F601C]',
+          },
+          {
+            label: 'Open Reviews',
+            value: pendingLeaves.length + openTasksCount,
+            sub: `${pendingLeaves.length} leave · ${openTasksCount} open tasks`,
+            icon: UserCheck,
+            tone: 'bg-[#FBF2F1] text-[#824B45]',
+          },
         ].map((kpi) => {
           const Icon = kpi.icon;
           return (
-            <div key={kpi.label} className="bg-white rounded-2xl border border-[#E5E9E3] p-4 shadow-xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-[#58685F]">{kpi.label}</span>
-                <span className={`w-8 h-8 rounded-xl flex items-center justify-center ${kpi.tone}`}>
-                  <Icon className="w-4 h-4" />
-                </span>
+            <div key={kpi.label} className="bg-white rounded-2xl border border-[#E5E9E3] px-4 py-3.5 shadow-xs flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#58685F]">{kpi.label}</p>
+                <p className="text-2xl font-extrabold text-[#26352F] mt-0.5 tabular-nums leading-tight">{kpi.value}</p>
+                <p className="text-[11px] text-[#718078] mt-0.5 truncate">{kpi.sub}</p>
               </div>
-              <div className="text-2xl font-extrabold text-[#26352F] mt-2 tabular-nums">{kpi.value}</div>
+              <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${kpi.tone}`}>
+                <Icon className="w-5 h-5" />
+              </span>
             </div>
           );
         })}
@@ -392,18 +410,17 @@ export default function DoctorStaff() {
       <div className="bg-white rounded-2xl border border-[#E5E9E3] shadow-xs overflow-hidden">
         <div className="flex overflow-x-auto hide-scrollbar border-b border-[#E5E9E3] bg-[#FCFBF8] px-2 sm:px-4">
           {[
-            ['overview', 'Overview', null],
             ['directory', 'Directory', staff.length],
-            ['roles', 'Roles & RBAC', roles.length],
             ['attendance', 'Attendance', attendanceRows.length],
-            ['shifts', 'Shifts', staff.length],
-            ['leaves', 'Leaves & Tasks', pendingLeaves.length + tasks.filter((t) => t.status !== 'Completed').length],
-            ['audit', 'Audit & Invites', activity.length],
+            ['shifts', 'Shifts & Hours', null],
+            ['leaves', 'Leaves & Tasks', pendingLeaves.length + openTasksCount],
+            ['roles', 'Roles & RBAC', roles.length],
+            ['audit', 'Invites & Audit', pendingInvitesList.length || null],
           ].map(([key, label, badge]) => (
             <button
               key={key}
               onClick={() => setTab(key)}
-              className={`px-4 py-3.5 text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-2 border-b-2 transition-colors ${
+              className={`px-4 py-3 text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-2 border-b-2 transition-colors ${
                 tab === key ? 'border-[#244C40] text-[#244C40] bg-white' : 'border-transparent text-[#58685F] hover:text-[#26352F]'
               }`}
             >
@@ -416,64 +433,6 @@ export default function DoctorStaff() {
             </button>
           ))}
         </div>
-
-        {/* OVERVIEW TAB */}
-        {tab === 'overview' && (
-          <div className="p-4 sm:p-6 space-y-6">
-            <div className="flex flex-wrap gap-2.5">
-              <button onClick={() => { setEditTarget(null); setWizardOpen(true); }} className="btn-primary text-xs"><UserPlus className="w-4 h-4" /> Add / Invite Staff</button>
-              <button onClick={() => setTab('roles')} className="btn-outline text-xs"><ShieldCheck className="w-4 h-4" /> Manage Roles &amp; Permissions</button>
-              <button onClick={() => setTab('attendance')} className="btn-secondary text-xs"><Clock className="w-4 h-4" /> View Attendance</button>
-              <button onClick={() => setTab('leaves')} className="btn-secondary text-xs"><CalendarDays className="w-4 h-4" /> Manage Leave &amp; Tasks</button>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <div className="border border-[#E5E9E3] rounded-2xl p-4 space-y-3 bg-[#FCFBF8]">
-                <h3 className="font-bold text-sm text-[#26352F]">Recently Added Team ({staff.slice(-4).length})</h3>
-                {staff.length === 0 ? (
-                  <p className="text-xs text-[#58685F]">No team members yet. Start by inviting a receptionist, nurse, or billing executive.</p>
-                ) : (
-                  <div className="space-y-2">
-                    {staff.slice(-4).reverse().map((s) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => navigate(`/doctor-dashboard/staff/${s.id}`)}
-                        className="w-full text-left bg-white border border-[#E5E9E3] hover:border-[#789985] rounded-xl p-3 flex items-center justify-between gap-3 text-xs transition-colors"
-                      >
-                        <div>
-                          <p className="font-bold text-[#26352F] hover:text-[#244C40]">{s.name}</p>
-                          <p className="text-[#58685F]">{s.role} • {s.department || 'Clinic'}</p>
-                        </div>
-                        <span className={`px-2.5 py-0.5 rounded-full font-bold border ${LIFECYCLE_STATUS_STYLE[s.lifecycle_status] || LIFECYCLE_STATUS_STYLE.Active}`}>
-                          {s.lifecycle_status}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="border border-[#E5E9E3] rounded-2xl p-4 space-y-3 bg-[#FCFBF8]">
-                <h3 className="font-bold text-sm text-[#26352F] flex items-center gap-1.5">
-                  <History className="w-4 h-4 text-[#244C40]" /> Recent Staff Activity &amp; Pending Invites ({pendingInvitesList.length})
-                </h3>
-                {activity.slice(0, 4).length === 0 ? (
-                  <p className="text-xs text-[#58685F]">No recent staff events recorded.</p>
-                ) : (
-                  <div className="space-y-2">
-                    {activity.slice(0, 4).map((ev) => (
-                      <div key={ev.id} className="bg-white border border-[#E5E9E3] rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold text-[#26352F] capitalize">{ev.action.replaceAll('_', ' ')}</span>
-                        <span className="text-[#58685F]">{new Date(ev.created_at).toLocaleDateString('en-IN')}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* DIRECTORY TAB */}
         {tab === 'directory' && (
