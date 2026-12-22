@@ -100,6 +100,7 @@ function buildMessage(
 function predictIrregular(
   lastStart: string,
   cycleLengths: number[],
+  lutealPhaseDays: number,
 ): {
   estimatedOvulationDate: string;
   fertileWindow: [string, string];
@@ -110,7 +111,7 @@ function predictIrregular(
   const SPREAD = 3; // days of Gaussian spread per contributing cycle
 
   for (const len of cycleLengths) {
-    const peak = Math.max(len - 14, 7);
+    const peak = Math.max(len - lutealPhaseDays, 7);
     for (let day = 1; day <= maxLen; day++) {
       const weight = Math.exp(-((day - peak) ** 2) / (2 * SPREAD * SPREAD));
       dayProb.set(day, (dayProb.get(day) || 0) + weight);
@@ -159,12 +160,13 @@ function predictIrregular(
 function predictRegular(
   lastStart: string,
   meanLength: number,
+  lutealPhaseDays: number,
 ): {
   estimatedOvulationDate: string;
   fertileWindow: [string, string];
   probabilities: Record<string, number>;
 } {
-  const ovOffset = Math.max(meanLength - 14, 7);
+  const ovOffset = Math.max(meanLength - lutealPhaseDays, 7);
   const estimatedOvulationDate = addDays(lastStart, ovOffset);
   const fertileWindow: [string, string] = [
     addDays(estimatedOvulationDate, -5),
@@ -259,9 +261,11 @@ export function computeFertilityPrediction(
 
   // Check if active cycle has confirmed LH surge or BBT thermal shift
   const lutealPhase = Math.max(10, Math.min(16, customLutealPhaseDays));
-  let { estimatedOvulationDate, fertileWindow, probabilities } = isRegular
-    ? predictRegular(lastStart, mean)
-    : predictIrregular(lastStart, cycleLengths);
+  const cyclePrediction = isRegular
+    ? predictRegular(lastStart, mean, lutealPhase)
+    : predictIrregular(lastStart, cycleLengths, lutealPhase);
+  const { probabilities } = cyclePrediction;
+  let { estimatedOvulationDate, fertileWindow } = cyclePrediction;
 
   // If LH peak or BBT shift was logged in the active cycle, adjust ovulation anchor
   let biomarkerNote = '';

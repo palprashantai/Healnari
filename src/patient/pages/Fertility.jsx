@@ -53,21 +53,23 @@ function NumberStepper({ value, onChange, min, max, suffix }) {
 }
 
 const DAY_TYPE_STYLE = {
-  period: { cell: 'bg-gradient-to-br from-rose-400 to-rose-500 text-white shadow-md shadow-rose-200 ring-2 ring-white ring-inset' },
-  'period-predicted': { cell: 'bg-magenta-50 text-magenta-600 border-2 border-dashed border-magenta-300' },
-  fertile: { cell: 'bg-gradient-to-br from-aubergine-100 to-aubergine-200 text-aubergine-800 shadow-sm border border-aubergine-300' },
-  peak: { cell: 'bg-gradient-to-br from-amber-400 to-amber-500 text-white shadow-md shadow-amber-200 ring-2 ring-white ring-inset', badge: 'fa-star' },
+  period: { cell: 'bg-[#D9A6A0] text-[#26352F] border border-[#C98E87]' },
+  'period-reported': { cell: 'bg-[#F5E6E3] text-[#69433F] border border-[#D9A6A0]' },
+  'period-predicted': { cell: 'bg-white text-[#69433F] border-2 border-dashed border-[#D9A6A0]' },
+  fertile: { cell: 'bg-[#E7EFE9] text-[#244C40] border border-[#789985]' },
+  peak: { cell: 'bg-[#789985] text-white border border-[#244C40]', badge: 'fa-star' },
 };
 
 const DAY_TYPE_INFO = {
   period: { icon: 'fa-droplet', iconBg: 'bg-rose-100', iconColor: 'text-rose-600', label: 'Period Day (Logged)', description: "You've logged this as a period day. Rest, stay hydrated, and go easy on yourself." },
+  'period-reported': { icon: 'fa-droplet', iconBg: 'bg-rose-100', iconColor: 'text-rose-700', label: 'Last period start (reported)', description: 'You entered this date as the start of your last period. It is kept separate from daily flow logs.' },
   'period-predicted': { icon: 'fa-droplet', iconBg: 'bg-magenta-50', iconColor: 'text-magenta-600', label: 'Next Period (Predicted)', description: "Based on your average cycle length, your next period is expected to start around here. Tap below once it actually starts." },
-  fertile: { icon: 'fa-circle', iconBg: 'bg-aubergine-100', iconColor: 'text-aubergine-700', label: 'Fertile Day', description: 'Pregnancy is possible from unprotected sex on or near this day.' },
-  peak: { icon: 'fa-star', iconBg: 'bg-amber-100', iconColor: 'text-amber-600', label: 'Most Fertile Day', description: 'Your single best estimated day for ovulation — the highest-chance day to conceive in this cycle.' },
+  fertile: { icon: 'fa-circle', iconBg: 'bg-aubergine-100', iconColor: 'text-aubergine-700', label: 'Estimated fertile-window day', description: 'This calendar estimate is uncertain and is not a guarantee of fertility or a method of contraception.' },
+  peak: { icon: 'fa-star', iconBg: 'bg-amber-100', iconColor: 'text-amber-600', label: 'Estimated ovulation day', description: 'This date is a calendar estimate only; it does not confirm that ovulation occurred.' },
 };
 const REGULAR_DAY_INFO = { icon: 'fa-calendar', iconBg: 'bg-slate-100', iconColor: 'text-slate-400', label: 'Regular Day', description: 'Nothing predicted for this day yet.' };
 
-function DayCell({ day, type, dateStr, isToday, isActive, onHover, onPin }) {
+function DayCell({ day, type, dateStr, isToday, isActive, hasSymptoms, onHover, onPin }) {
   const style = DAY_TYPE_STYLE[type];
   const base = style ? style.cell : 'text-slate-600 hover:bg-slate-100/80';
   return (
@@ -78,12 +80,12 @@ function DayCell({ day, type, dateStr, isToday, isActive, onHover, onPin }) {
         onFocus={() => onHover(dateStr)}
         onClick={() => onPin(dateStr)}
         aria-label={`${dateStr}${type ? `, ${DAY_TYPE_INFO[type]?.label || ''}` : ''}`}
-        className={`relative w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition-all duration-300 cursor-pointer hover:scale-110 hover:z-10 hover:shadow-lg focus:outline-none
+        className={`relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center font-semibold text-sm transition-colors cursor-pointer hover:bg-[#F6F4EC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#244C40]
           ${base}
-          ${isToday && !style ? 'bg-slate-800 text-white shadow-md' : ''}
-          ${isToday && style ? 'ring-2 ring-slate-800 ring-offset-2' : ''}
-          ${isActive && !isToday ? 'ring-2 ring-aubergine-500 ring-offset-2 scale-110 z-10 shadow-md' : ''}`}>
+          ${isToday ? 'ring-2 ring-[#244C40] ring-offset-1' : ''}
+          ${isActive ? 'outline outline-2 outline-[#244C40] outline-offset-2 z-10' : ''}`}>
         {day}
+        {hasSymptoms && <span aria-hidden="true" className="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-[#D9A6A0] border border-white" />}
         {style?.badge && (
           <i className={`fas ${style.badge} text-white text-[7px] absolute -top-1 -right-1 bg-gradient-to-r from-amber-500 to-amber-500 rounded-full w-3.5 h-3.5 flex items-center justify-center shadow-sm border-2 border-white`}></i>
         )}
@@ -92,11 +94,11 @@ function DayCell({ day, type, dateStr, isToday, isActive, onHover, onPin }) {
   );
 }
 
-const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-function MonthCalendar({ year, month, getDayType, activeDay, onDayHover, onDayPin, onPrev, onNext, prevHasMarks, nextHasMarks }) {
+function MonthCalendar({ year, month, getDayType, hasSymptoms, activeDay, onDayHover, onDayPin, onPrev, onNext, onToday, prevHasMarks, nextHasMarks }) {
   const firstOfMonth = new Date(year, month, 1);
-  const startWeekday = firstOfMonth.getDay();
+  const startWeekday = (firstOfMonth.getDay() + 6) % 7;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const todayStr = todayLocalStr();
   const monthLabel = firstOfMonth.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
@@ -106,19 +108,21 @@ function MonthCalendar({ year, month, getDayType, activeDay, onDayHover, onDayPi
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
 
   return (
-    <div className="max-w-sm mx-auto">
-      <div className="flex items-center justify-between mb-4 bg-slate-50/50 p-2 rounded-2xl border border-slate-100 backdrop-blur-sm">
+    <div className="w-full max-w-md mx-auto">
+      <div className="flex items-center justify-between gap-2 mb-4 bg-[#F6F4EC] p-2 rounded-2xl border border-[#E5E9E3]">
         <button onClick={onPrev} aria-label="Previous month"
-          className="relative w-8 h-8 rounded-xl hover:bg-white shadow-sm flex items-center justify-center text-slate-500 hover:text-slate-800 transition-all text-sm group">
+          className="relative w-11 h-11 rounded-xl hover:bg-white flex items-center justify-center text-[#244C40] transition-colors text-sm">
           <i className="fas fa-chevron-left group-hover:-translate-x-0.5 transition-transform"></i>
           {prevHasMarks && <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-400 border border-white"></span>}
         </button>
-        <p className="text-[15px] font-black text-slate-800 tracking-tight">{monthLabel}</p>
+        <p className="text-sm sm:text-base font-bold text-[#26352F] tracking-tight">{monthLabel}</p>
+        <div className="flex items-center gap-1">
+        <button onClick={onToday} className="min-h-11 px-3 rounded-xl border border-[#C8D9CE] bg-white text-xs font-semibold text-[#244C40]">Today</button>
         <button onClick={onNext} aria-label="Next month"
-          className="relative w-8 h-8 rounded-xl hover:bg-white shadow-sm flex items-center justify-center text-slate-500 hover:text-slate-800 transition-all text-sm group">
+          className="relative w-11 h-11 rounded-xl hover:bg-white flex items-center justify-center text-[#244C40] transition-colors text-sm">
           <i className="fas fa-chevron-right group-hover:translate-x-0.5 transition-transform"></i>
           {nextHasMarks && <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-400 border border-white"></span>}
-        </button>
+        </button></div>
       </div>
       <div className="grid grid-cols-7 gap-y-2 mb-2">
         {WEEKDAY_LABELS.map((w, i) => (
@@ -130,7 +134,7 @@ function MonthCalendar({ year, month, getDayType, activeDay, onDayHover, onDayPi
           if (d === null) return <div key={i} />;
           const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
           return (
-            <DayCell key={i} day={d} dateStr={dateStr} type={getDayType(dateStr)}
+            <DayCell key={i} day={d} dateStr={dateStr} type={getDayType(dateStr)} hasSymptoms={hasSymptoms(dateStr)}
               isToday={dateStr === todayStr} isActive={dateStr === activeDay} onHover={onDayHover} onPin={onDayPin} />
           );
         })}
@@ -139,13 +143,13 @@ function MonthCalendar({ year, month, getDayType, activeDay, onDayHover, onDayPi
   );
 }
 
-function DayInfoPanel({ dateStr, type, cycleDay, onLogPeriod, logging }) {
+function DayInfoPanel({ dateStr, type, cycleDay, log, onLogPeriod, logging }) {
   if (!dateStr) return null;
   const info = DAY_TYPE_INFO[type] || REGULAR_DAY_INFO;
   const isLogged = type === 'period';
   return (
     <div className="mt-4 animate-fade-in max-w-sm mx-auto">
-      <div className="bg-white/80 backdrop-blur-md rounded-2xl p-4 border border-white/50 shadow-lg shadow-slate-200/50 flex items-start gap-3.5 transition-all">
+      <div className="bg-white rounded-2xl p-4 border border-[#E5E9E3] shadow-sm flex items-start gap-3.5">
         <div className={`w-10 h-10 rounded-2xl ${info.iconBg} ${info.iconColor} flex items-center justify-center text-lg flex-shrink-0 shadow-inner`}>
           <i className={`fas ${info.icon}`}></i>
         </div>
@@ -156,6 +160,8 @@ function DayInfoPanel({ dateStr, type, cycleDay, onLogPeriod, logging }) {
           </div>
           <p className={`text-[11px] font-black uppercase tracking-wider mt-1 ${info.iconColor}`}>{info.label}</p>
           <p className="text-[13px] text-slate-600 mt-1 leading-snug">{info.description}</p>
+          {log?.flow && <p className="text-xs text-[#58685F] mt-2">Flow: <span className="font-semibold">{log.flow}</span></p>}
+          {log?.symptoms?.length > 0 && <p className="text-xs text-[#58685F] mt-1">Symptoms: <span className="font-semibold">{log.symptoms.join(', ')}</span></p>}
           {isLogged ? (
             <div className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">
               <i className="fas fa-circle-check"></i> Logged
@@ -280,7 +286,7 @@ function SetupWizard({ defaultLastPeriodStart, onComplete }) {
             <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
               <label className="text-xs font-bold text-slate-700 mb-2 block flex items-center justify-between">
                 <span>3. How many days are in your cycle?</span>
-                <span className="text-[10px] font-normal text-slate-400">(Avg is 28)</span>
+                <span className="text-[10px] font-normal text-slate-500">(your usual cycle)</span>
               </label>
               <NumberStepper value={cycleLengthDays} onChange={setCycleLengthDays} min={15} max={90} suffix="days total" />
             </div>
@@ -574,6 +580,9 @@ function PatientFertility() {
       if (log?.flow && log.flow.toLowerCase() !== 'none') map[date] = 'period';
     });
     if (!hasResult) return map;
+    if (prediction.source === 'manual' && prediction.lastPeriodStart && !map[prediction.lastPeriodStart]) {
+      map[prediction.lastPeriodStart] = 'period-reported';
+    }
 
     if (prediction.fertileWindow) {
       let d = prediction.fertileWindow[0];
@@ -672,8 +681,8 @@ function PatientFertility() {
              <i className="fas fa-calendar-heart"></i>
            </div>
            <div>
-             <h1 className="text-xl font-black text-slate-800 tracking-tight">Your Fertility Calendar</h1>
-             <p className="text-[13px] text-slate-500 font-medium">Track your cycles, predict your best days.</p>
+             <h1 className="text-xl font-bold text-[#26352F] tracking-tight">Cycle Calendar</h1>
+             <p className="text-[13px] text-[#58685F] font-medium">View logged periods and your cycle estimates.</p>
            </div>
         </div>
         <div className="flex items-center gap-2">
@@ -733,7 +742,7 @@ function PatientFertility() {
           
           {/* Left Column: Calendar */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="bg-white/80 backdrop-blur-xl rounded-3xl border border-white shadow-xl shadow-slate-200/40 p-4 sm:p-6 transition-all">
+            <div className="bg-white rounded-3xl border border-[#E5E9E3] shadow-sm p-3 sm:p-6">
               <div className="flex justify-between items-center mb-6">
                  <h2 className="text-base font-black text-slate-800">Your Calendar</h2>
                  <p className="text-[11px] font-bold text-slate-400 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
@@ -741,8 +750,10 @@ function PatientFertility() {
                  </p>
               </div>
               <MonthCalendar year={viewMonth.year} month={viewMonth.month} getDayType={d => dayTypes[d]}
+                hasSymptoms={d => Boolean(cycleLogs[d]?.symptoms?.length)}
                 activeDay={selectedDay} onDayHover={setHoveredDay} onDayPin={setPinnedDay}
                 onPrev={() => goToMonth(-1)} onNext={() => goToMonth(1)}
+                onToday={() => goToDate(todayLocalStr())}
                 prevHasMarks={prevHasMarks} nextHasMarks={nextHasMarks} />
 
               {nextPeriodElsewhere && (
@@ -757,10 +768,13 @@ function PatientFertility() {
               {/* Legend */}
               <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 mt-6 pt-5 border-t border-slate-100">
                 {[
-                  { swatch: 'bg-gradient-to-br from-rose-400 to-rose-500 shadow-sm', label: 'Period' },
-                  { swatch: 'bg-rose-50 border-2 border-dashed border-rose-300', label: 'Predicted' },
-                  { swatch: 'bg-gradient-to-br from-aubergine-300 to-aubergine-400 shadow-sm', label: 'Fertile' },
-                  { swatch: 'bg-gradient-to-br from-amber-400 to-amber-500 shadow-sm', label: 'Best Day' },
+                  { swatch: 'bg-[#D9A6A0] border border-[#C98E87]', label: 'Logged period' },
+                  { swatch: 'bg-rose-100 border border-rose-300', label: 'Reported start' },
+                  { swatch: 'bg-white border-2 border-dashed border-[#D9A6A0]', label: 'Predicted' },
+                  { swatch: 'bg-[#E7EFE9] border border-[#789985]', label: 'Fertile estimate' },
+                  { swatch: 'bg-[#789985] border border-[#244C40]', label: 'Estimated ovulation' },
+                  { swatch: 'ring-2 ring-[#244C40]', label: 'Today' },
+                  { swatch: 'bg-[#D9A6A0]', label: 'Symptoms logged' },
                 ].map(l => (
                   <div key={l.label} className="flex items-center gap-2">
                     <div className={`w-3.5 h-3.5 rounded-full flex-shrink-0 ${l.swatch}`}></div>
@@ -769,14 +783,13 @@ function PatientFertility() {
                 ))}
               </div>
 
-              {/* Interactive Info panel */}
-              <DayInfoPanel dateStr={selectedDay} type={dayTypes[selectedDay]} cycleDay={selectedDayCycleDay}
-                onLogPeriod={handleLogPeriod} logging={loggingDay} />
             </div>
           </div>
           
           {/* Right Column: Visualization & Stats */}
           <div className="lg:col-span-5 space-y-6">
+             <DayInfoPanel dateStr={selectedDay} type={dayTypes[selectedDay]} cycleDay={selectedDayCycleDay}
+               log={cycleLogs[selectedDay]} onLogPeriod={handleLogPeriod} logging={loggingDay} />
              {hasResult ? (
                 <>
                   <div className="bg-gradient-to-br from-emerald-500 via-emerald-600 to-sage-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-emerald-900/20 text-center relative overflow-hidden group hover:scale-[1.01] transition-transform duration-300">
@@ -787,7 +800,7 @@ function PatientFertility() {
                         <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md text-xl flex items-center justify-center mx-auto mb-4 shadow-inner ring-1 ring-white/30 group-hover:rotate-12 transition-transform duration-500">
                         <i className="fas fa-egg"></i>
                         </div>
-                        <p className="text-emerald-50/80 font-black text-[11px] uppercase tracking-widest mb-1">Your Best Days To Try</p>
+                        <p className="text-emerald-50/80 font-black text-[11px] uppercase tracking-widest mb-1">Estimated fertile window</p>
                         <p className="text-2xl sm:text-3xl font-black mb-1 drop-shadow-md">{formatShort(prediction.fertileWindow[0])} – {formatShort(prediction.fertileWindow[1])}</p>
                         <div className="bg-black/10 inline-block px-3 py-1.5 rounded-xl mt-2 backdrop-blur-sm border border-white/10">
                            <p className="text-emerald-50 text-[13px] font-medium">Peak day: <strong className="text-white font-black">{formatDate(prediction.estimatedOvulationDate)}</strong></p>

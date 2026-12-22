@@ -9,7 +9,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PatientRecord } from '@/shared/interfaces/patient-record.interface';
-import { CycleLog } from '@/shared/interfaces/cycle-log.interface';
 import { VitalKey } from '@/shared/interfaces/vitals-log.interface';
 import { Profile, ProfileRole } from '@/shared/interfaces/profile.interface';
 import { SupabaseService } from '@/core/supabase/supabase.service';
@@ -17,7 +16,6 @@ import { EmailService } from '@/core/email/email.service';
 import { AuthUser } from '@/core/decorators/current-user.decorator';
 import { ERROR_MESSAGES, ERROR_CODES } from '@/core/constants/errors.constant';
 import {
-  addDays,
   computeFertilityPrediction,
   computeQuickEstimate,
 } from '@/modules/patients/services/fertility-prediction.util';
@@ -574,7 +572,7 @@ export class PatientsService {
         .order('log_date', { ascending: true }),
       this.supabase.admin
         .from('patient_records')
-        .select('chronic_conditions, luteal_phase_days')
+        .select('chronic_conditions, luteal_phase_days, cycle_baseline_last_period_start, cycle_baseline_length_days, cycle_baseline_period_days')
         .eq('patient_id', user.id)
         .is('deleted_at', null)
         .maybeSingle(),
@@ -599,18 +597,30 @@ export class PatientsService {
         cervicalMucus: l.cervical_mucus,
       }));
 
-    return computeFertilityPrediction(
+    const prediction = computeFertilityPrediction(
       logs || [],
       pcosFlag,
       biomarkerLogs,
       record?.luteal_phase_days || 14,
     );
+    if (
+      prediction.classification === 'insufficient_data' &&
+      record?.cycle_baseline_last_period_start &&
+      record?.cycle_baseline_length_days &&
+      record?.cycle_baseline_period_days
+    ) {
+      return computeQuickEstimate(
+        record.cycle_baseline_last_period_start,
+        record.cycle_baseline_period_days,
+        record.cycle_baseline_length_days,
+        pcosFlag,
+        record?.luteal_phase_days || 14,
+      );
+    }
+    return prediction;
   }
 
-  /** Quick calendar estimate from 3 manually-entered values, for patients who
-   * don't have 2+ logged cycles yet. Also seeds cycle_logs for the reported
-   * period days (without overwriting anything already logged) so this
-   * contributes toward a real history-based prediction going forward. */
+  /** Stores patient-reported baseline inputs separately from observed daily flow. */
   async quickFertilityEstimate(
     user: AuthUser,
     body: QuickFertilityEstimateDto,
@@ -618,25 +628,23 @@ export class PatientsService {
     if (user.profile.role !== ProfileRole.PATIENT)
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
 
-    const rows = Array.from({ length: body.periodDurationDays }, (_, i) => ({
-      patient_id: user.id,
-      log_date: addDays(body.lastPeriodStart, i),
-      flow: 'Medium',
-      symptoms: [],
-    }));
-    const { error: upsertError } = await this.supabase.admin.from('cycle_logs').upsert(rows, {
-      onConflict: 'patient_id,log_date',
-      ignoreDuplicates: true,
-    });
-    this.requireDatabaseResult(upsertError, 'Failed to save reported period');
-
     const { data: record, error: recordError } = await this.supabase.admin
       .from('patient_records')
-      .select('chronic_conditions, luteal_phase_days')
+      .select('id, chronic_conditions, luteal_phase_days')
       .eq('patient_id', user.id)
       .is('deleted_at', null)
       .maybeSingle();
     this.requireDatabaseResult(recordError, 'Failed to load patient history for estimate');
+    if (!record) throw new NotFoundException(ERROR_MESSAGES.PATIENT_NOT_FOUND);
+    const { error: baselineError } = await this.supabase.admin
+      .from('patient_records')
+      .update({
+        cycle_baseline_last_period_start: body.lastPeriodStart,
+        cycle_baseline_length_days: body.cycleLengthDays,
+        cycle_baseline_period_days: body.periodDurationDays,
+      })
+      .eq('id', record.id);
+    this.requireDatabaseResult(baselineError, 'Failed to save cycle estimate inputs');
     const pcosFlag = (record?.chronic_conditions || []).some((c: string) =>
       /pcos|pcod/i.test(c),
     );
