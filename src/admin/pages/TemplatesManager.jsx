@@ -6,36 +6,48 @@ import { AiButton } from '../../components/AiButton.jsx';
 
 const AVAILABLE_VARIABLES = [
   { key: 'patientName', label: 'Patient Name', sample: 'Priya Sharma' },
-  { key: 'doctorName', label: 'Doctor Name', sample: 'Dr. Ananya Sen' },
+  { key: 'doctorName', label: 'Doctor Name', sample: 'Sarah Mitchell' },
+  { key: 'staffName', label: 'Staff Name', sample: 'Prashant Pal' },
+  { key: 'recipientName', label: 'Recipient Name', sample: 'Prashant Pal' },
+  { key: 'clinicName', label: 'Clinic Name', sample: 'Dr. Sarah Mitchell Clinic' },
+  { key: 'roleName', label: 'Role Name', sample: 'Receptionist / Front Desk' },
+  { key: 'designation', label: 'Designation', sample: 'Front Desk Executive' },
   { key: 'when', label: 'Date & Time', sample: 'Tomorrow at 10:30 AM' },
-  { key: 'oldWhen', label: 'Old Schedule', sample: 'Friday, Sep 4 at 11:00 AM' },
-  { key: 'newWhen', label: 'New Schedule', sample: 'Monday, Sep 7 at 02:30 PM' },
+  { key: 'oldWhen', label: 'Old Schedule', sample: 'Friday, Dec 25 at 11:00 AM' },
+  { key: 'newWhen', label: 'New Schedule', sample: 'Monday, Dec 28 at 02:30 PM' },
   { key: 'label', label: 'Consultation Type', sample: 'Video Consultation' },
-  { key: 'scheduledDate', label: 'Date', sample: '2026-09-07' },
-  { key: 'scheduledTime', label: 'Time', sample: '02:30 PM' },
+  { key: 'scheduledDate', label: 'Date', sample: '2026-12-28' },
+  { key: 'scheduledTime', label: 'Time', sample: '10:30 AM' },
   { key: 'timeRemaining', label: 'Time Remaining', sample: '30 minutes' },
-  { key: 'concern', label: 'Chief Concern', sample: 'PCOS management & irregular cycle' },
-  { key: 'diagnosis', label: 'Diagnosis / Plan', sample: 'PCOS Grade II with hyperandrogenism' },
-  { key: 'medicineCount', label: 'Medicine Count', sample: '3' },
-  { key: 'amount', label: 'Amount (₹)', sample: '1,250' },
-  { key: 'service', label: 'Service Name', sample: 'Video Consultation (30 mins)' },
-  { key: 'referenceId', label: 'Reference / UTR', sample: 'PAY-REF-98421' },
-  { key: 'settlementDate', label: 'Settlement Date', sample: 'Sep 01, 2026' },
-  { key: 'medName', label: 'Medicine Name', sample: 'Metformin 500mg' },
-  { key: 'duration', label: 'Course Duration', sample: '30 Days' },
+  { key: 'delayMinutes', label: 'Delay (min)', sample: '15' },
+  { key: 'queueNumber', label: 'Queue Token', sample: 'T-04' },
+  { key: 'appointmentId', label: 'Appointment Ref', sample: 'HN-8824' },
+  { key: 'concern', label: 'Chief Concern', sample: 'PCOS follow-up & cycle tracking' },
+  { key: 'reason', label: 'Reason', sample: 'Schedule adjusted per clinician availability' },
+  { key: 'cancellationReason', label: 'Cancel Reason', sample: 'Cancelled by patient' },
+  { key: 'amount', label: 'Amount', sample: '₹800.00' },
+  { key: 'service', label: 'Service Name', sample: 'Clinic Consultation' },
+  { key: 'transactionId', label: 'Transaction ID', sample: 'PAY-REF-98421' },
+  { key: 'referenceId', label: 'Reference / UTR', sample: 'UTR-98421001' },
+  { key: 'settlementDate', label: 'Settlement Date', sample: 'Dec 22, 2026' },
+  { key: 'expiresIn', label: 'Link Expiry', sample: '7 days' },
   { key: 'totalPatients', label: 'Total Patients', sample: '6' },
   { key: 'videoCount', label: 'Video Sessions', sample: '4' },
   { key: 'firstTime', label: 'First Slot Time', sample: '09:30 AM' },
-  { key: 'date', label: 'Report Date', sample: '2026-09-01' },
+  { key: 'date', label: 'Report Date', sample: '2026-12-22' },
   { key: 'email', label: 'User Email', sample: 'patient@example.com' },
-  { key: 'password', label: 'Auto Password', sample: 'SecureNari#2026' },
   { key: 'loginUrl', label: 'Login URL', sample: 'https://healnari.app/?auth=login' },
+  { key: 'setupUrl', label: 'Setup URL', sample: 'https://healnari.app/reset-password' },
+  { key: 'invitationUrl', label: 'Invitation URL', sample: 'https://healnari.app/staff-invitation' },
   { key: 'paymentUrl', label: 'Payment URL', sample: 'https://healnari.app/patient-dashboard/appointments?tab=action_required' },
   { key: 'dashboardUrl', label: 'Dashboard URL', sample: 'https://healnari.app/patient-dashboard' },
   { key: 'recordsUrl', label: 'Records URL', sample: 'https://healnari.app/patient-dashboard/prescriptions' },
   { key: 'findDoctorUrl', label: 'Find Doctor URL', sample: 'https://healnari.app/doctors' },
   { key: 'invoiceUrl', label: 'Invoice URL', sample: 'https://healnari.app/patient-dashboard/billing' },
+  { key: 'credentialUrl', label: 'Doctor Setup URL', sample: 'https://healnari.app/doctor-dashboard/schedule' },
 ];
+
+const SAMPLE_VAR_MAP = Object.fromEntries(AVAILABLE_VARIABLES.map((v) => [v.key, v.sample]));
 
 function AdminTemplates() {
   const toast = useToast();
@@ -46,8 +58,14 @@ function AdminTemplates() {
   const [filterAudience, setFilterAudience] = useState('All');
   const [search, setSearch] = useState('');
 
-  const [view, setView] = useState('list'); // 'list', 'create', 'edit'
+  const [view, setView] = useState('list'); // 'list', 'create', 'edit', 'logs'
   const [editorTab, setEditorTab] = useState('code'); // 'code', 'preview'
+  const [previewViewport, setPreviewViewport] = useState('desktop'); // 'desktop', 'mobile'
+  const [previewFormat, setPreviewFormat] = useState('html'); // 'html', 'text'
+  const [serverPreview, setServerPreview] = useState(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [emailLogs, setEmailLogs] = useState([]);
+  const [logsLoading, setLogsLoading] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   
@@ -90,17 +108,47 @@ function AdminTemplates() {
   });
 
   const getTypeColor = (type) => {
-    if (type === 'email') return 'bg-aubergine-50 text-aubergine-700 border-aubergine-200';
-    if (type === 'whatsapp') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-    if (type === 'push') return 'bg-amber-50 text-amber-700 border-amber-200';
-    return 'bg-slate-100 text-slate-600 border-slate-200';
+    if (type === 'email') return 'bg-[#EBF1EE] text-[#244C40] border-[#C8D9CE]';
+    if (type === 'whatsapp') return 'bg-[#EDF6F2] text-[#246649] border-[#C6E2D5]';
+    if (type === 'push') return 'bg-[#FBF5EA] text-[#8F601C] border-[#EAD5B0]';
+    return 'bg-[#F6F4EC] text-[#58685F] border-[#E5E9E3]';
   };
-  
+
   const getTypeIcon = (type) => {
-    if (type === 'email') return 'fas fa-envelope text-aubergine-600';
-    if (type === 'whatsapp') return 'fab fa-whatsapp text-emerald-500';
-    if (type === 'push') return 'fas fa-bell text-amber-500';
-    return 'fas fa-pager text-slate-500';
+    if (type === 'email') return 'fas fa-envelope text-[#244C40]';
+    if (type === 'whatsapp') return 'fab fa-whatsapp text-[#246649]';
+    if (type === 'push') return 'fas fa-bell text-[#8F601C]';
+    return 'fas fa-pager text-[#58685F]';
+  };
+
+  const loadEmailLogs = () => {
+    setLogsLoading(true);
+    apiFetch('/admin/communications/email-logs?limit=60')
+      .then((d) => setEmailLogs(Array.isArray(d) ? d : (d?.data || [])))
+      .catch(() => toast('Failed to load email logs', 'error'))
+      .finally(() => setLogsLoading(false));
+  };
+
+  const fetchServerPreview = async (draft = formData) => {
+    if (draft.type !== 'email') return;
+    setPreviewLoading(true);
+    try {
+      const res = await apiFetch('/admin/communications/templates/preview', {
+        method: 'POST',
+        body: {
+          slug: draft.slug || undefined,
+          subject: draft.subject || undefined,
+          content: draft.content || undefined,
+          audience: draft.audience,
+          variables: SAMPLE_VAR_MAP,
+        },
+      });
+      setServerPreview(res?.data || res || null);
+    } catch {
+      setServerPreview(null);
+    } finally {
+      setPreviewLoading(false);
+    }
   };
 
   const openCreate = () => {
@@ -152,8 +200,9 @@ function AdminTemplates() {
       return;
     }
     setSaving(true);
+    const isFallbackOnly = String(selectedTemplate?.id || '').startsWith('fallback:');
     try {
-      if (view === 'create') {
+      if (view === 'create' || isFallbackOnly) {
         const res = await apiFetch('/admin/communications/templates', {
           method: 'POST',
           body: {
@@ -167,8 +216,12 @@ function AdminTemplates() {
           },
         });
         const created = res?.data || res;
-        setTemplates(prev => [created, ...prev]);
-        toast('Template created successfully!', 'success');
+        setTemplates((prev) =>
+          isFallbackOnly
+            ? prev.map((t) => (t.id === selectedTemplate.id ? created : t))
+            : [created, ...prev],
+        );
+        toast('Template saved to database!', 'success');
       } else if (view === 'edit') {
         const res = await apiFetch(`/admin/communications/templates/${selectedTemplate.id}`, {
           method: 'PUT',
@@ -303,6 +356,8 @@ function AdminTemplates() {
                     <option value="General">All Users (General)</option>
                     <option value="Patient">Patients Only</option>
                     <option value="Doctor">Doctors Only</option>
+                    <option value="Staff">Staff / Receptionists Only</option>
+                    <option value="Admin">Admins Only</option>
                   </select>
                 </div>
 
@@ -379,8 +434,11 @@ function AdminTemplates() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setEditorTab('preview')}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${editorTab === 'preview' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-500 hover:bg-slate-50'}`}
+                    onClick={() => {
+                      setEditorTab('preview');
+                      fetchServerPreview(formData);
+                    }}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${editorTab === 'preview' ? 'bg-[#244C40] text-white shadow-xs' : 'text-slate-500 hover:bg-slate-50'}`}
                   >
                     <i className="fas fa-eye"></i> Visual Preview
                   </button>
@@ -435,62 +493,86 @@ function AdminTemplates() {
                   </div>
                 ) : (
                   <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="text-[10px] font-bold text-slate-400 block uppercase tracking-widest">Live Visual Inbox Preview</label>
-                      <span className="text-[11px] text-slate-400 font-mono"><i className="fas fa-mobile-screen-button mr-1"></i> Desktop & Mobile Frame</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <label className="text-[10px] font-bold text-[#58685F] block uppercase tracking-widest">
+                        Live Server-Rendered Email Preview
+                      </label>
+                      {formData.type === 'email' && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className="inline-flex rounded-lg border border-[#E5E9E3] bg-[#F6F4EC] p-0.5 text-[11px] font-bold">
+                            <button
+                              type="button"
+                              onClick={() => setPreviewViewport('desktop')}
+                              className={`px-2.5 py-1 rounded-md ${previewViewport === 'desktop' ? 'bg-[#244C40] text-white' : 'text-[#58685F]'}`}
+                            >
+                              Desktop
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPreviewViewport('mobile')}
+                              className={`px-2.5 py-1 rounded-md ${previewViewport === 'mobile' ? 'bg-[#244C40] text-white' : 'text-[#58685F]'}`}
+                            >
+                              Mobile 375px
+                            </button>
+                          </div>
+                          <div className="inline-flex rounded-lg border border-[#E5E9E3] bg-[#F6F4EC] p-0.5 text-[11px] font-bold">
+                            <button
+                              type="button"
+                              onClick={() => setPreviewFormat('html')}
+                              className={`px-2.5 py-1 rounded-md ${previewFormat === 'html' ? 'bg-[#244C40] text-white' : 'text-[#58685F]'}`}
+                            >
+                              HTML
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPreviewFormat('text')}
+                              className={`px-2.5 py-1 rounded-md ${previewFormat === 'text' ? 'bg-[#244C40] text-white' : 'text-[#58685F]'}`}
+                            >
+                              Plain Text
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    
+
                     {formData.type === 'email' ? (
-                      <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-sm bg-slate-100 p-3 sm:p-6">
-                        {/* Subject Header */}
-                        <div className="bg-white p-3.5 rounded-xl border border-slate-200 text-xs mb-4 shadow-xs">
-                          <span className="text-slate-400 font-bold uppercase text-[10px] block mb-0.5">Subject Line Preview:</span>
-                          <strong className="text-slate-800 font-sans text-sm">{getRenderedSubjectPreview()}</strong>
+                      <div className="border border-[#E5E9E3] rounded-2xl overflow-hidden bg-[#F6F4EC] p-3 sm:p-5 space-y-3">
+                        <div className="bg-white p-3.5 rounded-xl border border-[#E5E9E3] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div>
+                            <span className="text-[#58685F] font-bold uppercase text-[10px] block mb-0.5">Subject Line:</span>
+                            <strong className="text-[#26352F] font-sans text-sm">
+                              {serverPreview?.subject || getRenderedSubjectPreview()}
+                            </strong>
+                            {serverPreview?.preheader && (
+                              <span className="block text-[11px] text-[#58685F] mt-0.5">Preheader: {serverPreview.preheader}</span>
+                            )}
+                          </div>
+                          {serverPreview?.missingVariables?.length > 0 && (
+                            <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#FBF5EA] border border-[#EAD5B0] text-[#8F601C]">
+                              Missing vars: {serverPreview.missingVariables.join(', ')}
+                            </span>
+                          )}
                         </div>
 
-                        {/* Master Email Mockup Container */}
-                        <div className="max-w-[580px] mx-auto bg-white rounded-2xl overflow-hidden shadow-lg border border-slate-200">
-                          {/* Top Accent Gradient Bar */}
-                          <div className="h-1.5 bg-gradient-to-r from-[#162E27] via-[#244C40] to-[#C2827B]"></div>
-                          
-                          {/* Master Header */}
-                          <div className="p-5 text-center border-b border-slate-100 flex items-center justify-center gap-3.5">
-                            <img 
-                              src="/brand/healnari-icon-v2.png"
-                              alt="HealNari Logo" 
-                              className="w-12 h-12 rounded-full object-contain shrink-0" 
-                            />
-                            <div className="text-left">
-                              <span className="text-2xl font-black text-[#162E27] font-serif tracking-tight leading-none block">
-                                Heal<span className="text-[#C2827B]">Nari</span>
-                              </span>
-                              <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1 font-sans">
-                                Women's Specialized Telemedicine & Care
-                              </span>
-                            </div>
+                        {previewLoading ? (
+                          <p className="py-10 text-center text-xs text-[#58685F]">Rendering email preview…</p>
+                        ) : previewFormat === 'text' ? (
+                          <pre className="bg-white border border-[#E5E9E3] rounded-xl p-4 text-xs font-mono text-[#26352F] whitespace-pre-wrap overflow-x-auto max-h-[540px]">
+                            {serverPreview?.text || 'Plain-text preview unavailable.'}
+                          </pre>
+                        ) : (
+                          <div className={`mx-auto transition-all ${previewViewport === 'mobile' ? 'max-w-[375px]' : 'max-w-[640px]'}`}>
+                            {serverPreview?.html ? (
+                              <iframe
+                                title="HealNari Email Preview"
+                                srcDoc={serverPreview.html}
+                                className="w-full h-[560px] rounded-2xl border border-[#E5E9E3] bg-white shadow-sm"
+                              />
+                            ) : (
+                              <div className="bg-white rounded-2xl border border-[#E5E9E3] p-6 text-sm text-[#26352F]" dangerouslySetInnerHTML={{ __html: getRenderedPreview() }} />
+                            )}
                           </div>
-
-                          {/* Inner Email Body Content */}
-                          <div className="p-6 sm:p-8 text-slate-700 text-sm leading-relaxed">
-                            <div dangerouslySetInnerHTML={{ __html: getRenderedPreview() }} />
-                          </div>
-
-                          {/* Help / Concierge Card */}
-                          <div className="px-6 sm:px-8 pb-5">
-                            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-center">
-                              <p className="text-xs text-slate-500 m-0">
-                                Need assistance? Contact our care concierge at <span className="text-[#244C40] font-bold underline">support@healnari.app</span>
-                              </p>
-                            </div>
-                          </div>
-
-                          {/* Master Footer */}
-                          <div className="bg-slate-50 p-6 text-center border-t border-slate-200 text-xs text-slate-500 space-y-1.5">
-                            <p className="font-bold text-slate-700 m-0">HealNari Women's Healthcare Network</p>
-                            <p className="text-[11px] text-slate-400 m-0">Account-protected access &bull; Credential review &bull; Patient privacy controls</p>
-                            <p className="text-[11px] text-slate-400 m-0">&copy; {new Date().getFullYear()} HealNari. All rights reserved.</p>
-                          </div>
-                        </div>
+                        )}
                       </div>
                     ) : (
                       <div className="border border-slate-200 rounded-xl p-6 bg-slate-50/50 min-h-[300px] overflow-y-auto">
@@ -512,14 +594,70 @@ function AdminTemplates() {
     <div className="space-y-6 animate-fade-in pb-10">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-800">Communication & Email Templates</h1>
-          <p className="text-sm text-slate-500">Manage all automated system emails, push notifications, and broadcast layouts from the database.</p>
+          <h1 className="text-2xl font-black text-[#26352F]">Communication &amp; Email Templates</h1>
+          <p className="text-sm text-[#58685F]">Manage Patient, Doctor, Staff, and Admin templates with live HTML/Text preview and masked delivery logs.</p>
         </div>
-        <button onClick={openCreate} className="bg-forest-600 hover:bg-forest-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition-all shadow-sm">
-          <i className="fas fa-plus"></i> New Template
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setView('list')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold border ${view !== 'logs' ? 'bg-[#244C40] text-white border-[#244C40]' : 'bg-white text-[#58685F] border-[#E5E9E3]'}`}
+          >
+            Templates ({templates.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setView('logs');
+              loadEmailLogs();
+            }}
+            className={`px-4 py-2 rounded-xl text-xs font-bold border ${view === 'logs' ? 'bg-[#244C40] text-white border-[#244C40]' : 'bg-white text-[#58685F] border-[#E5E9E3]'}`}
+          >
+            Delivery Logs
+          </button>
+          <button onClick={openCreate} className="bg-[#244C40] hover:bg-[#1b3b31] text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 transition-all shadow-sm">
+            <i className="fas fa-plus"></i> New Template
+          </button>
+        </div>
       </div>
 
+      {view === 'logs' ? (
+        <div className="bg-white rounded-2xl border border-[#E5E9E3] shadow-sm overflow-hidden">
+          <div className="p-4 border-b border-[#E5E9E3] bg-[#FCFBF8] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#26352F]">Recent Masked Email Dispatch &amp; Retry Logs</p>
+            <button onClick={loadEmailLogs} className="text-xs font-bold text-[#244C40] hover:underline">Refresh</button>
+          </div>
+          <div className="divide-y divide-[#F0EFE9] text-xs">
+            {logsLoading ? (
+              <p className="p-6 text-center text-[#58685F]">Loading delivery logs…</p>
+            ) : emailLogs.length === 0 ? (
+              <p className="p-8 text-center text-[#58685F]">No email dispatch logs recorded yet.</p>
+            ) : (
+              emailLogs.map((l) => (
+                <div key={l.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <p className="font-bold text-[#26352F]">{l.subject}</p>
+                    <p className="text-[#58685F] mt-0.5">
+                      {l.template_key} • {l.recipient} • {new Date(l.created_at).toLocaleString('en-IN')}
+                    </p>
+                    {l.error && <p className="text-[#9E3A38] text-[11px] mt-1">{l.error}</p>}
+                  </div>
+                  <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border shrink-0 ${
+                    l.status === 'FAILED'
+                      ? 'bg-[#FBF0F0] text-[#9E3A38] border-[#ECCACA]'
+                      : l.status === 'SIMULATED' || l.status === 'PENDING_RETRY'
+                        ? 'bg-[#FBF5EA] text-[#8F601C] border-[#EAD5B0]'
+                        : 'bg-[#EDF6F2] text-[#246649] border-[#C6E2D5]'
+                  }`}>
+                    {l.status}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      ) : (
+      <>
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
         {/* Toolbar */}
         <div className="p-5 border-b border-slate-100 flex flex-wrap gap-4 items-center justify-between bg-slate-50/50">
@@ -550,9 +688,11 @@ function AdminTemplates() {
               className="bg-white border border-slate-200 text-slate-600 text-xs font-bold px-3 py-2 rounded-xl outline-none focus:ring-2 focus:ring-forest-100"
             >
               <option value="All">All Audiences</option>
-              <option value="General">General / Admin</option>
               <option value="Patient">Patient</option>
               <option value="Doctor">Doctor</option>
+              <option value="Staff">Staff</option>
+              <option value="Admin">Admin</option>
+              <option value="General">General</option>
             </select>
           </div>
         </div>
@@ -653,6 +793,8 @@ function AdminTemplates() {
         confirmLabel="Delete Template"
         confirmStyle="danger"
       />
+      </>
+      )}
 
     </div>
   );

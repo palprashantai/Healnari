@@ -1387,7 +1387,7 @@ export class AppointmentsService {
       if (doctorProfile?.email) {
         this.email
           .sendTemplateEmail({
-            templateKey: 'appointment_cancelled',
+            templateKey: 'appointment_cancelled_doctor',
             to: doctorProfile.email,
             variables: {
               patientName: appointment.patientName,
@@ -1400,6 +1400,32 @@ export class AppointmentsService {
             entityType: 'appointment',
             entityId: appointment.id,
             event: 'appointment_cancelled_doctor',
+          })
+          .catch(() => {});
+      }
+    } else if (
+      isDoctorActing &&
+      appointment.status === AppointmentStatus.DONE &&
+      previousStatus !== AppointmentStatus.DONE
+    ) {
+      const { data: patientProfile } = await this.supabase.admin
+        .from('profiles')
+        .select('email, full_name')
+        .eq('id', appointment.patient_id)
+        .maybeSingle();
+      if (patientProfile?.email) {
+        this.email
+          .sendTemplateEmail({
+            templateKey: 'appointment_completed_followup',
+            to: patientProfile.email,
+            variables: {
+              patientName: patientProfile.full_name || 'Patient',
+              doctorName: appointment.doctorName,
+              dashboardUrl: this.email.getUrl('/patient-dashboard/appointments'),
+            },
+            entityType: 'appointment',
+            entityId: appointment.id,
+            event: 'appointment_completed_followup',
           })
           .catch(() => {});
       }
@@ -2336,6 +2362,37 @@ export class AppointmentsService {
           .catch(() => {}),
       ),
     );
+
+    try {
+      const { data: patEmails } = await this.supabase.admin
+        .from('profiles')
+        .select('id, email, full_name')
+        .in('id', patientIds);
+      const timeByPatient = new Map(
+        waitingList.map((w: any) => [w.patient_id, w.scheduled_time]),
+      );
+      for (const pe of patEmails || []) {
+        if (!pe.email || pe.email.endsWith('@patient.healnari.local')) continue;
+        this.email
+          .sendTemplateEmail({
+            templateKey: 'appointment_delay_notice',
+            to: pe.email,
+            variables: {
+              patientName: pe.full_name || 'Patient',
+              doctorName: docName,
+              delayMinutes,
+              scheduledTime: timeByPatient.get(pe.id) || 'Today',
+              dashboardUrl: this.email.getUrl('/patient-dashboard/appointments'),
+            },
+            entityType: 'appointment_delay',
+            entityId: `${user.id}_${today}_${pe.id}`,
+            event: 'appointment_delay_notice',
+          })
+          .catch(() => {});
+      }
+    } catch {
+      // non-fatal
+    }
 
     return {
       success: true,

@@ -5,7 +5,49 @@ import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 import { SupabaseService } from '@/core/supabase/supabase.service';
 import { FALLBACK_EMAIL_TEMPLATES } from './email-templates.fallback';
+import {
+  escapeEmailHtml,
+  htmlToPlainText,
+  sanitizeEmailUrl,
+  wrapWithHealNariLayout,
+} from './email-design-system';
 import { CronLockService } from '@/core/scheduler/cron-lock.service';
+
+const URL_VARIABLE_KEYS = new Set([
+  'loginUrl',
+  'setupUrl',
+  'verificationUrl',
+  'resetUrl',
+  'dashboardUrl',
+  'paymentUrl',
+  'recordsUrl',
+  'findDoctorUrl',
+  'invoiceUrl',
+  'credentialUrl',
+  'invitationUrl',
+  'receiptUrl',
+  'appointmentUrl',
+  'unsubscribeUrl',
+]);
+
+const SAFE_SERVER_HTML_FRAGMENT_KEYS = new Set(['appointmentsTable']);
+
+const REDACTED_LOG_KEYS = new Set([
+  'password',
+  'setupUrl',
+  'resetUrl',
+  'verificationUrl',
+  'invitationUrl',
+  'credentialUrl',
+  'token',
+]);
+
+const LEGACY_TEMPLATE_MARKERS = [
+  '#6B46C1',
+  '#2A1647',
+  '#FAF5FF',
+  '{{password}}',
+];
 
 // Patch nodemailer's shared networkInterfaces to strip IPv6.
 // Render and many cloud containers have no IPv6 outbound routing; if an SMTP attempt fails over IPv4,
@@ -495,6 +537,22 @@ export class EmailService implements OnModuleInit {
       hardcoded?.content ||
       `<p>Hello,</p><p>You have a new update from HealNari.</p>`;
     let preheader = hardcoded?.preheader || '';
+    const roleTag = hardcoded?.roleTag;
+    const prefGroup = hardcoded?.preferenceGroup || 'transactional';
+    const isOptionalReminder = prefGroup !== 'transactional';
+
+    // Respect user opt-out preferences for optional reminder / marketing emails ONLY.
+    // Essential transactional emails (auth, bookings, confirmations, receipts, refunds,
+    // revocations, staff invitations) are never suppressed here.
+    if (isOptionalReminder) {
+      const allowed = await this.checkOptionalEmailPreference(to, prefGroup);
+      if (!allowed) {
+        this.logger.debug(
+          `Skipping optional email '${templateKey}' (${prefGroup}) for ${maskEmail(to)} per notification preferences.`,
+        );
+        return true;
+      }
+    }
 
     try {
       // 1. Check in-memory cache
@@ -508,9 +566,16 @@ export class EmailService implements OnModuleInit {
           );
           return false;
         }
-        if (cached.subject) templateSubject = cached.subject;
-        if (cached.content) templateHtml = cached.content;
-        if (cached.preheader) preheader = cached.preheader;
+        const isStaleSeed =
+          hardcoded &&
+          LEGACY_TEMPLATE_MARKERS.some((m) =>
+            String(cached.content || '').includes(m),
+          );
+        if (!isStaleSeed) {
+          if (cached.subject) templateSubject = cached.subject;
+          if (cached.content) templateHtml = cached.content;
+          if (cached.preheader) preheader = cached.preheader;
+        }
       } else {
         // 2. Fetch from Supabase message_templates
         const { data: dbTemplate, error } = await this.supabase.admin
@@ -532,9 +597,16 @@ export class EmailService implements OnModuleInit {
             return false;
           }
 
-          if (dbTemplate.subject) templateSubject = dbTemplate.subject;
-          if (dbTemplate.content) templateHtml = dbTemplate.content;
-          if (dbTemplate.preheader) preheader = dbTemplate.preheader;
+          const isStaleSeed =
+            hardcoded &&
+            LEGACY_TEMPLATE_MARKERS.some((m) =>
+              String(dbTemplate.content || '').includes(m),
+            );
+          if (!isStaleSeed) {
+            if (dbTemplate.subject) templateSubject = dbTemplate.subject;
+            if (dbTemplate.content) templateHtml = dbTemplate.content;
+            if (dbTemplate.preheader) preheader = dbTemplate.preheader;
+          }
 
           this.templateCache.set(templateKey, {
             subject: dbTemplate.subject,
@@ -551,29 +623,189 @@ export class EmailService implements OnModuleInit {
       );
     }
 
-    // 3. Interpolate variables into subject, preheader, and HTML body
-    const interpolatedSubject = this.interpolate(templateSubject, variables);
-    const interpolatedPreheader = this.interpolate(preheader, variables);
-    const interpolatedHtml = this.interpolate(templateHtml, variables);
-
-    // 4. Wrap with responsive, healthcare-branded HealNari layout
-    const finalHtml = this.wrapWithLayout(
-      interpolatedHtml,
-      interpolatedPreheader,
+    // 3. Interpolate variables safely into subject, preheader, and HTML body
+    const interpolatedSubject = this.interpolatePlainText(
+      templateSubject,
+      variables,
     );
+    const interpolatedPreheader = this.interpolatePlainText(
+      preheader,
+      variables,
+    );
+    const interpolatedHtml = this.pruneEmptyInfoRows(
+      this.interpolateHtml(templateHtml, variables),
+    );
+
+    const prefsPath =
+      hardcoded?.audience === 'Doctor'
+        ? '/doctor-dashboard/profile'
+        : hardcoded?.audience === 'Staff'
+          ? '/staff-dashboard'
+          : '/patient-dashboard/profile';
+
+    // 4. Wrap with HealNari Calm & Care email layout
+    const finalHtml = wrapWithHealNariLayout({
+      bodyHtml: interpolatedHtml,
+      preheader: interpolatedPreheader,
+      frontendUrl: this.frontendUrl,
+      roleTag,
+      unsubscribeUrl: this.getUrl(prefsPath),
+      isOptionalReminder,
+    });
+    const plainText = htmlToPlainText(interpolatedSubject, finalHtml);
 
     // 5. Send mail
     return this.sendMail({
       to,
       subject: interpolatedSubject,
       html: finalHtml,
+      text: plainText,
       attachments,
       templateKey,
       entityType,
       entityId,
       event: event || templateKey,
-      variables,
+      variables: this.sanitizeVariablesForLogs(variables),
     });
+  }
+
+  /**
+   * Renders any template (or ad-hoc draft HTML) with HealNari's email design shell
+   * and returns HTML, plain-text, and missing-placeholder diagnostics without sending.
+   */
+  renderTemplatePreview(options: {
+    slug?: string;
+    subject?: string;
+    content?: string;
+    preheader?: string;
+    audience?: string;
+    variables?: Record<string, any>;
+  }) {
+    const fallback = options.slug
+      ? FALLBACK_EMAIL_TEMPLATES[options.slug]
+      : undefined;
+    const rawSubject =
+      options.subject || fallback?.subject || 'HealNari Notification Preview';
+    const rawPreheader = options.preheader || fallback?.preheader || '';
+    const rawContent =
+      options.content ||
+      fallback?.content ||
+      '<p>Select a template or enter HTML body to preview.</p>';
+
+    const vars = options.variables || {};
+    const placeholders = Array.from(
+      new Set(
+        `${rawSubject} ${rawPreheader} ${rawContent}`
+          .match(/\{\{\s*(\w+)\s*\}\}/g)
+          ?.map((tok) => tok.replace(/\{\{|\}\}/g, '').trim()) || [],
+      ),
+    );
+    const missingVariables = placeholders.filter(
+      (k) =>
+        vars[k] === undefined || vars[k] === null || String(vars[k]) === '',
+    );
+
+    const renderedSubject = this.interpolatePlainText(rawSubject, vars);
+    const renderedPreheader = this.interpolatePlainText(rawPreheader, vars);
+    const renderedBody = this.pruneEmptyInfoRows(
+      this.interpolateHtml(rawContent, vars),
+    );
+    const prefGroup = fallback?.preferenceGroup || 'transactional';
+    const roleTag =
+      fallback?.roleTag ||
+      (options.audience === 'Doctor'
+        ? 'HealNari Clinician Portal'
+        : options.audience === 'Staff'
+          ? 'HealNari Clinic Staff Portal'
+          : options.audience === 'Admin'
+            ? 'HealNari Operations Console'
+            : "Women's Healthcare, With Care");
+
+    const html = wrapWithHealNariLayout({
+      bodyHtml: renderedBody,
+      preheader: renderedPreheader,
+      frontendUrl: this.frontendUrl,
+      roleTag,
+      unsubscribeUrl: this.getUrl('/patient-dashboard/profile'),
+      isOptionalReminder: prefGroup !== 'transactional',
+    });
+
+    return {
+      subject: renderedSubject,
+      preheader: renderedPreheader,
+      html,
+      text: htmlToPlainText(renderedSubject, html),
+      missingVariables,
+      placeholders,
+      preferenceGroup: prefGroup,
+    };
+  }
+
+  getFallbackTemplatesCatalog() {
+    return Object.entries(FALLBACK_EMAIL_TEMPLATES).map(([slug, t]) => ({
+      slug,
+      name: t.name,
+      type: 'email',
+      audience: t.audience,
+      category: t.category,
+      preferenceGroup: t.preferenceGroup,
+      subject: t.subject,
+      preheader: t.preheader,
+      content: t.content,
+      variables_hint: t.variablesHint,
+      is_system: true,
+      is_active: true,
+    }));
+  }
+
+  private async checkOptionalEmailPreference(
+    email: string,
+    prefGroup: string,
+  ): Promise<boolean> {
+    if (prefGroup === 'transactional') return true;
+    try {
+      const { data: profile } = await this.supabase.admin
+        .from('profiles')
+        .select('id')
+        .ilike('email', email.trim().toLowerCase())
+        .maybeSingle();
+      if (!profile?.id) return true;
+
+      const { data: prefs } = await this.supabase.admin
+        .from('notification_preferences')
+        .select(
+          'appointment_reminders, medication_reminders, health_reminders, marketing_notifications',
+        )
+        .eq('user_id', profile.id)
+        .maybeSingle();
+      if (!prefs) return true;
+
+      if (prefGroup === 'appointment_reminders')
+        return prefs.appointment_reminders !== false;
+      if (prefGroup === 'medication_reminders')
+        return prefs.medication_reminders !== false;
+      if (prefGroup === 'health_reminders')
+        return prefs.health_reminders !== false;
+      if (prefGroup === 'marketing')
+        return prefs.marketing_notifications === true;
+      return true;
+    } catch {
+      return true;
+    }
+  }
+
+  private sanitizeVariablesForLogs(
+    variables: Record<string, any> = {},
+  ): Record<string, any> {
+    const out: Record<string, any> = {};
+    for (const [k, v] of Object.entries(variables)) {
+      if (REDACTED_LOG_KEYS.has(k) || /token|password|secret/i.test(k)) {
+        out[k] = '[REDACTED]';
+      } else if (v !== undefined && v !== null) {
+        out[k] = String(v).slice(0, 120);
+      }
+    }
+    return out;
   }
 
   /**
@@ -591,125 +823,65 @@ export class EmailService implements OnModuleInit {
     });
   }
 
-  /**
-   * Replaces all {{key}} placeholders in text with provided variable values safely.
-   */
-  private interpolate(
+  private interpolatePlainText(
     text: string,
     variables: Record<string, any> = {},
   ): string {
     if (!text) return '';
-    let result = text.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, key) => {
+    return text
+      .replace(/\{\{\s*(\w+)\s*\}\}/g, (_m, key) => {
+        const val = variables[key];
+        if (val === undefined || val === null) return '';
+        return String(val)
+          .replace(/[\r\n<>]+/g, ' ')
+          .trim();
+      })
+      .replace(/  +/g, ' ')
+      .trim();
+  }
+
+  /**
+   * Replaces {{key}} placeholders cleanly with HTML injection protection
+   * and safe URL validation for links.
+   */
+  private interpolateHtml(
+    text: string,
+    variables: Record<string, any> = {},
+  ): string {
+    if (!text) return '';
+    const result = text.replace(/\{\{\s*(\w+)\s*\}\}/g, (_match, key) => {
       const val = variables[key];
       if (val === undefined || val === null) {
         return '';
       }
-      return String(val);
+      if (SAFE_SERVER_HTML_FRAGMENT_KEYS.has(key)) {
+        return String(val);
+      }
+      if (URL_VARIABLE_KEYS.has(key)) {
+        return escapeEmailHtml(sanitizeEmailUrl(String(val), this.frontendUrl));
+      }
+      return escapeEmailHtml(val);
     });
-    result = result.replace(/  +/g, ' ');
-    return result;
+    return result.replace(/  +/g, ' ');
   }
 
   /**
-   * Wraps inner HTML in a responsive, modern HealNari email design frame.
+   * Drops empty key-value rows generated when optional placeholders omit values.
    */
+  private pruneEmptyInfoRows(html: string): string {
+    return html.replace(
+      /<tr>\s*<td[^>]*>[^<]*<\/td>\s*<td[^>]*>\s*<\/td>\s*<\/tr>/gi,
+      '',
+    );
+  }
+
   private wrapWithLayout(innerHtml: string, preheaderText = ''): string {
-    if (innerHtml && innerHtml.toLowerCase().includes('<html')) {
-      return innerHtml;
-    }
-
-    const year = new Date().getFullYear();
-    const invisiblePadding = '&#847;&zwnj;&nbsp;&#8199;&shy;'.repeat(25);
-
-    return `<!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="x-apple-disable-message-reformatting">
-  <meta name="format-detection" content="telephone=no,address=no,email=no,date=no,url=no">
-  <title>HealNari</title>
-  <!--[if mso]>
-  <style type="text/css">
-    body, table, td { font-family: Arial, Helvetica, sans-serif !important; }
-  </style>
-  <![endif]-->
-  <style type="text/css">
-    body { margin: 0 !important; padding: 0 !important; -webkit-text-size-adjust: 100% !important; -ms-text-size-adjust: 100% !important; }
-    table, td { border-collapse: collapse !important; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
-    img { border: 0 !important; height: auto !important; line-height: 100% !important; outline: none !important; text-decoration: none !important; }
-    a { color: #6B46C1; text-decoration: none; }
-    @media only screen and (max-width: 600px) {
-      .email-container { width: 100% !important; max-width: 100% !important; }
-      .content-cell { padding: 24px 20px !important; }
-      .header-cell { padding: 22px 20px !important; }
-      .footer-cell { padding: 24px 20px !important; }
-    }
-  </style>
-</head>
-<body style="margin: 0; padding: 0; background-color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased;">
-  ${preheaderText ? `<div style="display: none; font-size: 1px; color: #F8FAFC; line-height: 1px; max-height: 0px; max-width: 0px; opacity: 0; overflow: hidden;">${preheaderText} ${invisiblePadding}</div>` : ''}
-  
-  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #F8FAFC; width: 100%; margin: 0; padding: 32px 12px;">
-    <tr>
-      <td align="center">
-        <!-- Main Card -->
-        <table class="email-container" width="100%" max-width="580" cellpadding="0" cellspacing="0" border="0" style="background-color: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(42, 22, 71, 0.08); border: 1px solid #E2E8F0; max-width: 580px; margin: 0 auto;">
-          
-          <!-- Top Accent Bar -->
-          <tr>
-            <td style="background: linear-gradient(90deg, #2A1647 0%, #6B46C1 50%, #EC4899 100%); height: 5px; font-size: 1px; line-height: 1px;">&nbsp;</td>
-          </tr>
-
-          <!-- Header -->
-          <tr>
-            <td class="header-cell" style="padding: 24px 36px 18px 36px; text-align: center; border-bottom: 1px solid #F1F5F9;">
-              <a href="${this.frontendUrl}" target="_blank" style="display: inline-block; text-decoration: none;">
-                <table cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto;">
-                  <tr>
-                    <td style="vertical-align: middle; padding-right: 10px;">
-                      <div style="background: linear-gradient(135deg, #2A1647 0%, #6B46C1 100%); width: 36px; height: 36px; border-radius: 10px; text-align: center; line-height: 36px; color: #FFFFFF; font-size: 18px; font-weight: 900;">
-                        H
-                      </div>
-                    </td>
-                    <td style="vertical-align: middle;">
-                      <span style="font-size: 22px; font-weight: 800; color: #2A1647; letter-spacing: -0.5px;">Heal<span style="color: #6B46C1;">Nari</span></span>
-                    </td>
-                  </tr>
-                </table>
-              </a>
-            </td>
-          </tr>
-
-          <!-- Content Body -->
-          <tr>
-            <td class="content-cell" style="padding: 32px 36px 28px 36px;">
-              ${innerHtml}
-            </td>
-          </tr>
-
-          <!-- Footer -->
-          <tr>
-            <td class="footer-cell" style="padding: 24px 36px 32px 36px; background-color: #F8FAFC; border-top: 1px solid #F1F5F9; text-align: center;">
-              <p style="margin: 0 0 8px 0; font-size: 12px; font-weight: 600; color: #64748B;">
-                HealNari — Women's Holistic Health & Clinical Telemedicine
-              </p>
-              <p style="margin: 0 0 12px 0; color: #94A3B8; font-size: 11px;">
-                Account-protected access &bull; Credential review &bull; Patient privacy controls
-              </p>
-              <p style="margin: 0; font-size: 11px; color: #94A3B8;">
-                &copy; ${year} HealNari. All rights reserved. &bull; <a href="${this.frontendUrl}/legal/privacy" style="color: #6B46C1; text-decoration: underline;">Privacy Policy</a> &bull; <a href="${this.frontendUrl}/legal/terms" style="color: #6B46C1; text-decoration: underline;">Terms of Service</a>
-              </p>
-            </td>
-          </tr>
-
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`;
+    return wrapWithHealNariLayout({
+      bodyHtml: innerHtml,
+      preheader: preheaderText,
+      frontendUrl: this.frontendUrl,
+      unsubscribeUrl: this.getUrl('/patient-dashboard/profile'),
+    });
   }
 
   /**
@@ -733,10 +905,10 @@ export class EmailService implements OnModuleInit {
       );
       this.logToDatabase({
         ...payload,
-        status: 'SENT',
+        status: 'SIMULATED',
         providerMessageId: 'simulated-local-delivery',
       }).catch(() => {});
-      return true;
+      return process.env.NODE_ENV !== 'production';
     }
 
     // 1. Check idempotency to prevent duplicate emails for critical events
@@ -756,10 +928,13 @@ export class EmailService implements OnModuleInit {
     if (finalHtml && !finalHtml.toLowerCase().includes('<html')) {
       finalHtml = this.wrapWithLayout(finalHtml);
     }
+    const finalText =
+      payload.text || htmlToPlainText(payload.subject, finalHtml);
 
     const preparedPayload: MailPayload = {
       ...payload,
       html: finalHtml,
+      text: finalText,
     };
 
     try {
@@ -782,7 +957,7 @@ export class EmailService implements OnModuleInit {
 
       this.logToDatabase({
         ...payload,
-        status: 'SENT',
+        status: 'ACCEPTED_BY_PROVIDER',
         providerMessageId: info.messageId,
       }).catch(() => {});
 
@@ -890,7 +1065,7 @@ export class EmailService implements OnModuleInit {
         status: data.status,
         provider_message_id: data.providerMessageId || null,
         error: data.error || null,
-        variables: data.variables || {},
+        variables: this.sanitizeVariablesForLogs(data.variables || {}),
       });
     } catch (err: any) {
       this.logger.debug(`Could not write to email_logs: ${err.message}`);
@@ -924,6 +1099,10 @@ export class EmailService implements OnModuleInit {
       };
 
       try {
+        const safeDbPayload = {
+          ...dbPayload,
+          variables: this.sanitizeVariablesForLogs(payload.variables || {}),
+        };
         await this.supabase.admin.from('email_logs').insert({
           template_key: payload.templateKey || 'direct_mail',
           recipient: maskEmail(payload.to),
@@ -934,8 +1113,8 @@ export class EmailService implements OnModuleInit {
           status: 'PENDING_RETRY',
           retry_attempts: attempts,
           next_retry_at: nextRetryDate.toISOString(),
-          payload: dbPayload,
-          variables: payload.variables || {},
+          payload: safeDbPayload,
+          variables: safeDbPayload.variables,
         });
       } catch (dbErr: any) {
         this.logger.debug(

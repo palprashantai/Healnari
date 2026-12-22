@@ -912,30 +912,32 @@ export class RecordsService implements OnModuleInit {
       });
 
     if (patient?.email) {
+      const isLifestyleDoc =
+        isHolisticPlan || isDietOnly || isYogaOnly || isDietitian || isYoga;
+      const targetTemplateKey = isLifestyleDoc
+        ? 'lifestyle_plan_issued'
+        : 'prescription_issued';
+      const recordsPath = isLifestyleDoc
+        ? '/patient-dashboard/lifestyle'
+        : '/patient-dashboard/prescriptions';
+
       await this.email
         .sendTemplateEmail({
-          templateKey: 'prescription_issued',
+          templateKey: targetTemplateKey,
           to: patient.email,
           variables: {
             patientName: patient.full_name || 'Patient',
             doctorName: providerTitle,
-            diagnosis:
-              body.diagnosis ||
-              (isDietitian
-                ? 'Clinical Nutrition Plan'
-                : isYoga
-                  ? 'Yoga & Movement Protocol'
-                  : 'General Consultation Plan'),
             medicineCount: body.medicines?.length || 1,
-            recordsUrl: this.email.getUrl('/patient-dashboard/prescriptions'),
+            recordsUrl: this.email.getUrl(recordsPath),
           },
-          entityType: 'prescription_group',
+          entityType: isLifestyleDoc ? 'lifestyle_plan' : 'prescription_group',
           entityId: groupId,
-          event: 'prescription_issued',
+          event: targetTemplateKey,
         })
         .catch((error) => {
           this.logger.warn(
-            `Failed to email patient about prescription ${groupId}: ${error?.message}`,
+            `Failed to email patient about ${targetTemplateKey} ${groupId}: ${error?.message}`,
           );
         });
     }

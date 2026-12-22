@@ -525,23 +525,37 @@ export class LeadsService {
       const scheduledTime = request.preferred_time || '10:00 AM';
 
       if (generatedPassword && request.email) {
-        // Send credentials email via database-driven template
+        // Never send plaintext passwords in email — issue a secure one-time password-setup link
+        let setupUrl = this.email.getUrl('/?auth=login');
+        try {
+          const { data: linkData } =
+            await this.supabase.admin.auth.admin.generateLink({
+              type: 'recovery',
+              email: request.email,
+              options: { redirectTo: this.email.getUrl('/reset-password') },
+            });
+          if (linkData?.properties?.action_link) {
+            setupUrl = linkData.properties.action_link;
+          }
+        } catch {
+          // Fall back to sign-in portal URL (patient can use Forgot Password)
+        }
+
         await this.email
           .sendTemplateEmail({
-            templateKey: 'patient_welcome',
+            templateKey: 'patient_account_setup',
             to: request.email,
             variables: {
               patientName: request.name,
               email: request.email,
-              password: generatedPassword,
-              loginUrl: this.email.getUrl('/?auth=login'),
+              setupUrl,
             },
             entityType: 'consultation_request',
             entityId: id,
             event: 'patient_account_provisioned',
           })
           .catch((err) =>
-            console.error('Failed to send credentials email', err),
+            console.error('Failed to send account setup email', err),
           );
       }
 

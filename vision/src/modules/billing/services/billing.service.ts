@@ -718,7 +718,36 @@ export class BillingService {
         .eq('id', payment.id)
         .select()
         .maybeSingle();
-      return (await this.withNames([updated]))[0];
+      const named = (await this.withNames([updated || payment]))[0];
+      if (this.email.isConfigured && named?.patient_id) {
+        const { data: pat } = await this.supabase.admin
+          .from('profiles')
+          .select('email, full_name')
+          .eq('id', named.patient_id)
+          .maybeSingle();
+        if (pat?.email) {
+          const amt = this.formatAmountWithCurrency(
+            named.amount,
+            named.currency || 'INR',
+          );
+          this.email
+            .sendTemplateEmail({
+              templateKey: 'payment_failed',
+              to: pat.email,
+              variables: {
+                patientName: pat.full_name || 'Patient',
+                amount: amt,
+                service: named.service || 'Clinic Consultation',
+                paymentUrl: this.email.getUrl('/patient-dashboard/billing'),
+              },
+              entityType: 'payment',
+              entityId: String(named.id),
+              event: 'payment_failed',
+            })
+            .catch(() => {});
+        }
+      }
+      return named;
     }
 
     return (await this.withNames([payment]))[0];
@@ -772,6 +801,32 @@ export class BillingService {
           path: '/doctor-dashboard/revenue',
         },
       });
+      if (this.email.isConfigured) {
+        const { data: docProf } = await this.supabase.admin
+          .from('profiles')
+          .select('email, full_name')
+          .eq('id', payment.doctor_id)
+          .maybeSingle();
+        if (docProf?.email) {
+          this.email
+            .sendTemplateEmail({
+              templateKey: 'doctor_payment_received',
+              to: docProf.email,
+              variables: {
+                doctorName: docProf.full_name || 'Doctor',
+                patientName: payment.patientName || 'Patient',
+                service: payment.service || 'Consultation',
+                amount: formattedAmount,
+                referenceId: payment.txn_ref || String(payment.id).slice(0, 8),
+                dashboardUrl: this.email.getUrl('/doctor-dashboard/billing'),
+              },
+              entityType: 'payment',
+              entityId: String(payment.id),
+              event: 'doctor_payment_received',
+            })
+            .catch(() => {});
+        }
+      }
     }
 
     if (!this.email.isConfigured) return;

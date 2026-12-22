@@ -1861,7 +1861,9 @@ export class AdminService {
             ? 'Your medical credentials and registration details have been verified. You can now publish your schedule and accept consultations.'
             : 'Your medical credential submission requires additional documentation. Please review the feedback and update your profile.',
           data: {
-            path: isApproved ? '/doctor/schedule' : '/doctor/profile',
+            path: isApproved
+              ? '/doctor-dashboard/schedule'
+              : '/doctor-dashboard/profile',
           },
         })
         .catch(() => {});
@@ -1875,7 +1877,7 @@ export class AdminService {
               to: doctor.email,
               variables: {
                 doctorName: doctor.full_name || 'Doctor',
-                dashboardUrl: this.email.getUrl('/doctor/schedule'),
+                dashboardUrl: this.email.getUrl('/doctor-dashboard/schedule'),
               },
               entityType: 'doctor_kyc',
               entityId: updated.id,
@@ -1891,7 +1893,7 @@ export class AdminService {
                 doctorName: doctor.full_name || 'Doctor',
                 reason:
                   'Please review and re-upload your valid state medical council registration certificate.',
-                dashboardUrl: this.email.getUrl('/doctor/profile'),
+                dashboardUrl: this.email.getUrl('/doctor-dashboard/profile'),
               },
               entityType: 'doctor_kyc',
               entityId: updated.id,
@@ -2063,6 +2065,29 @@ export class AdminService {
             `Failed to send refund notification to ${patientId}: ${err?.message}`,
           ),
         );
+
+      const { data: patProfile } = await this.supabase.admin
+        .from('profiles')
+        .select('email, full_name')
+        .eq('id', patientId)
+        .maybeSingle();
+      if (patProfile?.email) {
+        this.email
+          .sendTemplateEmail({
+            templateKey: 'refund_completed',
+            to: patProfile.email,
+            variables: {
+              patientName: patProfile.full_name || 'Patient',
+              amount: `₹${Number(refund.amount).toFixed(0)}`,
+              referenceId: cfRefundId || String(refundId),
+              dashboardUrl: this.email.getUrl('/patient-dashboard/billing'),
+            },
+            entityType: 'refund',
+            entityId: String(refundId),
+            event: 'refund_completed',
+          })
+          .catch(() => {});
+      }
     }
 
     return updated;
@@ -3581,11 +3606,80 @@ export class AdminService {
         .from('message_templates')
         .select()
         .order('created_at', { ascending: false });
-      return data || [];
+
+      const rows = data || [];
+      const fallbackCatalog = this.email.getFallbackTemplatesCatalog();
+      const fallbackBySlug = new Map(fallbackCatalog.map((f) => [f.slug, f]));
+      const merged: any[] = [];
+      const seenSlugs = new Set<string>();
+
+      for (const row of rows) {
+        if (row.slug) seenSlugs.add(row.slug);
+        const fb = row.slug ? fallbackBySlug.get(row.slug) : undefined;
+        const hasLegacySeed =
+          fb &&
+          ['#6B46C1', '#2A1647', '#FAF5FF', '{{password}}'].some((m) =>
+            String(row.content || '').includes(m),
+          );
+        merged.push(
+          hasLegacySeed
+            ? {
+                ...row,
+                name: fb.name,
+                audience: fb.audience,
+                category: fb.category,
+                subject: fb.subject,
+                preheader: fb.preheader,
+                content: fb.content,
+                variables_hint: fb.variables_hint,
+              }
+            : row,
+        );
+      }
+
+      for (const fb of fallbackCatalog) {
+        if (!seenSlugs.has(fb.slug)) {
+          merged.push({ id: `fallback:${fb.slug}`, ...fb });
+        }
+      }
+
+      return merged;
     } catch (error) {
       throw new InternalServerErrorException(
         ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
       );
+    }
+  }
+
+  previewEmailTemplate(body: {
+    slug?: string;
+    subject?: string;
+    content?: string;
+    preheader?: string;
+    audience?: string;
+    variables?: Record<string, any>;
+  }) {
+    return this.email.renderTemplatePreview(body);
+  }
+
+  async getEmailLogs(status?: string, limit = 50) {
+    try {
+      let query = this.supabase.admin
+        .from('email_logs')
+        .select(
+          'id, template_key, recipient, subject, event, entity_type, entity_id, status, provider_message_id, error, retry_attempts, sent_at, created_at',
+        )
+        .order('created_at', { ascending: false })
+        .limit(Math.min(Math.max(limit || 50, 1), 200));
+
+      if (status && status !== 'ALL') {
+        query = query.eq('status', status);
+      }
+      const { data, error } = await query;
+      if (error) return [];
+      return data || [];
+    } catch {
+      return [];
     }
   }
 

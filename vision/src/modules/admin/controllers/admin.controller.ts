@@ -455,10 +455,49 @@ export class MessageTemplateDto {
   @IsIn(['email', 'whatsapp', 'push'])
   type?: string;
 
-  @ApiProperty({ enum: ['General', 'Patient', 'Doctor'], required: false })
+  @ApiProperty({
+    enum: ['General', 'Patient', 'Doctor', 'Staff', 'Admin'],
+    required: false,
+  })
   @IsOptional()
-  @IsIn(['General', 'Patient', 'Doctor'])
+  @IsIn(['General', 'Patient', 'Doctor', 'Staff', 'Admin'])
   audience?: string;
+}
+
+export class PreviewEmailTemplateDto {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  slug?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  subject?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(15000)
+  content?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(250)
+  preheader?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  audience?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  variables?: Record<string, any>;
 }
 
 export class BroadcastDto {
@@ -1135,6 +1174,37 @@ export class AdminController {
   async getTemplates(@CurrentUser() user: AuthUser) {
     this.checkAdmin(user);
     const data = await this.adminService.getMessageTemplates();
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
+  }
+
+  @Post('communications/templates/preview')
+  @ApiOperation({
+    summary:
+      'Render any email template with sample variables into HealNari HTML and plain-text preview without sending',
+  })
+  previewTemplate(
+    @CurrentUser() user: AuthUser,
+    @Body() body: PreviewEmailTemplateDto,
+  ) {
+    this.checkAdmin(user);
+    const data = this.adminService.previewEmailTemplate(body);
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
+  }
+
+  @Get('communications/email-logs')
+  @ApiOperation({
+    summary: 'Recent email dispatch & retry audit logs (masked)',
+  })
+  async getEmailLogs(
+    @CurrentUser() user: AuthUser,
+    @Query('status') status?: string,
+    @Query('limit') limit?: string,
+  ) {
+    this.checkAdmin(user);
+    const data = await this.adminService.getEmailLogs(
+      status,
+      limit ? Number(limit) : 50,
+    );
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 

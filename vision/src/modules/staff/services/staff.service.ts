@@ -266,6 +266,37 @@ export class StaffService {
     );
   }
 
+  private async dispatchStaffTemplate(options: {
+    templateKey: string;
+    to: string;
+    variables: Record<string, string | number | undefined>;
+    fallbackSubject: string;
+    fallbackText: string;
+    entityType: string;
+    entityId: string;
+    event: string;
+  }): Promise<boolean> {
+    if (typeof (this.emails as any).sendTemplateEmail === 'function') {
+      return this.emails.sendTemplateEmail({
+        templateKey: options.templateKey,
+        to: options.to,
+        variables: options.variables,
+        entityType: options.entityType,
+        entityId: options.entityId,
+        event: options.event,
+      });
+    }
+    return this.emails.sendMail({
+      to: options.to,
+      subject: options.fallbackSubject,
+      text: options.fallbackText,
+      html: `<p>${this.escapeHtml(options.fallbackText)}</p>`,
+      event: options.event,
+      entityType: options.entityType,
+      entityId: options.entityId,
+    });
+  }
+
   private async notifyUserSafe(
     userId: string | null | undefined,
     type: string,
@@ -1177,11 +1208,15 @@ export class StaffService {
         `Your access to ${user.profile.full_name || 'clinic'} has been deactivated.`,
       );
       if (existing.email) {
-        await this.emails.sendMail({
+        await this.dispatchStaffTemplate({
+          templateKey: 'staff_account_deactivated',
           to: existing.email,
-          subject: `Clinic access update from ${user.profile.full_name || 'HealNari Clinic'}`,
-          text: `Your staff access for ${user.profile.full_name || 'this clinic'} has been deactivated.`,
-          html: `<p>Your staff portal access for <strong>${this.escapeHtml(user.profile.full_name || 'this clinic')}</strong> has been deactivated.</p>`,
+          variables: {
+            staffName: existing.name || 'Team Member',
+            clinicName: user.profile.full_name || 'HealNari Clinic',
+          },
+          fallbackSubject: `Clinic access update from ${user.profile.full_name || 'HealNari Clinic'}`,
+          fallbackText: `Your staff access for ${user.profile.full_name || 'this clinic'} has been deactivated.`,
           event: 'doctor_staff_revoked',
           entityType: 'staff_member',
           entityId: id,
@@ -2084,11 +2119,21 @@ export class StaffService {
     );
 
     if (staffMember?.email) {
-      await this.emails.sendMail({
+      await this.dispatchStaffTemplate({
+        templateKey: 'staff_leave_status',
         to: staffMember.email,
-        subject: `Leave Request ${status} — HealNari Clinic HRMS`,
-        text: `Your ${data.leave_type} request (${data.from_date} to ${data.to_date}) was ${status.toLowerCase()}.${reviewerNote ? ` Note: ${reviewerNote}` : ''}`,
-        html: `<p>Your <strong>${this.escapeHtml(data.leave_type)}</strong> request (${this.escapeHtml(data.from_date)} to ${this.escapeHtml(data.to_date)}) has been <strong>${this.escapeHtml(status)}</strong>.</p>${reviewerNote ? `<p>Note: ${this.escapeHtml(reviewerNote)}</p>` : ''}`,
+        variables: {
+          staffName: staffMember.name || 'Team Member',
+          clinicName: 'HealNari Clinic',
+          leaveStatus: status,
+          leaveType: data.leave_type,
+          fromDate: data.from_date,
+          toDate: data.to_date,
+          reviewerNote: reviewerNote || undefined,
+          dashboardUrl: `${this.clientBaseUrl()}/staff-dashboard/leaves`,
+        },
+        fallbackSubject: `Leave Request ${status} — HealNari Clinic HRMS`,
+        fallbackText: `Your ${data.leave_type} request (${data.from_date} to ${data.to_date}) was ${status.toLowerCase()}.`,
         event: `staff_leave_${status.toLowerCase()}`,
         entityType: 'leave_request',
         entityId: id,
@@ -2352,6 +2397,26 @@ export class StaffService {
           'Role & Permissions Updated',
           `Your role permissions at ${user.profile.full_name || 'your clinic'} were updated to ${data.role_name || data.role_key}.`,
         );
+        if (data.staff_email) {
+          await this.dispatchStaffTemplate({
+            templateKey: 'staff_role_updated',
+            to: data.staff_email,
+            variables: {
+              staffName: data.staff_email.split('@')[0],
+              clinicName: user.profile.full_name || 'HealNari Clinic',
+              doctorName: user.profile.full_name || 'Clinic Doctor',
+              roleName: data.role_name || data.role_key,
+              statusLabel:
+                data.status === 'active' ? 'Active' : String(data.status),
+              dashboardUrl: `${this.clientBaseUrl()}/staff-dashboard`,
+            },
+            fallbackSubject: `Role update for ${user.profile.full_name || 'HealNari Clinic'}`,
+            fallbackText: `Your role was updated to ${data.role_name || data.role_key}.`,
+            event: 'staff_role_changed',
+            entityType: 'staff_membership',
+            entityId: id,
+          }).catch(() => {});
+        }
       } else if (body.status === 'active') {
         await this.notifyUserSafe(
           data.staff_user_id,
@@ -2482,11 +2547,20 @@ export class StaffService {
 
     const link = this.invitationLink(token);
     const doctorName = user.profile.full_name || 'Your Clinic Doctor';
-    const sent = await this.emails.sendMail({
+    const sent = await this.dispatchStaffTemplate({
+      templateKey: 'staff_invitation',
       to: email,
-      subject: `${doctorName} invited you to join HealNari Clinic Portal`,
-      text: `Hello ${body.name.trim()}, ${doctorName} has invited you to join their clinic on HealNari as ${body.designation.trim()} (${body.roleName || resolved.roleName}). This secure invitation expires in 7 days. Open this link to set up your own personal password and join: ${link}`,
-      html: `<h2 style="margin:0 0 12px 0;color:#244C40;">You're Invited to HealNari Clinic Portal</h2><p style="color:#26352F;"><strong>${this.escapeHtml(doctorName)}</strong> has invited you to join their team as <strong>${this.escapeHtml(body.designation.trim())}</strong> (${this.escapeHtml(body.roleName || resolved.roleName)}).</p><p style="color:#58685F;">For security, you will verify your email and create your own personal login password when accepting. This invitation expires in <strong>7 days</strong>.</p><p style="margin-top:20px;"><a href="${link}" style="display:inline-block;background:#244C40;color:#FFFFFF;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px;">Accept Invitation &amp; Create Account</a></p>`,
+      variables: {
+        staffName: body.name.trim(),
+        doctorName,
+        clinicName: doctorName,
+        designation: body.designation.trim(),
+        roleName: body.roleName || resolved.roleName,
+        expiresIn: '7 days',
+        invitationUrl: link,
+      },
+      fallbackSubject: `${doctorName} invited you to join HealNari Clinic Portal`,
+      fallbackText: `Hello ${body.name.trim()}, ${doctorName} has invited you to join their clinic on HealNari as ${body.designation.trim()} (${body.roleName || resolved.roleName}). This secure invitation expires in 7 days: ${link}`,
       event: 'doctor_staff_invitation',
       entityType: 'doctor_staff_invitation',
       entityId: invitation.id,
@@ -2606,11 +2680,21 @@ export class StaffService {
       );
     }
     const link = this.invitationLink(token);
-    const sent = await this.emails.sendMail({
+    const clinicDocName = user.profile.full_name || 'HealNari Clinic';
+    const sent = await this.dispatchStaffTemplate({
+      templateKey: 'staff_invitation',
       to: invite.email,
-      subject: 'Your HealNari clinic invitation was renewed',
-      text: `You have been invited to join ${user.profile.full_name || 'a clinic'} on HealNari as ${invite.designation}. This invitation expires in 7 days. Set up your account here: ${link}`,
-      html: `<p>Your invitation to join <strong>${this.escapeHtml(user.profile.full_name || 'a clinic')}</strong> as <strong>${this.escapeHtml(invite.designation)}</strong> has been renewed.</p><p>This secure link expires in 7 days.</p><p><a href="${link}">Accept invitation &amp; set password</a></p>`,
+      variables: {
+        staffName: invite.full_name || 'Team Member',
+        doctorName: clinicDocName,
+        clinicName: clinicDocName,
+        designation: invite.designation,
+        roleName: invite.designation,
+        expiresIn: '7 days',
+        invitationUrl: link,
+      },
+      fallbackSubject: 'Your HealNari clinic invitation was renewed',
+      fallbackText: `You have been invited to join ${clinicDocName} on HealNari as ${invite.designation}. This invitation expires in 7 days: ${link}`,
       event: 'doctor_staff_invitation_resent',
       entityType: 'doctor_staff_invitation',
       entityId: invite.id,
