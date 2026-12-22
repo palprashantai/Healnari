@@ -33,6 +33,22 @@ describe('cycle prediction calculations', () => {
     expect(result.nextPeriodEstimate).toBeNull();
   });
 
+  it('counts elapsed bleeding days when one flow log is missing inside a period', () => {
+    const result = computeFertilityPrediction(
+      [
+        { log_date: '2026-01-01', flow: 'Medium' },
+        { log_date: '2026-01-02', flow: 'Medium' },
+        { log_date: '2026-01-04', flow: 'Light' },
+        { log_date: '2026-01-29', flow: 'Medium' },
+        { log_date: '2026-01-30', flow: 'Medium' },
+        { log_date: '2026-01-31', flow: 'Light' },
+      ],
+      false,
+    );
+
+    expect(result.periodDurationDays).toBe(4);
+  });
+
   it('keeps manual baseline calculations marked as estimates', () => {
     const result = computeQuickEstimate('2026-01-01', 5, 30, false);
 

@@ -11,6 +11,20 @@ const addDaysLocal = (dateStr, days) => {
   return d.toISOString().slice(0, 10);
 };
 const daysBetweenLocal = (a, b) => Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000);
+const latestPeriodStartFromLogs = (logs) => {
+  const dates = Object.entries(logs || {})
+    .filter(([, log]) => log?.flow && log.flow.toLowerCase() !== 'none')
+    .map(([date]) => date)
+    .sort();
+  if (!dates.length) return '';
+  let start = dates[0];
+  let previous = dates[0];
+  for (const date of dates.slice(1)) {
+    if (daysBetweenLocal(previous, date) > 2) start = date;
+    previous = date;
+  }
+  return start;
+};
 const formatDate = (dateStr) => dateStr ? new Date(dateStr + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '—';
 const formatShort = (dateStr) => dateStr ? new Date(dateStr + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '—';
 
@@ -547,7 +561,7 @@ function PatientFertility() {
   const selectedDay = hoveredDay ?? pinnedDay;
   const [loggingDay, setLoggingDay] = useState(false);
 
-  const lastKnownFlowDate = Object.keys(cycleLogs).filter(d => cycleLogs[d]?.flow).sort().pop() || '';
+  const lastKnownPeriodStart = latestPeriodStartFromLogs(cycleLogs);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -634,8 +648,12 @@ function PatientFertility() {
   const prevHasMarks = monthHasMarks(prevMonthDate.getFullYear(), prevMonthDate.getMonth());
   const nextHasMarks = monthHasMarks(nextMonthDate.getFullYear(), nextMonthDate.getMonth());
 
-  const selectedDayCycleDay = selectedDay && hasResult && prediction.lastPeriodStart ? daysBetweenLocal(prediction.lastPeriodStart, selectedDay) + 1 : null;
-  const todayCycleDay = hasResult && prediction.lastPeriodStart ? daysBetweenLocal(prediction.lastPeriodStart, todayLocalStr()) + 1 : null;
+  const cycleDayForDate = (date) => {
+    if (!date || !hasResult || !prediction.lastPeriodStart || date < prediction.lastPeriodStart) return null;
+    return daysBetweenLocal(prediction.lastPeriodStart, date) + 1;
+  };
+  const selectedDayCycleDay = cycleDayForDate(selectedDay);
+  const todayCycleDay = cycleDayForDate(todayLocalStr());
 
   const handleLogPeriod = async (dateStr) => {
     setLoggingDay(true);
@@ -734,7 +752,7 @@ function PatientFertility() {
       )}
       
       {setupMode && (
-         <SetupWizard defaultLastPeriodStart={lastKnownFlowDate} onComplete={handleSetupComplete} />
+         <SetupWizard defaultLastPeriodStart={lastKnownPeriodStart} onComplete={handleSetupComplete} />
       )}
 
       {(!loading || prediction) && !error && !setupMode && (

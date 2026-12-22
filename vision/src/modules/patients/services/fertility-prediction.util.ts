@@ -28,8 +28,8 @@ const PERIOD_GAP_TOLERANCE_DAYS = 2;
  * anything below this is logging noise, not an actual cycle. */
 const MIN_PLAUSIBLE_CYCLE_LENGTH_DAYS = 15;
 
-/** Groups consecutive (gap-tolerant) flow-logged days into periods (start date + how
- * many days were actually logged). Reuses the existing cycle_logs.flow field instead
+/** Groups consecutive (gap-tolerant) flow-logged days into periods (start date + elapsed
+ * calendar days). Reuses the existing cycle_logs.flow field instead
  * of a separate "period start" input, so this works with whatever the patient has
  * already logged via Tracking/Dashboard. */
 function derivePeriodStreaks(
@@ -49,7 +49,8 @@ function derivePeriodStreaks(
     if (!prev || daysBetween(prev, date) > PERIOD_GAP_TOLERANCE_DAYS) {
       streaks.push({ start: date, length: 1 });
     } else {
-      streaks[streaks.length - 1].length++;
+      streaks[streaks.length - 1].length =
+        daysBetween(streaks[streaks.length - 1].start, date) + 1;
     }
     prev = date;
   }
