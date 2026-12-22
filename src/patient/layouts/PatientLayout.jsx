@@ -67,13 +67,13 @@ const PATIENT_NAV_CATEGORIES = [
   },
 ];
 
-// Bottom 5 ergonomic tabs shown on mobile with elevated Center Consult
+// Primary patient destinations; secondary health tools remain in the sidebar.
 const BOTTOM_TABS = [
-  { name: 'Home',         icon: 'fa-house',          path: '/patient-dashboard' },
-  { name: 'Appointments', icon: 'fa-calendar-check', path: '/patient-dashboard/appointments' },
-  { name: 'Specialists',  icon: 'fa-user-doctor',    path: '/patient-dashboard/find-doctor', isFab: true },
-  { name: 'Tracking',     icon: 'fa-heart-pulse',    path: '/patient-dashboard/tracking' },
-  { name: 'Vault',        icon: 'fa-file-medical',   path: '/patient-dashboard/records' },
+  { name: 'Home', icon: 'fa-house', path: '/patient-dashboard' },
+  { name: 'Find Care', icon: 'fa-user-doctor', path: '/patient-dashboard/find-doctor' },
+  { name: 'Visits', icon: 'fa-calendar-check', path: '/patient-dashboard/appointments' },
+  { name: 'Health', icon: 'fa-heart-pulse', path: '/patient-dashboard/tracking' },
+  { name: 'Profile', icon: 'fa-circle-user', path: '/patient-dashboard/profile' },
 ];
 
 /** "2 hours ago" style relative timestamp for a notification's created_at. */
@@ -384,7 +384,7 @@ function PatientLayout() {
 
       {/* iOS/Android Styled Floating Frosted-Glass Mobile Bottom Dock */}
       <nav className="md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] inset-x-2 sm:inset-x-4 z-50 pointer-events-none">
-        <div className="mobile-floating-dock pointer-events-auto rounded-3xl border border-white/60 px-1 py-1.5 flex items-center justify-around shadow-[0_12px_35px_rgba(42,22,71,0.18)] gap-1">
+        <div className="mobile-floating-dock pointer-events-auto rounded-2xl border border-[#E5E9E3] px-1 py-1 flex items-center justify-around gap-0.5">
           {BOTTOM_TABS.map(tab => (
             <NavLink
               key={tab.path}
@@ -392,35 +392,13 @@ function PatientLayout() {
               end={tab.path === '/patient-dashboard'}
               onClick={() => triggerHaptic(tab.isFab ? 'medium' : 'light')}
               className={({ isActive }) =>
-                `relative flex min-h-11 min-w-[44px] flex-col items-center justify-center transition-all duration-200 ${
-                  tab.isFab ? '-mt-6' : 'flex-1 py-1 px-0.5'
-                } ${isActive ? 'text-aubergine-700 font-extrabold' : 'text-slate-500 font-medium'}`
+                `relative flex min-h-12 min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 transition-colors duration-200 ${isActive ? 'text-[#244C40] font-bold' : 'text-[#58685F] font-medium'}`
               }
             >
               {({ isActive }) => (
                 <>
-                  {tab.isFab ? (
-                    <div className="flex flex-col items-center group">
-                      <div className="w-12 h-12 rounded-2xl bg-[#244C40] hover:bg-[#1B3B31] text-white flex items-center justify-center text-lg shadow-lg shadow-[#244C40]/25 ring-4 ring-white transition-transform active:scale-90">
-                        <i className={`fas ${tab.icon}`}></i>
-                      </div>
-                      <span className="text-[10px] font-bold text-[#244C40] mt-1 tracking-tight whitespace-nowrap">
-                        {tab.name}
-                      </span>
-                    </div>
-                  ) : (
-                    <>
-                      <div className={`w-10 h-8 rounded-xl flex items-center justify-center transition-all ${
-                        isActive ? 'bg-aubergine-100/90 text-aubergine-700 scale-105 shadow-2xs' : 'text-slate-500 active:scale-95'
-                      }`}>
-                        <i className={`fas ${tab.icon} text-[15px]`}></i>
-                      </div>
-                      <span className="text-[9px] sm:text-[10px] tracking-tight leading-none mt-0.5 whitespace-nowrap truncate w-full text-center">{tab.name}</span>
-                      {isActive && (
-                        <div className="w-1 h-1 rounded-full bg-aubergine-600 mt-0.5"></div>
-                      )}
-                    </>
-                  )}
+                  <i aria-hidden="true" className={`fas ${tab.icon} text-base`}></i>
+                  <span className="text-[10px] leading-tight whitespace-nowrap">{tab.name}</span>
                 </>
               )}
             </NavLink>
