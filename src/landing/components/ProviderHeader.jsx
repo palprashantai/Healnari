@@ -49,7 +49,7 @@ function ProviderHeader({ onApply, onOpenAuth }) {
         </div>
 
         {/* Center Section: Desktop Doctor Navigation */}
-        <nav className="hidden xl:flex items-center justify-center gap-5 2xl:gap-7 flex-1 min-w-0 px-4">
+        <nav className="hidden lg:flex items-center justify-center gap-3.5 xl:gap-5 2xl:gap-7 flex-1 min-w-0 px-2 xl:px-4">
           {doctorNavLinks.map((link) => (
             <a 
               key={link.label}
@@ -99,7 +99,7 @@ function ProviderHeader({ onApply, onOpenAuth }) {
           {/* Mobile Menu Toggle */}
           <button 
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="xl:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-sand-300 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition-colors shrink-0"
+            className="lg:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border border-sand-300 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition-colors shrink-0"
             aria-label="Toggle navigation menu"
           >
             <i className={`fas ${isMobileMenuOpen ? 'fa-times' : 'fa-bars'} text-sm`}></i>
@@ -111,7 +111,7 @@ function ProviderHeader({ onApply, onOpenAuth }) {
       {/* Backdrop Scrim */}
       {isMobileMenuOpen && (
         <div
-          className="xl:hidden fixed inset-0 top-16 bg-slate-900/40 backdrop-blur-xs z-30 animate-fade-in"
+          className="lg:hidden fixed inset-0 top-16 bg-slate-900/40 backdrop-blur-xs z-30 animate-fade-in"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}

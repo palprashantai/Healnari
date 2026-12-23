@@ -524,7 +524,7 @@ export function StaffAppointmentsPage() {
                   <label className="font-semibold text-[#26352F] mb-1 block">Patient Full Name *</label>
                   <input required value={form.patientName} onChange={(e) => setForm((p) => ({ ...p, patientName: e.target.value }))} placeholder="e.g. Ananya Sharma" className="crm-input" />
                 </div>
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label className="font-semibold text-[#26352F] mb-1 block">Phone Number *</label>
                     <input required value={form.patientPhone} onChange={(e) => setForm((p) => ({ ...p, patientPhone: e.target.value }))} placeholder="10-digit mobile" className="crm-input" />
@@ -539,7 +539,7 @@ export function StaffAppointmentsPage() {
 
             {!form.isWalkIn && (
               <>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-xs font-semibold text-[#26352F] mb-1 block">Date *</label>
                     <input required type="date" value={form.scheduledDate} onChange={(e) => setForm((p) => ({ ...p, scheduledDate: e.target.value }))} className="crm-input" />
@@ -566,7 +566,7 @@ export function StaffAppointmentsPage() {
             </div>
 
             {(can('payments', 'edit') || can('billing', 'edit')) && (
-              <div className="grid grid-cols-2 gap-2.5 p-2.5 rounded-xl bg-[#FCFBF8] border border-[#E5E9E3] text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-2.5 rounded-xl bg-[#FCFBF8] border border-[#E5E9E3] text-xs">
                 <div>
                   <label className="font-semibold text-[#58685F]">Payment Mode</label>
                   <select value={form.paymentMethod} onChange={(e) => setForm((p) => ({ ...p, paymentMethod: e.target.value }))} className="crm-input mt-1">
@@ -641,7 +641,7 @@ export function StaffAppointmentsPage() {
 
         <Modal isOpen={!!reschedTarget} onClose={() => setReschedTarget(null)} title={`Reschedule — ${reschedTarget?.patientName || ''}`} size="sm">
           <form onSubmit={submitReschedule} className="space-y-3 text-xs">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="font-semibold text-[#58685F]">New Date</label>
                 <input required type="date" value={reschedForm.scheduledDate} onChange={(e) => setReschedForm((p) => ({ ...p, scheduledDate: e.target.value }))} className="crm-input mt-1" />

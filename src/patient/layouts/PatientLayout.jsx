@@ -10,9 +10,11 @@ import { PatientCarePassModal } from '../../components/PatientCarePassModal.jsx'
 import { DataErrorBanner } from '../../components/DataErrorBanner.jsx';
 import { ModuleAccentBar } from '../../components/ModuleAccentBar.jsx';
 import { AppSidebar } from '../../components/AppSidebar.jsx';
+import { useSidebarState } from '../../hooks/useSidebarState.js';
 import AiChatWidget from '../../tools/AiChatWidget.jsx';
 import {
   LayoutDashboard,
+  Home,
   Stethoscope,
   CalendarCheck,
   Sparkles,
@@ -26,6 +28,11 @@ import {
   UserCircle,
   Eye,
   EyeOff,
+  Menu,
+  Bell,
+  QrCode,
+  ChevronRight,
+  ChevronDown,
 } from 'lucide-react';
 
 import { triggerHaptic } from '../../lib/haptics.js';
@@ -69,11 +76,11 @@ const PATIENT_NAV_CATEGORIES = [
 
 // Primary patient destinations; secondary health tools remain in the sidebar.
 const BOTTOM_TABS = [
-  { name: 'Home', icon: 'fa-house', path: '/patient-dashboard' },
-  { name: 'Find Care', icon: 'fa-user-doctor', path: '/patient-dashboard/find-doctor' },
-  { name: 'Visits', icon: 'fa-calendar-check', path: '/patient-dashboard/appointments' },
-  { name: 'Health', icon: 'fa-heart-pulse', path: '/patient-dashboard/tracking' },
-  { name: 'Profile', icon: 'fa-circle-user', path: '/patient-dashboard/profile' },
+  { name: 'Home', icon: Home, path: '/patient-dashboard' },
+  { name: 'Find Care', icon: Stethoscope, path: '/patient-dashboard/find-doctor' },
+  { name: 'Visits', icon: CalendarCheck, path: '/patient-dashboard/appointments' },
+  { name: 'Health', icon: Activity, path: '/patient-dashboard/tracking' },
+  { name: 'Profile', icon: UserCircle, path: '/patient-dashboard/profile' },
 ];
 
 /** "2 hours ago" style relative timestamp for a notification's created_at. */
@@ -184,14 +191,7 @@ function PatientLayout() {
     .toUpperCase() || 'PS';
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem('healnari_sidebar_collapsed') === 'true');
-  const toggleSidebarCollapse = () => {
-    setSidebarCollapsed((prev) => {
-      const next = !prev;
-      localStorage.setItem('healnari_sidebar_collapsed', String(next));
-      return next;
-    });
-  };
+  const [sidebarCollapsed, toggleSidebarCollapse] = useSidebarState('healnari_sidebar_collapsed');
   const [notifOpen, setNotifOpen] = useState(false);
   const [carePassOpen, setCarePassOpen] = useState(false);
   const notifRef = useRef(null);
@@ -280,18 +280,18 @@ function PatientLayout() {
           {/* Mobile hamburger */}
           <button
             aria-label="Open navigation menu"
-            className="md:hidden w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-aubergine-700 hover:bg-aubergine-50 active:scale-95 transition-all mr-1.5 touch-target"
+            className="md:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[#244C40] hover:bg-[#EBF1EE] active:scale-95 transition-all mr-1.5"
             onClick={() => setMobileSidebarOpen(true)}
           >
-            <i className="fas fa-bars text-lg"></i>
+            <Menu className="w-5 h-5" strokeWidth={2} />
           </button>
 
           {/* Page breadcrumb (desktop) */}
           <div className="hidden md:flex items-center text-sm text-slate-500">
-            <span className="text-aubergine-700 font-bold">Patient Portal</span>
+            <span className="text-[#244C40] font-bold">Patient Portal</span>
             {location.pathname !== '/patient-dashboard' && (
               <>
-                <i className="fas fa-chevron-right text-[10px] mx-2 text-slate-300"></i>
+                <ChevronRight className="w-3.5 h-3.5 mx-1.5 text-slate-400" />
                 <span className="text-slate-600 font-semibold capitalize">
                   {location.pathname.split('/').pop().replace('-', ' ')}
                 </span>
@@ -308,27 +308,32 @@ function PatientLayout() {
                 window.dispatchEvent(new Event('discreet_mode_changed'));
                 toast(next ? 'Discreet mode on.' : 'Discreet mode off.', 'info');
               }}
-              className={`hidden md:flex w-9 h-9 rounded-full transition-all items-center justify-center border text-sm ${discreet ? 'bg-aubergine-100 border-aubergine-200 text-aubergine-700' : 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-aubergine-50 hover:border-aubergine-100 hover:text-aubergine-600'}`}
+              aria-label={discreet ? 'Disable Discreet Mode' : 'Enable Discreet Mode'}
+              className={`hidden md:flex w-9 h-9 rounded-full transition-all items-center justify-center border text-sm ${discreet ? 'bg-[#EBF1EE] border-[#C8D9CE] text-[#244C40]' : 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-[#EBF1EE] hover:border-[#C8D9CE] hover:text-[#244C40]'}`}
               title={discreet ? 'Disable Discreet Mode' : 'Enable Discreet Mode'}>
-              <i className={`fas ${discreet ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+              {discreet ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
 
             {/* Care Pass */}
             <button
               onClick={() => setCarePassOpen(true)}
-              className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 border bg-[#EBF1EE] text-[#244C40] border-[#C8D9CE] hover:bg-[#DCE7E1] active:scale-95"
+              aria-label="Open Care Pass"
+              className="min-w-[44px] min-h-[44px] sm:min-h-0 sm:h-9 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 border bg-[#EBF1EE] text-[#244C40] border-[#C8D9CE] hover:bg-[#DCE7E1] active:scale-95"
               title="My Emergency Care Pass & Health QR"
             >
-              <i className="fas fa-id-card text-[#244C40] text-xs"></i>
+              <QrCode className="w-4 h-4 text-[#244C40] shrink-0" strokeWidth={2} />
               <span className="hidden sm:inline">Care Pass</span>
             </button>
 
             {/* Notifications */}
             <div className="relative">
-              <button ref={notifBtnRef}
+              <button
+                ref={notifBtnRef}
+                aria-label="Open notifications"
                 onClick={() => setNotifOpen(!notifOpen)}
-                className="relative w-9 h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:bg-aubergine-50 hover:text-aubergine-600 transition-colors flex items-center justify-center">
-                <i className="fas fa-bell text-sm"></i>
+                className="relative w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:bg-[#EBF1EE] hover:text-[#244C40] transition-colors flex items-center justify-center"
+              >
+                <Bell className="w-4 h-4" strokeWidth={2} />
                 {unreadCount > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-rose-500 text-white rounded-full border-2 border-white text-[9px] font-black flex items-center justify-center">
                     {unreadCount}
@@ -349,9 +354,9 @@ function PatientLayout() {
 
             {/* Profile */}
             <div
-              className="flex items-center gap-2 md:gap-3 border-l border-slate-200 pl-2 md:pl-4 cursor-pointer group"
+              className="flex items-center gap-2 md:gap-3 border-l border-slate-200 pl-2 md:pl-4 cursor-pointer group min-h-[44px]"
               onClick={() => navigate('/patient-dashboard/profile')}>
-              <div className="w-9 h-9 rounded-full bg-aubergine-100 text-aubergine-700 flex items-center justify-center font-bold text-xs group-hover:ring-2 group-hover:ring-aubergine-400 transition-all overflow-hidden border border-aubergine-200/80 shrink-0 shadow-2xs">
+              <div className="w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-[#EBF1EE] text-[#244C40] flex items-center justify-center font-bold text-xs group-hover:ring-2 group-hover:ring-[#244C40]/40 transition-all overflow-hidden border border-[#C8D9CE] shrink-0 shadow-2xs">
                 {userAvatarUrl ? (
                   <img
                     src={userAvatarUrl}
@@ -370,7 +375,7 @@ function PatientLayout() {
                 <p className="font-bold text-slate-800 leading-tight">{user?.name || own?.name || 'Priya Sharma'}</p>
                 <p className="text-slate-500">Care Member</p>
               </div>
-              <i className="fas fa-chevron-down text-[10px] text-slate-500 hidden lg:block"></i>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-500 hidden lg:block" />
             </div>
           </div>
         </header>
@@ -383,26 +388,29 @@ function PatientLayout() {
       </div>
 
       {/* iOS/Android Styled Floating Frosted-Glass Mobile Bottom Dock */}
-      <nav className="md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] inset-x-2 sm:inset-x-4 z-50 pointer-events-none">
-        <div className="mobile-floating-dock pointer-events-auto rounded-2xl border border-[#E5E9E3] px-1 py-1 flex items-center justify-around gap-0.5">
-          {BOTTOM_TABS.map(tab => (
-            <NavLink
-              key={tab.path}
-              to={tab.path}
-              end={tab.path === '/patient-dashboard'}
-              onClick={() => triggerHaptic(tab.isFab ? 'medium' : 'light')}
-              className={({ isActive }) =>
-                `relative flex min-h-12 min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 transition-colors duration-200 ${isActive ? 'text-[#244C40] font-bold' : 'text-[#58685F] font-medium'}`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <i aria-hidden="true" className={`fas ${tab.icon} text-base`}></i>
-                  <span className="text-[10px] leading-tight whitespace-nowrap">{tab.name}</span>
-                </>
-              )}
-            </NavLink>
-          ))}
+      <nav aria-label="Mobile quick navigation" className="md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] inset-x-2 sm:inset-x-4 z-50 pointer-events-none">
+        <div className="mobile-floating-dock pointer-events-auto rounded-2xl border border-[#E5E9E3] px-1 py-1.5 flex items-center justify-around gap-0.5">
+          {BOTTOM_TABS.map(tab => {
+            const TabIcon = tab.icon;
+            return (
+              <NavLink
+                key={tab.path}
+                to={tab.path}
+                end={tab.path === '/patient-dashboard'}
+                onClick={() => triggerHaptic(tab.isFab ? 'medium' : 'light')}
+                className={({ isActive }) =>
+                  `relative flex min-h-12 min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors duration-200 ${isActive ? 'bg-[#EBF1EE] text-[#244C40] font-bold' : 'text-[#58685F] font-medium hover:bg-[#F2F6F4]'}`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <TabIcon className="w-4 h-4 shrink-0" strokeWidth={isActive ? 2.25 : 1.85} />
+                    <span className="text-[10.5px] leading-tight whitespace-nowrap">{tab.name}</span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
         </div>
       </nav>
 

@@ -512,7 +512,49 @@ function DoctorBilling() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Cards (< md) */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {filtered.map((t) => (
+            <div key={t.id} className="p-4 space-y-2.5 bg-white">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-extrabold text-slate-800 text-sm truncate">{t.patient}</p>
+                  <p className="text-[11px] font-mono text-slate-500 mt-0.5">{t.txn_ref || t.id.slice(0, 8)} • {t.date}</p>
+                </div>
+                <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border capitalize shrink-0 ${STATUS_STYLE[t.status]}`}>
+                  {t.status}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-xs bg-[#FCFBF8] border border-[#E5E9E3] rounded-xl p-2.5">
+                <div>
+                  <span className="text-[10px] text-slate-500 block">Net Payout ({t.method})</span>
+                  <span className="font-black text-slate-900 text-sm">{formatCurrency(t.amount, t.currency || userCurrency)}</span>
+                  {t.feeAmount > 0 && (
+                    <span className="block text-[10px] text-slate-400">Gross: {formatCurrency(t.grossAmount, t.grossCurrency || userCurrency)}</span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInvoiceTxn(t)}
+                  className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#EBF1EE] text-[#244C40] font-bold text-xs inline-flex items-center gap-1.5"
+                >
+                  <i className="fas fa-file-invoice"></i> Receipt
+                </button>
+              </div>
+            </div>
+          ))}
+          {filtered.length === 0 && (
+            <div className="p-4">
+              <DashboardEmptyState
+                icon="fa-receipt"
+                title="No Transactions Found"
+                description="No billing or payment records found in database."
+              />
+            </div>
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-slate-100 text-[11px] text-slate-400 uppercase tracking-wider font-extrabold bg-slate-50/50">
@@ -590,7 +632,45 @@ function DoctorBilling() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Payout Cards (< md) */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {payouts.map((p) => {
+            const date = p.requested_at || p.created_at;
+            const formattedDate = date ? new Date(date).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+            return (
+              <div key={p.id} className="p-4 space-y-2 bg-white">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-bold text-slate-800 text-sm">{p.method || 'Bank Account'}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">{formattedDate}</p>
+                  </div>
+                  <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border capitalize ${
+                    p.status === 'Paid' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                    p.status === 'Failed' ? 'bg-rose-50 text-rose-700 border-rose-200' :
+                    'bg-amber-50 text-amber-700 border-amber-200'
+                  }`}>
+                    {p.status || 'Processing'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs pt-1">
+                  <span className="text-slate-500 truncate max-w-[160px]">{p.destination_details?.account_holder || '—'}</span>
+                  <span className="font-black text-slate-900 text-sm">{formatCurrency(p.amount, p.currency || userCurrency)}</span>
+                </div>
+              </div>
+            );
+          })}
+          {payouts.length === 0 && (
+            <div className="p-4">
+              <DashboardEmptyState
+                icon="fa-money-bill-transfer"
+                title="No Payouts Yet"
+                description="Your withdrawal history will appear here once you request a payout."
+              />
+            </div>
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-slate-100 text-[11px] text-slate-400 uppercase tracking-wider font-extrabold bg-slate-50/50">

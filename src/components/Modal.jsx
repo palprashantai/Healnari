@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
 
 const CLOSE_ANIM_MS = 180;
 const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -119,9 +120,9 @@ export function Modal({ isOpen, onClose, title, ariaLabel, children, size = 'md'
             <button
               onClick={onClose}
               aria-label="Close dialog"
-              className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full text-white/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all shrink-0 active:scale-95 touch-target"
+              className="w-11 h-11 sm:w-9 sm:h-9 min-w-[44px] sm:min-w-[36px] rounded-full text-white/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all shrink-0 active:scale-95"
             >
-              <i className="fas fa-xmark text-base"></i>
+              <X className="w-5 h-5" />
             </button>
           </div>
         )}
@@ -129,9 +130,9 @@ export function Modal({ isOpen, onClose, title, ariaLabel, children, size = 'md'
           <button
             onClick={onClose}
             aria-label="Close dialog"
-            className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-all active:scale-95 touch-target"
+            className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 w-11 h-11 sm:w-10 sm:h-10 min-w-[44px] sm:min-w-[40px] rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-all active:scale-95"
           >
-            <i className="fas fa-xmark text-base"></i>
+            <X className="w-5 h-5" />
           </button>
         )}
         <div className={`overflow-y-auto overscroll-contain ${noPadding ? '' : 'p-4 sm:p-6'}`}>

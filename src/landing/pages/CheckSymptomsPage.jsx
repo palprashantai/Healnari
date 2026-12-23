@@ -542,7 +542,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
             <button
               type="button"
               onClick={handleBack}
-              className="w-9 h-9 rounded-full bg-slate-50 hover:bg-forest-50 border border-slate-200/80 hover:border-forest-300 text-slate-600 hover:text-healnari-purple flex items-center justify-center transition-all active:scale-95 shadow-2xs group"
+              className="w-10 h-10 min-w-[40px] rounded-full bg-slate-50 hover:bg-forest-50 border border-slate-200/80 hover:border-forest-300 text-slate-600 hover:text-healnari-purple flex items-center justify-center transition-all active:scale-95 shadow-2xs group shrink-0"
               aria-label="Go back"
               title="Return to previous screen"
             >
@@ -551,15 +551,15 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
 
             <NavLink to="/" className="shrink-0 flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-healnari-purple rounded-lg group">
               <HealNariLogo size="sm" />
-              <span className="hidden md:inline-flex items-center gap-1.5 ml-1 pl-2.5 border-l border-slate-200 text-[11px] font-bold tracking-wider uppercase text-forest-900/60">
+              <span className="hidden lg:inline-flex items-center gap-1.5 ml-1 pl-2.5 border-l border-slate-200 text-[11px] font-bold tracking-wider uppercase text-forest-900/60 whitespace-nowrap">
                 <span>Care Navigator</span>
               </span>
             </NavLink>
           </div>
 
           {/* Center: Integrated Stepper Capsule */}
-          <div className="flex items-center gap-2">
-            <div className="bg-slate-100/80 p-1 rounded-full border border-slate-200/70 flex items-center gap-1 shadow-inner">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="bg-slate-100/80 p-1 rounded-full border border-slate-200/70 flex items-center gap-1 shadow-inner overflow-x-auto hide-scrollbar">
               {[
                 { num: 1, label: 'Symptoms', step: 1, icon: 'fa-list-check' },
                 { num: 2, label: 'A little more', step: 2, icon: 'fa-sliders' },
@@ -570,7 +570,7 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
                 return (
                   <div
                     key={st.step}
-                    className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold transition-all duration-300 ${
+                    className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold transition-all duration-300 whitespace-nowrap shrink-0 ${
                       isCurrent
                         ? 'bg-gradient-to-r from-forest-700 to-forest-700 text-white shadow-sm ring-1 ring-forest-500/30'
                         : isPast

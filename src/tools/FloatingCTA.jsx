@@ -17,7 +17,7 @@ function FloatingCTA({ onBook }) {
 
   return (
     <div
-      className={`fixed bottom-20 md:bottom-6 left-4 md:left-5 z-50 flex flex-col items-start gap-3 transition-all duration-500 ${
+      className={`fixed bottom-[6.5rem] md:bottom-6 left-4 md:left-5 z-50 flex flex-col items-start gap-3 transition-all duration-500 ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'
       }`}
     >
@@ -68,9 +68,9 @@ function FloatingCTA({ onBook }) {
         <i className={`fas ${isExpanded ? 'fa-times' : 'fa-comment-medical'}`}></i>
       </button>
 
-      {/* Tooltip label when not expanded */}
+      {/* Tooltip label when not expanded (desktop only to clear mobile sticky booking bar) */}
       {!isExpanded && (
-        <span className="text-[10px] font-bold text-slate-400 text-center -mt-1">Get Help</span>
+        <span className="hidden md:block text-[10px] font-bold text-slate-400 text-center -mt-1">Get Help</span>
       )}
     </div>
   );

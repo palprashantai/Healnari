@@ -63,14 +63,14 @@ export function DashboardFilterBar({
         {/* Left: Search + Dropdown Filters */}
         <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto flex-1">
           {onSearchChange && (
-            <div className="relative flex-1 min-w-[200px] max-w-md">
+            <div className="relative flex-1 min-w-0 w-full sm:min-w-[200px] max-w-md">
               <i className="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
               <input
                 type="text"
                 value={localSearch}
                 onChange={(e) => setLocalSearch(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full pl-9 pr-8 py-2 bg-[#FCFBF8] border border-[#E5E9E3] rounded-xl text-xs font-medium text-[#26352F] placeholder:text-[#8D9B93] focus:outline-none focus:ring-2 focus:ring-[#244C40]/15 focus:border-[#244C40] transition-all"
+                className="w-full pl-9 pr-8 py-2 min-h-[42px] sm:min-h-0 bg-[#FCFBF8] border border-[#E5E9E3] rounded-xl text-base sm:text-xs font-medium text-[#26352F] placeholder:text-[#8D9B93] focus:outline-none focus:ring-2 focus:ring-[#244C40]/15 focus:border-[#244C40] transition-all"
               />
               {localSearch && (
                 <button
@@ -86,11 +86,11 @@ export function DashboardFilterBar({
 
           {/* Dynamic Dropdowns */}
           {filters.map((filter) => (
-            <div key={filter.key} className="relative min-w-[130px]">
+            <div key={filter.key} className="relative min-w-[130px] flex-1 sm:flex-none">
               <select
                 value={filter.value}
                 onChange={(e) => filter.onChange(e.target.value)}
-                className="w-full appearance-none bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs rounded-xl px-3 py-2 pr-8 outline-none focus:ring-2 focus:ring-aubergine-500/20 focus:border-aubergine-500 cursor-pointer"
+                className="w-full appearance-none bg-slate-50 border border-slate-200 text-slate-700 font-bold text-base sm:text-xs rounded-xl px-3 py-2 min-h-[42px] sm:min-h-0 pr-8 outline-none focus:ring-2 focus:ring-[#244C40]/20 focus:border-[#244C40] cursor-pointer"
               >
                 {filter.options.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -112,7 +112,7 @@ export function DashboardFilterBar({
                   key={preset.value}
                   type="button"
                   onClick={() => onDateRangeChange(preset.value)}
-                  className={`px-3 py-1 text-xs font-semibold rounded-lg whitespace-nowrap transition-all ${
+                  className={`px-3 min-h-[38px] sm:min-h-0 py-1.5 sm:py-1 text-xs font-semibold rounded-lg whitespace-nowrap transition-all ${
                     dateRange === preset.value
                       ? 'bg-white text-[#244C40] shadow-sm border border-[#E5E9E3]/60'
                       : 'text-[#58685F] hover:text-[#26352F]'

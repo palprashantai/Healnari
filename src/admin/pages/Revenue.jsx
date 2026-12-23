@@ -748,7 +748,34 @@ function AdminRevenue() {
           </span>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Transactions Cards (< md) */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {filteredTransactions.length === 0 ? (
+            <div className="p-6 text-center text-slate-400 text-xs">No transactions matching current filter criteria.</div>
+          ) : (
+            filteredTransactions.slice(0, 50).map((t) => (
+              <div key={t.id} className="p-4 space-y-2 bg-white">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-bold text-slate-800 text-xs truncate">{t.service}</p>
+                    <p className="text-[11px] font-mono text-slate-500 mt-0.5">{t.txnRef} • {t.date}</p>
+                  </div>
+                  <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border shrink-0 ${
+                    t.status === 'Paid' || t.status === 'success' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'
+                  }`}>
+                    {t.status}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs pt-1">
+                  <span className="text-slate-500">{t.method} • Paid: <strong className="text-slate-800">{formatCurrency(t.originalAmount, t.originalCurrency)}</strong></span>
+                  <span className="font-black text-emerald-600">{formatCurrency(t.platformFeeAmount, reportingCurrency)} fee</span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-slate-100 text-[11px] text-slate-400 uppercase tracking-wider font-extrabold bg-slate-50/50">
@@ -821,7 +848,60 @@ function AdminRevenue() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Payout Clearance Cards (< md) */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {loading ? (
+            Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="p-4"><div className="animate-pulse h-16 bg-slate-100 rounded-xl"></div></div>
+            ))
+          ) : filteredPayouts.length === 0 ? (
+            <div className="p-4">
+              <DashboardEmptyState
+                icon="fa-receipt"
+                title="No Payouts Matching Filters"
+                description="No provider withdrawal requests found matching your filter selection."
+              />
+            </div>
+          ) : (
+            filteredPayouts.map((p) => {
+              const pCurr = (p.currency || p.original_currency || 'INR').toUpperCase();
+              return (
+                <div key={p.id} className="p-4 space-y-2.5 bg-white">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-extrabold text-slate-800 text-sm truncate">{p.doctor}</p>
+                      <p className="text-[11px] font-mono text-slate-500 mt-0.5">{p.displayId} • {p.date}</p>
+                    </div>
+                    <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border shrink-0 ${
+                      p.status === 'Processed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'
+                    }`}>
+                      {p.status}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 bg-[#FCFBF8] border border-[#E5E9E3] rounded-xl p-2.5 text-xs">
+                    <div>
+                      <span className="text-[10px] text-slate-500 block">{pCurr} • {p.method || 'Direct Wire'}</span>
+                      <span className="font-black text-emerald-700 text-sm">{formatCurrency(p.amount, pCurr)}</span>
+                    </div>
+                    {p.status === 'Pending' ? (
+                      <button
+                        type="button"
+                        onClick={() => setProcessTarget(p)}
+                        className="bg-slate-900 hover:bg-[#244C40] text-white text-xs font-extrabold px-3 min-h-[38px] rounded-xl shrink-0"
+                      >
+                        Process Wire
+                      </button>
+                    ) : (
+                      <span className="text-xs text-slate-500 font-bold">{p.referenceId ? `${p.referenceId.slice(0, 10)}…` : 'Settled'}</span>
+                    )}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-slate-100 text-[11px] text-slate-400 uppercase tracking-wider font-extrabold bg-slate-50/50">

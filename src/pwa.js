@@ -33,11 +33,11 @@ export function setupPWA() {
       wrapper.id = 'pwa-update-wrapper';
 
       const toast = document.createElement('div');
-      toast.className = 'w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl p-4 shadow-[0_20px_50px_rgba(42,22,71,0.25)] border border-aubergine-100 flex items-center gap-3.5 animate-slide-up pointer-events-auto';
+      toast.className = 'w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl p-4 shadow-[0_20px_50px_rgba(22,46,39,0.18)] border border-[#E5E9E3] flex items-center gap-3.5 animate-slide-up pointer-events-auto';
       
       toast.innerHTML = `
-        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-tr from-aubergine-600 to-magenta-600 flex items-center justify-center flex-shrink-0 text-white shadow-md shadow-aubergine-500/20">
-          <i class="fas fa-sparkles text-sm animate-pulse"></i>
+        <div class="relative w-11 h-11 rounded-2xl bg-[#244C40] flex items-center justify-center flex-shrink-0 text-white shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
           <span class="absolute -top-1 -right-1 flex h-3 w-3">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-white"></span>
@@ -45,17 +45,17 @@ export function setupPWA() {
         </div>
         <div class="flex-grow min-w-0">
           <div class="flex items-center gap-2">
-            <h4 class="text-xs font-black uppercase tracking-wider text-aubergine-900">HealNari Update</h4>
-            <span class="bg-aubergine-100 text-aubergine-700 text-[10px] font-bold px-2 py-0.5 rounded-full">vReady</span>
+            <h4 class="text-xs font-black uppercase tracking-wider text-[#26352F]">HealNari Update</h4>
+            <span class="bg-[#EBF1EE] text-[#244C40] text-[10px] font-bold px-2 py-0.5 rounded-full">vReady</span>
           </div>
-          <p class="text-xs text-slate-600 font-medium truncate mt-0.5">New features & care protocols ready.</p>
+          <p class="text-xs text-[#58685F] font-medium truncate mt-0.5">New features &amp; care protocols ready.</p>
         </div>
         <div class="flex items-center gap-1.5 flex-shrink-0">
-          <button id="pwa-refresh-btn" class="bg-gradient-to-r from-aubergine-600 to-magenta-600 hover:from-aubergine-700 hover:to-magenta-700 text-white text-xs font-black px-4 py-2 rounded-xl transition-all shadow-md active:scale-95">
+          <button id="pwa-refresh-btn" class="bg-[#244C40] hover:bg-[#1B3B31] text-white text-xs font-bold min-h-[40px] px-4 py-2 rounded-xl transition-all shadow-sm active:scale-95">
             Update
           </button>
-          <button id="pwa-dismiss-btn" class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center transition-colors">
-            <i class="fas fa-xmark text-xs"></i>
+          <button id="pwa-dismiss-btn" aria-label="Dismiss update notification" class="w-10 h-10 rounded-xl text-[#58685F] hover:text-[#26352F] hover:bg-[#F2F6F4] flex items-center justify-center transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
         </div>
       `;

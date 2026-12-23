@@ -14,6 +14,8 @@ import {
   X,
   Copy,
   Check,
+  Bot,
+  RotateCcw,
 } from 'lucide-react';
 import { getTokens, apiFetch } from '../lib/apiClient.js';
 import { triggerHaptic } from '../lib/haptics.js';
@@ -70,7 +72,7 @@ const THEMES = {
     primary: '#244C40',
     primaryDeep: '#162E27',
     tint: '#EBF1EE',
-    ring: 'rgba(107,70,193,0.28)',
+    ring: 'rgba(36,76,64,0.22)',
     label: 'HealNari Care Assistant',
     greeting: "Hi! I'm HealNari AI — ask me about specialists, conditions, PCOS, hormone health, or how the platform works.",
     discoveryChips: [
@@ -85,14 +87,14 @@ const THEMES = {
     primary: '#244C40',
     primaryDeep: '#162E27',
     tint: '#EBF1EE',
-    ring: 'rgba(107,70,193,0.28)',
+    ring: 'rgba(36,76,64,0.22)',
     label: 'Your Care Companion',
   },
   doctor: {
     primary: '#1e293b',       /* slate-800 — clinical dark */
     primaryDeep: '#0f172a',   /* slate-900 */
     tint: '#EBF1EE',
-    ring: 'rgba(107,70,193,0.28)',
+    ring: 'rgba(36,76,64,0.22)',
     label: 'AI Copilot',
     greeting: "Hello, Doctor. I can summarize charts, draft notes, check interactions, or query clinical guidelines.",
   },
@@ -663,8 +665,8 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
   }, [isDashboardRoute]);
 
   const bottomClass = isDashboardRoute
-    ? 'bottom-24 md:bottom-8'
-    : (isScrolled ? 'bottom-24 md:bottom-8' : 'bottom-5 md:bottom-8');
+    ? 'bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))] md:bottom-8'
+    : (isScrolled ? 'bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] md:bottom-8' : 'bottom-5 md:bottom-8');
 
   return (
     <div
@@ -710,7 +712,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
         }`}
       >
         <div
-          className={`w-[calc(100vw-2rem)] sm:w-[410px] bg-white/95 backdrop-blur-2xl rounded-[2rem] shadow-[0_25px_60px_rgba(42,22,71,0.25)] flex flex-col overflow-hidden border border-aubergine-100/80 ${
+          className={`w-[calc(100vw-2rem)] sm:w-[410px] bg-white/95 backdrop-blur-2xl rounded-[2rem] shadow-[0_25px_60px_rgba(22,46,39,0.22)] flex flex-col overflow-hidden border border-[#E5E9E3] ${
             isOpen ? 'hn-panel-open' : ''
           }`}
           style={{ height: 600, maxHeight: 'calc(100dvh - 120px)' }}
@@ -764,15 +766,16 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                   <button
                     onClick={() => { triggerHaptic('light'); setMessages([messages[0]]); setSaveConfirm(null); setSavedNotes(new Set()); }}
                     title="Clear Conversation"
-                    className="w-8 h-8 flex items-center justify-center rounded-xl text-white/80 hover:text-white hover:bg-white/20 transition-colors"
+                    aria-label="Clear conversation"
+                    className="w-10 h-10 flex items-center justify-center rounded-xl text-white/80 hover:text-white hover:bg-white/20 transition-colors"
                   >
-                    <i className="fas fa-rotate-right text-xs" />
+                    <RotateCcw className="w-4 h-4" />
                   </button>
                 )}
                 <button
                   onClick={() => { triggerHaptic('light'); setIsOpen(false); }}
                   aria-label="Minimize chat"
-                  className="w-8 h-8 flex items-center justify-center rounded-xl text-white/90 hover:bg-white/20 transition-colors focus:outline-none"
+                  className="w-10 h-10 flex items-center justify-center rounded-xl text-white/90 hover:bg-white/20 transition-colors focus:outline-none"
                 >
                   <ChevronDown size={20} />
                 </button>
@@ -1122,7 +1125,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                     ? "Ask clinical question or analyze patient case..."
                     : "Ask about symptoms, reports, diet..."
                 }
-                className="hn-body flex-1 bg-transparent border-none text-[13px] text-slate-800 placeholder-slate-400 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+                className="hn-body flex-1 bg-transparent border-none text-base sm:text-[13px] text-slate-800 placeholder-slate-400 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
                 disabled={isLoading || isQuotaExhausted}
               />
               <button
@@ -1373,40 +1376,40 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
       >
         <span className="hn-ring-pulse absolute inset-0 rounded-full pointer-events-none" />
         {isLanding ? (
-          // Landing: pill-shaped "Ask HealNari" FAB with robot icon
+          // Landing: pill-shaped "Ask HealNari" FAB
           <button
             onClick={() => { triggerHaptic('medium'); setIsOpen(true); }}
             aria-label="Ask HealNari AI"
-            className="hn-toggle relative flex items-center gap-2.5 pl-4 pr-5 h-12 sm:h-14 rounded-full text-white shadow-[0_10px_25px_rgba(42,22,71,0.35)] transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none group"
+            className="hn-toggle relative flex items-center gap-2.5 pl-4 pr-5 h-12 sm:h-14 rounded-full text-white shadow-[0_10px_25px_rgba(22,46,39,0.28)] transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none group"
           >
             <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center border border-white/30 shrink-0">
-              <i className={`fas fa-robot text-[13px] transition-transform ${isHovering ? 'scale-110' : 'scale-100'}`} />
+              <Bot className={`w-4 h-4 transition-transform ${isHovering ? 'scale-110' : 'scale-100'}`} />
             </div>
             <span className="text-[13px] font-black tracking-tight whitespace-nowrap">Ask HealNari</span>
             <span className="absolute -top-0.5 -right-0.5 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-emerald-400 border-2 border-white rounded-full shadow-xs" />
           </button>
         ) : isDoctor ? (
-          // Doctor: dark pill "Copilot" FAB with robot icon
+          // Doctor: dark pill "Copilot" FAB
           <button
             onClick={() => { triggerHaptic('medium'); setIsOpen(true); }}
             aria-label="Open AI Copilot"
-            className="hn-toggle relative flex items-center gap-2 pl-3.5 pr-4 h-12 sm:h-14 rounded-full text-white shadow-[0_10px_30px_rgba(15,23,42,0.45)] transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none"
+            className="hn-toggle relative flex items-center gap-2 pl-3.5 pr-4 h-12 sm:h-14 rounded-full text-white shadow-[0_10px_30px_rgba(15,23,42,0.4)] transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none"
           >
             <div className="w-7 h-7 rounded-xl bg-forest-500/25 flex items-center justify-center border border-forest-400/30 shrink-0">
-              <i className={`fas fa-robot text-forest-200 text-[13px] ${isHovering ? 'scale-110' : 'scale-100'} transition-transform`} />
+              <Bot className={`w-4 h-4 text-[#9FBAA9] ${isHovering ? 'scale-110' : 'scale-100'} transition-transform`} />
             </div>
             <span className="text-[13px] font-black tracking-tight whitespace-nowrap">Copilot</span>
             <span className="absolute -top-0.5 -right-0.5 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-emerald-400 border-2 border-white rounded-full shadow-xs" />
           </button>
         ) : (
-          // Patient: purple pill "My Care AI" FAB with robot icon
+          // Patient: Forest Care AI FAB
           <button
             onClick={() => { triggerHaptic('medium'); setIsOpen(true); }}
             aria-label="Open Care Companion"
-            className="hn-toggle relative flex items-center gap-2.5 pl-3.5 pr-4 h-12 sm:h-14 rounded-full text-white shadow-[0_10px_25px_rgba(107,70,193,0.35)] transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none"
+            className="hn-toggle relative flex items-center gap-2.5 pl-3.5 pr-4 h-12 sm:h-14 rounded-full text-white shadow-[0_10px_25px_rgba(22,46,39,0.28)] transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none"
           >
             <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center border border-white/30 shrink-0">
-              <i className={`fas fa-robot text-[13px] transition-transform ${isHovering ? 'scale-110' : 'scale-100'}`} />
+              <Bot className={`w-4 h-4 transition-transform ${isHovering ? 'scale-110' : 'scale-100'}`} />
             </div>
             <span className="text-[13px] font-black tracking-tight whitespace-nowrap">My Care AI</span>
             <span className="absolute -top-0.5 -right-0.5 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-emerald-400 border-2 border-white rounded-full shadow-xs" />

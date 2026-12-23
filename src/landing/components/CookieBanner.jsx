@@ -8,34 +8,56 @@ function CookieBanner() {
     if (isBot) return;
 
     const hasConsented = localStorage.getItem('healnari_cookie_consent');
-    if (!hasConsented) {
-      const show = () => setIsVisible(true);
-      const timer = setTimeout(show, 7000);
-      window.addEventListener('scroll', show, { once: true, passive: true });
-      window.addEventListener('click', show, { once: true, passive: true });
-      window.addEventListener('touchstart', show, { once: true, passive: true });
+    if (hasConsented) return;
 
-      return () => {
-        clearTimeout(timer);
-        window.removeEventListener('scroll', show);
-        window.removeEventListener('click', show);
-        window.removeEventListener('touchstart', show);
-      };
-    }
+    const canShowNow = () => {
+      try {
+        const promoActive = sessionStorage.getItem('healnari_promo_open') === '1';
+        const isPromoRoute = window.location.pathname === '/' || window.location.pathname === '/for-doctors';
+        const promoSeen = sessionStorage.getItem('healnari_app_promo_seen') === 'true';
+        const standalone = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (promoActive || (isPromoRoute && !promoSeen && !standalone)) {
+          return false;
+        }
+      } catch {}
+      return true;
+    };
+
+    const tryShow = () => {
+      if (canShowNow()) setIsVisible(true);
+    };
+
+    const timer = setTimeout(tryShow, 4000);
+    const onOverlayChange = () => {
+      if (canShowNow()) setTimeout(tryShow, 350);
+    };
+    window.addEventListener('scroll', tryShow, { passive: true });
+    window.addEventListener('click', tryShow, { passive: true });
+    window.addEventListener('touchstart', tryShow, { passive: true });
+    window.addEventListener('healnari-overlay-changed', onOverlayChange);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('scroll', tryShow);
+      window.removeEventListener('click', tryShow);
+      window.removeEventListener('touchstart', tryShow);
+      window.removeEventListener('healnari-overlay-changed', onOverlayChange);
+    };
   }, []);
 
   const handleAccept = () => {
     localStorage.setItem('healnari_cookie_consent', 'true');
-    // Mock initializing GTM or other trackers after consent
     if (window.dataLayer) {
       window.dataLayer.push({ event: 'cookie_consent_granted' });
     }
     setIsVisible(false);
+    window.dispatchEvent(new Event('healnari-overlay-changed'));
   };
 
   const handleDecline = () => {
     localStorage.setItem('healnari_cookie_consent', 'false');
     setIsVisible(false);
+    window.dispatchEvent(new Event('healnari-overlay-changed'));
   };
 
   if (!isVisible) return null;
@@ -61,13 +83,13 @@ function CookieBanner() {
           <div className="flex items-center gap-3 w-full md:w-auto mt-2 md:mt-0 shrink-0">
             <button 
               onClick={handleDecline}
-              className="flex-1 md:flex-none px-4 py-2.5 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors text-sm btn-interactive"
+              className="flex-1 md:flex-none min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors text-sm btn-interactive"
             >
               Essential Only
             </button>
             <button 
               onClick={handleAccept}
-              className="flex-1 md:flex-none px-5 py-2.5 rounded-xl font-bold text-white bg-aubergine-600 hover:bg-aubergine-700 shadow-md shadow-aubergine-100 transition-all btn-interactive text-sm"
+              className="flex-1 md:flex-none min-h-[44px] px-5 py-2.5 rounded-xl font-bold text-white bg-aubergine-600 hover:bg-aubergine-700 shadow-md shadow-aubergine-100 transition-all btn-interactive text-sm"
             >
               Accept All
             </button>

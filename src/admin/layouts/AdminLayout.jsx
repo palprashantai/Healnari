@@ -6,6 +6,7 @@ import { useToast } from '../../components/Toast.jsx';
 import { PageTransition } from '../../components/PageTransition.jsx';
 import { ModuleAccentBar } from '../../components/ModuleAccentBar.jsx';
 import { AppSidebar } from '../../components/AppSidebar.jsx';
+import { useSidebarState } from '../../hooks/useSidebarState.js';
 import { AdminScopeProvider } from '../../context/AdminScopeContext.jsx';
 import { AdminAccessProvider, useAdminAccess } from '../../context/AdminAccessContext.jsx';
 import { FacilityScopeSelector } from '../components/FacilityScopeSelector.jsx';
@@ -31,6 +32,9 @@ import {
   Clock,
   Settings,
   KeyRound,
+  Menu,
+  Bell,
+  ChevronRight,
 } from 'lucide-react';
 
 import { triggerHaptic } from '../../lib/haptics.js';
@@ -50,11 +54,11 @@ const DEFAULT_ACCENT = '#244C40';
 
 // Ergonomic 5 mobile bottom tabs for Admin
 const ADMIN_BOTTOM_TABS = [
-  { name: 'Dashboard', icon: 'fa-chart-pie',         path: '/admin-dashboard',         end: true },
-  { name: 'Doctors',   icon: 'fa-user-doctor',       path: '/admin-dashboard/doctors', end: false },
-  { name: 'AI Hub',    icon: 'fa-wand-magic-sparkles',path:'/admin-dashboard/ai',      end: false, isFab: true },
-  { name: 'Patients',  icon: 'fa-users-gear',        path: '/admin-dashboard/users',   end: false },
-  { name: 'Revenue',   icon: 'fa-money-bill-transfer',path:'/admin-dashboard/revenue', end: false },
+  { name: 'Dashboard', icon: LayoutDashboard, path: '/admin-dashboard',              end: true },
+  { name: 'Doctors',   icon: Stethoscope,     path: '/admin-dashboard/doctors',      end: false },
+  { name: 'Verify',    icon: UserCheck,       path: '/admin-dashboard/verification', end: false, isFab: true },
+  { name: 'Patients',  icon: Users,           path: '/admin-dashboard/users',        end: false },
+  { name: 'Revenue',   icon: Wallet,          path: '/admin-dashboard/revenue',      end: false },
 ];
 
 const ADMIN_NAV_CATEGORIES = [
@@ -172,14 +176,7 @@ function AdminLayoutInner() {
   }, [can]);
 
   const [drawerOpen, setDrawerOpen]       = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem('healnari_sidebar_collapsed') === 'true');
-  const toggleSidebarCollapse = () => {
-    setSidebarCollapsed((prev) => {
-      const next = !prev;
-      localStorage.setItem('healnari_sidebar_collapsed', String(next));
-      return next;
-    });
-  };
+  const [sidebarCollapsed, toggleSidebarCollapse] = useSidebarState('healnari_sidebar_collapsed');
   const [notifOpen, setNotifOpen]         = useState(false);
   const [dynamicCrumbs, setDynamicCrumbs] = useState({});
 
@@ -204,7 +201,7 @@ function AdminLayoutInner() {
   const crumbs = ['Admin', ...location.pathname.split('/').filter(Boolean).slice(1)];
 
   return (
-    <div className="flex h-screen overflow-hidden font-sans bg-[#F6F4EC]">
+    <div className="flex h-screen h-[100dvh] overflow-hidden font-sans bg-[#F6F4EC]">
       <AppSidebar
         homePath="/admin-dashboard"
         roleLabel="Admin Console"
@@ -228,9 +225,9 @@ function AdminLayoutInner() {
             <button 
               onClick={() => setDrawerOpen(true)} 
               aria-label="Open Admin Menu"
-              className="md:hidden text-slate-600 hover:text-slate-900 p-2 rounded-xl hover:bg-slate-100 transition-colors w-10 h-10 min-w-[40px] flex items-center justify-center touch-target"
+              className="md:hidden text-[#244C40] p-2 rounded-xl hover:bg-[#EBF1EE] transition-colors w-11 h-11 min-w-[44px] flex items-center justify-center"
             >
-              <i className="fas fa-bars text-lg"></i>
+              <Menu className="w-5 h-5" strokeWidth={2} />
             </button>
             {/* Breadcrumb */}
             <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-400 font-medium truncate">
@@ -245,7 +242,7 @@ function AdminLayoutInner() {
                 }
                 return (
                   <React.Fragment key={i}>
-                    {i > 0 && <i className="fas fa-chevron-right text-[9px]"></i>}
+                    {i > 0 && <ChevronRight className="w-3 h-3 text-slate-400 shrink-0" />}
                     <span className={isLast ? 'text-slate-800 font-bold capitalize' : 'capitalize truncate max-w-[200px]'} title={dynamicCrumbs[c] || c}>{label}</span>
                   </React.Fragment>
                 );
@@ -253,17 +250,19 @@ function AdminLayoutInner() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {/* Multi-Facility & Practice Scope Switcher */}
             <FacilityScopeSelector />
 
             {/* Notifications */}
             <div className="relative">
-              <button onClick={() => setNotifOpen(!notifOpen)}
-                className="relative w-9 h-9 rounded-full bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-800 transition-colors flex items-center justify-center">
-                <i className="fas fa-bell text-sm"></i>
+              <button
+                onClick={() => setNotifOpen(!notifOpen)}
+                aria-label="Notifications"
+                className="relative w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-slate-50 border border-slate-200 text-slate-600 hover:bg-[#EBF1EE] hover:text-[#244C40] transition-colors flex items-center justify-center">
+                <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white">
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white">
                     {unreadCount}
                   </span>
                 )}
@@ -272,8 +271,8 @@ function AdminLayoutInner() {
             </div>
 
             {/* Admin Avatar */}
-            <div className="flex items-center gap-2 border-l border-slate-200 pl-2 sm:pl-3">
-              <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center font-black text-xs">
+            <div className="flex items-center gap-2 border-l border-slate-200 pl-2 sm:pl-3 min-h-[44px]">
+              <div className="w-10 h-10 sm:w-8 sm:h-8 rounded-full bg-[#EBF1EE] border border-[#C8D9CE] text-[#244C40] flex items-center justify-center font-black text-xs shrink-0">
                 {user?.name?.charAt(0) || 'A'}
               </div>
               <div className="hidden lg:block text-xs">
@@ -291,26 +290,29 @@ function AdminLayoutInner() {
       </div>
 
       {/* iOS/Android Styled Floating Frosted-Glass Mobile Bottom Dock for Admin */}
-      <nav className="md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] inset-x-2 sm:inset-x-4 z-50 pointer-events-none">
-        <div className="mobile-floating-dock pointer-events-auto rounded-2xl border border-[#E5E9E3] px-1 py-1 flex items-center justify-around gap-0.5">
-          {ADMIN_BOTTOM_TABS.map(tab => (
-            <NavLink
-              key={tab.path}
-              to={tab.path}
-              end={tab.end}
-              onClick={() => triggerHaptic(tab.isFab ? 'medium' : 'light')}
-              className={({ isActive }) =>
-                `relative flex min-h-12 min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 transition-colors duration-200 ${isActive ? 'text-[#244C40] font-bold' : 'text-[#58685F] font-medium'}`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <i aria-hidden="true" className={`fas ${tab.icon} text-base`}></i>
-                  <span className="text-[10px] leading-tight whitespace-nowrap">{tab.name}</span>
-                </>
-              )}
-            </NavLink>
-          ))}
+      <nav aria-label="Admin mobile navigation" className="md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] inset-x-2 sm:inset-x-4 z-50 pointer-events-none">
+        <div className="mobile-floating-dock pointer-events-auto rounded-2xl border border-[#E5E9E3] px-1 py-1.5 flex items-center justify-around gap-0.5">
+          {ADMIN_BOTTOM_TABS.map(tab => {
+            const TabIcon = tab.icon;
+            return (
+              <NavLink
+                key={tab.path}
+                to={tab.path}
+                end={tab.end}
+                onClick={() => triggerHaptic(tab.isFab ? 'medium' : 'light')}
+                className={({ isActive }) =>
+                  `relative flex min-h-12 min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors duration-200 ${isActive ? 'bg-[#EBF1EE] text-[#244C40] font-bold' : 'text-[#58685F] font-medium hover:bg-[#F2F6F4]'}`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <TabIcon className="w-4 h-4 shrink-0" strokeWidth={isActive ? 2.25 : 1.85} />
+                    <span className="text-[10.5px] leading-tight whitespace-nowrap">{tab.name}</span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
         </div>
       </nav>
     </div>

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { Building2, ChevronDown, X } from 'lucide-react';
 import { useAdminScope, GLOBAL_SCOPE } from '../../context/AdminScopeContext.jsx';
 import { useToast } from '../../components/Toast.jsx';
 
@@ -70,28 +71,30 @@ export function FacilityScopeSelector() {
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 border transition-all shadow-xs ${
+          aria-label={`Facility scope: ${scope.label}`}
+          className={`min-w-[44px] min-h-[44px] sm:min-h-[34px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border transition-all shadow-xs ${
             !isGlobal
-              ? 'bg-aubergine-50 border-aubergine-300 text-aubergine-900 ring-1 ring-aubergine-200'
-              : 'bg-slate-100 hover:bg-slate-200/90 text-slate-700 border-slate-200'
+              ? 'bg-[#EBF1EE] border-[#C8D9CE] text-[#244C40] ring-1 ring-[#C8D9CE]'
+              : 'bg-slate-100 hover:bg-slate-200/90 text-[#26352F] border-slate-200'
           }`}
           title={scope.label}
         >
-          <i className={`fas ${scope.icon || 'fa-building-circle-check'} ${!isGlobal ? 'text-aubergine-700' : 'text-slate-500'}`}></i>
+          <Building2 className={`w-4 h-4 shrink-0 ${!isGlobal ? 'text-[#244C40]' : 'text-[#58685F]'}`} />
           <span className="hidden sm:inline-block max-w-[150px] md:max-w-[210px] truncate text-left">
             {scope.label}
           </span>
-          <i className={`fas fa-chevron-down text-[10px] transition-transform ${isOpen ? 'rotate-180 text-slate-700' : 'text-slate-400'}`}></i>
+          <ChevronDown className={`w-3.5 h-3.5 transition-transform shrink-0 ${isOpen ? 'rotate-180 text-[#26352F]' : 'text-[#58685F]'}`} />
         </button>
 
         {!isGlobal && (
           <button
             type="button"
             onClick={handleClear}
-            className="w-7 h-7 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-400 border border-slate-200 flex items-center justify-center text-[10px] transition-colors"
+            aria-label="Reset facility scope"
+            className="w-10 h-10 sm:w-7 sm:h-7 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-500 border border-slate-200 flex items-center justify-center transition-colors"
             title="Clear scope and reset to Global"
           >
-            <i className="fas fa-xmark"></i>
+            <X className="w-3.5 h-3.5" />
           </button>
         )}
       </div>

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import { CheckCircle2, XCircle, Info, AlertTriangle, X } from 'lucide-react';
 
 const ToastContext = createContext(null);
 
@@ -51,32 +52,35 @@ export function ToastProvider({ children }) {
   }, [addToast]);
 
   const TYPE_CONFIG = {
-    success: { bg: 'bg-[#2E7D5B]', icon: 'fa-circle-check', border: 'border-[#246649]' },
-    error:   { bg: 'bg-[#B94A48]', icon: 'fa-circle-xmark', border: 'border-[#9E3A38]' },
-    info:    { bg: 'bg-[#244C40]', icon: 'fa-circle-info',  border: 'border-[#1B3B31]' },
-    warning: { bg: 'bg-[#B57B27]', icon: 'fa-triangle-exclamation', border: 'border-[#8F601C]' },
+    success: { bg: 'bg-[#2E7D5B]', Icon: CheckCircle2, border: 'border-[#246649]' },
+    error:   { bg: 'bg-[#B94A48]', Icon: XCircle, border: 'border-[#9E3A38]' },
+    info:    { bg: 'bg-[#244C40]', Icon: Info,  border: 'border-[#1B3B31]' },
+    warning: { bg: 'bg-[#B57B27]', Icon: AlertTriangle, border: 'border-[#8F601C]' },
   };
 
   return (
     <ToastContext.Provider value={toastApi}>
       {children}
-      {/* Toast Container */}
-      <div className="fixed bottom-6 right-6 z-[9999] flex flex-col gap-3 pointer-events-none">
+      {/* Toast Container — Top-anchored cleanly below headers so mobile docks & FABs stay unobstructed */}
+      <div className="fixed top-[calc(4.5rem+env(safe-area-inset-top,0px))] inset-x-3 sm:inset-x-auto sm:right-6 md:top-20 z-[9999] flex flex-col items-center sm:items-end gap-2.5 pointer-events-none">
         {toasts.map(toast => {
           const cfg = TYPE_CONFIG[toast.type] || TYPE_CONFIG.success;
+          const IconComp = cfg.Icon;
           return (
             <div
               key={toast.id}
-              className={`toast-item pointer-events-auto flex items-center gap-3 px-5 py-3.5 rounded-2xl text-white text-sm font-semibold shadow-2xl border ${cfg.bg} ${cfg.border} max-w-xs`}
+              className={`toast-item pointer-events-auto flex items-center gap-3 pl-4 pr-2.5 py-2.5 rounded-2xl text-white text-sm font-semibold shadow-2xl border ${cfg.bg} ${cfg.border} w-full sm:w-auto max-w-xs`}
               style={{ animation: toast.leaving ? `slideOutRight ${LEAVE_ANIM_MS}ms ease-in both` : 'slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) both' }}
             >
-              <i className={`fas ${cfg.icon} text-base flex-shrink-0`}></i>
+              <IconComp className="w-4 h-4 shrink-0" strokeWidth={2.2} />
               <span className="flex-1 leading-snug">{toast.message}</span>
               <button
+                type="button"
+                aria-label="Dismiss notification"
                 onClick={() => removeToast(toast.id)}
-                className="ml-1 text-white/70 hover:text-white transition-colors flex-shrink-0"
+                className="w-9 h-9 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors shrink-0 flex items-center justify-center"
               >
-                <i className="fas fa-xmark"></i>
+                <X className="w-4 h-4" />
               </button>
             </div>
           );

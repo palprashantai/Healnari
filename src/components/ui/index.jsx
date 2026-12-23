@@ -16,8 +16,8 @@ const BUTTON_VARIANTS = {
 };
 
 const BUTTON_SIZES = {
-  sm: 'h-8 px-3 text-xs rounded-lg gap-1.5',
-  md: 'h-10 px-4 text-sm rounded-xl gap-2',
+  sm: 'min-h-9 sm:min-h-0 sm:h-8 px-3 text-xs rounded-lg gap-1.5',
+  md: 'min-h-11 sm:min-h-0 sm:h-10 px-4 text-sm rounded-xl gap-2',
   lg: 'h-11 px-5 text-sm rounded-xl gap-2',
 };
 
@@ -99,12 +99,12 @@ export function FormField({ label, error, hint, required = false, id, children, 
 }
 
 const fieldBase =
-  'w-full bg-white border border-[#E5E9E3] rounded-xl text-sm text-[#26352F] placeholder:text-[#718078] transition-colors focus:outline-none focus:border-[#244C40] focus:ring-2 focus:ring-[#244C40]/15 disabled:opacity-55 disabled:bg-[#F6F4EC]';
+  'w-full bg-white border border-[#E5E9E3] rounded-xl text-base sm:text-sm text-[#26352F] placeholder:text-[#718078] transition-colors focus:outline-none focus:border-[#244C40] focus:ring-2 focus:ring-[#244C40]/15 disabled:opacity-55 disabled:bg-[#F6F4EC]';
 
 export function Input({ className = '', error, ...props }) {
   return (
     <input
-      className={`h-10 px-3.5 ${fieldBase} ${error ? 'border-[#B94A48] focus:border-[#B94A48] focus:ring-[#B94A48]/15' : ''} ${className}`}
+      className={`min-h-11 sm:min-h-0 sm:h-10 px-3.5 ${fieldBase} ${error ? 'border-[#B94A48] focus:border-[#B94A48] focus:ring-[#B94A48]/15' : ''} ${className}`}
       aria-invalid={error ? 'true' : undefined}
       {...props}
     />
@@ -125,7 +125,7 @@ export function Textarea({ className = '', rows = 3, error, ...props }) {
 export function Select({ className = '', children, error, ...props }) {
   return (
     <select
-      className={`h-10 px-3.5 ${fieldBase} ${error ? 'border-[#B94A48] focus:border-[#B94A48] focus:ring-[#B94A48]/15' : ''} ${className}`}
+      className={`min-h-11 sm:min-h-0 sm:h-10 px-3.5 ${fieldBase} ${error ? 'border-[#B94A48] focus:border-[#B94A48] focus:ring-[#B94A48]/15' : ''} ${className}`}
       aria-invalid={error ? 'true' : undefined}
       {...props}
     >

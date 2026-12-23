@@ -36,12 +36,12 @@ function GuideModal({ isOpen, onClose, guide, onBookConsult }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] bg-white overflow-y-auto w-full h-full min-h-screen animate-fade-in flex flex-col">
+    <div className="fixed inset-0 z-[100] bg-white overflow-y-auto w-full h-full min-h-screen min-h-[100dvh] animate-fade-in flex flex-col">
       {/* ── Sticky Top Header Bar ── */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-3.5 flex items-center justify-between shadow-sm">
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-3.5 safe-area-pt flex items-center justify-between shadow-sm">
         <button
           onClick={onClose}
-          className="inline-flex items-center gap-2 text-slate-700 hover:text-aubergine-600 font-bold text-sm bg-slate-100 hover:bg-aubergine-50 px-4 py-2 rounded-xl transition-colors"
+          className="inline-flex items-center gap-2 text-slate-700 hover:text-aubergine-600 font-bold text-sm bg-slate-100 hover:bg-aubergine-50 min-h-[42px] px-4 py-2 rounded-xl transition-colors"
         >
           <i className="fas fa-arrow-left text-xs"></i>
           <span>Back to Articles</span>

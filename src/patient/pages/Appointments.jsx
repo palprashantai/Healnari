@@ -738,9 +738,9 @@ function VideoCallModal({ isOpen, onClose, doctor, appointmentId, toast, autoJoi
   // Joined — full-screen immersive call, matching a real video-call app
   // instead of being squeezed into a small dialog box.
   return createPortal(
-    <div ref={callViewRef} className="fixed inset-0 z-[9200] flex flex-col bg-slate-950">
+    <div ref={callViewRef} className="fixed inset-0 h-[100dvh] z-[9200] flex flex-col bg-slate-950">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 sm:px-6 text-white/90 bg-slate-950/90 backdrop-blur-sm border-b border-white/10">
+      <div className="flex items-center justify-between px-4 py-3 safe-area-pt sm:px-6 text-white/90 bg-slate-950/90 backdrop-blur-sm border-b border-white/10">
         <div className="flex items-center gap-2 text-xs font-bold">
           <span className={`w-2 h-2 rounded-full ${call.connectionState === 'connected' ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`}></span>
           <span className="font-mono tabular-nums">{call.connectionState === 'connected' ? fmtDuration(elapsed) : callStatusCopy(call)}</span>
@@ -757,7 +757,7 @@ function VideoCallModal({ isOpen, onClose, doctor, appointmentId, toast, autoJoi
               onClick={toggleFullscreen}
               aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
               title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-              className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm transition-colors"
+              className="w-10 h-10 sm:w-8 sm:h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm transition-colors"
             >
               <i className={`fas ${isFullscreen ? 'fa-compress' : 'fa-expand'}`}></i>
             </button>
@@ -791,7 +791,7 @@ function VideoCallModal({ isOpen, onClose, doctor, appointmentId, toast, autoJoi
         )}
 
         {call.reconnecting && (
-          <div className="absolute top-14 left-1/2 -translate-x-1/2 bg-amber-600/90 backdrop-blur-md text-white text-xs px-4 py-2 rounded-xl border border-amber-400/40 shadow-xl flex items-center gap-2 z-20 animate-pulse">
+          <div className="absolute top-14 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm bg-amber-600/90 backdrop-blur-md text-white text-xs px-4 py-2 rounded-xl border border-amber-400/40 shadow-xl flex items-center justify-center gap-2 z-20 animate-pulse text-center">
             <i className="fas fa-rotate fa-spin"></i>
             <span>Connection lost. Reconnecting to your doctor ({call.reconnectCountdown ?? 120}s)…</span>
           </div>
@@ -834,16 +834,16 @@ function VideoCallModal({ isOpen, onClose, doctor, appointmentId, toast, autoJoi
         )}
 
         {call.connectionQuality === 'poor' && !call.isVideoOff && call.localStream && (
-          <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-black/70 backdrop-blur-xs text-white text-xs px-3 py-2 rounded-xl border border-amber-500/30 flex items-center gap-3">
+          <div className="absolute top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm bg-black/70 backdrop-blur-xs text-white text-xs px-3 py-2 rounded-xl border border-amber-500/30 flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5"><i className="fas fa-triangle-exclamation text-amber-400"></i> Weak connection</span>
-            <button onClick={call.toggleVideo} className="bg-white/15 hover:bg-white/25 font-bold px-2.5 py-1 rounded-lg text-[11px] transition-colors">
-              Continue with Audio Only
+            <button onClick={call.toggleVideo} className="bg-white/15 hover:bg-white/25 font-bold px-2.5 py-1.5 rounded-lg text-[11px] transition-colors shrink-0">
+              Audio Only
             </button>
           </div>
         )}
 
         {/* Local self-view (PiP) */}
-        <div className="absolute bottom-4 right-4 w-28 h-40 sm:w-36 sm:h-48 bg-slate-800 rounded-2xl border border-white/20 flex items-center justify-center text-white text-xs font-bold overflow-hidden shadow-2xl">
+        <div className="absolute bottom-4 right-3 sm:right-4 w-24 h-32 sm:w-36 sm:h-48 bg-slate-800 rounded-2xl border border-white/20 flex items-center justify-center text-white text-xs font-bold overflow-hidden shadow-2xl">
           {call.isVideoOff || !call.localStream ? (
             <i className="fas fa-video-slash text-slate-500 text-2xl"></i>
           ) : (
@@ -853,7 +853,7 @@ function VideoCallModal({ isOpen, onClose, doctor, appointmentId, toast, autoJoi
       </div>
 
       {/* Controls */}
-      <div className="flex items-center justify-center gap-8 py-6 bg-slate-950/90 backdrop-blur-sm border-t border-white/10">
+      <div className="flex items-center justify-center gap-6 sm:gap-8 pt-4 sm:py-6 safe-area-pb bg-slate-950/90 backdrop-blur-sm border-t border-white/10">
         <div className="flex flex-col items-center gap-2">
           <button onClick={call.toggleMute} disabled={!call.localStream}
             className={`w-14 h-14 rounded-full flex items-center justify-center text-lg transition-all disabled:opacity-40 ${call.isMuted ? 'bg-rose-600 text-white' : 'bg-white/10 text-white hover:bg-white/20'}`}>

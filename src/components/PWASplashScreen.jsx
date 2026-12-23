@@ -50,16 +50,16 @@ export default function PWASplashScreen() {
 
   return (
     <div 
-      className={`fixed inset-0 z-[99999] bg-gradient-to-b from-[#162E27] via-[#1E1133] to-[#120721] flex flex-col items-center justify-between py-12 px-6 overflow-hidden select-none transition-all duration-500 ease-in-out ${
+      className={`fixed inset-0 z-[99999] bg-gradient-to-b from-[#162E27] via-[#1B3B31] to-[#0F211C] flex flex-col items-center justify-between py-12 px-6 overflow-hidden select-none transition-all duration-500 ease-in-out ${
         closing ? 'opacity-0 scale-105 blur-sm pointer-events-none' : 'opacity-100 scale-100 blur-none'
       }`}
     >
-      {/* Background Animated Ambient Aurora Lighting */}
+      {/* Background Animated Ambient Botanical Lighting */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className={`absolute top-1/4 -left-20 w-80 h-80 rounded-full bg-magenta-600/20 blur-[100px] transition-all duration-1000 ${
+        <div className={`absolute top-1/4 -left-20 w-80 h-80 rounded-full bg-[#D9A6A0]/15 blur-[100px] transition-all duration-1000 ${
           mounted && !closing ? 'opacity-80 scale-125' : 'opacity-0 scale-50'
         }`}></div>
-        <div className={`absolute bottom-1/3 -right-20 w-96 h-96 rounded-full bg-aubergine-600/30 blur-[120px] transition-all duration-1000 delay-150 ${
+        <div className={`absolute bottom-1/3 -right-20 w-96 h-96 rounded-full bg-[#789985]/20 blur-[120px] transition-all duration-1000 delay-150 ${
           mounted && !closing ? 'opacity-80 scale-125' : 'opacity-0 scale-50'
         }`}></div>
         <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-forest-500/20 blur-[90px] transition-all duration-1000 delay-300 ${
@@ -71,24 +71,24 @@ export default function PWASplashScreen() {
       <div className={`relative z-10 flex items-center gap-2 transition-all duration-700 delay-100 ${
         mounted && !closing ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-6'
       }`}>
-        <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full text-[11px] font-bold text-aubergine-200 shadow-sm">
+        <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full text-[11px] font-bold text-[#EBF1EE] shadow-sm">
           <i className="fas fa-shield-heart text-emerald-400"></i> Women's health and care
         </span>
       </div>
 
-      {/* Center Hero Icon & Typography Showcase (Like Flipkart / Swiggy / Uber App Launch) */}
+      {/* Center Hero Icon & Typography Showcase */}
       <div className="flex flex-col items-center relative z-10 my-auto">
         
         {/* Pulsing Backlight Halo */}
-        <div className={`absolute top-6 left-1/2 -translate-x-1/2 w-48 h-48 bg-gradient-to-tr from-magenta-500 via-aubergine-500 to-forest-500 rounded-3xl blur-2xl transition-all duration-1000 ${
-          mounted && !closing ? 'opacity-60 scale-110 animate-pulse' : 'opacity-0 scale-50'
+        <div className={`absolute top-6 left-1/2 -translate-x-1/2 w-48 h-48 bg-gradient-to-tr from-[#789985] via-[#244C40] to-[#D9A6A0] rounded-3xl blur-2xl transition-all duration-1000 ${
+          mounted && !closing ? 'opacity-50 scale-110 animate-pulse' : 'opacity-0 scale-50'
         }`}></div>
 
         {/* 3D App Icon Container */}
         <div className={`relative mb-6 transition-all duration-800 ease-out transform ${
           mounted && !closing ? 'scale-100 opacity-100 translate-y-0 rotate-0' : 'scale-50 opacity-0 translate-y-10 -rotate-6'
         }`}>
-          <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-[2rem] p-1 bg-gradient-to-tr from-white/30 via-white/10 to-transparent shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-md">
+          <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-[2rem] p-1 bg-gradient-to-tr from-white/30 via-white/10 to-transparent shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur-md">
             <img 
               src="/brand/healnari-icon-v2.png"
               alt="HealNari Logo" 
@@ -97,27 +97,27 @@ export default function PWASplashScreen() {
           </div>
 
           {/* Verification Badge */}
-          <div className={`absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs shadow-lg border-2 border-[#1E1133] transition-all duration-500 delay-300 ${
+          <div className={`absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs shadow-lg border-2 border-[#162E27] transition-all duration-500 delay-300 ${
             mounted && !closing ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
           }`}>
             <i className="fas fa-check"></i>
           </div>
         </div>
         
-        {/* Brand Typography with Gradient & Shimmer */}
+        {/* Brand Typography */}
         <div className="text-center space-y-1.5">
           <h1 
-            className="text-4xl sm:text-5xl font-black tracking-tight text-white font-serif-brand transition-all duration-800 delay-200 ease-out"
+            className="text-4xl sm:text-5xl font-black tracking-tight text-white font-display transition-all duration-800 delay-200 ease-out"
             style={{
               opacity: mounted && !closing ? 1 : 0,
               transform: mounted && !closing ? 'translateY(0)' : 'translateY(12px)',
             }}
           >
-            Heal<span className="bg-gradient-to-r from-magenta-400 to-forest-300 bg-clip-text text-transparent">Nari</span>
+            Heal<span className="text-[#9FBAA9]">Nari</span>
           </h1>
           
           <p 
-            className="text-aubergine-200/90 font-bold text-xs sm:text-sm tracking-wider uppercase transition-all duration-800 delay-300 ease-out"
+            className="text-[#C8D9CE] font-bold text-xs sm:text-sm tracking-wider uppercase transition-all duration-800 delay-300 ease-out"
             style={{
               opacity: mounted && !closing ? 1 : 0,
               transform: mounted && !closing ? 'translateY(0)' : 'translateY(8px)',
@@ -128,12 +128,12 @@ export default function PWASplashScreen() {
           </p>
         </div>
 
-        {/* High-Performance Neon Progress Line */}
+        {/* Progress Line */}
         <div className={`w-40 sm:w-48 h-1.5 bg-white/10 rounded-full overflow-hidden mt-7 transition-all duration-700 delay-300 border border-white/10 ${
           mounted && !closing ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
         }`}>
           <div 
-            className="h-full bg-gradient-to-r from-magenta-500 via-forest-400 to-emerald-400 rounded-full transition-all duration-[1800ms] ease-out shadow-[0_0_12px_rgba(226,62,140,0.8)]"
+            className="h-full bg-gradient-to-r from-[#789985] via-[#9FBAA9] to-[#D9A6A0] rounded-full transition-all duration-[800ms] ease-out shadow-[0_0_12px_rgba(120,153,133,0.65)]"
             style={{
               width: mounted ? '100%' : '0%',
             }}

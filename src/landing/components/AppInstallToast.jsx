@@ -27,9 +27,25 @@ function isDismissedForNow() {
  */
 function AppInstallToast() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
-  const [platform, setPlatform] = useState(null); // 'chromium' | 'ios'
+  const [platform, setPlatform] = useState(null); // 'chromium'
   const [visible, setVisible] = useState(false);
   const [installed, setInstalled] = useState(false);
+
+  const canRevealToast = useCallback(() => {
+    try {
+      if (isStandalone() || isDismissedForNow()) return false;
+      const promoOpen = sessionStorage.getItem('healnari_promo_open') === '1';
+      const promoRoute = window.location.pathname === '/' || window.location.pathname === '/for-doctors';
+      const promoSeen = sessionStorage.getItem('healnari_app_promo_seen') === 'true';
+      const hasCookieChoice = Boolean(localStorage.getItem('healnari_cookie_consent'));
+      if (promoOpen || (promoRoute && !promoSeen) || !hasCookieChoice) {
+        return false;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
 
   useEffect(() => {
     if (isStandalone() || isDismissedForNow()) return undefined;
@@ -38,9 +54,21 @@ function AppInstallToast() {
       e.preventDefault();
       setDeferredPrompt(e);
       setPlatform('chromium');
-      setVisible(true);
+      if (canRevealToast()) {
+        setVisible(true);
+      }
     };
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+
+    const onOverlayChanged = () => {
+      setDeferredPrompt((currentPrompt) => {
+        if (currentPrompt && canRevealToast()) {
+          setTimeout(() => setVisible(true), 400);
+        }
+        return currentPrompt;
+      });
+    };
+    window.addEventListener('healnari-overlay-changed', onOverlayChanged);
 
     const handleAppInstalled = () => {
       setInstalled(true);
@@ -50,9 +78,10 @@ function AppInstallToast() {
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('healnari-overlay-changed', onOverlayChanged);
       window.removeEventListener('appinstalled', handleAppInstalled);
     };
-  }, []);
+  }, [canRevealToast]);
 
   const dismiss = useCallback(() => {
     localStorage.setItem(DISMISS_KEY, String(Date.now() + DISMISS_DAYS * 24 * 60 * 60 * 1000));
@@ -81,7 +110,7 @@ function AppInstallToast() {
         <button
           onClick={dismiss}
           aria-label="Dismiss"
-          className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-full bg-slate-100 text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-colors z-10"
+          className="absolute top-3 right-3 w-10 h-10 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 transition-colors z-10"
         >
           <i className="fas fa-times text-xs"></i>
         </button>

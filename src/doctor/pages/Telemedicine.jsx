@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '../../components/Toast.jsx';
 import { useClinicData } from '../../context/ClinicDataContext.jsx';
@@ -1368,7 +1369,9 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
 
   return (
     <>
-      <div className="h-[calc(100dvh-5.5rem)] md:h-[88vh] flex flex-col bg-slate-950 rounded-2xl md:rounded-[2.5rem] p-2 sm:p-3 md:p-4 shadow-2xl border border-slate-800/80 ring-1 ring-white/5 overflow-hidden text-slate-100">
+      {createPortal(
+        <div className="fixed inset-0 h-[100dvh] z-[8500] bg-slate-950 p-2 sm:p-3 md:p-4 safe-area-pt flex flex-col overflow-hidden text-slate-100">
+          <div className="flex-1 flex flex-col min-h-0 max-w-[1600px] w-full mx-auto bg-slate-950 rounded-2xl md:rounded-[2.5rem] p-2 sm:p-3 md:p-4 shadow-2xl border border-slate-800/80 ring-1 ring-white/5 overflow-hidden text-slate-100">
         
         {/* ── Top Bar / Consultation Header HUD ── */}
         <div className="bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-xl sm:rounded-2xl p-2.5 sm:px-4 sm:py-3 mb-2 sm:mb-3 shrink-0 shadow-lg">
@@ -1617,7 +1620,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
               </div>
 
               {/* Self Doctor PiP (Picture in Picture) */}
-              <div className={`absolute bottom-24 right-4 w-36 h-48 bg-slate-900/80 backdrop-blur-xl rounded-2xl overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.5)] z-20 transition-all duration-300 origin-bottom-right group-hover:scale-105 ${!call.isMuted && call.localStream ? 'ring-2 ring-emerald-500/80 ring-offset-2 ring-offset-slate-900' : 'border border-white/10'}`}>
+              <div className={`absolute bottom-24 right-3 sm:right-4 w-24 h-32 sm:w-36 sm:h-48 bg-slate-900/80 backdrop-blur-xl rounded-2xl overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.5)] z-20 transition-all duration-300 origin-bottom-right group-hover:scale-105 ${!call.isMuted && call.localStream ? 'ring-2 ring-emerald-500/80 ring-offset-2 ring-offset-slate-900' : 'border border-white/10'}`}>
                 {call.isVideoOff || !call.localStream ? (
                   <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 bg-black/40 backdrop-blur-md text-xs font-bold gap-2">
                     <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center">
@@ -1631,7 +1634,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
               </div>
 
               {/* Floating In-Call Control Toolbar */}
-              <div className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom,1.5rem))] left-1/2 -translate-x-1/2 flex items-center gap-3 bg-black/40 backdrop-blur-2xl px-5 py-3 rounded-full border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)] z-30 max-w-[95vw]">
+              <div className="absolute bottom-[max(1rem,env(safe-area-inset-bottom,1rem))] left-1/2 -translate-x-1/2 flex items-center gap-2 sm:gap-3 bg-black/50 backdrop-blur-2xl px-3 sm:px-5 py-2.5 sm:py-3 rounded-full border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)] z-30 max-w-[95vw]">
                 <button
                   onClick={call.toggleMute}
                   disabled={!call.localStream}
@@ -1940,7 +1943,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                           placeholder="e.g. Low-GI Mediterranean / Indian Vegetarian Protocol"
                           className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/60"
                         />
-                        <div className="grid grid-cols-5 gap-1.5">
+                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
                           {[
                             { k: 'calories', label: 'Calories', ph: '1550 kcal' },
                             { k: 'protein',  label: 'Protein',  ph: '80g' },
@@ -1994,7 +1997,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                         ) : (
                           <div className="max-h-56 overflow-y-auto custom-scrollbar">
                             {structuredDiet.meals.map((meal, idx) => (
-                              <div key={meal.id || idx} className="grid grid-cols-[68px_1fr_1fr_24px] gap-1 p-2 border-b border-slate-800/50 items-center hover:bg-slate-900/30">
+                              <div key={meal.id || idx} className="grid grid-cols-1 sm:grid-cols-[68px_1fr_1fr_24px] gap-1.5 sm:gap-1 p-2.5 sm:p-2 border-b border-slate-800/50 items-center hover:bg-slate-900/30">
                                 <input type="text" value={meal.time}
                                   onChange={e => sdMealUpdate(idx, 'time', e.target.value)}
                                   placeholder="06:30 AM"
@@ -2027,7 +2030,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                       </div>
 
                       {/* Dos & Donts Chip Editors */}
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {/* ✓ Foods to Include */}
                         <div className="bg-emerald-950/30 rounded-xl p-2.5 border border-emerald-900/50 space-y-1.5">
                           <div className="text-[10px] font-black text-emerald-400 uppercase tracking-wider">✓ Include</div>
@@ -2101,7 +2104,7 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
                   {lifestyleSubTab === 'yoga' && (
                     <div className="space-y-2.5">
                       {/* Phase + Frequency */}
-                      <div className="bg-slate-950/80 rounded-xl p-3 border border-slate-800 grid grid-cols-2 gap-2">
+                      <div className="bg-slate-950/80 rounded-xl p-3 border border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
                           <div className="text-[9px] font-black text-amber-400 uppercase tracking-wider mb-1">Yoga Phase / Program</div>
                           <input type="text" value={structuredYoga.phase}
@@ -3121,7 +3124,9 @@ ${(data.patientActionPlan || []).map((step, i) => `• ${step}`).join('\n')}`;
             </div>
           </div>
         </div>
+        </div>
       </div>
+      , document.body)}
 
       {/* ─── In-Call Lab Report Preview Modal ─── */}
       {previewReportModal && (

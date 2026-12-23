@@ -14,6 +14,21 @@ import {
 import { HealNariLogoMark } from '../../components/HealNariLogo.jsx';
 
 const STORAGE_KEY = 'healnari_app_promo_seen';
+const OPEN_FLAG_KEY = 'healnari_promo_open';
+
+function isPwaStandalone() {
+  if (typeof window === 'undefined') return false;
+  return Boolean(
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true
+  );
+}
+
+function notifyOverlayChange() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('healnari-overlay-changed'));
+  }
+}
 
 function AppleIcon({ className = 'w-3.5 h-3.5' }) {
   return (
@@ -39,7 +54,18 @@ export function MobileAppPromoPopup({ variant = 'patient' }) {
 
   useEffect(() => {
     try {
-      if (sessionStorage.getItem(STORAGE_KEY) === 'true') return;
+      if (isPwaStandalone()) {
+        sessionStorage.setItem(STORAGE_KEY, 'true');
+        sessionStorage.removeItem(OPEN_FLAG_KEY);
+        notifyOverlayChange();
+        return;
+      }
+      if (sessionStorage.getItem(STORAGE_KEY) === 'true') {
+        sessionStorage.removeItem(OPEN_FLAG_KEY);
+        return;
+      }
+      sessionStorage.setItem(OPEN_FLAG_KEY, '1');
+      notifyOverlayChange();
     } catch {}
 
     const showTimer = setTimeout(() => setVisible(true), 300);
@@ -48,6 +74,10 @@ export function MobileAppPromoPopup({ variant = 'patient' }) {
     return () => {
       clearTimeout(showTimer);
       clearTimeout(openTimer);
+      try {
+        sessionStorage.removeItem(OPEN_FLAG_KEY);
+        notifyOverlayChange();
+      } catch {}
     };
   }, []);
 
@@ -55,6 +85,8 @@ export function MobileAppPromoPopup({ variant = 'patient' }) {
     setClosing(true);
     try {
       sessionStorage.setItem(STORAGE_KEY, 'true');
+      sessionStorage.removeItem(OPEN_FLAG_KEY);
+      notifyOverlayChange();
     } catch {}
     setTimeout(() => {
       setVisible(false);
@@ -105,12 +137,12 @@ export function MobileAppPromoPopup({ variant = 'patient' }) {
           closing ? 'hn-popup-out' : 'hn-phone-rise'
         }`}
       >
-        {/* Floating Close Button beside/inside phone so small viewports (320px+) never clip */}
+        {/* Floating Close Button within safe bounds on all screens */}
         <button
           type="button"
           onClick={dismiss}
           aria-label="Close mobile preview"
-          className="absolute top-3 right-3 sm:-top-3 sm:-right-14 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-[#26352F] shadow-xl border border-white/60 flex items-center justify-center transition-transform active:scale-95"
+          className="absolute top-3 right-3 sm:-top-3 sm:-right-14 z-40 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#26352F] shadow-xl border border-white/60 flex items-center justify-center transition-transform active:scale-95"
         >
           <X className="w-5 h-5" strokeWidth={2} />
         </button>
@@ -135,9 +167,9 @@ export function MobileAppPromoPopup({ variant = 'patient' }) {
           className="absolute -right-[3px] top-[27%] w-[3px] h-16 rounded-r-sm bg-[#3A4D46] shadow-inner"
         />
 
-        {/* Titanium Outer Frame */}
+        {/* Titanium Outer Frame — Height-capped so compact 320x568 / 375x667 screens never clip */}
         <div
-          className="relative w-[min(82vw,310px)] sm:w-[320px] aspect-[9/19.2] rounded-[3.1rem] p-[11px] bg-gradient-to-br from-[#3B4C45] via-[#1B2A24] to-[#0E1814]"
+          className="relative w-[min(82vw,310px,calc(80dvh*9/19.2))] sm:w-[min(320px,calc(84dvh*9/19.2))] aspect-[9/19.2] rounded-[2.6rem] sm:rounded-[3.1rem] p-[9px] sm:p-[11px] bg-gradient-to-br from-[#3B4C45] via-[#1B2A24] to-[#0E1814]"
           style={{
             boxShadow:
               '0 0 0 1px rgba(255,255,255,0.16) inset, 0 0 0 2px #0B1410, 0 38px 90px rgba(0,0,0,0.55), 0 14px 32px rgba(22,46,39,0.45)',

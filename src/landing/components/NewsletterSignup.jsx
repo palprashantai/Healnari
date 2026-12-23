@@ -80,7 +80,7 @@ function NewsletterSignup() {
                       value={email}
                       onChange={(e) => { setEmail(e.target.value); setError(''); }}
                       placeholder="Enter your email address"
-                      className="w-full bg-white/15 border border-white/20 text-white placeholder-white/60 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#D9A6A0] focus:outline-none"
+                      className="w-full bg-white/15 border border-white/20 text-white placeholder-white/60 rounded-xl px-4 py-3 text-base sm:text-sm focus:ring-2 focus:ring-[#D9A6A0] focus:outline-none"
                     />
                     {error && <p className="text-[#D9A6A0] text-xs font-semibold mt-1">{error}</p>}
                   </div>

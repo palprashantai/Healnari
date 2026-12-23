@@ -56,7 +56,35 @@ function ProviderComparison() {
       </Reveal>
 
       <Reveal delay={100}>
-        <div className="overflow-x-auto rounded-3xl border border-sand-200 shadow-lg bg-white">
+        {/* Mobile Stacked Comparison Cards (< md) */}
+        <div className="md:hidden space-y-3.5">
+          {comparisonRows.map((row, idx) => (
+            <div key={idx} className="bg-white rounded-2xl border border-[#E5E9E3] shadow-sm overflow-hidden">
+              <div className="px-4 py-3 bg-[#F6F4EC] border-b border-[#E5E9E3]">
+                <h3 className="font-bold text-slate-900 text-sm">{row.feature}</h3>
+              </div>
+              <div className="p-4 space-y-3 text-xs">
+                <div className="flex items-start gap-2.5 text-slate-500">
+                  <i className="fas fa-times-circle text-rose-400 mt-0.5 shrink-0"></i>
+                  <div>
+                    <span className="font-bold uppercase tracking-wider text-[10px] text-slate-400 block mb-0.5">Traditional Clinic</span>
+                    <span>{row.traditional}</span>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[#EBF1EE]/70 border border-[#C8D9CE]">
+                  <i className="fas fa-circle-check text-[#244C40] mt-0.5 shrink-0"></i>
+                  <div>
+                    <span className="font-bold uppercase tracking-wider text-[10px] text-[#244C40] block mb-0.5">HealNari Provider Portal</span>
+                    <span className="font-semibold text-slate-900">{row.healnari}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Comparison Table (md+) */}
+        <div className="hidden md:block overflow-x-auto rounded-3xl border border-sand-200 shadow-lg bg-white">
           <table className="w-full text-left border-collapse min-w-[640px]">
             <thead>
               <tr className="border-b border-sand-200 bg-slate-50/70">

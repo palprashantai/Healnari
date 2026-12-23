@@ -23,6 +23,7 @@ import { useToast } from '../../components/Toast.jsx';
 import { AppSidebar } from '../../components/AppSidebar.jsx';
 import { ModuleAccentBar } from '../../components/ModuleAccentBar.jsx';
 import { PageTransition } from '../../components/PageTransition.jsx';
+import { useSidebarState } from '../../hooks/useSidebarState.js';
 import { StaffScopeProvider, useStaffScope } from '../context/StaffScopeContext.jsx';
 
 export function StaffUnauthorized({ moduleName = 'this module' }) {
@@ -63,22 +64,8 @@ function StaffLayoutInner() {
   const { teams, activeTeam, switchTeam, can, isLoading } = useStaffScope();
   const [notifOpen, setNotifOpen] = useState(false);
 
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem('staff_sidebar_collapsed') === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [collapsed, toggleCollapse] = useSidebarState('staff_sidebar_collapsed');
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const toggleCollapse = () => {
-    setCollapsed((prev) => {
-      const next = !prev;
-      try { localStorage.setItem('staff_sidebar_collapsed', String(next)); } catch {}
-      return next;
-    });
-  };
 
   const categories = useMemo(() => {
     const clinicItems = [
@@ -121,7 +108,9 @@ function StaffLayoutInner() {
       ? { name: 'Schedule', icon: CalendarCheck, path: '/staff-dashboard/appointments' }
       : can('billing', 'view')
         ? { name: 'Billing', icon: Wallet, path: '/staff-dashboard/billing' }
-        : { name: 'Tasks', icon: CheckSquare, path: '/staff-dashboard/tasks' };
+        : can('patients', 'view')
+          ? { name: 'Patients', icon: Users, path: '/staff-dashboard/patients' }
+          : { name: 'Payslips', icon: FileText, path: '/staff-dashboard/payslips' };
 
     return [
       { name: 'Home', icon: LayoutDashboard, path: '/staff-dashboard', end: true },
@@ -188,7 +177,7 @@ function StaffLayoutInner() {
                 type="button"
                 aria-label="Notifications"
                 onClick={() => setNotifOpen((v) => !v)}
-                className="relative w-10 h-10 rounded-xl border border-[#E5E9E3] bg-white text-[#26352F] hover:bg-[#F6F4EC] flex items-center justify-center"
+                className="relative w-11 h-11 sm:w-10 sm:h-10 rounded-xl border border-[#E5E9E3] bg-white text-[#26352F] hover:bg-[#F6F4EC] flex items-center justify-center shrink-0"
               >
                 <Bell className="w-4 h-4" />
                 {(notifCtx?.unreadCount || 0) > 0 && (
@@ -245,7 +234,7 @@ function StaffLayoutInner() {
                   aria-label="Active Clinic Team"
                   value={activeTeam?.doctor_id || ''}
                   onChange={(e) => switchTeam(e.target.value)}
-                  className="h-10 pl-9 pr-8 rounded-xl border border-[#C8D9CE] bg-[#EBF1EE] text-xs font-bold text-[#244C40] appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#244C40]/30 max-w-[180px] sm:max-w-[260px] truncate"
+                  className="h-10 pl-9 pr-8 rounded-xl border border-[#C8D9CE] bg-[#EBF1EE] text-xs font-bold text-[#244C40] appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#244C40]/30 max-w-[128px] min-[360px]:max-w-[168px] sm:max-w-[260px] truncate"
                 >
                   {teams.map((t) => (
                     <option key={t.id} value={t.doctor_id}>

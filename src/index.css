@@ -178,7 +178,7 @@
 
   /* ─── Unified Global Button Design System ─── */
   .btn-base, .crm-btn {
-    @apply h-10 px-5 inline-flex items-center justify-center gap-2 font-semibold text-[14px] rounded-xl transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer;
+    @apply min-h-[44px] sm:min-h-[40px] sm:h-10 px-5 inline-flex items-center justify-center gap-2 font-semibold text-[14px] rounded-xl transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer;
   }
 
   .btn-primary, .crm-btn-primary, .btn-brand {
@@ -529,6 +529,10 @@ body.discreet-blur main:focus-within {
   0%   { opacity: 0; transform: scale(1.06); }
   100% { opacity: 1; transform: scale(1); }
 }
+@keyframes showcaseFadeUp {
+  0%   { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
 @keyframes splashFadeOut {
   0%   { opacity: 1; transform: scale(1); }
   100% { opacity: 0; transform: scale(0.92); }
@@ -544,6 +548,16 @@ body.discreet-blur main:focus-within {
 .hn-fade-up-2     { animation: showcaseFadeUp 460ms 240ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 .hn-fade-up-3     { animation: showcaseFadeUp 460ms 360ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 .hn-popup-out     { animation: popupSlideOut 260ms ease-in both; }
+
+/* Enforce >= 16px on mobile form controls above @layer utilities so Tailwind
+   text-xs / text-sm classes never trigger automatic iOS Safari focus zoom. */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not(.allow-small-input),
+  select:not(.allow-small-input),
+  textarea:not(.allow-small-input) {
+    font-size: 16px !important;
+  }
+}
 
 /* Respect user reduced-motion preferences globally */
 @media (prefers-reduced-motion: reduce) {

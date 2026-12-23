@@ -11,6 +11,7 @@ import { PageTransition } from '../../components/PageTransition.jsx';
 import { DataErrorBanner } from '../../components/DataErrorBanner.jsx';
 import { ModuleAccentBar } from '../../components/ModuleAccentBar.jsx';
 import { AppSidebar } from '../../components/AppSidebar.jsx';
+import { useSidebarState } from '../../hooks/useSidebarState.js';
 import AiChatWidget from '../../tools/AiChatWidget.jsx';
 import { getProviderCapabilities } from '../../lib/providerCapabilities.js';
 import {
@@ -31,6 +32,13 @@ import {
   UserCircle,
   Brain,
   HeartHandshake,
+  Menu,
+  Search,
+  AlertTriangle,
+  Bell,
+  Share2,
+  ChevronRight,
+  X,
 } from 'lucide-react';
 
 import { triggerHaptic } from '../../lib/haptics.js';
@@ -202,15 +210,9 @@ function DoctorLayout() {
   const { notifications, unreadCount, markAllRead, markRead, hasMore, loadMore } = useNotifications();
 
   const [drawerOpen, setDrawerOpen]       = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem('healnari_sidebar_collapsed') === 'true');
-  const toggleSidebarCollapse = () => {
-    setSidebarCollapsed((prev) => {
-      const next = !prev;
-      localStorage.setItem('healnari_sidebar_collapsed', String(next));
-      return next;
-    });
-  };
+  const [sidebarCollapsed, toggleSidebarCollapse] = useSidebarState('healnari_sidebar_collapsed');
   const [notifOpen, setNotifOpen]         = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [search, setSearch]               = useState('');
   const [searchResults, setSearchResults] = useState([]);
 
@@ -345,33 +347,43 @@ function DoctorLayout() {
       <div className="flex-1 flex flex-col overflow-hidden relative min-w-0">
         <ModuleAccentBar color={DEFAULT_ACCENT} className="rounded-none" />
         {/* Topbar */}
-        <header className="h-16 border-b border-[#E5E9E3] flex items-center justify-between px-4 md:px-6 shrink-0 bg-white/95 backdrop-blur-md z-40 relative">
-          <div className="flex items-center gap-3">
+        <header className="h-16 border-b border-[#E5E9E3] flex items-center justify-between px-3 sm:px-4 md:px-6 shrink-0 bg-white/95 backdrop-blur-md z-40 relative">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               aria-label="Open doctor menu"
               onClick={() => setDrawerOpen(true)}
-              className="md:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-600 hover:text-aubergine-700 hover:bg-slate-100 active:scale-95 transition-all touch-target"
+              className="md:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[#244C40] hover:bg-[#EBF1EE] active:scale-95 transition-all"
             >
-              <i className="fas fa-bars text-lg"></i>
+              <Menu className="w-5 h-5" strokeWidth={2} />
             </button>
             {/* Breadcrumb */}
             <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 font-medium">
               {crumbs.map((c, i) => (
                 <React.Fragment key={i}>
-                  {i > 0 && <i className="fas fa-chevron-right text-[9px]"></i>}
-                  <span className={i === crumbs.length - 1 ? 'text-aubergine-700 font-bold capitalize' : 'capitalize'}>{c.replace('-', ' ')}</span>
+                  {i > 0 && <ChevronRight className="w-3 h-3 text-slate-400" />}
+                  <span className={i === crumbs.length - 1 ? 'text-[#244C40] font-bold capitalize' : 'capitalize'}>{c.replace('-', ' ')}</span>
                 </React.Fragment>
               ))}
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* Patient Search */}
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            {/* Mobile Patient Search Trigger */}
+            <button
+              type="button"
+              onClick={() => setMobileSearchOpen((v) => !v)}
+              aria-label="Search patients"
+              className="md:hidden w-11 h-11 min-w-[44px] rounded-xl border border-[#E5E9E3] bg-[#FCFBF8] text-[#244C40] hover:bg-[#EBF1EE] flex items-center justify-center transition-colors"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+
+            {/* Desktop Patient Search */}
             <div className="relative hidden md:block group">
-              <i className="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm group-focus-within:text-aubergine-500 transition-colors"></i>
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#244C40] transition-colors pointer-events-none" />
               <input type="text" value={search} onChange={e => handleSearch(e.target.value)}
                 placeholder="Search patients by Name or MRN..."
-                className="pl-11 pr-4 py-2 bg-slate-50 hover:bg-slate-100/50 border border-slate-200/60 rounded-full text-[13px] focus:bg-white focus:border-aubergine-400 focus:ring-4 focus:ring-aubergine-50 transition-all outline-none w-44 lg:w-64 shadow-inner" />
+                className="pl-10 pr-4 py-2 bg-slate-50 hover:bg-slate-100/50 border border-slate-200/60 rounded-full text-[13px] focus:bg-white focus:border-[#244C40] focus:ring-4 focus:ring-[#EBF1EE] transition-all outline-none w-44 lg:w-64 shadow-inner" />
               {searchResults.length > 0 && (
                 <div className="absolute top-full left-0 mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-lg z-50 overflow-hidden">
                   {searchResults.map(p => (
@@ -382,8 +394,8 @@ function DoctorLayout() {
                       setSearchResults([]);
                       toast(`Active chart switched to ${p.name}`, 'info');
                     }}
-                    className="w-full px-4 py-2.5 text-left text-sm hover:bg-aubergine-50 flex items-center justify-between transition-colors">
-                      <span className="font-bold text-slate-800"><i className="fas fa-user text-slate-500 text-xs mr-2"></i>{p.name}</span>
+                    className="w-full px-4 py-2.5 text-left text-sm hover:bg-[#EBF1EE] flex items-center justify-between transition-colors">
+                      <span className="font-bold text-slate-800">{p.name}</span>
                       <span className="text-xs text-slate-500 font-mono">{p.mrn}</span>
                     </button>
                   ))}
@@ -392,9 +404,11 @@ function DoctorLayout() {
             </div>
 
             {/* Non-modal Clinical Alerts Toggle */}
-            <button onClick={() => setAlertDrawerOpen(!alertDrawerOpen)}
-              className={`relative px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-2 border ${alertDrawerOpen ? 'bg-rose-600 text-white border-rose-600' : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'}`}>
-              <i className="fas fa-triangle-exclamation"></i>
+            <button
+              onClick={() => setAlertDrawerOpen(!alertDrawerOpen)}
+              aria-label="Toggle Clinical Alerts"
+              className={`relative min-w-[44px] min-h-[44px] sm:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 border ${alertDrawerOpen ? 'bg-rose-600 text-white border-rose-600' : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'}`}>
+              <AlertTriangle className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">Clinical Alerts</span>
               {urgentAlerts.length > 0 && (
                 <span className="bg-rose-600 text-white text-[10px] px-1.5 py-0.2 rounded-full font-black">{urgentAlerts.length}</span>
@@ -403,11 +417,13 @@ function DoctorLayout() {
 
             {/* Notifications */}
             <div className="relative">
-              <button onClick={() => setNotifOpen(!notifOpen)}
-                className="relative w-9 h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:bg-aubergine-50 hover:text-aubergine-600 transition-colors flex items-center justify-center">
-                <i className="fas fa-bell text-sm"></i>
+              <button
+                onClick={() => setNotifOpen(!notifOpen)}
+                aria-label="Notifications"
+                className="relative w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:bg-[#EBF1EE] hover:text-[#244C40] transition-colors flex items-center justify-center">
+                <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white">
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white">
                     {unreadCount}
                   </span>
                 )}
@@ -421,18 +437,19 @@ function DoctorLayout() {
             {/* Share Profile & Booking Link Button */}
             <button
               onClick={() => setShareOpen(true)}
+              aria-label="Share booking link"
               title="Share Profile & Booking Link"
-              className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 border bg-[#EBF1EE] text-[#244C40] border-[#C8D9CE] hover:bg-[#DCE7E1] active:scale-95"
+              className="min-w-[44px] min-h-[44px] sm:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 border bg-[#EBF1EE] text-[#244C40] border-[#C8D9CE] hover:bg-[#DCE7E1] active:scale-95"
             >
-              <i className="fas fa-share-nodes text-[#244C40] text-xs"></i>
+              <Share2 className="w-4 h-4 text-[#244C40] shrink-0" />
               <span className="hidden lg:inline">Share Link</span>
             </button>
 
 
 
             {/* Doctor Avatar */}
-            <div className="flex items-center gap-2 border-l border-slate-200 pl-3 cursor-pointer group" onClick={() => navigate('/doctor-dashboard/profile')}>
-              <div className="w-9 h-9 rounded-full bg-aubergine-100 text-aubergine-700 flex items-center justify-center font-black text-xs group-hover:ring-2 group-hover:ring-aubergine-400 transition-all overflow-hidden border border-aubergine-200/80 shrink-0 shadow-2xs">
+            <div className="flex items-center gap-2 border-l border-slate-200 pl-2 sm:pl-3 cursor-pointer group min-h-[44px]" onClick={() => navigate('/doctor-dashboard/profile')}>
+              <div className="w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-[#EBF1EE] text-[#244C40] flex items-center justify-center font-black text-xs group-hover:ring-2 group-hover:ring-[#244C40]/40 transition-all overflow-hidden border border-[#C8D9CE] shrink-0 shadow-2xs">
                 {docAvatarUrl ? (
                   <img
                     src={docAvatarUrl}
@@ -455,6 +472,52 @@ function DoctorLayout() {
           </div>
         </header>
 
+        {/* Expandable Mobile Patient Search Panel */}
+        {mobileSearchOpen && (
+          <div className="md:hidden bg-white border-b border-[#E5E9E3] px-3 py-2.5 z-30 shadow-sm">
+            <div className="relative flex items-center gap-2">
+              <Search className="w-4 h-4 text-[#58685F] shrink-0" />
+              <input
+                type="text"
+                autoFocus
+                value={search}
+                onChange={(e) => handleSearch(e.target.value)}
+                placeholder="Search patients by Name or MRN..."
+                className="flex-1 bg-[#F6F4EC] border border-[#E5E9E3] rounded-xl px-3 py-2 text-base text-[#26352F] focus:outline-none focus:border-[#244C40]"
+              />
+              <button
+                type="button"
+                aria-label="Close patient search"
+                onClick={() => { setMobileSearchOpen(false); setSearch(''); setSearchResults([]); }}
+                className="w-10 h-10 rounded-xl flex items-center justify-center text-[#58685F] hover:bg-[#F2F6F4]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {searchResults.length > 0 && (
+              <div className="mt-2 max-h-48 overflow-y-auto divide-y divide-[#F0EFE9] border border-[#E5E9E3] rounded-xl bg-white">
+                {searchResults.map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => {
+                      setActivePatient(toActivePatient(p));
+                      trackRecent(p.name);
+                      setSearch('');
+                      setSearchResults([]);
+                      setMobileSearchOpen(false);
+                      toast(`Active chart switched to ${p.name}`, 'info');
+                    }}
+                    className="w-full px-3.5 py-2.5 text-left text-sm hover:bg-[#EBF1EE] flex items-center justify-between"
+                  >
+                    <span className="font-bold text-[#26352F]">{p.name}</span>
+                    <span className="text-xs text-[#58685F] font-mono">{p.mrn}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Persistent 2-Identifier Patient Header Bar (Clinical Safety).
             Displayed exclusively on screens scoped to a patient chart (/patients, /prescriptions, /reports).
             Hidden on /telemedicine and general overview/queue pages so it does not distract from queue workflows. */}
@@ -463,7 +526,7 @@ function DoctorLayout() {
           const hasRealFlag = activePatient.alerts && activePatient.alerts.length > 0 && !activePatient.alerts.some(f => f.toLowerCase().includes('no active') || f.toLowerCase().includes('none') || f === '—');
 
           return (
-            <div className={`bg-slate-900 text-slate-100 px-3 sm:px-4 md:px-6 flex items-center justify-between gap-3 text-xs z-10 border-b border-slate-800 shadow-xs transition-all w-full min-w-0 overflow-x-auto hide-scrollbar ${isPatientScoped ? 'py-2' : 'py-1.5'}`}>
+            <div className={`bg-[#162E27] text-slate-100 px-3 sm:px-4 md:px-6 flex items-center justify-between gap-3 text-xs z-10 border-b border-[#244C40] shadow-xs transition-all w-full min-w-0 overflow-x-auto hide-scrollbar ${isPatientScoped ? 'py-2' : 'py-1.5'}`}>
               <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 overflow-hidden">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-md shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
@@ -599,26 +662,29 @@ function DoctorLayout() {
       </div>
 
       {/* iOS/Android Styled Floating Frosted-Glass Mobile Bottom Dock for Doctors/Providers */}
-      <nav className="md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] inset-x-2 sm:inset-x-4 z-50 pointer-events-none">
-        <div className="mobile-floating-dock pointer-events-auto rounded-2xl border border-[#E5E9E3] px-1 py-1 flex items-center justify-around gap-0.5">
-          {capabilities.bottomTabs.map(tab => (
-            <NavLink
-              key={tab.path}
-              to={tab.path}
-              end={tab.end}
-              onClick={() => triggerHaptic(tab.isFab ? 'medium' : 'light')}
-              className={({ isActive }) =>
-                `relative flex min-h-12 min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 transition-colors duration-200 ${isActive ? 'text-[#244C40] font-bold' : 'text-[#58685F] font-medium'}`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <i aria-hidden="true" className={`fas ${tab.icon} text-base`}></i>
-                  <span className="text-[10px] leading-tight whitespace-nowrap">{tab.name}</span>
-                </>
-              )}
-            </NavLink>
-          ))}
+      <nav aria-label="Doctor mobile navigation" className="md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] inset-x-2 sm:inset-x-4 z-50 pointer-events-none">
+        <div className="mobile-floating-dock pointer-events-auto rounded-2xl border border-[#E5E9E3] px-1 py-1.5 flex items-center justify-around gap-0.5">
+          {capabilities.bottomTabs.map(tab => {
+            const TabIcon = DOCTOR_ICON_MAP[tab.icon] || LayoutDashboard;
+            return (
+              <NavLink
+                key={tab.path}
+                to={tab.path}
+                end={tab.end}
+                onClick={() => triggerHaptic(tab.isFab ? 'medium' : 'light')}
+                className={({ isActive }) =>
+                  `relative flex min-h-12 min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors duration-200 ${isActive ? 'bg-[#EBF1EE] text-[#244C40] font-bold' : 'text-[#58685F] font-medium hover:bg-[#F2F6F4]'}`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <TabIcon className="w-4 h-4 shrink-0" strokeWidth={isActive ? 2.25 : 1.85} />
+                    <span className="text-[10.5px] leading-tight whitespace-nowrap">{tab.name}</span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
         </div>
       </nav>
 

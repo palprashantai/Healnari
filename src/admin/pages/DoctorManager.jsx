@@ -390,8 +390,61 @@ function AdminDoctorManager() {
           </div>
         </div>
 
-        {/* Responsive Table */}
-        <div className="overflow-x-auto min-w-0">
+        {/* Mobile Doctor Cards (< md) */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {loading ? (
+            Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="p-4"><div className="animate-pulse h-20 bg-slate-100 rounded-xl"></div></div>
+            ))
+          ) : filteredDoctors.length === 0 ? (
+            <div className="p-8 text-center text-sm font-bold text-slate-600">No doctors match your filters.</div>
+          ) : (
+            filteredDoctors.map((d) => {
+              const totalGross = Number(d.totalGross ?? d.totalRevenue ?? 0);
+              const isVerified = Boolean(d.verified ?? d.kyc_verified);
+              const totalConsults = d.totalConsults ?? d.totalAppointments ?? 0;
+              return (
+                <div key={d.id} className={`p-4 space-y-3 ${selectedIds.includes(d.id) ? 'bg-aubergine-50/40' : 'bg-white'}`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${d.name}`}
+                        className="w-5 h-5 mt-0.5 rounded border-slate-300 shrink-0"
+                        checked={selectedIds.includes(d.id)}
+                        onChange={(e) => handleSelectOne(e, d.id)}
+                      />
+                      <div className="min-w-0">
+                        <p className="font-extrabold text-slate-900 text-sm truncate">{d.name}</p>
+                        <p className="text-[11px] font-bold text-[#244C40] truncate">{d.specialty || 'General Practitioner'}</p>
+                      </div>
+                    </div>
+                    <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border shrink-0 ${
+                      d.status === 'Active' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'
+                    }`}>
+                      {d.status || 'Active'} {isVerified ? '• Verified' : '• Pending'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 bg-[#FCFBF8] border border-[#E5E9E3] rounded-xl p-2.5 text-xs">
+                    <div>
+                      <span className="text-[10px] text-slate-500 block">{totalConsults} consults • {d.aiPlan?.name || 'Starter'}</span>
+                      <span className="font-black text-slate-900">{formatCurrency(totalGross, 'INR')}</span>
+                    </div>
+                    <Link
+                      to={`/admin-dashboard/doctors/${d.id}`}
+                      className="bg-slate-900 hover:bg-[#244C40] text-white font-bold px-3 min-h-[38px] rounded-xl text-xs inline-flex items-center gap-1.5 shrink-0"
+                    >
+                      Dashboard <i className="fas fa-chevron-right text-[9px]"></i>
+                    </Link>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Responsive Table (md+) */}
+        <div className="hidden md:block overflow-x-auto min-w-0">
           <table className="w-full min-w-[720px] text-left text-sm border-collapse">
             <thead>
               <tr className="bg-slate-50/80 border-b border-slate-100 text-[11px] font-black uppercase tracking-wider text-slate-500">
