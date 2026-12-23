@@ -33,7 +33,32 @@ function formatSchedules(schedules) {
     : `${startDay}-${endDay} • ${startTime} - ${endTime}`;
 }
 
-function BookingModal({ selectedDoc, onClose, onSuccess }) {
+function inferLeadSource(explicitSource) {
+  if (explicitSource) return explicitSource;
+  if (typeof window === 'undefined') return 'booking_modal';
+  const p = window.location.pathname || '';
+  if (p.includes('check-symptoms')) return 'symptom_checker';
+  if (p.startsWith('/conditions')) return 'condition_page';
+  if (p.startsWith('/guide') || p.startsWith('/learn')) return 'guide_page';
+  if (p.startsWith('/dr/')) return 'doctor_profile';
+  return 'booking_modal';
+}
+
+function getUtmAttribution() {
+  if (typeof window === 'undefined') return {};
+  try {
+    const sp = new URLSearchParams(window.location.search || '');
+    return {
+      utmSource: sp.get('utm_source') || undefined,
+      utmMedium: sp.get('utm_medium') || undefined,
+      utmCampaign: sp.get('utm_campaign') || undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
+function BookingModal({ selectedDoc, source, onClose, onSuccess }) {
   const [step, setStep] = useState(1);
   const initialCountryCode = detectUserCountry();
   const [countryCode, setCountryCode] = useState(initialCountryCode);
@@ -61,6 +86,7 @@ function BookingModal({ selectedDoc, onClose, onSuccess }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [isCheckingUser, setIsCheckingUser] = useState(false);
+  const [existingAccountDetected, setExistingAccountDetected] = useState(false);
 
   const handleCountrySelect = (code) => {
     setCountryCode(code);
@@ -157,7 +183,7 @@ function BookingModal({ selectedDoc, onClose, onSuccess }) {
     if (!formData.email && formData.mobile.replace(/[^0-9]/g, '').length < 7) return;
     setIsCheckingUser(true);
     try {
-      await apiFetch('/leads/check-existing', {
+      const res = await apiFetch('/leads/check-existing', {
         method: 'POST',
         skipAuth: true,
         body: {
@@ -165,6 +191,7 @@ function BookingModal({ selectedDoc, onClose, onSuccess }) {
           mobile: formData.mobile || undefined,
         },
       });
+      setExistingAccountDetected(Boolean(res?.exists));
     } catch (e) {
       // Ignore errors if check fails
     } finally {
@@ -219,6 +246,7 @@ function BookingModal({ selectedDoc, onClose, onSuccess }) {
       fee: currentCountry.defaultPatientFee
     });
     try {
+      const utm = getUtmAttribution();
       const data = await apiFetch('/leads/consultation-request', {
         method: 'POST',
         skipAuth: true,
@@ -234,6 +262,8 @@ function BookingModal({ selectedDoc, onClose, onSuccess }) {
           country: currentCountry.code,
           currency: currentCountry.currency,
           fee: currentCountry.defaultPatientFee,
+          source: inferLeadSource(source),
+          ...utm,
         },
       });
       markLeadCaptured();
@@ -397,7 +427,7 @@ function BookingModal({ selectedDoc, onClose, onSuccess }) {
               </div>
 
               <button type="button" onClick={goNext} disabled={doctors.length === 0}
-                className="w-full bg-gradient-to-r from-aubergine-600 to-magenta-600 hover:opacity-95 disabled:opacity-50 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-aubergine-500/20 transition-all btn-interactive flex items-center justify-center gap-2 text-base mt-2">
+                className="w-full bg-[#244C40] hover:bg-[#1B3B31] disabled:opacity-50 text-white font-semibold py-3.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 text-base mt-2">
                 Continue to Details <i className="fas fa-arrow-right text-sm"></i>
               </button>
             </>
@@ -427,6 +457,11 @@ function BookingModal({ selectedDoc, onClose, onSuccess }) {
                   )}
                 </div>
                 {errors.email && <p className="text-rose-500 text-[10px] font-bold mt-1">{errors.email}</p>}
+                {existingAccountDetected && (
+                  <p className="mt-1.5 text-[11px] font-medium text-[#244C40] bg-[#EBF1EE] border border-[#C8D9CE] rounded-lg px-2.5 py-1.5">
+                    Existing HealNari account recognized — submitting this request routes it directly to your doctor without altering your password.
+                  </p>
+                )}
               </div>
 
               <div>
@@ -507,7 +542,7 @@ function BookingModal({ selectedDoc, onClose, onSuccess }) {
                   <i className="fas fa-arrow-left text-sm mr-1.5"></i> Back
                 </button>
                 <button type="button" onClick={goNext}
-                  className="flex-[2] bg-gradient-to-r from-aubergine-600 to-magenta-600 hover:opacity-95 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-aubergine-500/20 transition-all btn-interactive flex items-center justify-center gap-2 text-base">
+                  className="flex-[2] bg-[#244C40] hover:bg-[#1B3B31] text-white font-semibold py-3.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 text-base">
                   Continue <i className="fas fa-arrow-right text-sm"></i>
                 </button>
               </div>

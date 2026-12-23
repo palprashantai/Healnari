@@ -7,7 +7,17 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiProperty } from '@nestjs/swagger';
-import { IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsInt,
+  IsObject,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+} from 'class-validator';
 import { TelemedicineService } from '@/modules/telemedicine/services/telemedicine.service';
 import { ResponseHelper } from '@/core/helpers/response.helper';
 import { SUCCESS_MESSAGES } from '@/core/constants/messages.constant';
@@ -20,6 +30,49 @@ export class AddNoteDto {
   @MinLength(1)
   @MaxLength(50000)
   note: string;
+}
+
+export class SaveDraftDto {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(50000)
+  notes?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  diagnosis?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  medicines?: any[];
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsObject()
+  payload?: Record<string, any>;
+}
+
+export class HeartbeatDto {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(86400)
+  elapsedSeconds?: number;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  quality?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsBoolean()
+  isAudioOnly?: boolean;
 }
 
 @ApiTags('Telemedicine')
@@ -110,7 +163,7 @@ export class TelemedicineController {
   async saveDraft(
     @CurrentUser() user: AuthUser,
     @Param('appointmentId', new ParseUUIDPipe()) appointmentId: string,
-    @Body() body: any,
+    @Body() body: SaveDraftDto,
   ) {
     const data = await this.telemedicineService.saveDraft(
       user,
@@ -146,8 +199,7 @@ export class TelemedicineController {
   async recordHeartbeat(
     @CurrentUser() user: AuthUser,
     @Param('appointmentId', new ParseUUIDPipe()) appointmentId: string,
-    @Body()
-    body: { elapsedSeconds?: number; quality?: string; isAudioOnly?: boolean },
+    @Body() body: HeartbeatDto,
   ) {
     const data = await this.telemedicineService.recordHeartbeat(
       user,

@@ -72,7 +72,7 @@ export function AISubscriptionCard({ userRole = 'patient', onRefresh }) {
         <div className="absolute top-0 right-0 w-64 h-64 bg-forest-500/20 rounded-full blur-3xl pointer-events-none -mr-16 -mt-16"></div>
       )}
 
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex items-start justify-between gap-3 sm:gap-4 flex-wrap">
         <div className="flex items-center gap-3">
           <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-sm ${
             isPremium

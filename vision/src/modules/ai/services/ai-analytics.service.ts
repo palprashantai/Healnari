@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { SupabaseService } from '@/core/supabase/supabase.service';
 import type { AuthUser } from '@/core/decorators/current-user.decorator';
+import { ProfileRole } from '@/shared/interfaces/profile.interface';
 
 export interface AiAnalyticsEvent {
   event_type: string;
@@ -57,7 +58,9 @@ export class AiAnalyticsService {
       feature: featureKey,
       metadata: {
         plan_id:
-          user.profile.role === 'doctor' ? 'doctor_pro' : 'patient_premium',
+          user.profile.role === ProfileRole.DOCTOR
+            ? 'doctor_pro'
+            : 'patient_premium',
       },
     });
   }

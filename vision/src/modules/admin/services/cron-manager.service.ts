@@ -4,9 +4,10 @@ import {
   Logger,
   NotFoundException,
   OnApplicationBootstrap,
+  OnModuleDestroy,
 } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
-import { CronJob, CronTime } from 'cron';
+import { CronTime } from 'cron';
 import { SupabaseService } from '@/core/supabase/supabase.service';
 
 export interface CronMetadata {
@@ -196,7 +197,9 @@ export const CRON_CATALOG: Record<string, CronMetadata> = {
 };
 
 @Injectable()
-export class CronManagerService implements OnApplicationBootstrap {
+export class CronManagerService
+  implements OnApplicationBootstrap, OnModuleDestroy
+{
   private readonly logger = new Logger(CronManagerService.name);
 
   constructor(
@@ -209,6 +212,19 @@ export class CronManagerService implements OnApplicationBootstrap {
    */
   async onApplicationBootstrap() {
     await this.restorePersistedConfigurations();
+  }
+
+  onModuleDestroy() {
+    try {
+      const jobs = this.schedulerRegistry.getCronJobs();
+      for (const job of jobs.values()) {
+        if (typeof (job as any)?.stop === 'function') {
+          void (job as any).stop();
+        }
+      }
+    } catch {
+      /* ignore shutdown registry errors */
+    }
   }
 
   /**
@@ -286,7 +302,9 @@ export class CronManagerService implements OnApplicationBootstrap {
             ? next.toISO()
             : new Date(next).toISOString()
           : null;
-      } catch {}
+      } catch {
+        /* fallback if nextDate unavailable */
+      }
       try {
         const last = typeof job.lastDate === 'function' ? job.lastDate() : null;
         lastRun = last
@@ -294,7 +312,9 @@ export class CronManagerService implements OnApplicationBootstrap {
             ? last.toISOString()
             : new Date(last).toISOString()
           : null;
-      } catch {}
+      } catch {
+        /* fallback if lastDate unavailable */
+      }
 
       // Extract real runtime cron expression
       const cronTime = job.cronTime;
@@ -402,7 +422,7 @@ export class CronManagerService implements OnApplicationBootstrap {
     const expression = cronTime?.source || meta.defaultSchedule;
 
     // Persist configuration in Supabase
-    this.persistCronConfig(
+    await this.persistCronConfig(
       name,
       meta.displayName,
       meta.category,
@@ -497,7 +517,7 @@ export class CronManagerService implements OnApplicationBootstrap {
       const isRunning = job.running !== undefined ? Boolean(job.running) : true;
 
       // Persist new schedule in Supabase
-      this.persistCronConfig(
+      await this.persistCronConfig(
         name,
         meta.displayName,
         meta.category,
@@ -557,7 +577,9 @@ export class CronManagerService implements OnApplicationBootstrap {
         .from('cron_configurations')
         .update({ last_run_at: new Date().toISOString() })
         .eq('name', name);
-    } catch {}
+    } catch {
+      /* best-effort last-run update */
+    }
   }
 
   /**

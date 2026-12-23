@@ -54,8 +54,8 @@ export class AuditLogInterceptor implements NestInterceptor {
 
     return next.handle().pipe(
       tap({
-        next: () =>
-          this.logAction(
+        next: () => {
+          void this.logAction(
             actorId,
             actorRole,
             targetPatientId,
@@ -63,9 +63,10 @@ export class AuditLogInterceptor implements NestInterceptor {
             originalUrl,
             ip,
             'SUCCESS',
-          ),
-        error: (err) =>
-          this.logAction(
+          );
+        },
+        error: (err) => {
+          void this.logAction(
             actorId,
             actorRole,
             targetPatientId,
@@ -73,7 +74,8 @@ export class AuditLogInterceptor implements NestInterceptor {
             originalUrl,
             ip,
             `ERROR: ${err.status || 500}`,
-          ),
+          );
+        },
       }),
     );
   }

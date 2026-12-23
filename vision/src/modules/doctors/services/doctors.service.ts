@@ -165,20 +165,23 @@ export class DoctorsService {
       await this.analyticsService.getDoctorPracticeAnalytics(doctorId, range);
 
     // Fetch demographics, weekly load, and diagnoses from database
-    const [{ data: doctorApts }, { data: patientRecords }] = await Promise.all([
+    const [{ data: doctorApts }, { data: doctorRx }] = await Promise.all([
       this.supabase.admin
         .from('appointments')
         .select('id, scheduled_date, scheduled_time, status, type, patient_id')
         .eq('doctor_id', doctorId)
         .is('deleted_at', null),
       this.supabase.admin
-        .from('patient_records')
-        .select('diagnosis, metadata')
-        .eq('doctor_id', doctorId),
+        .from('prescriptions')
+        .select('diagnosis')
+        .eq('doctor_id', doctorId)
+        .is('deleted_at', null)
+        .not('diagnosis', 'is', null)
+        .limit(500),
     ]);
 
     const apts = doctorApts || [];
-    const records = patientRecords || [];
+    const records = doctorRx || [];
 
     // Weekly distribution (Sun -> Sat)
     const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

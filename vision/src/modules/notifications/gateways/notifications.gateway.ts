@@ -32,7 +32,7 @@ export class NotificationsGateway
     if (typeof token !== 'string' || !token) return;
 
     const identity = await resolveSupabaseToken(this.supabase.anon, token);
-    if (identity) client.join(`user:${identity.id}`);
+    if (identity) void client.join(`user:${identity.id}`);
     // Invalid/expired token — leave the socket unjoined rather than failing the connection.
   }
 

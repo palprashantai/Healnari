@@ -1,7 +1,6 @@
 import {
   Injectable,
   Logger,
-  HttpException,
   HttpStatus,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -20,7 +19,7 @@ import { AiAnalyticsService } from './ai-analytics.service';
 import { AiPromptService } from './ai-prompt.service';
 import { AuthUser } from '@/core/decorators/current-user.decorator';
 import { ProfileRole } from '@/shared/interfaces/profile.interface';
-import { AiChatMessage, AiToolCall } from '../providers/ai-provider.interface';
+import { AiChatMessage } from '../providers/ai-provider.interface';
 import { AiFeatureKey } from '../interfaces/ai-monetization.interface';
 import { AIExecutionContext } from '../tools/ai-tool.interface';
 import {
@@ -115,7 +114,7 @@ export class AiOrchestrator {
 
       if (!entitlement.hasAccess) {
         // Track paywall event
-        this.analyticsService.track({
+        void this.analyticsService.track({
           event_type: 'AI_LIMIT_REACHED',
           user_id: user.id,
           role,
@@ -293,7 +292,7 @@ export class AiOrchestrator {
         },
       });
 
-      this.analyticsService.track({
+      void this.analyticsService.track({
         event_type: 'AI_COMPLETED',
         user_id: user.id,
         role,

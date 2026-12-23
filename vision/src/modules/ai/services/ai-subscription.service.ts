@@ -22,6 +22,7 @@ import {
   AiPlanId,
 } from '@/modules/ai/interfaces/ai-monetization.interface';
 import type { AuthUser } from '@/core/decorators/current-user.decorator';
+import { ProfileRole } from '@/shared/interfaces/profile.interface';
 
 export const AI_PLANS = {
   [AiPlanId.DOCTOR_PLAN_1]: {
@@ -184,7 +185,7 @@ export class AiSubscriptionService {
    * Auto-provisions free tier in database if no record exists.
    */
   async getSubscription(user: AuthUser): Promise<AiSubscription> {
-    const isDoctor = user.profile.role === 'doctor';
+    const isDoctor = user.profile.role === ProfileRole.DOCTOR;
     const defaultPlan = isDoctor
       ? AiPlanId.DOCTOR_PLAN_1
       : AiPlanId.PATIENT_PLAN_1;
@@ -258,7 +259,9 @@ export class AiSubscriptionService {
                 timestamp: new Date().toISOString(),
               },
             });
-          } catch {}
+          } catch {
+            /* non-blocking best-effort */
+          }
 
           return downgraded as AiSubscription;
         }
@@ -339,13 +342,16 @@ export class AiSubscriptionService {
           );
           return { ...current, creditsRemaining: rem, success: true };
         }
-      } catch {}
+      } catch {
+        /* non-blocking best-effort */
+      }
     }
 
     // 2. Fetch current authoritative subscription
     const current = await this.getSubscription(user);
     const maxCredits =
-      current.monthly_ai_credits || (user.profile?.role === 'doctor' ? 25 : 15);
+      current.monthly_ai_credits ||
+      (user.profile?.role === ProfileRole.DOCTOR ? 25 : 15);
     const creditsBefore = Math.max(0, maxCredits - (current.credits_used || 0));
 
     if (creditsBefore < count) {
@@ -402,7 +408,9 @@ export class AiSubscriptionService {
         },
         { onConflict: 'user_id' },
       );
-    } catch {}
+    } catch {
+      /* non-blocking best-effort */
+    }
 
     // 5. Insert immutable audit ledger entry
     const reqRef = requestId || `req_${Date.now()}`;
@@ -423,7 +431,9 @@ export class AiSubscriptionService {
           timestamp: new Date().toISOString(),
         },
       });
-    } catch {}
+    } catch {
+      /* non-blocking best-effort */
+    }
 
     const resultSub = (updatedSub || {
       ...current,
@@ -449,7 +459,8 @@ export class AiSubscriptionService {
     const current = await this.getSubscription(user);
     const newCreditsUsed = Math.max(0, (current.credits_used || 0) - count);
     const maxCredits =
-      current.monthly_ai_credits || (user.profile?.role === 'doctor' ? 25 : 15);
+      current.monthly_ai_credits ||
+      (user.profile?.role === ProfileRole.DOCTOR ? 25 : 15);
     const creditsAfter = Math.max(0, maxCredits - newCreditsUsed);
 
     let updatedSub: any = null;
@@ -464,7 +475,9 @@ export class AiSubscriptionService {
         .select()
         .single();
       if (data) updatedSub = data;
-    } catch {}
+    } catch {
+      /* non-blocking best-effort */
+    }
 
     try {
       await this.supabase.admin.from('ai_credit_accounts').upsert(
@@ -476,7 +489,9 @@ export class AiSubscriptionService {
         },
         { onConflict: 'user_id' },
       );
-    } catch {}
+    } catch {
+      /* non-blocking best-effort */
+    }
 
     try {
       await this.supabase.admin.from('ai_credit_ledger').insert({
@@ -493,7 +508,9 @@ export class AiSubscriptionService {
           timestamp: new Date().toISOString(),
         },
       });
-    } catch {}
+    } catch {
+      /* non-blocking best-effort */
+    }
 
     const resultSub = (updatedSub || {
       ...current,
@@ -518,7 +535,7 @@ export class AiSubscriptionService {
     billingCycle: 'monthly' | 'yearly' = 'monthly',
     couponCode?: string,
     explicitCountryCode?: string,
-    explicitCurrencyCode?: string,
+    _explicitCurrencyCode?: string,
   ): Promise<{
     orderId: string;
     paymentSessionId?: string;
@@ -928,7 +945,7 @@ export class AiSubscriptionService {
   async activateSubscription(
     user: AuthUser,
     planId: string,
-    billingCycle: 'monthly' | 'yearly' = 'monthly',
+    _billingCycle: 'monthly' | 'yearly' = 'monthly',
     paymentReference?: string,
   ): Promise<AiSubscription> {
     if (!paymentReference) {
@@ -937,7 +954,10 @@ export class AiSubscriptionService {
       );
     }
 
-    const result = await this.reconcileSubscriptionOrder(paymentReference);
+    const result = await this.reconcileSubscriptionOrder(
+      paymentReference,
+      user.id,
+    );
     if (!result || result.status !== 'active') {
       throw new BadRequestException(
         'Payment has not been confirmed by the gateway. Please complete the checkout process.',
@@ -953,7 +973,7 @@ export class AiSubscriptionService {
     user: AuthUser,
     packId: string,
     explicitCountryCode?: string,
-    explicitCurrencyCode?: string,
+    _explicitCurrencyCode?: string,
   ): Promise<{
     orderId: string;
     paymentSessionId?: string;
@@ -1103,7 +1123,7 @@ export class AiSubscriptionService {
   async getCreditPacks(
     user: AuthUser,
     explicitCountry?: string,
-    explicitCurrency?: string,
+    _explicitCurrency?: string,
   ) {
     let country = (explicitCountry || user?.profile?.country || 'IN')
       .toUpperCase()
@@ -1331,7 +1351,9 @@ export class AiSubscriptionService {
                   timestamp: nowIso,
                 },
               });
-            } catch {}
+            } catch {
+              /* non-blocking best-effort */
+            }
 
             await this.notifications
               .create(sub.user_id, {

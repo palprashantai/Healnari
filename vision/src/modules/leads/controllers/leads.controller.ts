@@ -11,6 +11,7 @@ import { Throttle } from '@nestjs/throttler';
 import { ApiTags, ApiOperation, ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,
+  IsIn,
   IsInt,
   IsNumber,
   IsOptional,
@@ -37,6 +38,31 @@ export class NewsletterSubscribeDto {
   )
   @IsEmail()
   email: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  source?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  leadMagnet?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MaxLength(100)
+  name?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  concern?: string;
 }
 
 export class CheckExistingUserDto {
@@ -237,6 +263,61 @@ export class ConsultationRequestDto {
   @IsOptional()
   @IsNumber()
   fee?: number;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  source?: string;
+
+  @ApiProperty({ required: false, enum: ['High', 'Normal', 'Low'] })
+  @IsOptional()
+  @IsIn(['High', 'Normal', 'Low'])
+  priority?: 'High' | 'Normal' | 'Low';
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  utmSource?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  utmMedium?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  utmCampaign?: string;
+}
+
+export class ApproveConsultationRequestDto {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'scheduledDate must be in YYYY-MM-DD format',
+  })
+  scheduledDate?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @Matches(/^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM|am|pm)$/, {
+    message: 'scheduledTime must be in HH:MM AM/PM format',
+  })
+  scheduledTime?: string;
+}
+
+export class DeclineConsultationRequestDto {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reason?: string;
 }
 
 /** Public (unauthenticated) endpoints for the marketing site — newsletter
@@ -251,10 +332,12 @@ export class LeadsController {
   constructor(private readonly leadsService: LeadsService) {}
 
   @Public()
-  @ApiOperation({ summary: 'Subscribe an email to the newsletter' })
+  @ApiOperation({
+    summary: 'Subscribe an email or lead magnet to the newsletter',
+  })
   @Post('newsletter')
   async subscribeNewsletter(@Body() body: NewsletterSubscribeDto) {
-    const data = await this.leadsService.subscribeNewsletter(body.email);
+    const data = await this.leadsService.subscribeNewsletter(body);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
   }
 
@@ -321,13 +404,18 @@ export class LeadsController {
   @Put('consultation-requests/:id/approve')
   @ApiOperation({
     summary:
-      'Approve a consultation request — creates the real patient account + appointment and emails login credentials (doctor only)',
+      'Approve a consultation request — creates the real patient account + appointment and emails login setup link (doctor only)',
   })
   async approveConsultationRequest(
     @CurrentUser() user: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body?: ApproveConsultationRequestDto,
   ) {
-    const data = await this.leadsService.approveConsultationRequest(user, id);
+    const data = await this.leadsService.approveConsultationRequest(
+      user,
+      id,
+      body,
+    );
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
   }
 
@@ -339,8 +427,13 @@ export class LeadsController {
   async declineConsultationRequest(
     @CurrentUser() user: AuthUser,
     @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body?: DeclineConsultationRequestDto,
   ) {
-    const data = await this.leadsService.declineConsultationRequest(user, id);
+    const data = await this.leadsService.declineConsultationRequest(
+      user,
+      id,
+      body?.reason,
+    );
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
   }
 }

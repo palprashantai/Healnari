@@ -87,9 +87,9 @@ export class AdminCronService {
 
       if (admins?.length && totalGross > 0) {
         await Promise.all(
-          admins.map((admin) => {
+          admins.map(async (admin) => {
             // 1. In-App + Web Push
-            this.notifications
+            await this.notifications
               .create(admin.id, {
                 type: 'admin_daily_revenue_summary',
                 title: 'Daily Platform Revenue Summary',
@@ -106,7 +106,7 @@ export class AdminCronService {
 
             // 2. Email Summary via database-managed template
             if (admin.email) {
-              this.email
+              await this.email
                 .sendTemplateEmail({
                   templateKey: 'admin_daily_revenue_reconciliation',
                   to: admin.email,
@@ -169,9 +169,9 @@ export class AdminCronService {
       if (!admins?.length) return;
 
       await Promise.all(
-        admins.map((admin) => {
+        admins.map(async (admin) => {
           // 1. In-App + Web Push
-          this.notifications
+          await this.notifications
             .create(admin.id, {
               type: 'admin_kyc_escalation',
               title: 'Doctor KYC Reviews Overdue',
@@ -188,7 +188,7 @@ export class AdminCronService {
                   `<li style="margin-bottom:6px;"><strong>Dr. ${d.full_name || 'Unknown'}</strong> (Submitted: ${new Date(d.kyc_submitted_at).toLocaleDateString()})</li>`,
               )
               .join('');
-            this.email
+            await this.email
               .sendTemplateEmail({
                 templateKey: 'admin_doctor_kyc_escalation',
                 to: admin.email,

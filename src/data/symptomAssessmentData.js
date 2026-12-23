@@ -29,7 +29,8 @@ export const SYMPTOM_CATEGORIES = [
       { id: 'hormonal_concerns', label: 'Hormone Changes', subtitle: 'Feeling like your overall hormone balance has shifted?', icon: 'fa-arrows-rotate' },
       { id: 'pelvic_pain', label: 'Pelvic Pain', subtitle: 'Dull ache, cramping, or pressure in lower belly?', icon: 'fa-shield-heart' },
       { id: 'bleeding_between_periods', label: 'Bleeding Between Periods', subtitle: 'Spotting or unexpected bleeding outside your expected period?', icon: 'fa-droplet-slash' },
-      { id: 'pms_symptoms', label: 'PMS Symptoms', subtitle: 'Mood shifts, breast tenderness or bloating before periods?', icon: 'fa-cloud-moon' }
+      { id: 'pms_symptoms', label: 'PMS Symptoms', subtitle: 'Mood shifts, breast tenderness or bloating before periods?', icon: 'fa-cloud-moon' },
+      { id: 'hot_flashes', label: 'Hot Flashes & Night Sweats', subtitle: 'Sudden waves of heat, flushing, or night sweats alongside cycle shifts?', icon: 'fa-fire-flame-curved' }
     ]
   },
   {
@@ -179,7 +180,9 @@ const SYMPTOM_ALIASES = {
   restrictive_diets: 'suspected_deficiency',
   digestive_concerns: 'digestive_discomfort',
   cycle_changes_menopause: 'irregular_periods',
-  night_sweats: 'feeling_cold',
+  night_sweats: 'hot_flashes',
+  hotflashes: 'hot_flashes',
+  weight_changes: 'weight_gain',
   sleep_changes: 'poor_sleep',
   body_comp_changes: 'weight_gain',
   low_libido: 'hormonal_concerns',

@@ -450,8 +450,8 @@ export class AiToolRegistry {
       },
       requiredRole: 'any',
       allowedAgents: ['LANDING', 'PATIENT', 'DOCTOR'],
-      execute: async () => {
-        return [
+      execute: () =>
+        Promise.resolve([
           {
             specialtyId: 'gen_med',
             name: 'General Medicine',
@@ -488,8 +488,7 @@ export class AiToolRegistry {
             description:
               'Stress resilience, Pranayama breathwork, restorative Asanas, sleep hygiene, and holistic recovery.',
           },
-        ];
-      },
+        ]),
     });
 
     // Tool: get_doctor_directory
@@ -550,7 +549,7 @@ export class AiToolRegistry {
       },
       requiredRole: 'any',
       execute: async (params) => {
-        const { data: schedule } = await this.supabase.admin
+        const { data: _schedule } = await this.supabase.admin
           .from('doctor_schedules')
           .select('day_of_week, start_time, end_time')
           .eq('doctor_id', params.doctorId);
@@ -732,15 +731,14 @@ export class AiToolRegistry {
         required: ['query'],
       },
       requiredRole: 'any',
-      execute: async (params) => {
-        return {
+      execute: (params) =>
+        Promise.resolve({
           context: `Relevant evidence-based guidance for "${params.query}":
 • World Health Organization & 2023 International Guidelines for PCOS recommend multi-component lifestyle management (nutrition, mindful physical activity ≥150 min/wk + resistance training) as first-line therapy.
 • Rotterdam criteria for diagnosis: requires 2 of 3 (Oligo/Anovulation, Hyperandrogenism, Polycystic Ovarian Morphology on TVS/AMH).
 • Hormonal parameters vary naturally across follicular, ovulatory, and luteal phases.
 • Consult a licensed healthcare provider for individualized diagnostic assessment.`,
-        };
-      },
+        }),
     });
 
     // ═══════════════════════════════════════════════════════════
@@ -1014,7 +1012,7 @@ export class AiToolRegistry {
         required: ['medications'],
       },
       requiredRole: 'any',
-      execute: async (params) => {
+      execute: (params) => {
         const meds = (params.medications || []).map((m: string) =>
           m.toLowerCase(),
         );
@@ -1026,7 +1024,7 @@ export class AiToolRegistry {
           allergies.some((a: string) => m.includes(a) || a.includes(m)),
         );
 
-        return {
+        return Promise.resolve({
           isSafe: !conflict,
           contraindicationsDetected: conflict,
           medicationsChecked: params.medications,
@@ -1035,7 +1033,7 @@ export class AiToolRegistry {
             : 'No contraindications detected against specified allergy profile.',
           absorptionRule:
             'Take medications consistently with food and adequate water.',
-        };
+        });
       },
     });
 
@@ -1056,14 +1054,13 @@ export class AiToolRegistry {
         required: ['query'],
       },
       requiredRole: ProfileRole.DOCTOR,
-      execute: async (params) => {
-        return {
+      execute: (params) =>
+        Promise.resolve({
           protocolContext: `Clinical Reference Protocols for: "${params.query}":
 1. Rotterdam Criteria (PCOS): 2 of 3 required (Oligo/Anovulation, Clinical/Biochemical Hyperandrogenism, Polycystic Morphology on Ultrasound / elevated AMH in adult women). First-line: Lifestyle interventions + Metformin/Inositol where indicated.
 2. Thyroid in Reproductive Age: Standard TSH reference 0.4-4.0 mIU/L. In preconception/pregnancy, maintain TSH < 2.5 mIU/L.
 3. Abnormal Uterine Bleeding (PALM-COEIN): Rule out structural causes (Polyp, Adenomyosis, Leiomyoma, Malignancy) and non-structural (Coagulopathy, Ovulatory dysfunction, Endometrial, Iatrogenic).`,
-        };
-      },
+        }),
     });
 
     // Tool: get_consultation_data (Doctor & Patient for own consultations)
@@ -1115,7 +1112,7 @@ export class AiToolRegistry {
         const userId = context.user.id;
         const isAttendingDoctor = appointment.doctor_id === userId;
         const isConsultingPatient = appointment.patient_id === userId;
-        const isAdmin = context.user.profile.role === 'admin';
+        const isAdmin = context.user.profile.role === ProfileRole.ADMIN;
 
         if (!isAttendingDoctor && !isConsultingPatient && !isAdmin) {
           return {

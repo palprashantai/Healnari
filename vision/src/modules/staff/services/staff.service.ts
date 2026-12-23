@@ -3672,6 +3672,9 @@ export class StaffService {
     if (!existing) {
       throw new NotFoundException('Appointment not found in this clinic.');
     }
+    if (existing.status === 'Waiting') {
+      return { ...existing, alreadyCheckedIn: true };
+    }
     if (
       ['Done', 'Cancelled', 'No Show', 'In Progress'].includes(existing.status)
     ) {
@@ -3786,7 +3789,7 @@ export class StaffService {
 
     const { data: doctor } = await this.supabase.admin
       .from('profiles')
-      .select('consultation_fee, specialty')
+      .select('consultation_fee, specialty, currency')
       .eq('id', doctorId)
       .maybeSingle();
 
@@ -3794,6 +3797,8 @@ export class StaffService {
     const today = now.toISOString().slice(0, 10);
     const nowTime = now.toTimeString().slice(0, 5);
     const fee = Number(doctor?.consultation_fee || 0);
+    const currency =
+      String(doctor?.currency || 'INR').toUpperCase() === 'USD' ? 'USD' : 'INR';
     const paymentCompleted = fee <= 0 || Boolean(body.paymentMethod);
     if (body.paymentMethod) {
       await this.requireStaffPermission(user, doctorId, 'payments', 'edit', [
@@ -3820,6 +3825,7 @@ export class StaffService {
         check_in_status: paymentCompleted ? 'checked_in' : 'pending',
         checked_in_at: paymentCompleted ? now.toISOString() : null,
         queue_token: token,
+        currency,
         fee,
       })
       .select('*')
@@ -3842,9 +3848,18 @@ export class StaffService {
           service: 'Walk-In Clinic Consultation',
           category: 'Consultation',
           amount: fee,
+          currency,
+          paid_amount: fee,
+          paid_currency: currency,
+          base_amount: fee,
+          base_currency: currency,
+          original_amount: fee,
+          original_currency: currency,
           status: body.paymentMethod ? 'Paid' : 'Pending',
           method: body.paymentMethod || null,
-          txn_ref: body.txnRef?.trim() || null,
+          txn_ref:
+            body.txnRef?.trim() ||
+            (body.paymentMethod ? `WALK-${Date.now()}` : null),
         })
         .select('*')
         .maybeSingle();
@@ -4366,18 +4381,45 @@ export class StaffService {
   }
 
   async staffClinicalSupport(user: AuthUser, doctorId: string) {
-    const membership = await this.resolveStaffRosterForDoctor(user, doctorId);
-    const map = membership.membership.permissions_map;
-    const flat = membership.membership.permissions;
-    const canConsult =
+    this.requireStaff(user);
+    const { data: membershipRow, error: memErr } = await this.supabase.admin
+      .from('doctor_staff_memberships')
+      .select(
+        'id, doctor_id, staff_email, designation, role_key, role_id, role_name, permissions, permissions_map',
+      )
+      .eq('doctor_id', doctorId)
+      .eq('staff_user_id', user.id)
+      .eq('status', 'active')
+      .maybeSingle();
+    if (memErr) {
+      throw new InternalServerErrorException('Unable to verify clinic access.');
+    }
+    if (!membershipRow) throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+
+    const map = resolveEffectivePermissionsMap(
+      membershipRow.role_key,
+      membershipRow.permissions_map as PermissionsMap,
+      membershipRow.role_id,
+      membershipRow.role_name || membershipRow.designation,
+    );
+    const flat = membershipRow.permissions;
+    // Strict clinical confidentiality: front-desk appointments:view NEVER unlocks clinical notes/Rx.
+    const canVitalsOrRecords =
       hasModulePermission(map, flat, 'vitals', 'view') ||
-      hasModulePermission(map, flat, 'consultations', 'view') ||
-      hasModulePermission(map, flat, 'clinical_records', 'view') ||
-      hasModulePermission(map, flat, 'appointments', 'view');
+      hasModulePermission(map, flat, 'clinical_records', 'view');
+    const canConsult =
+      canVitalsOrRecords ||
+      hasModulePermission(map, flat, 'consultations', 'view');
     const canRx = hasModulePermission(map, flat, 'prescriptions', 'view');
     const canPlans = hasModulePermission(map, flat, 'lifestyle_plans', 'view');
 
     if (!canConsult && !canRx && !canPlans) {
+      await this.writeActivity(
+        doctorId,
+        user.id,
+        'unauthorized_access_attempt',
+        { targetType: 'clinical_records', result: 'denied' },
+      );
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
     }
 
@@ -4420,10 +4462,14 @@ export class StaffService {
     ]);
 
     return {
-      consultations: (consultRes.data || []).map((c: any) => ({
-        ...c,
-        patientName: c.patient?.full_name || 'Patient',
-      })),
+      consultations: (consultRes.data || []).map((c: any) => {
+        const { notes, ...safeConsult } = c;
+        return {
+          ...safeConsult,
+          ...(canVitalsOrRecords ? { notes } : {}),
+          patientName: c.patient?.full_name || 'Patient',
+        };
+      }),
       prescriptions: (rxRes.data || []).map((r: any) => ({
         ...r,
         patientName: r.patient?.full_name || 'Patient',
@@ -5081,12 +5127,6 @@ export class StaffService {
       );
     }
 
-    await this.supabase.admin
-      .from('payments')
-      .update({ status: 'Refund Pending' })
-      .eq('id', paymentId)
-      .eq('doctor_id', doctorId);
-
     const { data: refundRow, error } = await this.supabase.admin
       .from('refund_requests')
       .insert({
@@ -5104,6 +5144,12 @@ export class StaffService {
         'Unable to submit refund request.',
       );
     }
+
+    await this.supabase.admin
+      .from('payments')
+      .update({ status: 'Refund Pending' })
+      .eq('id', paymentId)
+      .eq('doctor_id', doctorId);
 
     await this.notifyUserSafe(
       doctorId,

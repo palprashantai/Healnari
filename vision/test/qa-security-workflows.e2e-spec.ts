@@ -83,35 +83,213 @@ function createStatefulSupabaseDb() {
 
   const tables: Record<string, any[]> = {
     profiles: [
-      { id: IDS.patientA, role: ProfileRole.PATIENT, email: 'ananya@test.local', full_name: 'Ananya Sharma', phone: '+919800000001', country: 'IN', currency: 'INR', status: 'Active', kyc_verified: false },
-      { id: IDS.patientB, role: ProfileRole.PATIENT, email: 'kavya@test.local', full_name: 'Kavya Nair', phone: '+919800000002', country: 'IN', currency: 'INR', status: 'Active', kyc_verified: false },
-      { id: IDS.doctorA, role: ProfileRole.DOCTOR, email: 'dr.sarah@test.local', full_name: 'Dr. Sarah Mitchell', phone: '+919800000003', specialty: 'Gynaecology', country: 'IN', currency: 'INR', consultation_fee: 1000, status: 'Active', kyc_verified: true, timezone: 'Asia/Kolkata' },
-      { id: IDS.doctorB, role: ProfileRole.DOCTOR, email: 'dr.mehta@test.local', full_name: 'Dr. Mehta', phone: '+919800000004', specialty: 'Endocrinology', country: 'IN', currency: 'INR', consultation_fee: 1200, status: 'Active', kyc_verified: true, timezone: 'Asia/Kolkata' },
-      { id: IDS.doctorUnverified, role: ProfileRole.DOCTOR, email: 'dr.pending@test.local', full_name: 'Dr. Unverified', phone: '+919800000005', specialty: 'Dermatology', country: 'IN', currency: 'INR', consultation_fee: 800, status: 'Active', kyc_verified: false, timezone: 'Asia/Kolkata' },
-      { id: IDS.receptionist, role: ProfileRole.STAFF, email: 'recp@test.local', full_name: 'Meera Frontdesk', status: 'Active' },
-      { id: IDS.nurse, role: ProfileRole.STAFF, email: 'nurse@test.local', full_name: 'Nurse Asha', status: 'Active' },
-      { id: IDS.billingStaff, role: ProfileRole.STAFF, email: 'billing@test.local', full_name: 'Rohan Accounts', status: 'Active' },
-      { id: IDS.assistant, role: ProfileRole.STAFF, email: 'assist@test.local', full_name: 'Kiran Assistant', status: 'Active' },
-      { id: IDS.manager, role: ProfileRole.STAFF, email: 'manager@test.local', full_name: 'Vikram Manager', status: 'Active' },
-      { id: IDS.coordinator, role: ProfileRole.STAFF, email: 'coord@test.local', full_name: 'Sana Coordinator', status: 'Active' },
-      { id: IDS.supportAdmin, role: ProfileRole.ADMIN, email: 'support.admin@test.local', full_name: 'Support Admin', status: 'Active' },
-      { id: IDS.superAdmin, role: ProfileRole.ADMIN, email: 'super.admin@test.local', full_name: 'Super Admin', status: 'Active' },
-      { id: IDS.suspendedUser, role: ProfileRole.PATIENT, email: 'suspended@test.local', full_name: 'Suspended Patient', status: 'Suspended' },
+      {
+        id: IDS.patientA,
+        role: ProfileRole.PATIENT,
+        email: 'ananya@test.local',
+        full_name: 'Ananya Sharma',
+        phone: '+919800000001',
+        country: 'IN',
+        currency: 'INR',
+        status: 'Active',
+        kyc_verified: false,
+      },
+      {
+        id: IDS.patientB,
+        role: ProfileRole.PATIENT,
+        email: 'kavya@test.local',
+        full_name: 'Kavya Nair',
+        phone: '+919800000002',
+        country: 'IN',
+        currency: 'INR',
+        status: 'Active',
+        kyc_verified: false,
+      },
+      {
+        id: IDS.doctorA,
+        role: ProfileRole.DOCTOR,
+        email: 'dr.sarah@test.local',
+        full_name: 'Dr. Sarah Mitchell',
+        phone: '+919800000003',
+        specialty: 'Gynaecology',
+        country: 'IN',
+        currency: 'INR',
+        consultation_fee: 1000,
+        status: 'Active',
+        kyc_verified: true,
+        timezone: 'Asia/Kolkata',
+      },
+      {
+        id: IDS.doctorB,
+        role: ProfileRole.DOCTOR,
+        email: 'dr.mehta@test.local',
+        full_name: 'Dr. Mehta',
+        phone: '+919800000004',
+        specialty: 'Endocrinology',
+        country: 'IN',
+        currency: 'INR',
+        consultation_fee: 1200,
+        status: 'Active',
+        kyc_verified: true,
+        timezone: 'Asia/Kolkata',
+      },
+      {
+        id: IDS.doctorUnverified,
+        role: ProfileRole.DOCTOR,
+        email: 'dr.pending@test.local',
+        full_name: 'Dr. Unverified',
+        phone: '+919800000005',
+        specialty: 'Dermatology',
+        country: 'IN',
+        currency: 'INR',
+        consultation_fee: 800,
+        status: 'Active',
+        kyc_verified: false,
+        timezone: 'Asia/Kolkata',
+      },
+      {
+        id: IDS.receptionist,
+        role: ProfileRole.STAFF,
+        email: 'recp@test.local',
+        full_name: 'Meera Frontdesk',
+        status: 'Active',
+      },
+      {
+        id: IDS.nurse,
+        role: ProfileRole.STAFF,
+        email: 'nurse@test.local',
+        full_name: 'Nurse Asha',
+        status: 'Active',
+      },
+      {
+        id: IDS.billingStaff,
+        role: ProfileRole.STAFF,
+        email: 'billing@test.local',
+        full_name: 'Rohan Accounts',
+        status: 'Active',
+      },
+      {
+        id: IDS.assistant,
+        role: ProfileRole.STAFF,
+        email: 'assist@test.local',
+        full_name: 'Kiran Assistant',
+        status: 'Active',
+      },
+      {
+        id: IDS.manager,
+        role: ProfileRole.STAFF,
+        email: 'manager@test.local',
+        full_name: 'Vikram Manager',
+        status: 'Active',
+      },
+      {
+        id: IDS.coordinator,
+        role: ProfileRole.STAFF,
+        email: 'coord@test.local',
+        full_name: 'Sana Coordinator',
+        status: 'Active',
+      },
+      {
+        id: IDS.supportAdmin,
+        role: ProfileRole.ADMIN,
+        email: 'support.admin@test.local',
+        full_name: 'Support Admin',
+        status: 'Active',
+      },
+      {
+        id: IDS.superAdmin,
+        role: ProfileRole.ADMIN,
+        email: 'super.admin@test.local',
+        full_name: 'Super Admin',
+        status: 'Active',
+      },
+      {
+        id: IDS.suspendedUser,
+        role: ProfileRole.PATIENT,
+        email: 'suspended@test.local',
+        full_name: 'Suspended Patient',
+        status: 'Suspended',
+      },
     ],
     patient_records: [
-      { id: genUuid(), patient_id: IDS.patientA, allergies: ['Penicillin'], chronic_conditions: ['PCOS'], created_by_doctor_id: null, deleted_at: null, updated_at: new Date().toISOString() },
-      { id: genUuid(), patient_id: IDS.patientB, allergies: ['Sulfa'], chronic_conditions: ['Hypothyroidism'], created_by_doctor_id: IDS.doctorB, deleted_at: null, updated_at: new Date().toISOString() },
+      {
+        id: genUuid(),
+        patient_id: IDS.patientA,
+        allergies: ['Penicillin'],
+        chronic_conditions: ['PCOS'],
+        created_by_doctor_id: null,
+        deleted_at: null,
+        updated_at: new Date().toISOString(),
+      },
+      {
+        id: genUuid(),
+        patient_id: IDS.patientB,
+        allergies: ['Sulfa'],
+        chronic_conditions: ['Hypothyroidism'],
+        created_by_doctor_id: IDS.doctorB,
+        deleted_at: null,
+        updated_at: new Date().toISOString(),
+      },
     ],
     vitals_logs: [],
     cycle_logs: [],
     doctor_schedules: [
-      { id: genUuid(), doctor_id: IDS.doctorA, day_of_week: 0, start_time: '09:00', end_time: '18:00', slot_duration_minutes: 30 },
-      { id: genUuid(), doctor_id: IDS.doctorA, day_of_week: 1, start_time: '09:00', end_time: '18:00', slot_duration_minutes: 30 },
-      { id: genUuid(), doctor_id: IDS.doctorA, day_of_week: 2, start_time: '09:00', end_time: '18:00', slot_duration_minutes: 30 },
-      { id: genUuid(), doctor_id: IDS.doctorA, day_of_week: 3, start_time: '09:00', end_time: '18:00', slot_duration_minutes: 30 },
-      { id: genUuid(), doctor_id: IDS.doctorA, day_of_week: 4, start_time: '09:00', end_time: '18:00', slot_duration_minutes: 30 },
-      { id: genUuid(), doctor_id: IDS.doctorA, day_of_week: 5, start_time: '09:00', end_time: '18:00', slot_duration_minutes: 30 },
-      { id: genUuid(), doctor_id: IDS.doctorA, day_of_week: 6, start_time: '09:00', end_time: '18:00', slot_duration_minutes: 30 },
+      {
+        id: genUuid(),
+        doctor_id: IDS.doctorA,
+        day_of_week: 0,
+        start_time: '09:00',
+        end_time: '18:00',
+        slot_duration_minutes: 30,
+      },
+      {
+        id: genUuid(),
+        doctor_id: IDS.doctorA,
+        day_of_week: 1,
+        start_time: '09:00',
+        end_time: '18:00',
+        slot_duration_minutes: 30,
+      },
+      {
+        id: genUuid(),
+        doctor_id: IDS.doctorA,
+        day_of_week: 2,
+        start_time: '09:00',
+        end_time: '18:00',
+        slot_duration_minutes: 30,
+      },
+      {
+        id: genUuid(),
+        doctor_id: IDS.doctorA,
+        day_of_week: 3,
+        start_time: '09:00',
+        end_time: '18:00',
+        slot_duration_minutes: 30,
+      },
+      {
+        id: genUuid(),
+        doctor_id: IDS.doctorA,
+        day_of_week: 4,
+        start_time: '09:00',
+        end_time: '18:00',
+        slot_duration_minutes: 30,
+      },
+      {
+        id: genUuid(),
+        doctor_id: IDS.doctorA,
+        day_of_week: 5,
+        start_time: '09:00',
+        end_time: '18:00',
+        slot_duration_minutes: 30,
+      },
+      {
+        id: genUuid(),
+        doctor_id: IDS.doctorA,
+        day_of_week: 6,
+        start_time: '09:00',
+        end_time: '18:00',
+        slot_duration_minutes: 30,
+      },
     ],
     doctor_schedule_exceptions: [],
     leave_requests: [],
@@ -120,25 +298,169 @@ function createStatefulSupabaseDb() {
     refund_requests: [],
     payouts: [],
     prescriptions: [
-      { id: genUuid(), group_id: genUuid(), patient_id: IDS.patientB, doctor_id: IDS.doctorB, diagnosis: 'Subclinical Hypothyroidism', med_name: 'Levothyroxine 25mcg', status: 'Finalized', deleted_at: null, created_at: new Date().toISOString() },
+      {
+        id: genUuid(),
+        group_id: genUuid(),
+        patient_id: IDS.patientB,
+        doctor_id: IDS.doctorB,
+        diagnosis: 'Subclinical Hypothyroidism',
+        med_name: 'Levothyroxine 25mcg',
+        status: 'Finalized',
+        deleted_at: null,
+        created_at: new Date().toISOString(),
+      },
     ],
     lab_reports: [
-      { id: genUuid(), patient_id: IDS.patientB, test_name: 'Secret TSH Report', status: 'Reviewed', deleted_at: null, created_at: new Date().toISOString() },
+      {
+        id: genUuid(),
+        patient_id: IDS.patientB,
+        test_name: 'Secret TSH Report',
+        status: 'Reviewed',
+        deleted_at: null,
+        created_at: new Date().toISOString(),
+      },
     ],
     lab_report_requests: [],
     clinical_notes: [
-      { id: genUuid(), patient_id: IDS.patientB, doctor_id: IDS.doctorB, note: 'Private Doctor B Clinical Note', deleted_at: null, created_at: new Date().toISOString() },
+      {
+        id: genUuid(),
+        patient_id: IDS.patientB,
+        doctor_id: IDS.doctorB,
+        note: 'Private Doctor B Clinical Note',
+        deleted_at: null,
+        created_at: new Date().toISOString(),
+      },
     ],
     staff_members: [
-      { id: '12121212-1212-4121-8121-121212121212', doctor_id: IDS.doctorA, staff_user_id: IDS.receptionist, name: 'Meera Frontdesk', email: 'recp@test.local', role: 'Receptionist', role_key: 'receptionist', status: 'On Duty', lifecycle_status: 'Active' },
+      {
+        id: '12121212-1212-4121-8121-121212121212',
+        doctor_id: IDS.doctorA,
+        staff_user_id: IDS.receptionist,
+        name: 'Meera Frontdesk',
+        email: 'recp@test.local',
+        role: 'Receptionist',
+        role_key: 'receptionist',
+        status: 'On Duty',
+        lifecycle_status: 'Active',
+      },
+      {
+        id: '13131313-1313-4131-8131-131313131313',
+        doctor_id: IDS.doctorA,
+        staff_user_id: IDS.nurse,
+        name: 'Nurse Asha',
+        email: 'nurse@test.local',
+        role: 'Nurse',
+        role_key: 'nurse',
+        status: 'On Duty',
+        lifecycle_status: 'Active',
+      },
+      {
+        id: '14141414-1414-4141-8141-141414141414',
+        doctor_id: IDS.doctorA,
+        staff_user_id: IDS.billingStaff,
+        name: 'Rohan Accounts',
+        email: 'billing@test.local',
+        role: 'Billing Staff',
+        role_key: 'billing',
+        status: 'On Duty',
+        lifecycle_status: 'Active',
+      },
+      {
+        id: '15151515-1515-4151-8151-151515151515',
+        doctor_id: IDS.doctorA,
+        staff_user_id: IDS.assistant,
+        name: 'Kiran Assistant',
+        email: 'assist@test.local',
+        role: 'Clinic Assistant',
+        role_key: 'clinic_assistant',
+        status: 'On Duty',
+        lifecycle_status: 'Active',
+      },
+      {
+        id: '16161616-1616-4161-8161-161616161616',
+        doctor_id: IDS.doctorA,
+        staff_user_id: IDS.manager,
+        name: 'Vikram Manager',
+        email: 'manager@test.local',
+        role: 'Practice Manager',
+        role_key: 'clinic_manager',
+        status: 'On Duty',
+        lifecycle_status: 'Active',
+      },
+      {
+        id: '17171717-1717-4171-8171-171717171717',
+        doctor_id: IDS.doctorA,
+        staff_user_id: IDS.coordinator,
+        name: 'Sana Coordinator',
+        email: 'coord@test.local',
+        role: 'Patient Coordinator',
+        role_key: 'patient_coordinator',
+        status: 'On Duty',
+        lifecycle_status: 'Active',
+      },
     ],
     doctor_staff_memberships: [
-      { id: 'mem-recp', doctor_id: IDS.doctorA, staff_user_id: IDS.receptionist, role_key: 'receptionist', role_name: 'Receptionist', status: 'active', permissions_map: SYSTEM_ROLE_TEMPLATES.receptionist.permissionsMap, permissions: ['appointments.view', 'patients.view'] },
-      { id: 'mem-nurse', doctor_id: IDS.doctorA, staff_user_id: IDS.nurse, role_key: 'nurse', role_name: 'Nurse', status: 'active', permissions_map: SYSTEM_ROLE_TEMPLATES.nurse.permissionsMap, permissions: [] },
-      { id: 'mem-bill', doctor_id: IDS.doctorA, staff_user_id: IDS.billingStaff, role_key: 'billing', role_name: 'Billing Staff', status: 'active', permissions_map: SYSTEM_ROLE_TEMPLATES.billing.permissionsMap, permissions: [] },
-      { id: 'mem-assist', doctor_id: IDS.doctorA, staff_user_id: IDS.assistant, role_key: 'clinic_assistant', role_name: 'Clinic Assistant', status: 'active', permissions_map: SYSTEM_ROLE_TEMPLATES.clinic_assistant.permissionsMap, permissions: [] },
-      { id: 'mem-mgr', doctor_id: IDS.doctorA, staff_user_id: IDS.manager, role_key: 'clinic_manager', role_name: 'Practice Manager', status: 'active', permissions_map: SYSTEM_ROLE_TEMPLATES.clinic_manager.permissionsMap, permissions: [] },
-      { id: 'mem-coord', doctor_id: IDS.doctorA, staff_user_id: IDS.coordinator, role_key: 'patient_coordinator', role_name: 'Patient Coordinator', status: 'active', permissions_map: SYSTEM_ROLE_TEMPLATES.patient_coordinator.permissionsMap, permissions: [] },
+      {
+        id: 'mem-recp',
+        doctor_id: IDS.doctorA,
+        staff_user_id: IDS.receptionist,
+        role_key: 'receptionist',
+        role_name: 'Receptionist',
+        status: 'active',
+        permissions_map: SYSTEM_ROLE_TEMPLATES.receptionist.permissionsMap,
+        permissions: ['appointments.view', 'patients.view'],
+      },
+      {
+        id: 'mem-nurse',
+        doctor_id: IDS.doctorA,
+        staff_user_id: IDS.nurse,
+        role_key: 'nurse',
+        role_name: 'Nurse',
+        status: 'active',
+        permissions_map: SYSTEM_ROLE_TEMPLATES.nurse.permissionsMap,
+        permissions: [],
+      },
+      {
+        id: 'mem-bill',
+        doctor_id: IDS.doctorA,
+        staff_user_id: IDS.billingStaff,
+        role_key: 'billing',
+        role_name: 'Billing Staff',
+        status: 'active',
+        permissions_map: SYSTEM_ROLE_TEMPLATES.billing.permissionsMap,
+        permissions: [],
+      },
+      {
+        id: 'mem-assist',
+        doctor_id: IDS.doctorA,
+        staff_user_id: IDS.assistant,
+        role_key: 'clinic_assistant',
+        role_name: 'Clinic Assistant',
+        status: 'active',
+        permissions_map: SYSTEM_ROLE_TEMPLATES.clinic_assistant.permissionsMap,
+        permissions: [],
+      },
+      {
+        id: 'mem-mgr',
+        doctor_id: IDS.doctorA,
+        staff_user_id: IDS.manager,
+        role_key: 'clinic_manager',
+        role_name: 'Practice Manager',
+        status: 'active',
+        permissions_map: SYSTEM_ROLE_TEMPLATES.clinic_manager.permissionsMap,
+        permissions: [],
+      },
+      {
+        id: 'mem-coord',
+        doctor_id: IDS.doctorA,
+        staff_user_id: IDS.coordinator,
+        role_key: 'patient_coordinator',
+        role_name: 'Patient Coordinator',
+        status: 'active',
+        permissions_map:
+          SYSTEM_ROLE_TEMPLATES.patient_coordinator.permissionsMap,
+        permissions: [],
+      },
     ],
     staff_roles: [],
     staff_invitations: [],
@@ -149,17 +471,36 @@ function createStatefulSupabaseDb() {
     staff_tasks: [],
     staff_payroll: [],
     admin_role_assignments: [
-      { id: genUuid(), user_id: IDS.supportAdmin, role_key: 'support_admin', role_name: 'Support Admin', is_active: true },
-      { id: genUuid(), user_id: IDS.superAdmin, role_key: 'super_admin', role_name: 'Super Admin', is_active: true },
+      {
+        id: genUuid(),
+        user_id: IDS.supportAdmin,
+        role_key: 'support_admin',
+        role_name: 'Support Admin',
+        is_active: true,
+      },
+      {
+        id: genUuid(),
+        user_id: IDS.superAdmin,
+        role_key: 'super_admin',
+        role_name: 'Super Admin',
+        is_active: true,
+      },
     ],
     platform_settings: [
-      { key: 'global_commission_rate', value: { rate: 10 }, updated_at: new Date().toISOString() },
+      {
+        key: 'global_commission_rate',
+        value: { rate: 10 },
+        updated_at: new Date().toISOString(),
+      },
     ],
     phi_audit_logs: [],
     platform_audit_logs: [],
     notifications: [],
     consultation_sessions: [],
     consultation_requests: [],
+    lead_activities: [],
+    audit_log: [],
+    provider_applications: [],
     newsletter_subscribers: [],
     lifestyle_plans: [],
   };
@@ -169,34 +510,58 @@ function createStatefulSupabaseDb() {
     'tok-patient-b': { id: IDS.patientB, email: 'kavya@test.local' },
     'tok-doctor-a': { id: IDS.doctorA, email: 'dr.sarah@test.local' },
     'tok-doctor-b': { id: IDS.doctorB, email: 'dr.mehta@test.local' },
-    'tok-doctor-unverified': { id: IDS.doctorUnverified, email: 'dr.pending@test.local' },
+    'tok-doctor-unverified': {
+      id: IDS.doctorUnverified,
+      email: 'dr.pending@test.local',
+    },
     'tok-recp': { id: IDS.receptionist, email: 'recp@test.local' },
     'tok-nurse': { id: IDS.nurse, email: 'nurse@test.local' },
     'tok-billing': { id: IDS.billingStaff, email: 'billing@test.local' },
     'tok-assist': { id: IDS.assistant, email: 'assist@test.local' },
     'tok-manager': { id: IDS.manager, email: 'manager@test.local' },
     'tok-coord': { id: IDS.coordinator, email: 'coord@test.local' },
-    'tok-support-admin': { id: IDS.supportAdmin, email: 'support.admin@test.local' },
+    'tok-support-admin': {
+      id: IDS.supportAdmin,
+      email: 'support.admin@test.local',
+    },
     'tok-super-admin': { id: IDS.superAdmin, email: 'super.admin@test.local' },
     'tok-suspended': { id: IDS.suspendedUser, email: 'suspended@test.local' },
   };
 
-  const matchRow = (row: any, filters: Array<{ op: string; col: string; val: any }>) => {
+  const matchRow = (
+    row: any,
+    filters: Array<{ op: string; col: string; val: any }>,
+  ) => {
     for (const f of filters) {
       if (f.op === 'eq' && row[f.col] !== f.val) return false;
       if (f.op === 'neq' && row[f.col] === f.val) return false;
-      if (f.op === 'in' && !(Array.isArray(f.val) && f.val.includes(row[f.col]))) return false;
+      if (
+        f.op === 'in' &&
+        !(Array.isArray(f.val) && f.val.includes(row[f.col]))
+      )
+        return false;
       if (f.op === 'is') {
-        if (f.val === null && row[f.col] !== null && row[f.col] !== undefined) return false;
+        if (f.val === null && row[f.col] !== null && row[f.col] !== undefined)
+          return false;
       }
       if (f.op === 'not_is') {
-        if (f.val === null && (row[f.col] === null || row[f.col] === undefined)) return false;
+        if (f.val === null && (row[f.col] === null || row[f.col] === undefined))
+          return false;
       }
-      if (f.op === 'gte' && String(row[f.col] ?? '') < String(f.val)) return false;
-      if (f.op === 'lte' && String(row[f.col] ?? '') > String(f.val)) return false;
+      if (f.op === 'gte' && String(row[f.col] ?? '') < String(f.val))
+        return false;
+      if (f.op === 'lte' && String(row[f.col] ?? '') > String(f.val))
+        return false;
       if (f.op === 'ilike') {
-        const needle = String(f.val || '').replace(/%/g, '').toLowerCase();
-        if (!String(row[f.col] || '').toLowerCase().includes(needle)) return false;
+        const needle = String(f.val || '')
+          .replace(/%/g, '')
+          .toLowerCase();
+        if (
+          !String(row[f.col] || '')
+            .toLowerCase()
+            .includes(needle)
+        )
+          return false;
       }
     }
     return true;
@@ -205,9 +570,17 @@ function createStatefulSupabaseDb() {
   const enrichJoins = (table: string, rows: any[]) =>
     rows.map((r) => {
       const clone = { ...r };
-      if (table === 'appointments' || table === 'payments' || table === 'prescriptions') {
-        if (r.patient_id) clone.patient = tables.profiles.find((p) => p.id === r.patient_id) || null;
-        if (r.doctor_id) clone.doctor = tables.profiles.find((p) => p.id === r.doctor_id) || null;
+      if (
+        table === 'appointments' ||
+        table === 'payments' ||
+        table === 'prescriptions'
+      ) {
+        if (r.patient_id)
+          clone.patient =
+            tables.profiles.find((p) => p.id === r.patient_id) || null;
+        if (r.doctor_id)
+          clone.doctor =
+            tables.profiles.find((p) => p.id === r.doctor_id) || null;
       }
       return clone;
     });
@@ -238,27 +611,51 @@ function createStatefulSupabaseDb() {
           arr.push(row);
           return { ...row };
         });
-        return { data: Array.isArray(payload) ? inserted : inserted[0], error: null, count: inserted.length };
+        return {
+          data: Array.isArray(payload) ? inserted : inserted[0],
+          error: null,
+          count: inserted.length,
+        };
       }
       if (mode === 'upsert') {
         const list = Array.isArray(payload) ? payload : [payload];
         const upserted = list.map((item) => {
-          const idx = arr.findIndex((r) => (item.id && r.id === item.id) || (item.patient_id && r.patient_id === item.patient_id) || (item.email && r.email === item.email));
+          const idx = arr.findIndex(
+            (r) =>
+              (item.id && r.id === item.id) ||
+              (item.patient_id && r.patient_id === item.patient_id) ||
+              (item.email && r.email === item.email),
+          );
           if (idx >= 0) {
-            arr[idx] = { ...arr[idx], ...item, updated_at: new Date().toISOString() };
+            arr[idx] = {
+              ...arr[idx],
+              ...item,
+              updated_at: new Date().toISOString(),
+            };
             return { ...arr[idx] };
           }
-          const row = { id: item.id || genUuid(), created_at: new Date().toISOString(), ...item };
+          const row = {
+            id: item.id || genUuid(),
+            created_at: new Date().toISOString(),
+            ...item,
+          };
           arr.push(row);
           return { ...row };
         });
-        return { data: Array.isArray(payload) ? upserted : upserted[0], error: null };
+        return {
+          data: Array.isArray(payload) ? upserted : upserted[0],
+          error: null,
+        };
       }
       if (mode === 'update') {
         const updated: any[] = [];
         for (let i = 0; i < arr.length; i++) {
           if (matchRow(arr[i], filters)) {
-            arr[i] = { ...arr[i], ...payload, updated_at: new Date().toISOString() };
+            arr[i] = {
+              ...arr[i],
+              ...payload,
+              updated_at: new Date().toISOString(),
+            };
             updated.push({ ...arr[i] });
           }
         }
@@ -276,7 +673,7 @@ function createStatefulSupabaseDb() {
         matched.sort((a, b) => {
           const av = a[ord.col] ?? '';
           const bv = b[ord.col] ?? '';
-          return ord.asc ? (av > bv ? 1 : -1) : (av < bv ? 1 : -1);
+          return ord.asc ? (av > bv ? 1 : -1) : av < bv ? 1 : -1;
         });
       }
       const total = matched.length;
@@ -294,30 +691,89 @@ function createStatefulSupabaseDb() {
         if (opts?.count) wantCount = true;
         return builder;
       },
-      insert(data: any) { mode = 'insert'; payload = data; return builder; },
-      upsert(data: any) { mode = 'upsert'; payload = data; return builder; },
-      update(data: any) { mode = 'update'; payload = data; return builder; },
-      delete() { mode = 'delete'; return builder; },
-      eq(col: string, val: any) { filters.push({ op: 'eq', col, val }); return builder; },
-      neq(col: string, val: any) { filters.push({ op: 'neq', col, val }); return builder; },
-      in(col: string, val: any[]) { filters.push({ op: 'in', col, val }); return builder; },
-      is(col: string, val: any) { filters.push({ op: 'is', col, val }); return builder; },
-      not(col: string, _op: string, val: any) { filters.push({ op: 'not_is', col, val }); return builder; },
-      gte(col: string, val: any) { filters.push({ op: 'gte', col, val }); return builder; },
-      lte(col: string, val: any) { filters.push({ op: 'lte', col, val }); return builder; },
-      ilike(col: string, val: any) { filters.push({ op: 'ilike', col, val }); return builder; },
-      or() { return builder; },
-      order(col: string, opts?: { ascending?: boolean }) { orders.push({ col, asc: opts?.ascending !== false }); return builder; },
-      limit(n: number) { limitCount = n; return builder; },
+      insert(data: any) {
+        mode = 'insert';
+        payload = data;
+        return builder;
+      },
+      upsert(data: any) {
+        mode = 'upsert';
+        payload = data;
+        return builder;
+      },
+      update(data: any) {
+        mode = 'update';
+        payload = data;
+        return builder;
+      },
+      delete() {
+        mode = 'delete';
+        return builder;
+      },
+      eq(col: string, val: any) {
+        filters.push({ op: 'eq', col, val });
+        return builder;
+      },
+      neq(col: string, val: any) {
+        filters.push({ op: 'neq', col, val });
+        return builder;
+      },
+      in(col: string, val: any[]) {
+        filters.push({ op: 'in', col, val });
+        return builder;
+      },
+      is(col: string, val: any) {
+        filters.push({ op: 'is', col, val });
+        return builder;
+      },
+      not(col: string, _op: string, val: any) {
+        filters.push({ op: 'not_is', col, val });
+        return builder;
+      },
+      gte(col: string, val: any) {
+        filters.push({ op: 'gte', col, val });
+        return builder;
+      },
+      lte(col: string, val: any) {
+        filters.push({ op: 'lte', col, val });
+        return builder;
+      },
+      ilike(col: string, val: any) {
+        filters.push({ op: 'ilike', col, val });
+        return builder;
+      },
+      or() {
+        return builder;
+      },
+      order(col: string, opts?: { ascending?: boolean }) {
+        orders.push({ col, asc: opts?.ascending !== false });
+        return builder;
+      },
+      limit(n: number) {
+        limitCount = n;
+        return builder;
+      },
       maybeSingle() {
         const res = execute();
-        const row = Array.isArray(res.data) ? res.data[0] || null : res.data || null;
-        return Promise.resolve({ data: row, error: res.error, count: res.count });
+        const row = Array.isArray(res.data)
+          ? res.data[0] || null
+          : res.data || null;
+        return Promise.resolve({
+          data: row,
+          error: res.error,
+          count: res.count,
+        });
       },
       single() {
         const res = execute();
-        const row = Array.isArray(res.data) ? res.data[0] || null : res.data || null;
-        return Promise.resolve({ data: row, error: row ? res.error : { message: 'Not found' }, count: res.count });
+        const row = Array.isArray(res.data)
+          ? res.data[0] || null
+          : res.data || null;
+        return Promise.resolve({
+          data: row,
+          error: row ? res.error : { message: 'Not found' },
+          count: res.count,
+        });
       },
       then(resolve: any, reject: any) {
         return Promise.resolve(execute()).then(resolve, reject);
@@ -326,7 +782,7 @@ function createStatefulSupabaseDb() {
     return builder;
   };
 
-  const rpc = jest.fn(async (fnName: string, params: any) => {
+  const rpc = jest.fn((fnName: string, params: any) => {
     if (fnName === 'deactivate_doctor_staff_roster_entry') {
       let count = 0;
       for (const m of tables.doctor_staff_memberships) {
@@ -335,21 +791,26 @@ function createStatefulSupabaseDb() {
           count++;
         }
       }
-      return { data: count, error: null };
+      return Promise.resolve({ data: count, error: null });
     }
     if (fnName === 'get_doctor_patients') {
-      return { data: [], error: null };
+      return Promise.resolve({ data: [], error: null });
     }
-    return { data: null, error: null };
+    return Promise.resolve({ data: null, error: null });
   });
 
   const supabaseStub = {
     anon: {
       auth: {
-        getUser: jest.fn(async (jwt: string) => {
+        getUser: jest.fn((jwt: string) => {
           const identity = tokenToIdentity[jwt];
-          if (!identity) return { data: { user: null }, error: { message: 'Invalid JWT' } };
-          return { data: { user: identity }, error: null };
+          if (!identity) {
+            return Promise.resolve({
+              data: { user: null },
+              error: { message: 'Invalid JWT' },
+            });
+          }
+          return Promise.resolve({ data: { user: identity }, error: null });
         }),
       },
     },
@@ -358,21 +819,53 @@ function createStatefulSupabaseDb() {
       rpc,
       auth: {
         admin: {
-          createUser: jest.fn(async ({ email, user_metadata }: any) => {
+          createUser: jest.fn(({ email, user_metadata }: any) => {
             const id = genUuid();
-            const prof = { id, email, role: user_metadata?.role || 'patient', full_name: user_metadata?.full_name || 'User', status: 'Active' };
+            const prof = {
+              id,
+              email,
+              role: user_metadata?.role || 'patient',
+              full_name: user_metadata?.full_name || 'User',
+              status: 'Active',
+            };
             tables.profiles.push(prof);
             if (prof.role === 'patient') {
-              tables.patient_records.push({ id: genUuid(), patient_id: id, allergies: [], chronic_conditions: [], deleted_at: null });
+              tables.patient_records.push({
+                id: genUuid(),
+                patient_id: id,
+                allergies: [],
+                chronic_conditions: [],
+                deleted_at: null,
+              });
             }
-            return { data: { user: { id, email } }, error: null };
+            return Promise.resolve({
+              data: { user: { id, email } },
+              error: null,
+            });
           }),
+          generateLink: jest.fn(({ email }: any) =>
+            Promise.resolve({
+              data: {
+                properties: {
+                  action_link: `https://healnari.app/reset-password?email=${encodeURIComponent(email)}`,
+                },
+              },
+              error: null,
+            }),
+          ),
           signOut: jest.fn().mockResolvedValue({ error: null }),
         },
       },
       storage: {
-        listBuckets: jest.fn().mockResolvedValue({ data: [{ name: 'lab-reports' }, { name: 'patient-documents' }] }),
-        from: jest.fn(() => ({ createSignedUrl: jest.fn().mockResolvedValue({ data: { signedUrl: 'https://signed.local/doc' }, error: null }) })),
+        listBuckets: jest.fn().mockResolvedValue({
+          data: [{ name: 'lab-reports' }, { name: 'patient-documents' }],
+        }),
+        from: jest.fn(() => ({
+          createSignedUrl: jest.fn().mockResolvedValue({
+            data: { signedUrl: 'https://signed.local/doc' },
+            error: null,
+          }),
+        })),
       },
     },
   };
@@ -389,21 +882,38 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
     db = createStatefulSupabaseDb();
     cashfreeStub = {
       isConfigured: true,
-      createOrder: jest.fn(async ({ orderId }: any) => ({
-        order_id: orderId,
-        payment_session_id: `sess_${orderId}`,
-      })),
-      getOrder: jest.fn(async (orderId: string) => ({
-        order_id: orderId,
-        order_status: 'PAID',
-        order_amount: 1000,
-        order_currency: 'INR',
-      })),
-      getOrderPayments: jest.fn(async () => [
-        { cf_payment_id: 'cfpay_9001', payment_status: 'SUCCESS', payment_method: { upi: {} } },
-      ]),
-      createRefund: jest.fn(async () => ({ cf_refund_id: 'cfrf_1001', refund_status: 'SUCCESS' })),
-      verifyWebhookSignature: jest.fn((_raw: string, sig?: string) => sig === 'valid-sig'),
+      createOrder: jest.fn(({ orderId }: any) =>
+        Promise.resolve({
+          order_id: orderId,
+          payment_session_id: `sess_${orderId}`,
+        }),
+      ),
+      getOrder: jest.fn((orderId: string) =>
+        Promise.resolve({
+          order_id: orderId,
+          order_status: 'PAID',
+          order_amount: 1000,
+          order_currency: 'INR',
+        }),
+      ),
+      getOrderPayments: jest.fn(() =>
+        Promise.resolve([
+          {
+            cf_payment_id: 'cfpay_9001',
+            payment_status: 'SUCCESS',
+            payment_method: { upi: {} },
+          },
+        ]),
+      ),
+      createRefund: jest.fn(() =>
+        Promise.resolve({
+          cf_refund_id: 'cfrf_1001',
+          refund_status: 'SUCCESS',
+        }),
+      ),
+      verifyWebhookSignature: jest.fn(
+        (_raw: string, sig?: string) => sig === 'valid-sig',
+      ),
     };
 
     const emailStub = {
@@ -414,25 +924,47 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
       verifySmtpConnection: jest.fn().mockResolvedValue({ ok: true }),
     };
 
-    const notificationsStub = { create: jest.fn().mockResolvedValue({ id: 'n-1' }) };
+    const notificationsStub = {
+      create: jest.fn().mockResolvedValue({ id: 'n-1' }),
+    };
     const analyticsStub = {
       getPatientActivityAnalytics: jest.fn().mockResolvedValue({}),
       getDoctorPracticeAnalytics: jest.fn().mockResolvedValue({
         currency: 'INR',
-        revenue: { netEarnings: 900, grossBillings: 1000, platformCommission: 100, availableBalance: 900, paidPayouts: 0, pendingPayouts: 0 },
-        performance: { completed: 1, totalConsultations: 1, noShowRate: '0%', completionRate: '100%' },
-        patients: { totalUniquePatients: 1, repeatPatients: 0, repeatPatientPercentage: '0%' },
+        revenue: {
+          netEarnings: 900,
+          grossBillings: 1000,
+          platformCommission: 100,
+          availableBalance: 900,
+          paidPayouts: 0,
+          pendingPayouts: 0,
+        },
+        performance: {
+          completed: 1,
+          totalConsultations: 1,
+          noShowRate: '0%',
+          completionRate: '100%',
+        },
+        patients: {
+          totalUniquePatients: 1,
+          repeatPatients: 0,
+          repeatPatientPercentage: '0%',
+        },
         monthlyTrend: [],
         deliverySplit: {},
       }),
       getAdminOverview: jest.fn().mockResolvedValue({}),
-      getAdminRevenue: jest.fn().mockResolvedValue({ specialtyRevenue: [], currencyBreakdown: [] }),
+      getAdminRevenue: jest
+        .fn()
+        .mockResolvedValue({ specialtyRevenue: [], currencyBreakdown: [] }),
       getMarketplaceFunnel: jest.fn().mockResolvedValue({}),
       getRevenueReconciliation: jest.fn().mockResolvedValue({}),
       getProductHealthScorecard: jest.fn().mockResolvedValue({}),
       track: jest.fn().mockResolvedValue(undefined),
     };
-    const invoiceStub = { generatePdf: jest.fn().mockResolvedValue(Buffer.from('%PDF-1.4')) };
+    const invoiceStub = {
+      generatePdf: jest.fn().mockResolvedValue(Buffer.from('%PDF-1.4')),
+    };
     const aiStub = { generateConsultBrief: jest.fn().mockResolvedValue(null) };
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -470,15 +1002,51 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
         AdminService,
         TelemedicineService,
         LeadsService,
-        { provide: AiSubscriptionService, useValue: { getSubscription: jest.fn(), reconcileSubscriptionOrder: jest.fn() } },
-        { provide: AiFeatureFlagService, useValue: { getAllFlags: jest.fn().mockResolvedValue([]) } },
-        { provide: AiUsageService, useValue: { getUsageStats: jest.fn(), getCostDashboard: jest.fn(), getUserUsageLogs: jest.fn() } },
+        {
+          provide: AiSubscriptionService,
+          useValue: {
+            getSubscription: jest.fn(),
+            reconcileSubscriptionOrder: jest.fn(),
+          },
+        },
+        {
+          provide: AiFeatureFlagService,
+          useValue: { getAllFlags: jest.fn().mockResolvedValue([]) },
+        },
+        {
+          provide: AiUsageService,
+          useValue: {
+            getUsageStats: jest.fn(),
+            getCostDashboard: jest.fn(),
+            getUserUsageLogs: jest.fn(),
+          },
+        },
         { provide: AiPromptService, useValue: { listAllTemplates: jest.fn() } },
-        { provide: AiAnalyticsService, useValue: { getFunnelStats: jest.fn() } },
-        { provide: AiPricingService, useValue: { getAllPlansForMarket: jest.fn().mockResolvedValue([]), getAllCountries: jest.fn(), getAllCurrencies: jest.fn(), getAllPlans: jest.fn().mockResolvedValue([]) } },
-        { provide: AiProfitabilityService, useValue: { getGlobalProfitability: jest.fn().mockResolvedValue({}) } },
-        { provide: AiCreditLedgerService, useValue: { getLedgerHistory: jest.fn().mockResolvedValue([]) } },
-        { provide: AiEntitlementService, useValue: { getUserEntitlements: jest.fn().mockResolvedValue({}) } },
+        {
+          provide: AiAnalyticsService,
+          useValue: { getFunnelStats: jest.fn() },
+        },
+        {
+          provide: AiPricingService,
+          useValue: {
+            getAllPlansForMarket: jest.fn().mockResolvedValue([]),
+            getAllCountries: jest.fn(),
+            getAllCurrencies: jest.fn(),
+            getAllPlans: jest.fn().mockResolvedValue([]),
+          },
+        },
+        {
+          provide: AiProfitabilityService,
+          useValue: { getGlobalProfitability: jest.fn().mockResolvedValue({}) },
+        },
+        {
+          provide: AiCreditLedgerService,
+          useValue: { getLedgerHistory: jest.fn().mockResolvedValue([]) },
+        },
+        {
+          provide: AiEntitlementService,
+          useValue: { getUserEntitlements: jest.fn().mockResolvedValue({}) },
+        },
       ],
     }).compile();
 
@@ -514,9 +1082,13 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
   describe('1. Auth, Guards & Suspension Boundaries', () => {
     it('rejects unauthenticated access to protected Patient, Doctor, Staff, and Admin endpoints', async () => {
       await request(app.getHttpServer()).get('/api/patients/me').expect(401);
-      await request(app.getHttpServer()).get('/api/doctors/me/analytics').expect(401);
+      await request(app.getHttpServer())
+        .get('/api/doctors/me/analytics')
+        .expect(401);
       await request(app.getHttpServer()).get('/api/staff').expect(401);
-      await request(app.getHttpServer()).get('/api/admin/dashboard').expect(401);
+      await request(app.getHttpServer())
+        .get('/api/admin/dashboard')
+        .expect(401);
     });
 
     it('rejects suspended account even with a valid bearer token', async () => {
@@ -535,7 +1107,11 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
       await request(app.getHttpServer())
         .post('/api/records/prescriptions')
         .set('Authorization', 'Bearer tok-doctor-unverified')
-        .send({ patientId: db.IDS.patientA, diagnosis: 'Test', medicines: [{ medName: 'Paracetamol' }] })
+        .send({
+          patientId: db.IDS.patientA,
+          diagnosis: 'Test',
+          medicines: [{ medName: 'Paracetamol' }],
+        })
         .expect(403);
     });
   });
@@ -553,7 +1129,11 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
       const kycRes = await request(app.getHttpServer())
         .put('/api/doctors/me/kyc')
         .set('Authorization', 'Bearer tok-doctor-unverified')
-        .send({ registrationFileName: 'cert.pdf', governmentIdFileName: 'id.png', registrationNo: 'MCI-9991' });
+        .send({
+          registrationFileName: 'cert.pdf',
+          governmentIdFileName: 'id.png',
+          registrationNo: 'MCI-9991',
+        });
       expect(kycRes.status).toBe(200);
     });
 
@@ -578,7 +1158,9 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
     });
 
     it('QA-03 REPRO: Unauthenticated public consultation-request MUST NOT create appointments on existing patient account', async () => {
-      const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      const tomorrow = new Date(Date.now() + 86400000)
+        .toISOString()
+        .slice(0, 10);
       const beforeCount = db.tables.appointments.length;
       await request(app.getHttpServer())
         .post('/api/leads/consultation-request')
@@ -647,7 +1229,14 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
       orderId = payOrderRes.body.data.orderId;
       paymentId = payOrderRes.body.data.paymentId;
 
-      // 4. Forged webhook signature MUST be rejected (HTTP 401/403 or ok:false in dev) & not settle
+      // 4. Forged / unsigned webhook MUST be rejected (401 Unauthorized) and not settle
+      await request(app.getHttpServer())
+        .post('/api/billing/webhook/cashfree')
+        .set('x-webhook-signature', 'forged-sig')
+        .set('x-webhook-timestamp', String(Math.floor(Date.now() / 1000)))
+        .send({ data: { order: { order_id: orderId } } })
+        .expect(401);
+
       const storedPay = db.tables.payments.find((p) => p.id === paymentId);
       expect(storedPay.commission_rate).toBe(10);
       expect(storedPay.platform_fee_amount).toBe(100);
@@ -675,7 +1264,22 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
         .send({ status: 'In Progress' })
         .expect(200);
 
-      // 8. Telemed heartbeat succeeds under ValidationPipe
+      // 8. Telemed heartbeat before WebRTC connection returns 400 (NOT 500), and 201 once connected
+      await request(app.getHttpServer())
+        .post(`/api/telemedicine/${aptId}/session/heartbeat`)
+        .set('Authorization', 'Bearer tok-doctor-a')
+        .send({ elapsedSeconds: 15, quality: 'good', isAudioOnly: false })
+        .expect(400);
+
+      db.tables.consultation_sessions.push({
+        appointment_id: aptId,
+        doctor_id: db.IDS.doctorA,
+        patient_id: db.IDS.patientA,
+        status: 'connected',
+        started_at: new Date(Date.now() - 120000).toISOString(),
+        total_connected_seconds: 0,
+      });
+
       const hbRes = await request(app.getHttpServer())
         .post(`/api/telemedicine/${aptId}/session/heartbeat`)
         .set('Authorization', 'Bearer tok-doctor-a')
@@ -691,11 +1295,18 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
           appointmentId: aptId,
           diagnosis: 'Bacterial pharyngitis',
           isDraft: false,
-          medicines: [{ medName: 'Amoxicillin 500mg' }],
+          medicines: [
+            {
+              medName: 'Amoxicillin 500mg',
+              dosage: '500mg',
+              schedule: '1-0-1',
+              duration: '5 days',
+            },
+          ],
         })
         .expect(400);
 
-      // QA-08 REPRO: Draft + Finalize MUST ALSO enforce allergy check!
+      // QA-08 VERIFY: Draft with non-conflicting draft or allergy mutation before Finalize -> blocked on Finalize!
       const draftRes = await request(app.getHttpServer())
         .post('/api/records/prescriptions')
         .set('Authorization', 'Bearer tok-doctor-a')
@@ -704,14 +1315,47 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
           appointmentId: aptId,
           diagnosis: 'Bacterial pharyngitis',
           isDraft: true,
-          medicines: [{ medName: 'Amoxicillin 500mg' }],
+          medicines: [
+            {
+              medName: 'Azithromycin 500mg',
+              dosage: '500mg',
+              schedule: '1-0-0',
+              duration: '3 days',
+            },
+          ],
         })
         .expect(201);
       const groupId = draftRes.body.data[0].group_id;
+      // Add Azithromycin allergy to Patient A before Doctor A clicks Finalize -> Finalize MUST block!
+      const rec = db.tables.patient_records.find(
+        (r) => r.patient_id === db.IDS.patientA,
+      );
+      rec.allergies.push('Azithromycin');
       await request(app.getHttpServer())
         .put(`/api/records/prescriptions/${groupId}/finalize`)
         .set('Authorization', 'Bearer tok-doctor-a')
         .expect(400);
+      // Issue with clinical override justification succeeds!
+      await request(app.getHttpServer())
+        .post('/api/records/prescriptions')
+        .set('Authorization', 'Bearer tok-doctor-a')
+        .send({
+          patientId: db.IDS.patientA,
+          appointmentId: aptId,
+          diagnosis: 'Viral + supportive care',
+          isDraft: false,
+          allergyOverrideJustification:
+            'Patient tolerated prior short course under supervision',
+          medicines: [
+            {
+              medName: 'Azithromycin 500mg',
+              dosage: '500mg',
+              schedule: '1-0-0',
+              duration: '3 days',
+            },
+          ],
+        })
+        .expect(201);
     });
   });
 
@@ -745,6 +1389,16 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
       clinicApptId = walkRes.body.data.appointment.id;
       expect(walkRes.body.data.token).toBe('T-01');
 
+      // Double check-in same already-waiting walk-in is cleanly idempotent without duplicate errors
+      const reCheckIn = await request(app.getHttpServer())
+        .post(
+          `/api/staff/me/teams/${db.IDS.doctorA}/appointments/${clinicApptId}/check-in`,
+        )
+        .set('Authorization', 'Bearer tok-recp')
+        .send({})
+        .expect(201);
+      expect(reCheckIn.body.data.alreadyCheckedIn).toBe(true);
+
       // Blocked: Receptionist tries to view clinical notes/records or record triage vitals -> 403
       await request(app.getHttpServer())
         .get(`/api/staff/me/teams/${db.IDS.doctorA}/clinical`)
@@ -755,14 +1409,22 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
       await request(app.getHttpServer())
         .post('/api/records/prescriptions')
         .set('Authorization', 'Bearer tok-recp')
-        .send({ patientId: db.IDS.patientA, medicines: [{ medName: 'Metformin' }] })
+        .send({
+          patientId: db.IDS.patientA,
+          medicines: [{ medName: 'Metformin' }],
+        })
         .expect(403);
     });
 
     it('QA-07 REPRO: Cash/offline walk-in MUST NOT inflate Doctor Available for Immediate Payout balance', async () => {
       // Clear gateway payments for clean isolation or compute expected gateway balance
       const gwPaid = db.tables.payments
-        .filter((p) => p.doctor_id === db.IDS.doctorA && p.status === 'Paid' && p.cf_order_id)
+        .filter(
+          (p) =>
+            p.doctor_id === db.IDS.doctorA &&
+            p.status === 'Paid' &&
+            p.cf_order_id,
+        )
         .reduce((s, p) => s + Number(p.doctor_payout_amount || 0), 0);
 
       const sumRes = await request(app.getHttpServer())
@@ -774,7 +1436,9 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
 
     it('Nurse can record triage vitals & read clinical summary, but cannot collect payments or write Rx', async () => {
       await request(app.getHttpServer())
-        .post(`/api/staff/me/teams/${db.IDS.doctorA}/appointments/${clinicApptId}/triage`)
+        .post(
+          `/api/staff/me/teams/${db.IDS.doctorA}/appointments/${clinicApptId}/triage`,
+        )
         .set('Authorization', 'Bearer tok-nurse')
         .send({ bp: '118/78', pulse: '76' })
         .expect(201);
@@ -805,7 +1469,7 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
       await request(app.getHttpServer())
         .post(`/api/staff/me/teams/${db.IDS.doctorA}/patients`)
         .set('Authorization', 'Bearer tok-assist')
-        .send({ fullName: 'X', phone: '+919999999999' })
+        .send({ fullName: 'Kiran Patient', phone: '+919999999999' })
         .expect(403);
 
       await request(app.getHttpServer())
@@ -818,12 +1482,21 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
         .set('Authorization', 'Bearer tok-coord')
         .expect(200);
       await request(app.getHttpServer())
-        .get(`/api/staff/me/teams/${db.IDS.doctorA}/clinical`)
+        .get(`/api/staff/me/teams/${db.IDS.doctorA}/billing`)
         .set('Authorization', 'Bearer tok-coord')
         .expect(403);
+      const coordClinical = await request(app.getHttpServer())
+        .get(`/api/staff/me/teams/${db.IDS.doctorA}/clinical`)
+        .set('Authorization', 'Bearer tok-coord')
+        .expect(200);
+      expect(coordClinical.body.data.prescriptions).toEqual([]);
+      for (const c of coordClinical.body.data.consultations || []) {
+        expect(c.notes).toBeUndefined();
+      }
     });
 
     it('Deactivated staff loses access immediately mid-session', async () => {
+      // Simulate doctor calling deactivate endpoint specifically for Receptionist
       await request(app.getHttpServer())
         .delete('/api/staff/12121212-1212-4121-8121-121212121212')
         .set('Authorization', 'Bearer tok-doctor-a')
@@ -833,6 +1506,162 @@ describe('HealNari Complete HTTP API, RBAC, Security & Business Workflow QA Suit
         .get(`/api/staff/me/teams/${db.IDS.doctorA}/queue`)
         .set('Authorization', 'Bearer tok-recp')
         .expect(403);
+    });
+  });
+
+  describe('6. Lead Management CRM, Attribution, Coordinator Notes & Conversion Tests', () => {
+    let leadId: string;
+
+    it('captures exit-intent guide lead with source/leadMagnet and deduplicates repeat consultation inquiries cleanly', async () => {
+      const subRes = await request(app.getHttpServer())
+        .post('/api/leads/newsletter')
+        .send({
+          email: 'lead.guide@test.local',
+          source: 'exit_intent_guide',
+          leadMagnet: 'Free PCOS Diet Protocol',
+          concern: 'PCOS Diet',
+        })
+        .expect(201);
+      expect(subRes.body.data.source).toBe('exit_intent_guide');
+
+      const tomorrow = new Date(Date.now() + 86400000)
+        .toISOString()
+        .slice(0, 10);
+      const firstLead = await request(app.getHttpServer())
+        .post('/api/leads/consultation-request')
+        .send({
+          name: 'Riya Kapoor',
+          email: 'riya.lead@test.local',
+          age: 29,
+          mobile: '+919811112233',
+          concern: 'Severe pelvic pain and irregular periods',
+          doctorId: db.IDS.doctorA,
+          preferredDate: tomorrow,
+          preferredTime: '10:00 AM',
+          source: 'symptom_checker',
+          utmSource: 'instagram',
+        })
+        .expect(201);
+      leadId = firstLead.body.data.id;
+      expect(firstLead.body.data.priority).toBe('High');
+      expect(firstLead.body.data.source).toBe('symptom_checker');
+
+      // Duplicate submission for same visitor/doctor/date within 10 mins returns deduplicated existing lead
+      const dupLead = await request(app.getHttpServer())
+        .post('/api/leads/consultation-request')
+        .send({
+          name: 'Riya Kapoor',
+          email: 'riya.lead@test.local',
+          age: 29,
+          mobile: '+919811112233',
+          concern: 'Severe pelvic pain and irregular periods',
+          doctorId: db.IDS.doctorA,
+          preferredDate: tomorrow,
+          preferredTime: '10:00 AM',
+          source: 'symptom_checker',
+        })
+        .expect(201);
+      expect(dupLead.body.data.id).toBe(leadId);
+      expect(dupLead.body.data.deduplicated).toBe(true);
+    });
+
+    it('lets Admin qualify lead, log follow-up notes, and keeps Doctor able to approve & onboard after Contacted/Qualified transition', async () => {
+      // Unprivileged patient/doctor cannot read Admin Lead overview
+      await request(app.getHttpServer())
+        .get('/api/admin/leads/overview')
+        .set('Authorization', 'Bearer tok-doctor-a')
+        .expect(403);
+
+      const ovRes = await request(app.getHttpServer())
+        .get('/api/admin/leads/overview')
+        .set('Authorization', 'Bearer tok-super-admin')
+        .expect(200);
+      expect(ovRes.body.data.totalLeads).toBeGreaterThanOrEqual(1);
+
+      // Admin marks Qualified and logs phone follow-up note
+      await request(app.getHttpServer())
+        .put(`/api/admin/leads/consultation-requests/${leadId}`)
+        .set('Authorization', 'Bearer tok-super-admin')
+        .send({
+          status: 'Qualified',
+          internalNotes: 'Confirmed preferred online video slot',
+        })
+        .expect(200);
+
+      const notesRes = await request(app.getHttpServer())
+        .post(`/api/admin/leads/consultation-requests/${leadId}/notes`)
+        .set('Authorization', 'Bearer tok-super-admin')
+        .send({
+          activityType: 'call',
+          note: 'Spoke with patient; ready for Dr. Sarah onboarding.',
+        })
+        .expect(201);
+      expect(notesRes.body.data.length).toBeGreaterThanOrEqual(2);
+
+      // Cross-doctor isolation: Doctor B cannot approve or decline Doctor A's lead
+      await request(app.getHttpServer())
+        .put(`/api/leads/consultation-requests/${leadId}/approve`)
+        .set('Authorization', 'Bearer tok-doctor-b')
+        .expect(403);
+
+      // Doctor A CAN approve even though Admin moved status from New -> Qualified
+      const approveRes = await request(app.getHttpServer())
+        .put(`/api/leads/consultation-requests/${leadId}/approve`)
+        .set('Authorization', 'Bearer tok-doctor-a')
+        .expect(200);
+      expect(approveRes.body.data.status).toBe('Converted');
+      expect(approveRes.body.data.appointment.doctor_id).toBe(db.IDS.doctorA);
+    });
+
+    it('lets Admin log an inbound manual lead, assign a doctor, and convert it cleanly, plus Doctor decline with reason', async () => {
+      const tomorrow = new Date(Date.now() + 86400000)
+        .toISOString()
+        .slice(0, 10);
+      const manualRes = await request(app.getHttpServer())
+        .post('/api/admin/leads/consultation-requests')
+        .set('Authorization', 'Bearer tok-super-admin')
+        .send({
+          name: 'Neha Phone Lead',
+          mobile: '+919822223344',
+          email: 'neha.manual@test.local',
+          concern: 'Hormonal acne consultation',
+          source: 'phone_inbound',
+          preferredDate: tomorrow,
+          preferredTime: '11:30 AM',
+        })
+        .expect(201);
+      const manualId = manualRes.body.data.id;
+
+      const convRes = await request(app.getHttpServer())
+        .post(`/api/admin/leads/consultation-requests/${manualId}/convert`)
+        .set('Authorization', 'Bearer tok-super-admin')
+        .send({ doctorId: db.IDS.doctorA })
+        .expect(201);
+      expect(convRes.body.data.status).toBe('Converted');
+      expect(convRes.body.data.converted_appointment_id).toBeDefined();
+
+      // Doctor decline with reason returns single Closed lead record cleanly
+      const req2 = await request(app.getHttpServer())
+        .post('/api/leads/consultation-request')
+        .send({
+          name: 'Pooja Inquiry',
+          email: 'pooja.dec@test.local',
+          mobile: '+919833334455',
+          concern: 'Sleep disturbance',
+          doctorId: db.IDS.doctorA,
+          preferredDate: tomorrow,
+          preferredTime: '2:00 PM',
+        })
+        .expect(201);
+      const decRes = await request(app.getHttpServer())
+        .put(`/api/leads/consultation-requests/${req2.body.data.id}/decline`)
+        .set('Authorization', 'Bearer tok-doctor-a')
+        .send({ reason: 'Recommended nutrition specialist instead' })
+        .expect(200);
+      expect(decRes.body.data.status).toBe('Closed');
+      expect(decRes.body.data.closed_reason).toBe(
+        'Recommended nutrition specialist instead',
+      );
     });
   });
 });

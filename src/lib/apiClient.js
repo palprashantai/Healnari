@@ -32,6 +32,7 @@ export function clearServiceWorkerRuntimeCaches() {
 export function clearTokens() {
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem('healnari_user');
+  try { sessionStorage.removeItem('healnari_cookie_session'); } catch {}
   clearTokensFromIndexedDb();
   clearServiceWorkerRuntimeCaches();
 
@@ -67,14 +68,22 @@ async function refreshTokens() {
   if (refreshPromise) return refreshPromise;
 
   const tokens = getTokens();
-  if (!tokens?.refreshToken) return null;
+  const hasCookieHint = (() => {
+    try {
+      return sessionStorage.getItem('healnari_cookie_session') === '1';
+    } catch {
+      return false;
+    }
+  })();
+  if (!tokens?.refreshToken && !hasCookieHint) return null;
 
   refreshPromise = (async () => {
     try {
       const res = await fetch(`${API_URL}/auth/refresh`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refreshToken: tokens.refreshToken }),
+        body: JSON.stringify(tokens?.refreshToken ? { refreshToken: tokens.refreshToken } : {}),
       });
       if (!res.ok) {
         clearTokens();
@@ -128,6 +137,7 @@ export async function apiFetch(path, { method = 'GET', body, skipAuth = false, r
     res = await fetch(`${API_URL}${path}`, {
       method,
       headers,
+      credentials: 'include',
       signal: controller.signal,
       body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
     });

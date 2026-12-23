@@ -24,9 +24,9 @@ describe('CronLockService — Distributed PostgreSQL Advisory Locking', () => {
 
   it('successfully acquires lock and executes task when lock is available', async () => {
     let taskExecuted = false;
-    const result = await cronLockService.runWithLock('test_job', async () => {
+    const result = await cronLockService.runWithLock('test_job', () => {
       taskExecuted = true;
-      return 'done';
+      return Promise.resolve('done');
     });
 
     expect(result.executed).toBe(true);
@@ -59,9 +59,7 @@ describe('CronLockService — Distributed PostgreSQL Advisory Locking', () => {
     // Concurrently try running the same job name immediately
     const secondRunResult = await cronLockService.runWithLock(
       'concurrent_job',
-      async () => {
-        return 'second_done';
-      },
+      () => Promise.resolve('second_done'),
     );
 
     // Second run should be skipped due to local in-flight lock
@@ -82,21 +80,18 @@ describe('CronLockService — Distributed PostgreSQL Advisory Locking', () => {
     });
 
     let taskExecuted = false;
-    const result = await cronLockService.runWithLock(
-      'remote_held_job',
-      async () => {
-        taskExecuted = true;
-      },
-    );
+    const result = await cronLockService.runWithLock('remote_held_job', () => {
+      taskExecuted = true;
+      return Promise.resolve();
+    });
 
     expect(result.executed).toBe(false);
     expect(taskExecuted).toBe(false);
   });
 
   it('releases lock and logs audit even when task throws an error', async () => {
-    const errorTask = async () => {
-      throw new Error('Test intentional failure');
-    };
+    const errorTask = () =>
+      Promise.reject(new Error('Test intentional failure'));
 
     const result = await cronLockService.runWithLock('failing_job', errorTask);
 

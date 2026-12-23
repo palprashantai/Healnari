@@ -192,7 +192,9 @@ export class AiPromptService {
         this.promptCache.set(feature, data);
         return data;
       }
-    } catch {}
+    } catch {
+      /* fallback to defaults */
+    }
 
     return (
       DEFAULT_PROMPT_TEMPLATES[feature] || {
@@ -241,7 +243,9 @@ export class AiPromptService {
       if (!error && data && data.length > 0) {
         return data;
       }
-    } catch {}
+    } catch {
+      /* fallback to defaults */
+    }
 
     return Object.values(DEFAULT_PROMPT_TEMPLATES);
   }

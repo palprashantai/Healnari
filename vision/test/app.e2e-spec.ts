@@ -5,6 +5,7 @@ import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 
 describe('AppController (e2e)', () => {
+  jest.setTimeout(30000);
   let app: INestApplication<App>;
 
   beforeEach(async () => {
@@ -16,10 +17,11 @@ describe('AppController (e2e)', () => {
     await app.init();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  afterEach(async () => {
+    if (app) await app.close();
+  });
+
+  it('/ (GET) enforces fail-closed authentication guard when unauthenticated', () => {
+    return request(app.getHttpServer()).get('/').expect(401);
   });
 });

@@ -202,7 +202,7 @@ export class AiFeatureFlagService {
   }
 
   async getFlag(featureKey: string): Promise<AiFeatureFlag> {
-    const flags = await this.getAllFlags();
+    await this.getAllFlags();
     const found =
       this.flagsCache.get(featureKey) || DEFAULT_FEATURE_FLAGS[featureKey];
     if (found) return found;
@@ -410,7 +410,9 @@ export class AiFeatureFlagService {
           )
           .map((p: any) => `${p.name} (${p.id})`);
       }
-    } catch {}
+    } catch {
+      /* fallback to defaults */
+    }
 
     // Fallback: check DEFAULT_PLANS
     return ['patient_premium', 'doctor_pro'].filter(() => true);

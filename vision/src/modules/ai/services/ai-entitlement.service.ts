@@ -1,9 +1,6 @@
 import { Injectable, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { AiFeatureFlagService } from '@/modules/ai/services/ai-feature-flag.service';
-import {
-  AiSubscriptionService,
-  AI_PLANS,
-} from '@/modules/ai/services/ai-subscription.service';
+import { AiSubscriptionService } from '@/modules/ai/services/ai-subscription.service';
 import { AiUsageService } from '@/modules/ai/services/ai-usage.service';
 import { AiPricingService } from '@/modules/ai/services/ai-pricing.service';
 import {
@@ -12,6 +9,7 @@ import {
   AiEntitlementCheckResult,
 } from '@/modules/ai/interfaces/ai-monetization.interface';
 import type { AuthUser } from '@/core/decorators/current-user.decorator';
+import { ProfileRole } from '@/shared/interfaces/profile.interface';
 
 export class PaymentRequiredException extends HttpException {
   constructor(public readonly paywallResponse: Record<string, any>) {
@@ -103,14 +101,14 @@ export class AiEntitlementService {
     const subscription = await this.subscriptionService.getSubscription(user);
     const plan = await this.pricingService.getPlan(subscription.plan_id);
     const userRole = user.profile.role;
-    const isDoctor = userRole === 'doctor';
+    const isDoctor = userRole === ProfileRole.DOCTOR;
     const isPremium =
       (subscription.status === 'active' ||
         subscription.status === 'trialing') &&
-      (subscription.plan_id === AiPlanId.PATIENT_PREMIUM ||
-        subscription.plan_id === AiPlanId.DOCTOR_PRO ||
-        subscription.plan_id.includes('pro') ||
-        subscription.plan_id.includes('premium'));
+      (String(subscription.plan_id) === String(AiPlanId.PATIENT_PLAN_2) ||
+        String(subscription.plan_id) === String(AiPlanId.DOCTOR_PLAN_2) ||
+        String(subscription.plan_id).includes('pro') ||
+        String(subscription.plan_id).includes('premium'));
 
     // Check if subscription has expired or failed payment
     if (
@@ -172,8 +170,8 @@ export class AiEntitlementService {
     let upgradePlanId = isDoctor ? 'doctor_plan_2' : 'patient_plan_2';
     if (isDoctor) {
       if (
-        featureKey === AiFeatureKey.DOCTOR_SOAP_NOTES ||
-        subscription.plan_id === 'doctor_plan_2'
+        featureKey === String(AiFeatureKey.DOCTOR_SOAP_NOTES) ||
+        String(subscription.plan_id) === 'doctor_plan_2'
       ) {
         upgradePlanId = 'doctor_plan_3';
       } else {
@@ -298,7 +296,7 @@ export class AiEntitlementService {
     const monthlyCredits =
       subscription.monthly_ai_credits ||
       plan.included_monthly_credits ||
-      (isPremium ? 500 : userRole === 'doctor' ? 25 : 15); // align with subscription status controller defaults
+      (isPremium ? 500 : userRole === ProfileRole.DOCTOR ? 25 : 15); // align with subscription status controller defaults
     const creditsRemaining = Math.max(0, monthlyCredits - creditsUsed);
 
     // If the feature is not unlimited and credit consumption is required, verify credit balance

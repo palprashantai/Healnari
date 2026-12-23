@@ -189,5 +189,40 @@ describe('Authentication, Security & Access Control QA Suite', () => {
         ERROR_MESSAGES.ACCOUNT_SUSPENDED,
       );
     });
+
+    it('accepts valid HttpOnly hn_access cookie when Authorization header is absent', async () => {
+      const mockRequest: any = {
+        headers: { cookie: 'theme=calm; hn_access=cookie-jwt-abc' },
+      };
+      const contextMock: any = {
+        getHandler: () => ({}),
+        getClass: () => ({}),
+        switchToHttp: () => ({
+          getRequest: () => mockRequest,
+        }),
+      };
+
+      supabaseMock.anon.auth.getUser = jest.fn().mockResolvedValue({
+        data: { user: { id: 'user-uuid-2', email: 'cookie@example.com' } },
+        error: null,
+      });
+
+      supabaseMock.admin.from.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          eq: jest.fn().mockReturnValue({
+            single: jest.fn().mockResolvedValue({
+              data: {
+                id: 'user-uuid-2',
+                role: ProfileRole.PATIENT,
+                status: 'Active',
+              },
+            }),
+          }),
+        }),
+      });
+
+      await expect(guard.canActivate(contextMock)).resolves.toBe(true);
+      expect(mockRequest.user?.id).toBe('user-uuid-2');
+    });
   });
 });

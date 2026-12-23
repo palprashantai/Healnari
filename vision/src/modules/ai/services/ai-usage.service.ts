@@ -122,7 +122,9 @@ export class AiUsageService {
       if (!error && typeof count === 'number') {
         return count;
       }
-    } catch {}
+    } catch {
+      /* fallback to in-memory logs */
+    }
 
     // Fallback to in-memory logs
     return this.inMemoryLogs.filter(
@@ -169,7 +171,9 @@ export class AiUsageService {
       if (!error && data && data.length > 0) {
         return data as AiUsageLog[];
       }
-    } catch {}
+    } catch {
+      /* fallback to in-memory logs */
+    }
 
     // Fallback to in-memory logs
     return this.inMemoryLogs
@@ -215,7 +219,9 @@ export class AiUsageService {
       if (!error && data) {
         rows = data;
       }
-    } catch {}
+    } catch {
+      /* fallback to in-memory logs */
+    }
 
     if (rows.length === 0) {
       rows = this.inMemoryLogs;

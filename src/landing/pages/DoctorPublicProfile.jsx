@@ -47,6 +47,9 @@ function DoctorPublicProfile() {
 
   const [date, setDate] = useState(() => todayLocalStr());
   const [timeSlot, setTimeSlot] = useState('10:00 AM');
+  const [liveSlots, setLiveSlots] = useState(['10:00 AM', '11:30 AM', '2:00 PM', '4:30 PM', '6:00 PM', '7:30 PM']);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [slotNotice, setSlotNotice] = useState('');
   const [concern, setConcern] = useState('PCOS / PCOD');
   const [consultType, setConsultType] = useState('video'); // 'video' | 'clinic'
   const [patientName, setPatientName] = useState('');
@@ -179,7 +182,35 @@ function DoctorPublicProfile() {
     };
   }, [doctor, doctorId]);
 
-  const timeSlots = ['10:00 AM', '11:30 AM', '2:00 PM', '4:30 PM', '6:00 PM', '7:30 PM'];
+  useEffect(() => {
+    if (!doctor?.id || !date) return;
+    let active = true;
+    setSlotsLoading(true);
+    setSlotNotice('');
+    apiFetch(`/doctors/${doctor.id}/slots?date=${date}`, { skipAuth: true })
+      .then((res) => {
+        if (!active) return;
+        const avail = Array.isArray(res?.availableSlots) ? res.availableSlots : [];
+        setLiveSlots(avail);
+        setSlotNotice(avail.length === 0 ? (res?.message || 'No open slots on this date.') : '');
+        if (avail.length > 0 && !avail.includes(timeSlot)) {
+          setTimeSlot(avail[0]);
+        } else if (avail.length === 0) {
+          setTimeSlot('');
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        const fallback = ['10:00 AM', '11:30 AM', '2:00 PM', '4:30 PM', '6:00 PM'];
+        setLiveSlots(fallback);
+        if (!fallback.includes(timeSlot)) setTimeSlot(fallback[0]);
+      })
+      .finally(() => {
+        if (active) setSlotsLoading(false);
+      });
+    return () => { active = false; };
+  }, [doctor?.id, date]);
+
   const concernsList = [
     'PCOS / PCOD',
     'Irregular / Painful Cycles',
@@ -195,20 +226,24 @@ function DoctorPublicProfile() {
     if (!patientEmail.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) { toast('Please enter a valid email address', 'error'); return; }
     if (!patientMobile.trim() || patientMobile.replace(/[^0-9]/g, '').length < 7) { toast('Please enter a valid phone number', 'error'); return; }
 
+    if (!timeSlot) { toast('Please pick a date with an available consultation slot', 'error'); return; }
+
     setSubmitting(true);
     const docName = doctor?.full_name || doctor?.name || 'Dr. Sarah Mitchell';
     const payload = {
       name: patientName.trim(),
-      email: patientEmail.trim(),
+      email: patientEmail.trim().toLowerCase(),
       mobile: patientMobile.trim(),
       age: patientAge ? Number(patientAge) : undefined,
       doctorId: doctor?.id,
       concern,
       preferredDate: date,
       preferredTime: timeSlot,
+      notes: consultType === 'clinic' ? 'Requested In-Clinic Visit' : 'Requested Video Consultation',
       country: countryCode,
       currency: doctor?.currency || 'INR',
       fee: doctor?.consultFee || doctor?.fee || 799,
+      source: 'doctor_profile',
     };
 
     try {
@@ -501,23 +536,29 @@ function DoctorPublicProfile() {
 
                 {/* Slot Selection */}
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1.5">Available Time Slot:</label>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {timeSlots.map((slot) => (
-                      <button
-                        type="button"
-                        key={slot}
-                        onClick={() => setTimeSlot(slot)}
-                        className={`py-2 px-1 rounded-xl text-xs font-extrabold border transition-all text-center ${
-                          timeSlot === slot
-                            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-white'
-                        }`}
-                      >
-                        {slot}
-                      </button>
-                    ))}
-                  </div>
+                  <label className="text-xs font-bold text-[#26352F] block mb-1.5">Available Time Slot:</label>
+                  {slotsLoading ? (
+                    <p className="text-xs text-[#58685F] py-2">Checking doctor availability...</p>
+                  ) : liveSlots.length === 0 ? (
+                    <p className="text-xs text-[#9E3A38] bg-[#FBF0F0] border border-[#ECCACA] rounded-xl px-3 py-2">{slotNotice || 'No slots available on selected date. Please pick another date.'}</p>
+                  ) : (
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {liveSlots.map((slot) => (
+                        <button
+                          type="button"
+                          key={slot}
+                          onClick={() => setTimeSlot(slot)}
+                          className={`py-2 px-1 rounded-xl text-xs font-bold border transition-all text-center ${
+                            timeSlot === slot
+                              ? 'bg-[#244C40] text-white border-[#244C40] shadow-sm'
+                              : 'bg-[#FCFBF8] text-[#58685F] border-[#E5E9E3] hover:bg-white'
+                          }`}
+                        >
+                          {slot}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Patient Information */}

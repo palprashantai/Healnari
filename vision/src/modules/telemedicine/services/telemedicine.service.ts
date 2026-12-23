@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   InternalServerErrorException,
   Injectable,
@@ -390,16 +391,17 @@ export class TelemedicineService {
       .select('started_at, total_connected_seconds, status')
       .eq('appointment_id', appointmentId)
       .maybeSingle();
-    if (
-      sessionError ||
-      !session?.started_at ||
-      session.status !== 'connected'
-    ) {
+    if (sessionError) {
       this.logger.error(
-        `Cannot record consultation heartbeat: ${sessionError?.message || 'session not connected'}`,
+        `Cannot record consultation heartbeat: ${sessionError.message}`,
       );
       throw new InternalServerErrorException(
-        'The consultation connection is not active. Please reconnect.',
+        'Unable to verify consultation connection status. Please retry.',
+      );
+    }
+    if (!session?.started_at || session.status !== 'connected') {
+      throw new BadRequestException(
+        'The consultation connection is not active yet. Please connect media before sending heartbeats.',
       );
     }
 

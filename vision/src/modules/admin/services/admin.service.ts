@@ -22,6 +22,14 @@ import { CommissionCalculator } from '@/core/utils/commission.util';
 import type { AuthUser } from '@/core/decorators/current-user.decorator';
 
 import { CommissionService } from '@/core/commission/commission.service';
+import { resolveCountryCurrency } from '@/core/utils/currency-resolver.util';
+import {
+  OPEN_LEAD_STATUSES,
+  convertConsultationRequestRecord,
+  detectLeadPriority,
+  isLeadMissingSchemaError,
+  recordLeadActivity,
+} from '@/modules/leads/lead-crm.util';
 import {
   ADMIN_ROLE_TEMPLATES,
   AdminPermissionsMap,
@@ -5643,68 +5651,784 @@ export class AdminService {
     }
   }
 
-  // ─── Public Leads ────────────────────────────────────────────────
+  // ─── Public Leads & CRM Pipeline ─────────────────────────────────
+  async getLeadsOverview() {
+    try {
+      const [{ data: reqs }, { data: subs }, { data: providers }] =
+        await Promise.all([
+          this.supabase.admin
+            .from('consultation_requests')
+            .select(
+              'id, status, source, priority, specialty_recommendation, created_at, follow_up_at, last_contacted_at',
+            ),
+          this.supabase.admin
+            .from('newsletter_subscribers')
+            .select('id, status, source, lead_magnet, created_at'),
+          this.supabase.admin
+            .from('provider_applications')
+            .select('id, status, submitted_at'),
+        ]);
+
+      let requestRows: any[] = reqs || [];
+      // Graceful fallback if extended CRM columns don't exist before 0106 runs
+      if (reqs === null) {
+        const { data: fallbackReqs } = await this.supabase.admin
+          .from('consultation_requests')
+          .select('id, status, specialty_recommendation, created_at');
+        requestRows = fallbackReqs || [];
+      }
+
+      const now = Date.now();
+      const slaCutoff = now - 24 * 60 * 60 * 1000;
+      const statusCounts: Record<string, number> = {
+        New: 0,
+        Contacted: 0,
+        Qualified: 0,
+        'Follow Up': 0,
+        Converted: 0,
+        Closed: 0,
+      };
+      const sourceBreakdown: Record<string, number> = {};
+      const specialtyBreakdown: Record<string, number> = {};
+      let overdueSlaCount = 0;
+      let dueFollowUpCount = 0;
+
+      for (const r of requestRows) {
+        const st = r.status || 'New';
+        statusCounts[st] = (statusCounts[st] || 0) + 1;
+        const src = r.source || 'website';
+        sourceBreakdown[src] = (sourceBreakdown[src] || 0) + 1;
+        const spec = r.specialty_recommendation || 'General / Other';
+        specialtyBreakdown[spec] = (specialtyBreakdown[spec] || 0) + 1;
+
+        if (st === 'New' && r.created_at) {
+          if (new Date(r.created_at).getTime() < slaCutoff) overdueSlaCount++;
+        }
+        if (
+          OPEN_LEAD_STATUSES.includes(st) &&
+          r.follow_up_at &&
+          new Date(r.follow_up_at).getTime() <= now
+        ) {
+          dueFollowUpCount++;
+        }
+      }
+
+      const totalLeads = requestRows.length;
+      const openLeads = requestRows.filter((r) =>
+        OPEN_LEAD_STATUSES.includes(r.status || 'New'),
+      ).length;
+      const convertedCount = statusCounts.Converted || 0;
+      const conversionRate =
+        totalLeads > 0
+          ? Number(((convertedCount / totalLeads) * 100).toFixed(1))
+          : 0;
+
+      const subRows = subs || [];
+      const activeSubscribers = subRows.filter(
+        (s) => (s.status || 'Subscribed') !== 'Unsubscribed',
+      ).length;
+
+      const provRows = providers || [];
+      const pendingProviders = provRows.filter(
+        (p) => p.status === 'pending' || p.status === 'reviewing',
+      ).length;
+
+      return {
+        totalLeads,
+        openLeads,
+        newCount: statusCounts.New || 0,
+        inFollowUpCount:
+          (statusCounts.Contacted || 0) +
+          (statusCounts.Qualified || 0) +
+          (statusCounts['Follow Up'] || 0),
+        convertedCount,
+        closedCount: statusCounts.Closed || 0,
+        conversionRate,
+        overdueSlaCount,
+        dueFollowUpCount,
+        statusCounts,
+        sourceBreakdown,
+        specialtyBreakdown,
+        totalSubscribers: subRows.length,
+        activeSubscribers,
+        providerApplicationsTotal: provRows.length,
+        providerApplicationsPending: pendingProviders,
+      };
+    } catch {
+      throw new InternalServerErrorException(
+        ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
   async getNewsletterSubscribers() {
     try {
       const { data } = await this.supabase.admin
         .from('newsletter_subscribers')
         .select()
         .order('created_at', { ascending: false });
-      return data || [];
-    } catch (error) {
+      return (data || []).map((s: any) => ({
+        ...s,
+        status: s.status || 'Subscribed',
+        source: s.source || 'footer_newsletter',
+      }));
+    } catch {
       throw new InternalServerErrorException(
         ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
       );
     }
   }
 
-  async getConsultationRequests() {
+  async updateSubscriberStatus(
+    admin: AuthUser,
+    id: string,
+    status: 'Subscribed' | 'Unsubscribed',
+  ) {
     try {
-      const { data } = await this.supabase.admin
+      const { data, error } = await this.supabase.admin
+        .from('newsletter_subscribers')
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq('id', id)
+        .select()
+        .maybeSingle();
+      if (error && isLeadMissingSchemaError(error)) {
+        throw new BadRequestException(
+          'Subscriber status column requires database migration 0106.',
+        );
+      }
+      if (error || !data) {
+        throw new NotFoundException('Subscriber not found');
+      }
+      this.writeAudit(
+        admin,
+        'lead_subscriber.status',
+        'newsletter_subscribers',
+        id,
+        null,
+        { status },
+      );
+      return data;
+    } catch (error) {
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      ) {
+        throw error;
+      }
+      throw new InternalServerErrorException(
+        ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
+  async getConsultationRequests(filters?: {
+    status?: string;
+    source?: string;
+    priority?: string;
+    search?: string;
+    overdueOnly?: boolean;
+  }) {
+    try {
+      let query = this.supabase.admin
         .from('consultation_requests')
         .select()
         .order('created_at', { ascending: false });
-      const requests = data || [];
 
+      if (filters?.status && filters.status !== 'All') {
+        query = query.eq('status', filters.status);
+      }
+      if (filters?.source && filters.source !== 'All') {
+        query = query.eq('source', filters.source);
+      }
+      if (filters?.priority && filters.priority !== 'All') {
+        query = query.eq('priority', filters.priority);
+      }
+
+      let { data, error } = await query;
+      if (error && isLeadMissingSchemaError(error)) {
+        const fallback = await this.supabase.admin
+          .from('consultation_requests')
+          .select()
+          .order('created_at', { ascending: false });
+        data = fallback.data;
+        error = fallback.error;
+      }
+      if (error) throw error;
+
+      const requests = data || [];
       const doctorIds = [
         ...new Set(requests.map((r) => r.doctor_id).filter(Boolean)),
       ];
       const { data: doctors } = doctorIds.length
         ? await this.supabase.admin
             .from('profiles')
-            .select('id, full_name')
+            .select('id, full_name, specialty')
             .in('id', doctorIds)
-        : { data: [] as { id: string; full_name: string }[] };
-      const doctorNameById = new Map(
-        (doctors || []).map((d) => [d.id, d.full_name]),
-      );
+        : {
+            data: [] as {
+              id: string;
+              full_name: string;
+              specialty?: string;
+            }[],
+          };
+      const doctorById = new Map<
+        string,
+        { id: string; full_name: string; specialty?: string }
+      >();
+      (doctors || []).forEach((d: any) => doctorById.set(d.id, d));
 
-      return requests.map((r) => ({
-        ...r,
-        doctor_name: r.doctor_id
-          ? doctorNameById.get(r.doctor_id) || null
-          : null,
-      }));
-    } catch (error) {
+      const now = Date.now();
+      const q = (filters?.search || '').trim().toLowerCase();
+
+      return requests
+        .map((r: any) => {
+          const doc = r.doctor_id ? doctorById.get(r.doctor_id) : null;
+          const ageHours = r.created_at
+            ? Math.max(
+                0,
+                Math.round(
+                  (now - new Date(r.created_at).getTime()) / (60 * 60 * 1000),
+                ),
+              )
+            : 0;
+          const isOverdueSla = r.status === 'New' && ageHours >= 24;
+          const isFollowUpDue =
+            OPEN_LEAD_STATUSES.includes(r.status || 'New') &&
+            Boolean(r.follow_up_at) &&
+            new Date(r.follow_up_at).getTime() <= now;
+
+          return {
+            ...r,
+            source: r.source || 'website',
+            priority: r.priority || detectLeadPriority(r.concern, r.notes),
+            doctor_name: doc?.full_name || null,
+            doctor_specialty: doc?.specialty || null,
+            age_hours: ageHours,
+            is_overdue_sla: isOverdueSla,
+            is_follow_up_due: isFollowUpDue,
+          };
+        })
+        .filter((r) => {
+          if (
+            filters?.overdueOnly &&
+            !r.is_overdue_sla &&
+            !r.is_follow_up_due
+          ) {
+            return false;
+          }
+          if (!q) return true;
+          return [
+            r.name,
+            r.email,
+            r.mobile,
+            r.concern,
+            r.doctor_name,
+            r.specialty_recommendation,
+            r.source,
+          ].some((v) =>
+            String(v || '')
+              .toLowerCase()
+              .includes(q),
+          );
+        });
+    } catch {
       throw new InternalServerErrorException(
         ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
       );
     }
   }
 
-  async updateConsultationRequestStatus(id: string, status: string) {
+  async createManualConsultationLead(admin: AuthUser, body: any) {
+    try {
+      let doctor: any = null;
+      if (body.doctorId) {
+        const { data } = await this.supabase.admin
+          .from('profiles')
+          .select(
+            'id, full_name, specialty, currency, country, consultation_fee, kyc_verified, status',
+          )
+          .eq('id', body.doctorId)
+          .eq('role', ProfileRole.DOCTOR)
+          .maybeSingle();
+        if (!data || !data.kyc_verified || data.status !== 'Active') {
+          throw new BadRequestException(
+            'Selected doctor must be verified and active.',
+          );
+        }
+        doctor = data;
+      }
+
+      const patientResolved = resolveCountryCurrency(body.country || 'IN');
+      const doctorFee = Number(doctor?.consultation_fee || 0);
+      const fee =
+        doctorFee > 0
+          ? doctorFee
+          : patientResolved.currency === 'INR'
+            ? 799
+            : 29;
+      const priority = detectLeadPriority(
+        body.concern,
+        body.notes,
+        body.priority,
+      );
+      const source = body.source || 'admin_manual';
+
+      const baseInsert = {
+        name: body.name,
+        email: body.email || null,
+        age: body.age || null,
+        mobile: body.mobile,
+        concern: body.concern,
+        specialty_recommendation:
+          body.specialtyRecommendation || doctor?.specialty || null,
+        doctor_id: body.doctorId || null,
+        patient_id: null,
+        preferred_date:
+          body.preferredDate ||
+          new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+        preferred_time: body.preferredTime || '10:00 AM',
+        notes: body.notes || null,
+        country: patientResolved.country,
+        currency: patientResolved.currency,
+        fee,
+        status: 'New',
+      };
+
+      let { data: created, error } = await this.supabase.admin
+        .from('consultation_requests')
+        .insert({
+          ...baseInsert,
+          source,
+          priority,
+          assigned_admin_id: admin.id,
+        })
+        .select()
+        .maybeSingle();
+
+      if (error && isLeadMissingSchemaError(error)) {
+        const fallback = await this.supabase.admin
+          .from('consultation_requests')
+          .insert(baseInsert)
+          .select()
+          .maybeSingle();
+        created = fallback.data;
+        error = fallback.error;
+      }
+
+      if (error || !created) {
+        throw error || new Error('Failed to create manual lead');
+      }
+
+      await recordLeadActivity(this.supabase, {
+        leadId: created.id,
+        actorId: admin.id,
+        actorName: admin.profile?.full_name || null,
+        actorRole: 'admin',
+        activityType: 'created',
+        note: `Manual lead logged via ${source}`,
+      });
+      this.writeAudit(
+        admin,
+        'lead.create_manual',
+        'consultation_requests',
+        created.id,
+        null,
+        { name: body.name, source, doctorId: body.doctorId || null },
+      );
+
+      return created;
+    } catch (error) {
+      if (error instanceof BadRequestException) throw error;
+      throw new InternalServerErrorException(
+        ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
+  async getLeadActivities(leadId: string) {
     try {
       const { data, error } = await this.supabase.admin
+        .from('lead_activities')
+        .select()
+        .eq('lead_id', leadId)
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (error && isLeadMissingSchemaError(error)) return [];
+      if (error) throw error;
+      return data || [];
+    } catch {
+      return [];
+    }
+  }
+
+  async updateConsultationRequestStatus(
+    id: string,
+    status: string,
+    admin?: AuthUser,
+    note?: string,
+    closedReason?: string,
+  ) {
+    try {
+      const { data: existing } = await this.supabase.admin
         .from('consultation_requests')
-        .update({ status })
+        .select()
+        .eq('id', id)
+        .maybeSingle();
+      if (!existing)
+        throw new NotFoundException('Consultation request not found');
+
+      const nowIso = new Date().toISOString();
+      const extendedPatch: Record<string, unknown> = {
+        status,
+        updated_at: nowIso,
+      };
+      if (status === 'Contacted' || status === 'Qualified') {
+        extendedPatch.last_contacted_at = nowIso;
+      }
+      if (closedReason !== undefined) {
+        extendedPatch.closed_reason = closedReason;
+      }
+
+      let { data, error } = await this.supabase.admin
+        .from('consultation_requests')
+        .update(extendedPatch)
         .eq('id', id)
         .select()
         .maybeSingle();
-      if (error || !data)
+
+      if (error && isLeadMissingSchemaError(error)) {
+        const legacyStatus =
+          status === 'Qualified' || status === 'Follow Up' ? 'New' : status;
+        const fallback = await this.supabase.admin
+          .from('consultation_requests')
+          .update({ status: legacyStatus })
+          .eq('id', id)
+          .select()
+          .maybeSingle();
+        data = fallback.data;
+        error = fallback.error;
+      }
+
+      if (error || !data) {
         throw new NotFoundException('Consultation request not found');
+      }
+
+      await recordLeadActivity(this.supabase, {
+        leadId: id,
+        actorId: admin?.id || null,
+        actorName: admin?.profile?.full_name || null,
+        actorRole: 'admin',
+        activityType: 'status_change',
+        note:
+          note ||
+          `Pipeline stage updated from ${existing.status} to ${status}${closedReason ? ` (${closedReason})` : ''}`,
+        metadata: { from: existing.status, to: status },
+      });
+
+      if (admin) {
+        this.writeAudit(
+          admin,
+          'lead.status_update',
+          'consultation_requests',
+          id,
+          { status: existing.status },
+          { status, closedReason: closedReason || null },
+        );
+      }
       return data;
     } catch (error) {
       if (error instanceof NotFoundException) throw error;
+      throw new InternalServerErrorException(
+        ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
+  async updateConsultationRequestCrm(
+    admin: AuthUser,
+    id: string,
+    body: {
+      status?: string;
+      priority?: 'High' | 'Normal' | 'Low';
+      doctorId?: string;
+      internalNotes?: string;
+      followUpAt?: string;
+      closedReason?: string;
+      preferredDate?: string;
+      preferredTime?: string;
+    },
+  ) {
+    try {
+      const { data: existing } = await this.supabase.admin
+        .from('consultation_requests')
+        .select()
+        .eq('id', id)
+        .maybeSingle();
+      if (!existing)
+        throw new NotFoundException('Consultation request not found');
+
+      let reassignedDoctor: any = null;
+      if (body.doctorId && body.doctorId !== existing.doctor_id) {
+        const { data: doc } = await this.supabase.admin
+          .from('profiles')
+          .select('id, full_name, specialty, kyc_verified, status')
+          .eq('id', body.doctorId)
+          .eq('role', ProfileRole.DOCTOR)
+          .maybeSingle();
+        if (!doc || !doc.kyc_verified || doc.status !== 'Active') {
+          throw new BadRequestException(
+            'Reassigned doctor must be verified and active.',
+          );
+        }
+        reassignedDoctor = doc;
+      }
+
+      const nowIso = new Date().toISOString();
+      const extendedPatch: Record<string, unknown> = { updated_at: nowIso };
+      const corePatch: Record<string, unknown> = {};
+
+      if (body.status) {
+        extendedPatch.status = body.status;
+        corePatch.status = body.status;
+        if (body.status === 'Contacted' || body.status === 'Qualified') {
+          extendedPatch.last_contacted_at = nowIso;
+        }
+      }
+      if (body.priority) extendedPatch.priority = body.priority;
+      if (body.doctorId) {
+        extendedPatch.doctor_id = body.doctorId;
+        corePatch.doctor_id = body.doctorId;
+      }
+      if (body.internalNotes !== undefined) {
+        extendedPatch.internal_notes = body.internalNotes;
+      }
+      if (body.followUpAt !== undefined) {
+        extendedPatch.follow_up_at = body.followUpAt || null;
+      }
+      if (body.closedReason !== undefined) {
+        extendedPatch.closed_reason = body.closedReason || null;
+      }
+      if (body.preferredDate) {
+        extendedPatch.preferred_date = body.preferredDate;
+        corePatch.preferred_date = body.preferredDate;
+      }
+      if (body.preferredTime) {
+        extendedPatch.preferred_time = body.preferredTime;
+        corePatch.preferred_time = body.preferredTime;
+      }
+
+      let { data, error } = await this.supabase.admin
+        .from('consultation_requests')
+        .update(extendedPatch)
+        .eq('id', id)
+        .select()
+        .maybeSingle();
+
+      if (
+        error &&
+        isLeadMissingSchemaError(error) &&
+        Object.keys(corePatch).length > 0
+      ) {
+        const fallback = await this.supabase.admin
+          .from('consultation_requests')
+          .update(corePatch)
+          .eq('id', id)
+          .select()
+          .maybeSingle();
+        data = fallback.data;
+        error = fallback.error;
+      }
+      if (error || !data) {
+        throw new NotFoundException('Consultation request not found');
+      }
+
+      if (reassignedDoctor) {
+        await recordLeadActivity(this.supabase, {
+          leadId: id,
+          actorId: admin.id,
+          actorName: admin.profile?.full_name || null,
+          actorRole: 'admin',
+          activityType: 'doctor_reassigned',
+          note: `Reassigned specialist to ${reassignedDoctor.full_name}`,
+          metadata: {
+            previousDoctorId: existing.doctor_id,
+            newDoctorId: reassignedDoctor.id,
+          },
+        });
+      }
+      if (body.followUpAt) {
+        await recordLeadActivity(this.supabase, {
+          leadId: id,
+          actorId: admin.id,
+          actorName: admin.profile?.full_name || null,
+          actorRole: 'admin',
+          activityType: 'follow_up_scheduled',
+          note: `Next follow-up scheduled for ${new Date(body.followUpAt).toLocaleString()}`,
+        });
+      }
+      if (body.status && body.status !== existing.status) {
+        await recordLeadActivity(this.supabase, {
+          leadId: id,
+          actorId: admin.id,
+          actorName: admin.profile?.full_name || null,
+          actorRole: 'admin',
+          activityType: 'status_change',
+          note: `Pipeline stage updated from ${existing.status} to ${body.status}`,
+        });
+      }
+
+      this.writeAudit(
+        admin,
+        'lead.crm_update',
+        'consultation_requests',
+        id,
+        { status: existing.status, doctor_id: existing.doctor_id },
+        body,
+      );
+      return data;
+    } catch (error) {
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      ) {
+        throw error;
+      }
+      throw new InternalServerErrorException(
+        ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
+  async addLeadNote(
+    admin: AuthUser,
+    id: string,
+    body: {
+      note: string;
+      activityType?: 'note' | 'call' | 'email' | 'follow_up_scheduled';
+      followUpAt?: string;
+    },
+  ) {
+    try {
+      const { data: existing } = await this.supabase.admin
+        .from('consultation_requests')
+        .select('id, status')
+        .eq('id', id)
+        .maybeSingle();
+      if (!existing)
+        throw new NotFoundException('Consultation request not found');
+
+      const activityType = body.activityType || 'note';
+      const nowIso = new Date().toISOString();
+      const patch: Record<string, unknown> = { updated_at: nowIso };
+      if (activityType === 'call' || activityType === 'email') {
+        patch.last_contacted_at = nowIso;
+        if (existing.status === 'New') {
+          patch.status = 'Contacted';
+        }
+      }
+      if (body.followUpAt) {
+        patch.follow_up_at = body.followUpAt;
+      }
+
+      await this.supabase.admin
+        .from('consultation_requests')
+        .update(patch)
+        .eq('id', id);
+
+      await recordLeadActivity(this.supabase, {
+        leadId: id,
+        actorId: admin.id,
+        actorName: admin.profile?.full_name || null,
+        actorRole: 'admin',
+        activityType,
+        note: body.note,
+        metadata: body.followUpAt ? { followUpAt: body.followUpAt } : {},
+      });
+
+      return this.getLeadActivities(id);
+    } catch (error) {
+      if (error instanceof NotFoundException) throw error;
+      throw new InternalServerErrorException(
+        ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
+  async convertConsultationRequestByAdmin(
+    admin: AuthUser,
+    id: string,
+    body?: {
+      doctorId?: string;
+      scheduledDate?: string;
+      scheduledTime?: string;
+    },
+  ) {
+    try {
+      const { data: request } = await this.supabase.admin
+        .from('consultation_requests')
+        .select()
+        .eq('id', id)
+        .maybeSingle();
+      if (!request)
+        throw new NotFoundException('Consultation request not found');
+
+      const targetDoctorId = body?.doctorId || request.doctor_id;
+      const converted = await convertConsultationRequestRecord(
+        {
+          supabase: this.supabase,
+          email: this.email,
+          fxRateService: this.fxRateService,
+          notifications: this.notifications,
+        },
+        {
+          actorUser: admin,
+          actorKind: 'admin',
+          request,
+          targetDoctorId,
+          overrideDate: body?.scheduledDate,
+          overrideTime: body?.scheduledTime,
+        },
+      );
+
+      this.writeAudit(
+        admin,
+        'lead.convert',
+        'consultation_requests',
+        id,
+        { status: request.status },
+        {
+          status: 'Converted',
+          doctor_id: targetDoctorId,
+          appointment_id: converted?.appointment?.id || null,
+        },
+      );
+      return converted;
+    } catch (error) {
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException ||
+        error instanceof ForbiddenException ||
+        error instanceof ConflictException
+      ) {
+        throw error;
+      }
+      throw new InternalServerErrorException(
+        ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
+  async getLeadProviderApplications() {
+    try {
+      const { data } = await this.supabase.admin
+        .from('provider_applications')
+        .select(
+          'id, full_name, email, phone, country_code, specialty, experience_years, clinic_name, registration_no, status, submitted_at, reviewed_at',
+        )
+        .order('submitted_at', { ascending: false })
+        .limit(100);
+      return data || [];
+    } catch {
       throw new InternalServerErrorException(
         ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
       );

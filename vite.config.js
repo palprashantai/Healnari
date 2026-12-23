@@ -88,9 +88,9 @@ export default defineConfig(({ command, mode }) => {
               icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }]
             },
             {
-              name: 'Book ₹799 Consult',
+              name: 'Book Consultation',
               short_name: 'Consult',
-              description: 'Book instant consultation with a doctor',
+              description: 'Book a video or clinic consultation with a specialist',
               url: '/patient-dashboard/find-doctor',
               icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }]
             },
@@ -162,13 +162,24 @@ export default defineConfig(({ command, mode }) => {
       cssCodeSplit: false,
       rollupOptions: {
         output: {
-          manualChunks: {
-            vendor: ['react', 'react-dom', 'react-router-dom'],
-            query: ['@tanstack/react-query'],
-            icons: ['lucide-react'],
-            charts: ['recharts'],
-            forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
-            socket: ['socket.io-client']
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('react-router') || id.includes('/react-dom/') || id.includes('/react/')) {
+              return 'vendor';
+            }
+            if (id.includes('@tanstack/react-query')) return 'query';
+            if (id.includes('lucide-react')) return 'icons';
+            if (id.includes('d3-') || id.includes('victory-vendor') || id.includes('@reduxjs/toolkit') || id.includes('immer')) {
+              return 'charts-vendor';
+            }
+            if (id.includes('recharts')) return 'charts';
+            if (id.includes('react-hook-form') || id.includes('@hookform/resolvers') || id.includes('/zod/')) {
+              return 'forms';
+            }
+            if (id.includes('socket.io-client') || id.includes('engine.io-client')) {
+              return 'socket';
+            }
+            return undefined;
           }
         }
       }

@@ -828,7 +828,6 @@ export class AnalyticsService {
       });
 
       const netRevenue = DecimalMath.subtract(grossGMV, totalRefunds);
-      const totalTxCount = Math.max(1, successfulPaymentsCount);
 
       const aov =
         successfulPaymentsCount > 0
@@ -940,6 +939,7 @@ export class AnalyticsService {
     try {
       const [
         { data: leads },
+        { data: consultationLeads },
         { data: profiles },
         { data: appointments },
         { data: payments },
@@ -947,6 +947,9 @@ export class AnalyticsService {
         this.supabase.admin
           .from('newsletter_subscribers')
           .select('id, created_at'),
+        this.supabase.admin
+          .from('consultation_requests')
+          .select('id, status, created_at'),
         this.supabase.admin
           .from('profiles')
           .select('id, role, full_name, phone, created_at'),
@@ -965,17 +968,19 @@ export class AnalyticsService {
         return t >= dateFilter.start.getTime() && t <= dateFilter.end.getTime();
       };
 
-      // 1. Visitors / Leads baseline
+      // 1. Visitors / Leads baseline (newsletter + public consultation requests + patient signups)
       const newsletterSubscribers = (leads || []).filter((l) =>
         inRange(l.created_at),
+      ).length;
+      const openConsultationLeads = (consultationLeads || []).filter(
+        (c) => c.status !== 'Converted' && inRange(c.created_at),
       ).length;
       const patientSignups = (profiles || []).filter(
         (p) => p.role === ProfileRole.PATIENT && inRange(p.created_at),
       );
 
-      // Estimated total visitors from lead ratio or signup base (at least 1.5x signups if cold)
       const visitorsEstimate = Math.max(
-        newsletterSubscribers + patientSignups.length,
+        newsletterSubscribers + openConsultationLeads + patientSignups.length,
         patientSignups.length > 0 ? patientSignups.length * 3 : 10,
       );
 
@@ -1121,7 +1126,7 @@ export class AnalyticsService {
 
       const pays = payments || [];
       const pyts = payouts || [];
-      const refs = refunds || [];
+      const _refs = refunds || [];
       const apts = appointments || [];
       const aiTx = aiTxns || [];
 

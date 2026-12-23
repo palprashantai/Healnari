@@ -1850,7 +1850,7 @@ function PatientDashboard() {
 
       {/* ═══ HERO GREETING HEADER ══════════════════════════════════════════ */}
       <div className="relative rounded-2xl overflow-hidden bg-[#244C40] border border-[#1B3B31] shadow-card">
-        <div className="relative z-10 px-6 py-6 sm:px-8 sm:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="relative z-10 px-5 py-6 sm:px-8 sm:py-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center gap-4 sm:gap-5">
             {/* User Profile Avatar Ring */}
             <div
@@ -1899,7 +1899,7 @@ function PatientDashboard() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+          <div className="flex items-center gap-2.5 flex-wrap">
             <button
               onClick={() => setShowCarePassModal(true)}
               className="flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-white font-bold px-4 py-2.5 rounded-xl transition-all text-xs shadow-sm active:scale-95"

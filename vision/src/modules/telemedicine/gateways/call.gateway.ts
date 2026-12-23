@@ -178,7 +178,7 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
       }
     }
 
-    client.join(room);
+    void client.join(room);
 
     const roomSockets = await this.server.in(room).fetchSockets();
     const peerAlreadyPresent = roomSockets.some((s) => s.id !== client.id);
@@ -208,7 +208,7 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
         { onConflict: 'appointment_id' },
       );
     if (sessionError) {
-      client.leave(room);
+      void client.leave(room);
       client.data.appointmentId = undefined;
       this.logger.error(
         `Failed to persist consultation join: ${sessionError.message}`,
@@ -368,7 +368,7 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const room = `call:${targetId}`;
     this.logger.log('Consultation participant left the room.');
     client.to(room).emit('call:peer-left', { intentional: true });
-    client.leave(room);
+    void client.leave(room);
     client.data.appointmentId = undefined;
   }
 
@@ -427,7 +427,7 @@ export class CallGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const room = `call:${targetId}`;
     this.logger.log('Doctor completed the consultation.');
     client.to(room).emit('call:doctor-ending');
-    client.leave(room);
+    void client.leave(room);
     client.data.appointmentId = undefined;
   }
 }

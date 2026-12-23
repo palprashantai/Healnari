@@ -401,7 +401,9 @@ export class AiPricingService {
       if (latestPrice && typeof latestPrice.price_version === 'number') {
         nextVersion = latestPrice.price_version + 1;
       }
-    } catch {}
+    } catch {
+      /* fallback to defaults */
+    }
 
     const priceEntry: AiRegionalPrice = {
       plan_id: planId,
@@ -720,7 +722,9 @@ export class AiPricingService {
           payment_gateway: isIndia ? 'cashfree' : 'stripe',
         } as CountryConfig;
       }
-    } catch {}
+    } catch {
+      /* fallback to defaults */
+    }
 
     const fallback = DEFAULT_COUNTRIES[code];
     if (fallback) return fallback;
@@ -754,7 +758,9 @@ export class AiPricingService {
         .order('name');
 
       if (!error && data && data.length > 0) return data as CountryConfig[];
-    } catch {}
+    } catch {
+      /* fallback to defaults */
+    }
     return Object.values(DEFAULT_COUNTRIES);
   }
 
@@ -769,7 +775,9 @@ export class AiPricingService {
         .order('code');
 
       if (!error && data && data.length > 0) return data as CurrencyConfig[];
-    } catch {}
+    } catch {
+      /* fallback to defaults */
+    }
     return Object.values(DEFAULT_CURRENCIES);
   }
 
@@ -903,7 +911,9 @@ export class AiPricingService {
         const foundUsd = allPrices.find((p) => p.currency === 'USD');
         if (foundUsd) priceUsd = Number(foundUsd.base_amount);
       }
-    } catch {}
+    } catch {
+      /* fallback to defaults */
+    }
 
     const currMeta =
       DEFAULT_CURRENCIES[normalizedCurrency] || DEFAULT_CURRENCIES.INR;

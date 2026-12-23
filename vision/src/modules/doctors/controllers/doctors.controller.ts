@@ -144,6 +144,26 @@ export class CreateReviewDto {
   appointmentId?: string;
 }
 
+export class SubmitKycDto {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  registrationFileName?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  governmentIdFileName?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  registrationNo?: string;
+}
+
 @ApiTags('Doctors')
 @Controller('api/doctors')
 export class DoctorsController {
@@ -189,15 +209,7 @@ export class DoctorsController {
       "Submit / record doctor's KYC certificate metadata for admin review",
   })
   @Put('me/kyc')
-  async submitKyc(
-    @CurrentUser() user: AuthUser,
-    @Body()
-    body?: {
-      registrationFileName?: string;
-      governmentIdFileName?: string;
-      registrationNo?: string;
-    },
-  ) {
+  async submitKyc(@CurrentUser() user: AuthUser, @Body() body?: SubmitKycDto) {
     const data = await this.doctorsService.verifyKyc(user, body);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.KYC_SUBMITTED);
   }

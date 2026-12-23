@@ -319,12 +319,24 @@ function DoctorBilling() {
     const computedAvailable = Math.max(0, computedTotalSettled - totalPaidOut);
 
     return {
-      available: (summary?.available && summary.available > 0) ? summary.available : Number(computedAvailable.toFixed(2)),
-      pending: (summary?.pending && summary.pending > 0) ? summary.pending : Number(computedPending.toFixed(2)),
-      pendingCount: summary?.pendingCount || computedPendingCount,
-      thisMonth: (summary?.thisMonth && summary.thisMonth > 0) ? summary.thisMonth : Number(computedThisMonth.toFixed(2)),
-      thisMonthCount: summary?.thisMonthCount || computedThisMonthCount,
-      totalYtd: (summary?.totalYtd && summary.totalYtd > 0) ? summary.totalYtd : Number(computedTotalYtd.toFixed(2)),
+      available:
+        summary?.available !== undefined && summary?.available !== null
+          ? summary.available
+          : Number(computedAvailable.toFixed(2)),
+      pending:
+        summary?.pending !== undefined && summary?.pending !== null
+          ? summary.pending
+          : Number(computedPending.toFixed(2)),
+      pendingCount: summary?.pendingCount ?? computedPendingCount,
+      thisMonth:
+        summary?.thisMonth !== undefined && summary?.thisMonth !== null
+          ? summary.thisMonth
+          : Number(computedThisMonth.toFixed(2)),
+      thisMonthCount: summary?.thisMonthCount ?? computedThisMonthCount,
+      totalYtd:
+        summary?.totalYtd !== undefined && summary?.totalYtd !== null
+          ? summary.totalYtd
+          : Number(computedTotalYtd.toFixed(2)),
     };
   }, [summary, rows, payouts]);
 

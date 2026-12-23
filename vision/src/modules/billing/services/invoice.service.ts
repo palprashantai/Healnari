@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import PDFDocument from 'pdfkit';
 import * as path from 'path';
 import * as fs from 'fs';
-const SVGtoPDF = require('svg-to-pdfkit');
 
 import { SupabaseService } from '@/core/supabase/supabase.service';
 

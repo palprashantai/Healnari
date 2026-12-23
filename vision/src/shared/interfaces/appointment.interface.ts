@@ -24,8 +24,8 @@ export enum CheckInStatus {
 }
 
 export interface QueueLiveOverview {
-  activeConsultation: any | null;
-  nextPatient: any | null;
+  activeConsultation: Record<string, any> | null;
+  nextPatient: Record<string, any> | null;
   waitingQueue: any[];
   upcomingAppointments: any[];
   completedAppointments: any[];

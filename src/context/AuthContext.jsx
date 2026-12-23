@@ -65,21 +65,30 @@ export function AuthProvider({ children }) {
   const loadMe = useCallback(async () => {
     try {
       let tokens = getTokens();
+      let hasCookieSession = false;
+      try {
+        hasCookieSession = sessionStorage.getItem('healnari_cookie_session') === '1';
+      } catch {
+        hasCookieSession = false;
+      }
+
       if (!tokens?.accessToken) {
         // iOS Safari PWA Mitigation: localStorage is cleared after 7 days of inactivity.
-        // Recover the session from IndexedDB which survives the 7-day purge.
+        // Recover the session from IndexedDB or HttpOnly cookie session when active.
         try {
           const recoveredTokens = await readTokensFromIndexedDb();
           if (recoveredTokens?.accessToken) {
             setTokens(recoveredTokens);
             tokens = recoveredTokens;
-          } else {
+          } else if (!hasCookieSession) {
             setAndCacheUser(null);
             return;
           }
         } catch {
-          setAndCacheUser(null);
-          return;
+          if (!hasCookieSession) {
+            setAndCacheUser(null);
+            return;
+          }
         }
       }
       try {
@@ -124,6 +133,7 @@ export function AuthProvider({ children }) {
         body: { email, password, role, ...extra },
       });
       if (user?.id && user.id !== data.user?.id) clearServiceWorkerRuntimeCaches();
+      try { sessionStorage.setItem('healnari_cookie_session', '1'); } catch {}
       setTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken });
       setAndCacheUser(data.user);
       return { user: data.user };
@@ -143,6 +153,7 @@ export function AuthProvider({ children }) {
         body: { email: cleanEmail, password: cleanPassword },
       });
       if (user?.id && user.id !== data.user?.id) clearServiceWorkerRuntimeCaches();
+      try { sessionStorage.setItem('healnari_cookie_session', '1'); } catch {}
       setTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken });
       setAndCacheUser(data.user);
       return { user: data.user };
@@ -158,6 +169,7 @@ export function AuthProvider({ children }) {
     } catch {
       // ignore
     } finally {
+      try { sessionStorage.removeItem('healnari_cookie_session'); } catch {}
       clearTokens();
       setAndCacheUser(null);
       queryClient.clear(); // Abort active queries and wipe cache to prevent 401s after token is gone

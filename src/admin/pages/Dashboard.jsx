@@ -343,7 +343,7 @@ function AdminDashboard() {
     <div className="space-y-6 animate-fade-in pb-12">
       {/* ═══ ADMIN COMMAND CENTER HEADER ═══ */}
       <div className="relative rounded-2xl overflow-hidden bg-[#162E27] border border-[#244C40] shadow-card">
-        <div className="relative z-10 px-6 py-6 sm:px-8 sm:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div className="relative z-10 px-5 py-6 sm:px-8 sm:py-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex items-center gap-4 sm:gap-5">
             {/* Command Icon */}
             <div className="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-2xl sm:text-3xl text-white">
@@ -371,7 +371,7 @@ function AdminDashboard() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0 flex-wrap">
+          <div className="flex items-center gap-3 flex-wrap">
             {/* Real-time Reporting Currency Switcher */}
             <div className="bg-white/15 backdrop-blur-sm p-1 rounded-2xl border border-white/25 flex items-center shadow-xs">
               <button
@@ -774,8 +774,8 @@ function AdminDashboard() {
       {/* Level 4 & 5: Interactive Tabbed Action Queues & Investigation Tables */}
       <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
         {/* Table Header & Tabs */}
-        <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <div className="flex items-center gap-2">
+        <div className="px-4 sm:px-6 py-4 border-b border-slate-100 bg-slate-50/80 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
+          <div className="flex items-center gap-2 flex-wrap">
             <button
               onClick={() => setActiveQueueTab('verifications')}
               className={`px-3.5 py-1.5 text-xs font-extrabold rounded-xl transition-all flex items-center gap-2 ${

@@ -105,12 +105,12 @@ export function MobileAppPromoPopup({ variant = 'patient' }) {
           closing ? 'hn-popup-out' : 'hn-phone-rise'
         }`}
       >
-        {/* Floating Close Button beside phone */}
+        {/* Floating Close Button beside/inside phone so small viewports (320px+) never clip */}
         <button
           type="button"
           onClick={dismiss}
           aria-label="Close mobile preview"
-          className="absolute -top-3 -right-12 sm:-right-14 z-40 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#26352F] shadow-xl border border-white/60 flex items-center justify-center transition-transform active:scale-95"
+          className="absolute top-3 right-3 sm:-top-3 sm:-right-14 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-[#26352F] shadow-xl border border-white/60 flex items-center justify-center transition-transform active:scale-95"
         >
           <X className="w-5 h-5" strokeWidth={2} />
         </button>

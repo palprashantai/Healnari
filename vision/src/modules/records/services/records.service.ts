@@ -415,54 +415,11 @@ export class RecordsService implements OnModuleInit {
 
     // Server-side documented allergy cross-check before inserting/finalizing Rx
     if (validMedicines.length > 0) {
-      const { data: rec } = await this.supabase.admin
-        .from('patient_records')
-        .select('allergies')
-        .eq('patient_id', body.patientId)
-        .is('deleted_at', null)
-        .order('updated_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      const documentedAllergies: string[] = Array.isArray(rec?.allergies)
-        ? rec.allergies.map((a: any) => String(a || '').trim()).filter(Boolean)
-        : [];
-
-      const conflicts: string[] = [];
-      for (const med of validMedicines) {
-        const drugLower = med.medName.toLowerCase().trim();
-        for (const allergy of documentedAllergies) {
-          const allergyLower = allergy.toLowerCase();
-          if (
-            drugLower.includes(allergyLower) ||
-            allergyLower.includes(drugLower)
-          ) {
-            conflicts.push(`${med.medName} (matches "${allergy}")`);
-            continue;
-          }
-          for (const [cls, classDrugs] of Object.entries(
-            ALLERGY_DRUG_CLASSES,
-          )) {
-            const aMatch =
-              allergyLower.includes(cls) ||
-              classDrugs.some((d) => allergyLower.includes(d));
-            const dMatch = classDrugs.some((d) => drugLower.includes(d));
-            if (aMatch && dMatch) {
-              conflicts.push(
-                `${med.medName} (${cls.toUpperCase()} class contraindicated for "${allergy}")`,
-              );
-            }
-          }
-        }
-      }
-
-      if (conflicts.length > 0 && !body.allergyOverrideJustification?.trim()) {
-        throw new BadRequestException({
-          message: `Allergy contraindication detected: ${conflicts.join('; ')}. Document a clinical override justification before issuing.`,
-          errorCode: 'ALLERGY_CONFLICT_DETECTED',
-          conflicts,
-        });
-      }
+      await this.assertNoAllergyConflict(
+        body.patientId,
+        validMedicines.map((m) => ({ medName: m.medName })),
+        body.allergyOverrideJustification,
+      );
     }
 
     let version = 1;
@@ -761,6 +718,62 @@ export class RecordsService implements OnModuleInit {
     return createHash('sha256').update(payload).digest('hex');
   }
 
+  private async assertNoAllergyConflict(
+    patientId: string,
+    medicines: Array<{ medName?: string; med_name?: string }>,
+    overrideJustification?: string,
+  ) {
+    const { data: rec } = await this.supabase.admin
+      .from('patient_records')
+      .select('allergies')
+      .eq('patient_id', patientId)
+      .is('deleted_at', null)
+      .order('updated_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    const documentedAllergies: string[] = Array.isArray(rec?.allergies)
+      ? rec.allergies.map((a: any) => String(a || '').trim()).filter(Boolean)
+      : [];
+    if (documentedAllergies.length === 0) return;
+
+    const conflicts: string[] = [];
+    for (const med of medicines) {
+      const medLabel = String(med.medName || med.med_name || '').trim();
+      if (!medLabel) continue;
+      const drugLower = medLabel.toLowerCase();
+      for (const allergy of documentedAllergies) {
+        const allergyLower = allergy.toLowerCase();
+        if (
+          drugLower.includes(allergyLower) ||
+          allergyLower.includes(drugLower)
+        ) {
+          conflicts.push(`${medLabel} (matches "${allergy}")`);
+          continue;
+        }
+        for (const [cls, classDrugs] of Object.entries(ALLERGY_DRUG_CLASSES)) {
+          const aMatch =
+            allergyLower.includes(cls) ||
+            classDrugs.some((d) => allergyLower.includes(d));
+          const dMatch = classDrugs.some((d) => drugLower.includes(d));
+          if (aMatch && dMatch) {
+            conflicts.push(
+              `${medLabel} (${cls.toUpperCase()} class contraindicated for "${allergy}")`,
+            );
+          }
+        }
+      }
+    }
+
+    if (conflicts.length > 0 && !overrideJustification?.trim()) {
+      throw new BadRequestException({
+        message: `Allergy contraindication detected: ${conflicts.join('; ')}. Document a clinical override justification before issuing.`,
+        errorCode: 'ALLERGY_CONFLICT_DETECTED',
+        conflicts,
+      });
+    }
+  }
+
   async finalizePrescription(user: AuthUser, groupId: string) {
     this.requireVerifiedDoctor(user);
     const { data: existing, error: existingError } = await this.supabase.admin
@@ -787,6 +800,11 @@ export class RecordsService implements OnModuleInit {
         `Cannot finalize a prescription with status "${existing[0].status}".`,
       );
     }
+
+    await this.assertNoAllergyConflict(
+      existing[0].patient_id,
+      existing.map((r) => ({ med_name: r.med_name })),
+    );
 
     const signedAt = new Date().toISOString();
     const signatureHash = this.computeServerSignatureHash(

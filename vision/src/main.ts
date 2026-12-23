@@ -130,4 +130,4 @@ async function bootstrap() {
   const url = await app.getUrl();
   if (swaggerEnabled) console.log(`Swagger docs available at ${url}/api/docs`);
 }
-bootstrap();
+void bootstrap();

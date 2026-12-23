@@ -9,6 +9,10 @@ import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '@/core/decorators/public.decorator';
 import { SupabaseService } from '@/core/supabase/supabase.service';
 import { resolveSupabaseToken } from '@/core/auth/supabase-token.util';
+import {
+  HN_ACCESS_COOKIE,
+  parseCookieValue,
+} from '@/core/auth/auth-cookie.util';
 import { ERROR_MESSAGES } from '@/core/constants/errors.constant';
 
 /** Verifies the Supabase-issued access token on every request and resolves
@@ -30,9 +34,14 @@ export class SupabaseAuthGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest();
     const authHeader: string | undefined = request.headers['authorization'];
-    const token = authHeader?.startsWith('Bearer ')
+    const bearerToken = authHeader?.startsWith('Bearer ')
       ? authHeader.slice(7)
       : undefined;
+    const cookieToken = parseCookieValue(
+      request.headers?.['cookie'],
+      HN_ACCESS_COOKIE,
+    );
+    const token = bearerToken || cookieToken;
     if (!token) throw new UnauthorizedException('Missing bearer token');
 
     const identity = await resolveSupabaseToken(this.supabase.anon, token);

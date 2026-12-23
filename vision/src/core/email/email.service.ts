@@ -53,6 +53,8 @@ const LEGACY_TEMPLATE_MARKERS = [
 // Render and many cloud containers have no IPv6 outbound routing; if an SMTP attempt fails over IPv4,
 // nodemailer's internal address fallback would otherwise attempt IPv6 and trigger ENETUNREACH errors.
 try {
+  // Patch the shared CJS module object directly so all nodemailer transports prefer IPv4
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const shared = require('nodemailer/lib/shared');
   if (shared && shared.networkInterfaces) {
     const ipv4Only: Record<string, any[]> = {};
@@ -421,7 +423,7 @@ export class EmailService implements OnModuleInit {
   /**
    * Validates required SMTP configuration at application startup.
    */
-  async onModuleInit() {
+  onModuleInit() {
     const missing: string[] = [];
     if (!this.smtpHost) missing.push('SMTP_HOST');
     if (!this.smtpUser) missing.push('SMTP_USER');
@@ -978,7 +980,7 @@ export class EmailService implements OnModuleInit {
 
       // Only queue for retry if failure is temporary (e.g. timeout, rate limit)
       if (classified.isTemporary) {
-        this.queueForRetry(preparedPayload);
+        void this.queueForRetry(preparedPayload);
       } else {
         this.logger.warn(
           `Dropping non-retryable SMTP error [${classified.code}] for ${maskEmail(payload.to)}`,
@@ -1282,7 +1284,7 @@ export class EmailService implements OnModuleInit {
             );
 
             if (classified.isTemporary && item.attempts < this.MAX_RETRIES) {
-              this.queueForRetry(item.payload, item.attempts + 1);
+              void this.queueForRetry(item.payload, item.attempts + 1);
             }
           }
         }

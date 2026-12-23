@@ -364,7 +364,21 @@ export class QuickFertilityEstimateDto {
   customLutealPhaseDays?: number;
 }
 
-const ALLOWED_VITAL_KEYS = ['weight', 'bp', 'sugar', 'sleep', 'hirsutism'];
+const ALLOWED_VITAL_KEYS = [
+  'weight',
+  'bp',
+  'sugar',
+  'sleep',
+  'hirsutism',
+  'bbt',
+  'lh',
+  'hotflashes',
+  'mfg_score',
+  'systolic',
+  'diastolic',
+  'fasting_glucose',
+  'postprandial_glucose',
+];
 
 @ApiTags('Patients')
 @Controller('api/patients')

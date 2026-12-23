@@ -24,6 +24,14 @@ import { SupabaseAuthGuard } from '@/core/guards/supabase-auth.guard';
 import { CurrentUser } from '@/core/decorators/current-user.decorator';
 import type { AuthUser } from '@/core/decorators/current-user.decorator';
 import { ProfileRole } from '@/shared/interfaces/profile.interface';
+import {
+  hasAdminPermission,
+  resolveEffectiveAdminPermissions,
+  type AdminPermissionsMap,
+  type AdminRbacAction,
+  type AdminRbacModule,
+  type AdminRoleKey,
+} from '@/modules/admin/admin-rbac';
 import { AiFeatureFlagService } from '@/modules/ai/services/ai-feature-flag.service';
 import { AiUsageService } from '@/modules/ai/services/ai-usage.service';
 import { AiPromptService } from '@/modules/ai/services/ai-prompt.service';
@@ -34,11 +42,7 @@ import { AiCreditLedgerService } from '@/modules/ai/services/ai-credit-ledger.se
 import { SupabaseService } from '@/core/supabase/supabase.service';
 import { ResponseHelper } from '@/core/helpers/response.helper';
 import { SUCCESS_MESSAGES } from '@/core/constants/messages.constant';
-import {
-  PricingSimulationInput,
-  AiRegionalPrice,
-  AiCoupon,
-} from '../interfaces/ai-globalization.interface';
+import { AiCoupon } from '../interfaces/ai-globalization.interface';
 
 export class CreateAiFeatureDto {
   @IsString() name: string;
@@ -198,10 +202,36 @@ export class AiAdminController {
     private readonly supabase: SupabaseService,
   ) {}
 
-  private requireAdmin(user: AuthUser) {
+  private async requireAdmin(
+    user: AuthUser,
+    module: AdminRbacModule = 'settings',
+    action: AdminRbacAction = 'manage',
+  ) {
     if (user.profile.role !== ProfileRole.ADMIN) {
       throw new ForbiddenException(
         'Admin credentials required to access AI control center.',
+      );
+    }
+    const { data } = await this.supabase.admin
+      .from('admin_role_assignments')
+      .select('role_key, permissions_map, is_active')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (data && data.is_active === false) {
+      throw new ForbiddenException(
+        'Administrator access has been suspended. Contact a Super Admin.',
+      );
+    }
+
+    const roleKey = (data?.role_key as AdminRoleKey) || 'super_admin';
+    const permissionsMap = resolveEffectiveAdminPermissions(
+      roleKey,
+      (data?.permissions_map as AdminPermissionsMap) || null,
+    );
+    if (!hasAdminPermission(permissionsMap, module, action)) {
+      throw new ForbiddenException(
+        `Missing required administrator permission: ${module}:${action}`,
       );
     }
   }
@@ -216,7 +246,7 @@ export class AiAdminController {
     @CurrentUser() user: AuthUser,
     @Query('currency') currency?: string,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const data = await this.profitabilityService.getGlobalProfitability(
       currency || 'USD',
     );
@@ -230,7 +260,7 @@ export class AiAdminController {
       'List all supported country configurations, tax rates, and gateways',
   })
   async getCountries(@CurrentUser() user: AuthUser) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const countries = await this.pricingService.getAllCountries();
     return ResponseHelper.success(countries, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -244,7 +274,7 @@ export class AiAdminController {
     @Param('code') code: string,
     @Body() body: UpdateCountryDto,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const current = await this.pricingService.getCountry(code);
     const updated = { ...current, ...body, code: code.toUpperCase() };
 
@@ -262,7 +292,9 @@ export class AiAdminController {
         old_value: current,
         new_value: updated,
       });
-    } catch {}
+    } catch {
+      /* non-blocking audit/fallback */
+    }
 
     return ResponseHelper.success(
       updated,
@@ -275,7 +307,7 @@ export class AiAdminController {
     summary: 'List all ISO 4217 currencies and reporting reference rates',
   })
   async getCurrencies(@CurrentUser() user: AuthUser) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const currencies = await this.pricingService.getAllCurrencies();
     return ResponseHelper.success(currencies, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -289,7 +321,7 @@ export class AiAdminController {
     @Query('currency') currency?: string,
     @Query('includeInactive') includeInactive?: string,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const quotes = await this.pricingService.getAllPlansForMarket(
       country || 'IN',
       currency || 'INR',
@@ -305,7 +337,7 @@ export class AiAdminController {
     @CurrentUser() user: AuthUser,
     @Body() body: CreateAiPlanDto,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const created = await this.pricingService.createPlan(body, {
       id: user.id,
       name: user.profile.full_name || 'Admin',
@@ -322,7 +354,7 @@ export class AiAdminController {
     @Param('id') id: string,
     @Body() body: UpdateAiPlanDto,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const updated = await this.pricingService.updatePlan(id, body, {
       id: user.id,
       name: user.profile.full_name || 'Admin',
@@ -333,7 +365,7 @@ export class AiAdminController {
   @Delete('plans/:id')
   @ApiOperation({ summary: 'Deactivate an AI plan' })
   async deletePlan(@CurrentUser() user: AuthUser, @Param('id') id: string) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     await this.pricingService.deletePlan(id, {
       id: user.id,
       name: user.profile.full_name || 'Admin',
@@ -349,7 +381,7 @@ export class AiAdminController {
     @CurrentUser() user: AuthUser,
     @Body() body: SetRegionalPriceDto,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const { plan_id, country_code, currency, base_amount } = body;
     const priceEntry = await this.pricingService.setRegionalPrice(
       plan_id,
@@ -373,7 +405,7 @@ export class AiAdminController {
     summary: 'List all AI credit top-up packs from DB with INR & USD prices',
   })
   async getCreditPacksAdmin(@CurrentUser() user: AuthUser) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const { data: dbPacks, error: pErr } = await this.supabase.admin
       .from('ai_plans')
       .select('*')
@@ -422,7 +454,7 @@ export class AiAdminController {
     @CurrentUser() user: AuthUser,
     @Body() body: UpsertCreditPackDto,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const { id, name, description, credits, price_inr, price_usd, is_active } =
       body;
 
@@ -515,7 +547,9 @@ export class AiAdminController {
         entity_id: packId,
         new_value: { name, credits, price_inr, price_usd, is_active },
       });
-    } catch {}
+    } catch {
+      /* non-blocking audit/fallback */
+    }
 
     return ResponseHelper.success(
       { packId },
@@ -531,7 +565,7 @@ export class AiAdminController {
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const { data: current } = await this.supabase.admin
       .from('ai_plans')
       .select('is_active')
@@ -566,7 +600,7 @@ export class AiAdminController {
     @CurrentUser() user: AuthUser,
     @Body() body: PricingSimulationDto,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const result = this.pricingService.simulatePricing(body);
     return ResponseHelper.success(result, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -578,7 +612,7 @@ export class AiAdminController {
       'List all dynamic AI features with status, usage type, and plan count',
   })
   async getFeatureFlags(@CurrentUser() user: AuthUser) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const flags = await this.featureFlagService.getAllFlags();
     const plans = await this.pricingService.getAllPlans();
 
@@ -605,7 +639,7 @@ export class AiAdminController {
     @CurrentUser() user: AuthUser,
     @Body() body: CreateAiFeatureDto,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const created = await this.featureFlagService.createFlag(body, {
       id: user.id,
       name: user.profile.full_name || 'Admin',
@@ -622,7 +656,7 @@ export class AiAdminController {
     @Param('key') key: string,
     @Body() body: UpdateAiFeatureDto,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const updated = await this.featureFlagService.updateFlag(key, body, {
       id: user.id,
       name: user.profile.full_name || 'Admin',
@@ -639,7 +673,7 @@ export class AiAdminController {
     @Param('key') key: string,
     @Query('force') force?: string,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const result = await this.featureFlagService.archiveFlag(
       key,
       {
@@ -659,7 +693,7 @@ export class AiAdminController {
     @CurrentUser() user: AuthUser,
     @Param('key') key: string,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const impactedPlans = await this.featureFlagService.checkPlanImpact(key);
     return ResponseHelper.success(
       { featureKey: key, impactedPlans },
@@ -676,7 +710,7 @@ export class AiAdminController {
     @CurrentUser() user: AuthUser,
     @Query('days') days?: string,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const stats = await this.usageService.getUsageStats(
       days ? Number(days) : 30,
     );
@@ -688,7 +722,7 @@ export class AiAdminController {
     summary: 'Get AI unit cost, token economics, and gross margin dashboard',
   })
   async getCostDashboard(@CurrentUser() user: AuthUser) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const dashboard = await this.usageService.getCostDashboard();
     return ResponseHelper.success(dashboard, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -698,7 +732,7 @@ export class AiAdminController {
     summary: 'Get AI paywall conversion funnel and doctor clinical metrics',
   })
   async getFunnelStats(@CurrentUser() user: AuthUser) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const funnel = await this.analyticsService.getFunnelStats();
     return ResponseHelper.success(funnel, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -707,7 +741,7 @@ export class AiAdminController {
   @Get('prompts')
   @ApiOperation({ summary: 'List all versioned prompt templates' })
   async getPromptTemplates(@CurrentUser() user: AuthUser) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const prompts = await this.promptService.listAllTemplates();
     return ResponseHelper.success(prompts, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
@@ -718,7 +752,7 @@ export class AiAdminController {
     @CurrentUser() user: AuthUser,
     @Body() body: SavePromptTemplateDto,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const saved = await this.promptService.saveTemplate(body);
     return ResponseHelper.success(
       saved,
@@ -730,7 +764,7 @@ export class AiAdminController {
   @Get('coupons')
   @ApiOperation({ summary: 'List all promotional discount coupons' })
   async getCoupons(@CurrentUser() user: AuthUser) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     try {
       const { data } = await this.supabase.admin
         .from('ai_coupons')
@@ -739,7 +773,9 @@ export class AiAdminController {
       if (data && data.length > 0) {
         return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
       }
-    } catch {}
+    } catch {
+      /* non-blocking audit/fallback */
+    }
 
     const sampleCoupons: AiCoupon[] = [
       {
@@ -788,7 +824,7 @@ export class AiAdminController {
     @CurrentUser() user: AuthUser,
     @Body() body: CreateCouponDto,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     try {
       await this.supabase.admin.from('ai_coupons').insert({
         code: body.code.toUpperCase(),
@@ -800,7 +836,9 @@ export class AiAdminController {
         max_uses: body.max_uses || 1000,
         valid_until: body.valid_until || null,
       });
-    } catch {}
+    } catch {
+      /* non-blocking audit/fallback */
+    }
 
     return ResponseHelper.success(body, 'Coupon created successfully.');
   }
@@ -812,7 +850,7 @@ export class AiAdminController {
     @Param('code') code: string,
     @Body() body: UpdateCouponDto,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const cleanCode = code.toUpperCase().trim();
     try {
       await this.supabase.admin
@@ -821,7 +859,9 @@ export class AiAdminController {
           ...body,
         })
         .eq('code', cleanCode);
-    } catch {}
+    } catch {
+      /* non-blocking audit/fallback */
+    }
 
     return ResponseHelper.success(
       { code: cleanCode, ...body },
@@ -835,14 +875,16 @@ export class AiAdminController {
     @CurrentUser() user: AuthUser,
     @Param('code') code: string,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     const cleanCode = code.toUpperCase().trim();
     try {
       await this.supabase.admin
         .from('ai_coupons')
         .delete()
         .eq('code', cleanCode);
-    } catch {}
+    } catch {
+      /* non-blocking audit/fallback */
+    }
 
     return ResponseHelper.success(
       { code: cleanCode },
@@ -859,7 +901,7 @@ export class AiAdminController {
     @CurrentUser() user: AuthUser,
     @Query('limit') limit?: string,
   ) {
-    this.requireAdmin(user);
+    await this.requireAdmin(user, 'settings', 'manage');
     try {
       const { data } = await this.supabase.admin
         .from('ai_admin_audit_logs')
@@ -870,7 +912,9 @@ export class AiAdminController {
       if (data && data.length > 0) {
         return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
       }
-    } catch {}
+    } catch {
+      /* non-blocking audit/fallback */
+    }
 
     const defaultAuditLogs = [
       {

@@ -16,11 +16,6 @@ export enum AiPlanId {
   PATIENT_PLAN_1 = 'patient_plan_1',
   PATIENT_PLAN_2 = 'patient_plan_2',
   PATIENT_PLAN_3 = 'patient_plan_3',
-  // Backwards compatibility aliases
-  DOCTOR_FREE = 'doctor_plan_1',
-  DOCTOR_PRO = 'doctor_plan_2',
-  PATIENT_FREE = 'patient_plan_1',
-  PATIENT_PREMIUM = 'patient_plan_2',
 }
 
 export interface AiFeatureFlag {
@@ -35,7 +30,12 @@ export interface AiFeatureFlag {
   applicable_roles: string[];
   credit_cost: number;
   usage_type?:
-    'messages' | 'documents' | 'credits' | 'generations' | 'calls' | string;
+    | 'messages'
+    | 'documents'
+    | 'credits'
+    | 'generations'
+    | 'calls'
+    | (string & {});
   unit?: string;
   is_system?: boolean;
   status?: 'active' | 'inactive' | 'archived';

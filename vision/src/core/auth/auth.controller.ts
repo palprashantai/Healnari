@@ -7,9 +7,12 @@ import {
   Headers,
   Post,
   Put,
+  Req,
+  Res,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { Throttle } from '@nestjs/throttler';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
@@ -35,6 +38,13 @@ import {
   MinLength,
 } from 'class-validator';
 import { AuthService } from '@/core/auth/auth.service';
+import {
+  HN_ACCESS_COOKIE,
+  HN_REFRESH_COOKIE,
+  clearAuthSessionCookies,
+  parseCookieValue,
+  setAuthSessionCookies,
+} from '@/core/auth/auth-cookie.util';
 import { ERROR_MESSAGES } from '@/core/constants/errors.constant';
 import { ResponseHelper } from '@/core/helpers/response.helper';
 import { SUCCESS_MESSAGES } from '@/core/constants/messages.constant';
@@ -171,9 +181,10 @@ export class LoginDto {
 }
 
 export class RefreshDto {
-  @ApiProperty()
+  @ApiProperty({ required: false })
+  @IsOptional()
   @IsString()
-  refreshToken: string;
+  refreshToken?: string;
 }
 
 export class UpdateMeDto {
@@ -374,8 +385,12 @@ export class AuthController {
   @Throttle({ default: { limit: 8, ttl: 60000 } })
   @ApiOperation({ summary: 'Register a new patient or doctor account' })
   @Post('register')
-  async register(@Body() body: RegisterDto) {
+  async register(
+    @Body() body: RegisterDto,
+    @Res({ passthrough: true }) res?: Response,
+  ) {
     const result = await this.authService.register(body);
+    setAuthSessionCookies(res, result?.accessToken, result?.refreshToken);
     return ResponseHelper.success(result, SUCCESS_MESSAGES.USER_REGISTERED);
   }
 
@@ -383,8 +398,12 @@ export class AuthController {
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @ApiOperation({ summary: 'Log in with email + password' })
   @Post('login')
-  async login(@Body() body: LoginDto) {
+  async login(
+    @Body() body: LoginDto,
+    @Res({ passthrough: true }) res?: Response,
+  ) {
     const result = await this.authService.login(body.email, body.password);
+    setAuthSessionCookies(res, result?.accessToken, result?.refreshToken);
     return ResponseHelper.success(result, SUCCESS_MESSAGES.LOGIN_SUCCESS);
   }
 
@@ -413,20 +432,41 @@ export class AuthController {
   @Public()
   @ApiOperation({ summary: 'Exchange a refresh token for a new access token' })
   @Post('refresh')
-  async refresh(@Body() body: RefreshDto) {
-    const result = await this.authService.refresh(body.refreshToken);
+  async refresh(
+    @Body() body: RefreshDto,
+    @Req() req?: Request,
+    @Res({ passthrough: true }) res?: Response,
+  ) {
+    const cookieRefresh = parseCookieValue(
+      req?.headers?.['cookie'],
+      HN_REFRESH_COOKIE,
+    );
+    const refreshToken = body?.refreshToken || cookieRefresh;
+    if (!refreshToken) {
+      throw new BadRequestException('Refresh token is required');
+    }
+    const result = await this.authService.refresh(refreshToken);
+    setAuthSessionCookies(res, result?.accessToken, result?.refreshToken);
     return ResponseHelper.success(result, SUCCESS_MESSAGES.LOGIN_SUCCESS);
   }
 
   @ApiOperation({ summary: 'Log out and invalidate session' })
   @Post('logout')
-  async logout(@Headers('authorization') authHeader?: string) {
-    if (authHeader) {
-      const token = authHeader.replace(/^Bearer\s+/i, '');
-      if (token) {
-        await this.authService.logout(token);
-      }
+  async logout(
+    @Headers('authorization') authHeader?: string,
+    @Req() req?: Request,
+    @Res({ passthrough: true }) res?: Response,
+  ) {
+    const bearerToken = authHeader?.replace(/^Bearer\s+/i, '');
+    const cookieToken = parseCookieValue(
+      req?.headers?.['cookie'],
+      HN_ACCESS_COOKIE,
+    );
+    const token = bearerToken || cookieToken;
+    if (token) {
+      await this.authService.logout(token);
     }
+    clearAuthSessionCookies(res);
     return ResponseHelper.success(null, 'Logged out successfully');
   }
 

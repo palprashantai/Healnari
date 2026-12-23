@@ -25,6 +25,9 @@ import {
   IsIn,
   IsArray,
   IsNumber,
+  IsEmail,
+  IsInt,
+  Matches,
   Min,
   Max,
   IsBoolean,
@@ -33,6 +36,7 @@ import {
   IsUUID,
   IsObject,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
 import { AdminService } from '@/modules/admin/services/admin.service';
 import { AnalyticsService } from '@/modules/admin/services/analytics.service';
 import type {
@@ -831,9 +835,208 @@ export class UpdateGlobalCommissionDto {
 }
 
 export class UpdateLeadStatusDto {
-  @ApiProperty({ enum: ['New', 'Contacted', 'Converted', 'Closed'] })
-  @IsIn(['New', 'Contacted', 'Converted', 'Closed'])
+  @ApiProperty({
+    enum: ['New', 'Contacted', 'Qualified', 'Follow Up', 'Converted', 'Closed'],
+  })
+  @IsIn(['New', 'Contacted', 'Qualified', 'Follow Up', 'Converted', 'Closed'])
   status: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  note?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  closedReason?: string;
+}
+
+export class AdminUpdateLeadDto {
+  @ApiProperty({
+    required: false,
+    enum: ['New', 'Contacted', 'Qualified', 'Follow Up', 'Converted', 'Closed'],
+  })
+  @IsOptional()
+  @IsIn(['New', 'Contacted', 'Qualified', 'Follow Up', 'Converted', 'Closed'])
+  status?: string;
+
+  @ApiProperty({ required: false, enum: ['High', 'Normal', 'Low'] })
+  @IsOptional()
+  @IsIn(['High', 'Normal', 'Low'])
+  priority?: 'High' | 'Normal' | 'Low';
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsUUID()
+  doctorId?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  internalNotes?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  followUpAt?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  closedReason?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'preferredDate must be in YYYY-MM-DD format',
+  })
+  preferredDate?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  preferredTime?: string;
+}
+
+export class AddLeadNoteDto {
+  @ApiProperty()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MinLength(1)
+  @MaxLength(2000)
+  note: string;
+
+  @ApiProperty({
+    required: false,
+    enum: ['note', 'call', 'email', 'follow_up_scheduled'],
+  })
+  @IsOptional()
+  @IsIn(['note', 'call', 'email', 'follow_up_scheduled'])
+  activityType?: 'note' | 'call' | 'email' | 'follow_up_scheduled';
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  followUpAt?: string;
+}
+
+export class CreateAdminLeadDto {
+  @ApiProperty()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  name: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
+  @IsEmail()
+  email?: string;
+
+  @ApiProperty()
+  @Matches(/^[0-9+\s\-()]{7,20}$/, {
+    message: 'mobile must be a valid contact number',
+  })
+  mobile: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsInt()
+  @Min(12)
+  @Max(100)
+  age?: number;
+
+  @ApiProperty()
+  @IsString()
+  @MaxLength(2000)
+  concern: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  specialtyRecommendation?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsUUID()
+  doctorId?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'preferredDate must be in YYYY-MM-DD format',
+  })
+  preferredDate?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  preferredTime?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  source?: string;
+
+  @ApiProperty({ required: false, enum: ['High', 'Normal', 'Low'] })
+  @IsOptional()
+  @IsIn(['High', 'Normal', 'Low'])
+  priority?: 'High' | 'Normal' | 'Low';
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  notes?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(10)
+  country?: string;
+}
+
+export class AdminConvertLeadDto {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsUUID()
+  doctorId?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'scheduledDate must be in YYYY-MM-DD format',
+  })
+  scheduledDate?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  scheduledTime?: string;
+}
+
+export class UpdateSubscriberStatusDto {
+  @ApiProperty({ enum: ['Subscribed', 'Unsubscribed'] })
+  @IsIn(['Subscribed', 'Unsubscribed'])
+  status: 'Subscribed' | 'Unsubscribed';
 }
 
 export class AdminUpdateAppointmentStatusDto {
@@ -866,6 +1069,14 @@ export class AdminUpdateAppointmentStatusDto {
   @IsString()
   @MaxLength(500)
   reason?: string;
+}
+
+export class TestEmailDto {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(254)
+  recipient?: string;
 }
 
 @ApiTags('Admin')
@@ -1791,9 +2002,21 @@ export class AdminController {
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
   }
 
-  // ─── Public Leads (newsletter + consultation requests from the marketing site) ──
+  // ─── Public Leads (newsletter, consultation CRM & provider funnel) ──
+  @Get('leads/overview')
+  @ApiOperation({ summary: 'Lead management KPI summary and funnel metrics' })
+  async getLeadsOverview(@CurrentUser() user: AuthUser) {
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'view',
+    );
+    const data = await this.adminService.getLeadsOverview();
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
+  }
+
   @Get('leads/newsletter')
-  @ApiOperation({ summary: 'All newsletter subscribers' })
+  @ApiOperation({ summary: 'All newsletter and content lead subscribers' })
   async getNewsletterSubscribers(@CurrentUser() user: AuthUser) {
     await this.adminService.requireAdminPermission(
       user,
@@ -1804,18 +2027,87 @@ export class AdminController {
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
+  @Put('leads/newsletter/:id/status')
+  @ApiOperation({ summary: 'Update subscriber opt-in status' })
+  async updateSubscriberStatus(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: UpdateSubscriberStatusDto,
+  ) {
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'manage',
+    );
+    const data = await this.adminService.updateSubscriberStatus(
+      user,
+      id,
+      body.status,
+    );
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
+  }
+
   @Get('leads/consultation-requests')
   @ApiOperation({
     summary:
-      'All consultation requests from the public symptom-checker / booking flow',
+      'All consultation requests from the public funnel and manual intake with CRM filters',
   })
-  async getConsultationRequests(@CurrentUser() user: AuthUser) {
+  async getConsultationRequests(
+    @CurrentUser() user: AuthUser,
+    @Query('status') status?: string,
+    @Query('source') source?: string,
+    @Query('priority') priority?: string,
+    @Query('search') search?: string,
+    @Query('overdueOnly') overdueOnly?: string,
+  ) {
     await this.adminService.requireAdminPermission(
       user,
       'notifications',
       'view',
     );
-    const data = await this.adminService.getConsultationRequests();
+    const data = await this.adminService.getConsultationRequests({
+      status,
+      source,
+      priority,
+      search,
+      overdueOnly: overdueOnly === 'true',
+    });
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
+  }
+
+  @Post('leads/consultation-requests')
+  @ApiOperation({
+    summary:
+      'Log a manual inbound consultation lead (phone / WhatsApp / walk-in)',
+  })
+  async createManualConsultationLead(
+    @CurrentUser() user: AuthUser,
+    @Body() body: CreateAdminLeadDto,
+  ) {
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'create',
+    );
+    const data = await this.adminService.createManualConsultationLead(
+      user,
+      body,
+    );
+    return ResponseHelper.success(data, 'Consultation lead logged cleanly.');
+  }
+
+  @Get('leads/consultation-requests/:id/activities')
+  @ApiOperation({ summary: 'Activity timeline for a consultation request' })
+  async getConsultationRequestActivities(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'view',
+    );
+    const data = await this.adminService.getLeadActivities(id);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
@@ -1836,8 +2128,90 @@ export class AdminController {
     const data = await this.adminService.updateConsultationRequestStatus(
       id,
       body.status,
+      user,
+      body.note,
+      body.closedReason,
     );
     return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
+  }
+
+  @Put('leads/consultation-requests/:id')
+  @ApiOperation({
+    summary:
+      'Update lead CRM fields (status, priority, assigned doctor, notes, follow-up)',
+  })
+  async updateConsultationRequestCrm(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: AdminUpdateLeadDto,
+  ) {
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'manage',
+    );
+    const data = await this.adminService.updateConsultationRequestCrm(
+      user,
+      id,
+      body,
+    );
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
+  }
+
+  @Post('leads/consultation-requests/:id/notes')
+  @ApiOperation({ summary: 'Log a follow-up note, call, or email on a lead' })
+  async addConsultationRequestNote(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: AddLeadNoteDto,
+  ) {
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'manage',
+    );
+    const data = await this.adminService.addLeadNote(user, id, body);
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_UPDATED);
+  }
+
+  @Post('leads/consultation-requests/:id/convert')
+  @ApiOperation({
+    summary:
+      'Convert a qualified lead into a patient portal account and approved consultation',
+  })
+  async convertConsultationRequestByAdmin(
+    @CurrentUser() user: AuthUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body?: AdminConvertLeadDto,
+  ) {
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'manage',
+    );
+    const data = await this.adminService.convertConsultationRequestByAdmin(
+      user,
+      id,
+      body,
+    );
+    return ResponseHelper.success(
+      data,
+      'Lead converted to patient consultation.',
+    );
+  }
+
+  @Get('leads/provider-applications')
+  @ApiOperation({
+    summary: 'Specialist supply leads submitted on the provider landing page',
+  })
+  async getLeadProviderApplications(@CurrentUser() user: AuthUser) {
+    await this.adminService.requireAdminPermission(
+      user,
+      'notifications',
+      'view',
+    );
+    const data = await this.adminService.getLeadProviderApplications();
+    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
   }
 
   // ─── Analytics ────────────────────────────────────────────────────
@@ -1981,12 +2355,9 @@ export class AdminController {
   @ApiOperation({
     summary: 'Send test email and verify delivery provider diagnostics',
   })
-  async testEmail(
-    @CurrentUser() user: AuthUser,
-    @Body('recipient') recipient?: string,
-  ) {
+  async testEmail(@CurrentUser() user: AuthUser, @Body() body?: TestEmailDto) {
     await this.adminService.requireAdminPermission(user, 'settings', 'edit');
-    const targetEmail = recipient || user.email;
+    const targetEmail = body?.recipient || user.email;
     if (!targetEmail) {
       throw new BadRequestException('Recipient email is required');
     }

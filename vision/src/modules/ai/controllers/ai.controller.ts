@@ -666,7 +666,9 @@ export class AiController {
         userPlan: billing.userPlan,
         durationMs,
         disclaimer:
-          user.profile.role === 'patient' ? PATIENT_DISCLAIMER : undefined,
+          user.profile.role === ProfileRole.PATIENT
+            ? PATIENT_DISCLAIMER
+            : undefined,
       },
     };
 

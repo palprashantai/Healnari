@@ -8,6 +8,7 @@ import {
   Res,
   Headers,
   Req,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiProperty } from '@nestjs/swagger';
 import {
@@ -172,15 +173,15 @@ export class BillingController {
     @Req() req?: Request,
   ) {
     const isProduction = process.env.NODE_ENV === 'production';
-    if (isProduction && (!signature || !timestamp)) {
-      return {
-        ok: false,
-        error: 'Webhook signature and timestamp required in production',
-      };
+    const requiresSignature = isProduction || this.cashfreeService.isConfigured;
+
+    if (requiresSignature && (!signature || !timestamp)) {
+      throw new UnauthorizedException(
+        'Webhook signature and timestamp are required.',
+      );
     }
 
-    // If Cashfree signature header is present, verify authenticity
-    if (signature && timestamp) {
+    if (signature || timestamp || requiresSignature) {
       const rawBodyBuffer = (req as any)?.rawBody as Buffer | undefined;
       const rawBody = rawBodyBuffer
         ? rawBodyBuffer.toString('utf8')
@@ -191,7 +192,7 @@ export class BillingController {
         timestamp,
       );
       if (!isValid) {
-        return { ok: false, error: 'Invalid webhook signature' };
+        throw new UnauthorizedException('Invalid webhook signature');
       }
     }
 

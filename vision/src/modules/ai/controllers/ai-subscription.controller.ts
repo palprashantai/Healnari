@@ -28,13 +28,14 @@ import { AiUsageService } from '@/modules/ai/services/ai-usage.service';
 import { AiFeatureFlagService } from '@/modules/ai/services/ai-feature-flag.service';
 import { ResponseHelper } from '@/core/helpers/response.helper';
 import { SUCCESS_MESSAGES } from '@/core/constants/messages.constant';
+import { ProfileRole } from '@/shared/interfaces/profile.interface';
 import { ERROR_MESSAGES, ERROR_CODES } from '@/core/constants/errors.constant';
 
 export class ActivateTopUpDto {
   @ApiProperty({ example: 'ai_topup_123456789' })
   @IsString()
   @IsNotEmpty()
-  @Matches(/^[a-zA-Z0-9_\-]+$/, {
+  @Matches(/^[a-zA-Z0-9_-]+$/, {
     message: 'orderId must be a valid alphanumeric order identifier',
   })
   orderId: string;
@@ -172,7 +173,7 @@ export class AiSubscriptionController {
     const subscription = await this.subscriptionService.getSubscription(user);
     const totalCredits =
       subscription.monthly_ai_credits ||
-      (user.profile?.role === 'doctor' ? 25 : 15);
+      (user.profile?.role === ProfileRole.DOCTOR ? 25 : 15);
     const creditsUsed = subscription.credits_used || 0;
     const creditsRemaining = Math.max(0, totalCredits - creditsUsed);
 
@@ -591,8 +592,8 @@ export class AiSubscriptionController {
       'Get user role-tailored AI feature catalog with token costs and launch routes',
   })
   async getFeaturesCatalog(@CurrentUser() user: AuthUser) {
-    const role = user.profile?.role || 'patient';
-    const isDoctor = role === 'doctor';
+    const role = user.profile?.role || ProfileRole.PATIENT;
+    const isDoctor = role === ProfileRole.DOCTOR;
 
     // 1. Fetch user's active subscription and plan from DB
     const sub = await this.subscriptionService.getSubscription(user);

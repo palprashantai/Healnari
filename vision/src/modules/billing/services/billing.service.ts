@@ -14,10 +14,7 @@ import { InvoiceService } from '@/modules/billing/services/invoice.service';
 import { NotificationsService } from '@/modules/notifications/services/notifications.service';
 import { EmailService } from '@/core/email/email.service';
 import { AppointmentsService } from '@/modules/appointments/services/appointments.service';
-import {
-  Appointment,
-  AppointmentStatus,
-} from '@/shared/interfaces/appointment.interface';
+import { AppointmentStatus } from '@/shared/interfaces/appointment.interface';
 import { ProfileRole } from '@/shared/interfaces/profile.interface';
 import { AuthUser } from '@/core/decorators/current-user.decorator';
 import { ERROR_MESSAGES, ERROR_CODES } from '@/core/constants/errors.constant';
@@ -252,14 +249,14 @@ export class BillingService {
       this.supabase.admin
         .from('payments')
         .select(
-          'amount, currency, base_amount, base_currency, doctor_payout_amount, doctor_payout_currency, provider_payout_amount, provider_payout_currency, created_at',
+          'amount, currency, cf_order_id, base_amount, base_currency, doctor_payout_amount, doctor_payout_currency, provider_payout_amount, provider_payout_currency, created_at',
         )
         .eq('doctor_id', user.id)
         .eq('status', 'Paid'),
       this.supabase.admin
         .from('payments')
         .select(
-          'amount, currency, base_amount, base_currency, doctor_payout_amount, doctor_payout_currency, provider_payout_amount, provider_payout_currency, created_at',
+          'amount, currency, cf_order_id, base_amount, base_currency, doctor_payout_amount, doctor_payout_currency, provider_payout_amount, provider_payout_currency, created_at',
         )
         .eq('doctor_id', user.id)
         .eq('status', 'Pending'),
@@ -285,8 +282,13 @@ export class BillingService {
     const pendingRows = pending || [];
     const outgoingRows = outgoing || [];
 
-    const totalEarned = DecimalMath.sum(
-      paidRows.map((p) => this.getPayoutInCurrency(p, docCurrency)),
+    // Only online Cashfree-settled payments (`cf_order_id IS NOT NULL`) are
+    // eligible for platform withdrawal — matches `getAvailableBalance()`.
+    const gatewayPaidRows = paidRows.filter(
+      (p) => p.cf_order_id !== null && p.cf_order_id !== undefined,
+    );
+    const totalGatewayEarned = DecimalMath.sum(
+      gatewayPaidRows.map((p) => this.getPayoutInCurrency(p, docCurrency)),
     );
     const totalOut = DecimalMath.sum(
       outgoingRows.map((p) => {
@@ -303,7 +305,10 @@ export class BillingService {
         }
       }),
     );
-    const available = Math.max(0, DecimalMath.subtract(totalEarned, totalOut));
+    const available = Math.max(
+      0,
+      DecimalMath.subtract(totalGatewayEarned, totalOut),
+    );
 
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -779,7 +784,7 @@ export class BillingService {
         'INR',
     );
 
-    this.notifications.create(payment.patient_id, {
+    void this.notifications.create(payment.patient_id, {
       type: 'payment_success',
       title: 'Payment Successful',
       message: `${formattedAmount} paid for your ${payment.service}${payment.doctorName ? ` with Dr. ${payment.doctorName}` : ''}. Tap to view receipt.`,
@@ -791,7 +796,7 @@ export class BillingService {
     });
 
     if (payment.doctor_id) {
-      this.notifications.create(payment.doctor_id, {
+      void this.notifications.create(payment.doctor_id, {
         type: 'payment_received',
         title: 'Payment Received',
         message: `${formattedAmount} received from ${payment.patientName || 'a patient'} for ${payment.service}.`,
@@ -942,8 +947,12 @@ export class BillingService {
         commission_rate: payout.commissionRate,
         platform_fee_amount: payout.commissionAmount,
         platform_fee_currency: currency,
+        platform_commission_amount: payout.commissionAmount,
+        platform_commission_currency: currency,
         provider_payout_amount: payout.providerPayoutAmount,
         provider_payout_currency: currency,
+        doctor_payout_amount: payout.providerPayoutAmount,
+        doctor_payout_currency: currency,
 
         status: body.status,
         method: body.method,

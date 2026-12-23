@@ -15,6 +15,7 @@ import { SupabaseService } from '@/core/supabase/supabase.service';
 import { PatientsService } from '@/modules/patients/services/patients.service';
 import { AiOrchestrator } from '@/modules/ai/services/ai-orchestrator.service';
 import type { AuthUser } from '@/core/decorators/current-user.decorator';
+import { ProfileRole } from '@/shared/interfaces/profile.interface';
 
 /**
  * Server-side allow-list for /api/chat.
@@ -24,8 +25,6 @@ export const ALLOWED_QUERY_ENTITIES: Record<string, { select: string[] }> = {
   PatientRecord: { select: ['id', 'blood_group'] },
   Appointment: { select: ['id', 'scheduled_date', 'status'] },
 };
-
-const MAX_TAKE = 25;
 
 /** Mirrors QuickFertilityEstimateDto — the same three inputs the Fertility
  * page's "Quick Estimate" form asks for, gathered conversationally instead.
@@ -108,14 +107,6 @@ const logBiomarkersDeclaration: FunctionDeclaration = {
     required: ['date'],
   },
 } as any as FunctionDeclaration;
-
-function isPlainScalar(value: unknown): value is string | number | boolean {
-  return (
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    typeof value === 'boolean'
-  );
-}
 
 const searchClinicalKnowledgeBaseDeclaration: FunctionDeclaration = {
   name: 'searchClinicalKnowledgeBase',
@@ -367,7 +358,7 @@ For perimenopause: Cycles may be unpredictable; irregular periods in this life s
     const call = result.response.functionCalls()?.[0];
 
     if (call) {
-      if (!user || user.profile.role !== 'patient') {
+      if (!user || user.profile.role !== ProfileRole.PATIENT) {
         const text =
           "I can do that once you're signed in as a patient — please log in and ask me again.";
         return { text, history: await chat.getHistory() };
@@ -1353,7 +1344,9 @@ Return ONLY valid JSON matching this schema:
         if (jsonMatch) {
           return JSON.parse(jsonMatch[0]);
         }
-      } catch {}
+      } catch {
+        /* fallback to raw result */
+      }
       return fallback;
     }
   }

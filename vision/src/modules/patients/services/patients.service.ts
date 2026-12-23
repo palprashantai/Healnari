@@ -310,7 +310,8 @@ export class PatientsService {
       );
     }
 
-    // Reuse an existing patient profile instead of failing for returning walk-ins.
+    // Reuse an existing patient profile instead of failing for returning walk-ins,
+    // while strictly enforcing cross-doctor PHI isolation (never expose another doctor's notes/Rx/labs).
     if (rawEmail) {
       const { data: existingByEmail } = await this.supabase.admin
         .from('profiles')
@@ -325,19 +326,36 @@ export class PatientsService {
             errorCode: ERROR_CODES.CONFLICT_DUPLICATE_EMAIL,
           });
         }
-        const { data: rec } = await this.supabase.admin
-          .from('patient_records')
-          .select()
-          .eq('patient_id', existingByEmail.id)
-          .is('deleted_at', null)
-          .maybeSingle();
-        if (rec && !rec.created_by_doctor_id) {
-          await this.supabase.admin
+        const hasRel = await this.hasCareRelationship(
+          user.id,
+          existingByEmail.id,
+        );
+        if (hasRel) {
+          const { data: rec } = await this.supabase.admin
             .from('patient_records')
-            .update({ created_by_doctor_id: user.id })
-            .eq('patient_id', existingByEmail.id);
+            .select()
+            .eq('patient_id', existingByEmail.id)
+            .is('deleted_at', null)
+            .maybeSingle();
+          return this.assemble(existingByEmail as Profile, rec || null);
         }
-        return this.assemble(existingByEmail as Profile, rec || null);
+        return {
+          profile: {
+            id: existingByEmail.id,
+            role: existingByEmail.role,
+            full_name: existingByEmail.full_name,
+            phone: existingByEmail.phone || null,
+            email: existingByEmail.email || null,
+            avatar_url: existingByEmail.avatar_url || null,
+          },
+          record: null,
+          prescriptions: [],
+          lab_reports: [],
+          clinical_notes: [],
+          payments: [],
+          vitals: {},
+          existingExternalPatient: true,
+        };
       }
     }
 
@@ -349,19 +367,35 @@ export class PatientsService {
         .eq('role', ProfileRole.PATIENT)
         .maybeSingle();
       if (existingByPhone) {
-        const { data: rec } = await this.supabase.admin
-          .from('patient_records')
-          .select()
-          .eq('patient_id', existingByPhone.id)
-          .is('deleted_at', null)
-          .maybeSingle();
-        if (rec && !rec.created_by_doctor_id) {
-          await this.supabase.admin
+        const hasRel = await this.hasCareRelationship(
+          user.id,
+          existingByPhone.id,
+        );
+        if (hasRel) {
+          const { data: rec } = await this.supabase.admin
             .from('patient_records')
-            .update({ created_by_doctor_id: user.id })
-            .eq('patient_id', existingByPhone.id);
+            .select()
+            .eq('patient_id', existingByPhone.id)
+            .is('deleted_at', null)
+            .maybeSingle();
+          return this.assemble(existingByPhone as Profile, rec || null);
         }
-        return this.assemble(existingByPhone as Profile, rec || null);
+        return {
+          profile: {
+            id: existingByPhone.id,
+            role: existingByPhone.role,
+            full_name: existingByPhone.full_name,
+            phone: existingByPhone.phone || null,
+            avatar_url: existingByPhone.avatar_url || null,
+          },
+          record: null,
+          prescriptions: [],
+          lab_reports: [],
+          clinical_notes: [],
+          payments: [],
+          vitals: {},
+          existingExternalPatient: true,
+        };
       }
     }
 

@@ -85,7 +85,7 @@ export class DoctorsCronService {
           const docName = doc?.full_name || 'Doctor';
 
           // 1. In-App Notification & Web Push
-          this.notifications
+          await this.notifications
             .create(doctorId, {
               type: 'doctor_daily_agenda',
               title: `Good morning, Dr. ${docName}`,
@@ -124,7 +124,7 @@ export class DoctorsCronService {
               )
               .join('');
 
-            this.email
+            await this.email
               .sendTemplateEmail({
                 templateKey: 'doctor_daily_agenda',
                 to: doc.email,

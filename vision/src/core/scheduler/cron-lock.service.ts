@@ -35,7 +35,7 @@ export class CronLockService {
   async runWithLock<T = any>(
     jobName: string,
     jobFn: () => Promise<T>,
-    options: {
+    _options: {
       category?: string;
       displayName?: string;
     } = {},
@@ -134,7 +134,9 @@ export class CronLockService {
           await this.supabase.admin.rpc('release_advisory_lock', {
             key: lockKey,
           });
-        } catch {}
+        } catch {
+          /* best-effort lock/telemetry */
+        }
       }
     }
   }
@@ -159,7 +161,9 @@ export class CronLockService {
         details: log.details || {},
         created_at: new Date().toISOString(),
       });
-    } catch {}
+    } catch {
+      /* best-effort lock/telemetry */
+    }
   }
 
   private async updateLastRunAt(name: string) {
@@ -168,6 +172,8 @@ export class CronLockService {
         .from('cron_configurations')
         .update({ last_run_at: new Date().toISOString() })
         .eq('name', name);
-    } catch {}
+    } catch {
+      /* best-effort lock/telemetry */
+    }
   }
 }

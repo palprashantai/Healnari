@@ -68,7 +68,7 @@ export class DecimalMath {
   static multiply(
     amount: number | string,
     rate: number | string,
-    decimals = 2,
+    _decimals = 2,
   ): number {
     const numAmount = Number(amount || 0);
     const numRate = Number(rate || 0);
@@ -82,7 +82,7 @@ export class DecimalMath {
   static divide(
     amount: number | string,
     divisor: number | string,
-    decimals = 2,
+    _decimals = 2,
   ): number {
     const numAmount = Number(amount || 0);
     const numDivisor = Number(divisor || 1);
@@ -97,7 +97,7 @@ export class DecimalMath {
   static percentage(
     amount: number | string,
     percent: number | string,
-    decimals = 2,
+    _decimals = 2,
   ): number {
     const numAmount = Number(amount || 0);
     const numPercent = Number(percent || 0);

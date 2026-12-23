@@ -119,7 +119,7 @@ export class PrescriptionsCronService {
           const medName = rx.med_name || 'Medication';
 
           // 1. In-App + Web Push
-          this.notifications
+          await this.notifications
             .create(rx.patient_id, {
               type: 'prescription_refill_due',
               title: 'Prescription Refill Reminder',
@@ -138,7 +138,7 @@ export class PrescriptionsCronService {
 
           // 2. Transactional Email Reminder via database-managed template
           if (patient?.email) {
-            this.email
+            await this.email
               .sendTemplateEmail({
                 templateKey: 'prescription_refill_reminder',
                 to: patient.email,
@@ -324,7 +324,9 @@ export class PrescriptionsCronService {
               );
               if (match) adviceByAptId.set(rx.appointment_id, match[1].trim());
             }
-          } catch {}
+          } catch {
+            /* fallback if JSON parse fails */
+          }
         }
       });
 
