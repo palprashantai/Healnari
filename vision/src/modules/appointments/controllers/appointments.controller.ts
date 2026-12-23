@@ -76,6 +76,24 @@ export class CreateAppointmentDto {
   @IsString()
   @MaxLength(10)
   currency?: string;
+
+  @ApiProperty({ required: false, example: '2026-12-01' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  lastPeriodDate?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  pregnancyStatus?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  knownAllergies?: string;
 }
 
 export class UpdateStatusDto {

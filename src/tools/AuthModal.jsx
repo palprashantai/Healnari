@@ -24,7 +24,7 @@ function AuthModal({ onClose, initialEmail = '', initialRole = 'patient', initia
   const [gender, setGender] = useState('Female');
   const [specialty, setSpecialty] = useState('Gynaecologist & Obstetrician');
   const [regNo, setRegNo] = useState('');
-  const [agreeTerms, setAgreeTerms] = useState(true);
+  const [agreeTerms, setAgreeTerms] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
 
   const [submitting, setSubmitting] = useState(false);

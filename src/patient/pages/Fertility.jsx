@@ -824,6 +824,9 @@ function PatientFertility() {
                         <div className="bg-black/10 inline-block px-3 py-1.5 rounded-xl mt-2 backdrop-blur-sm border border-white/10">
                            <p className="text-emerald-50 text-[13px] font-medium">Peak day: <strong className="text-white font-black">{formatDate(prediction.estimatedOvulationDate)}</strong></p>
                         </div>
+                        <p className="text-[11px] text-white/90 mt-3 leading-relaxed bg-black/15 rounded-xl px-3 py-2 border border-white/15">
+                          Estimate only — does not confirm ovulation and must never be used to prevent pregnancy.
+                        </p>
                     </div>
                   </div>
                   

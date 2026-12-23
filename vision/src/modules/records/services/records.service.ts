@@ -31,6 +31,50 @@ const LAB_REPORTS_BUCKET = 'lab-reports';
 const PATIENT_DOCUMENTS_BUCKET = 'patient-documents';
 const ALLOWED_LAB_REPORT_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 
+const ALLERGY_DRUG_CLASSES: Record<string, string[]> = {
+  penicillin: [
+    'penicillin',
+    'amoxicillin',
+    'augmentin',
+    'ampicillin',
+    'piperacillin',
+    'cloxacillin',
+    'amox',
+  ],
+  sulfa: [
+    'sulfamethoxazole',
+    'bactrim',
+    'septra',
+    'sulfasalazine',
+    'dapsone',
+    'sulfa',
+  ],
+  nsaids: [
+    'aspirin',
+    'ibuprofen',
+    'naproxen',
+    'diclofenac',
+    'mefenamic',
+    'indomethacin',
+    'ketorolac',
+    'combiflam',
+  ],
+  macrolides: [
+    'azithromycin',
+    'clarithromycin',
+    'erythromycin',
+    'roxithromycin',
+  ],
+  cephalosporins: [
+    'cefixime',
+    'cefpodoxime',
+    'cephalexin',
+    'ceftriaxone',
+    'cefuroxime',
+  ],
+  iodine: ['povidone-iodine', 'betadine', 'iodine'],
+};
+
 @Injectable()
 export class RecordsService implements OnModuleInit {
   private readonly logger = new Logger(RecordsService.name);
@@ -366,6 +410,58 @@ export class RecordsService implements OnModuleInit {
         throw new BadRequestException(
           'Every medication needs an explicit dose, schedule, and duration before it can be issued.',
         );
+      }
+    }
+
+    // Server-side documented allergy cross-check before inserting/finalizing Rx
+    if (validMedicines.length > 0) {
+      const { data: rec } = await this.supabase.admin
+        .from('patient_records')
+        .select('allergies')
+        .eq('patient_id', body.patientId)
+        .is('deleted_at', null)
+        .order('updated_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      const documentedAllergies: string[] = Array.isArray(rec?.allergies)
+        ? rec.allergies.map((a: any) => String(a || '').trim()).filter(Boolean)
+        : [];
+
+      const conflicts: string[] = [];
+      for (const med of validMedicines) {
+        const drugLower = med.medName.toLowerCase().trim();
+        for (const allergy of documentedAllergies) {
+          const allergyLower = allergy.toLowerCase();
+          if (
+            drugLower.includes(allergyLower) ||
+            allergyLower.includes(drugLower)
+          ) {
+            conflicts.push(`${med.medName} (matches "${allergy}")`);
+            continue;
+          }
+          for (const [cls, classDrugs] of Object.entries(
+            ALLERGY_DRUG_CLASSES,
+          )) {
+            const aMatch =
+              allergyLower.includes(cls) ||
+              classDrugs.some((d) => allergyLower.includes(d));
+            const dMatch = classDrugs.some((d) => drugLower.includes(d));
+            if (aMatch && dMatch) {
+              conflicts.push(
+                `${med.medName} (${cls.toUpperCase()} class contraindicated for "${allergy}")`,
+              );
+            }
+          }
+        }
+      }
+
+      if (conflicts.length > 0 && !body.allergyOverrideJustification?.trim()) {
+        throw new BadRequestException({
+          message: `Allergy contraindication detected: ${conflicts.join('; ')}. Document a clinical override justification before issuing.`,
+          errorCode: 'ALLERGY_CONFLICT_DETECTED',
+          conflicts,
+        });
       }
     }
 
@@ -894,8 +990,8 @@ export class RecordsService implements OnModuleInit {
         : isYogaOnly || isYoga
           ? `${providerTitle} has formulated your custom movement and yoga protocol. Tap to review your routine.`
           : isHolisticPlan
-            ? `${providerTitle} has formulated your personalized care protocol. Tap to review.`
-            : `${providerTitle} has issued your prescription${body.diagnosis ? ` for ${body.diagnosis}` : ''}${medicineCount ? ` (${medicineCount} medication${medicineCount > 1 ? 's' : ''})` : ''}. Tap to review your instructions.`;
+            ? `${providerTitle} has formulated your personalized care protocol. Open HealNari securely to review.`
+            : `${providerTitle} has issued a new clinical prescription${medicineCount ? ` (${medicineCount} medication${medicineCount > 1 ? 's' : ''})` : ''}. Open HealNari securely to review details.`;
 
     await this.notifications
       .create(body.patientId, {

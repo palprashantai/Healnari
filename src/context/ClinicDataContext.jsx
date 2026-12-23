@@ -407,6 +407,7 @@ export function ClinicDataProvider({ children }) {
           version: rx.version || 1,
           amendedFromId: rx.amendedFromId,
           amendmentReason: rx.amendmentReason,
+          allergyOverrideJustification: rx.allergyOverrideJustification,
           signedAt: rx.signedAt,
           signatureHash: rx.signatureHash,
           medicines: (rx.medicines || []).map(m => ({
@@ -703,6 +704,9 @@ export function ClinicDataProvider({ children }) {
         reason: partial.reason || '',
         country: partial.country || undefined,
         currency: partial.currency || undefined,
+        lastPeriodDate: partial.lastPeriodDate || undefined,
+        pregnancyStatus: partial.pregnancyStatus || undefined,
+        knownAllergies: partial.knownAllergies || undefined,
       };
       const res = await apiFetch('/appointments', { method: 'POST', body: aptParams });
       const newApt = adaptAppointment(res);
@@ -942,9 +946,12 @@ export function ClinicDataProvider({ children }) {
     }
   }, [waitlist]);
 
-  const verifyKyc = useCallback(async () => {
+  const verifyKyc = useCallback(async (payload) => {
     try {
-      await apiFetch('/doctors/me/kyc', { method: 'PUT' });
+      await apiFetch('/doctors/me/kyc', {
+        method: 'PUT',
+        ...(payload ? { body: payload } : {}),
+      });
       setKycSubmitted(true);
     } catch (err) {
       console.error('Failed to submit KYC', err);

@@ -180,6 +180,16 @@ export class CreatePrescriptionDto {
   amendmentReason?: string;
 
   @ApiProperty({
+    required: false,
+    description:
+      'Mandatory clinician justification when prescribing despite a documented patient allergy conflict',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  allergyOverrideJustification?: string;
+
+  @ApiProperty({
     type: [MedicineLineDto],
     required: false,
     description:

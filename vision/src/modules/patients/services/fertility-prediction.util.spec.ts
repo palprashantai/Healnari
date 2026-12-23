@@ -62,4 +62,15 @@ describe('cycle prediction calculations', () => {
     const result = computeQuickEstimate('2024-02-29', 5, 28, false);
     expect(result.nextPeriodEstimate).toBe('2024-03-28');
   });
+
+  it('does not classify PCOS or long/short manual cycles as regular and warns against contraception use', () => {
+    const pcosManual = computeQuickEstimate('2026-01-01', 5, 28, true);
+    expect(pcosManual.classification).toBe('irregular');
+    expect(pcosManual.confidenceScore).toBe(0.35);
+    expect(pcosManual.message.toLowerCase()).toContain('prevent pregnancy');
+
+    const longManual = computeQuickEstimate('2026-01-01', 5, 45, false);
+    expect(longManual.classification).toBe('irregular');
+    expect(longManual.confidenceScore).toBe(0.35);
+  });
 });

@@ -18,7 +18,7 @@ import {
   CheckInStatus,
   QueueLiveOverview,
 } from '@/shared/interfaces/appointment.interface';
-import { Profile, ProfileRole } from '@/shared/interfaces/profile.interface';
+import { ProfileRole } from '@/shared/interfaces/profile.interface';
 
 /**
  * Deterministically parses 12h/24h time strings like '10:00 AM', '9:30 AM', '12:15 PM'
@@ -173,62 +173,64 @@ export class AppointmentsService {
   }
 
   private typeLabel(type: AppointmentType | string) {
-    return type === AppointmentType.VIDEO
+    return String(type) === String(AppointmentType.VIDEO)
       ? 'video consultation'
       : 'clinic visit';
   }
 
-  private async withNames(appointments: any[]) {
-    if (!appointments.length) return [];
-    return appointments.map((a) => {
-      // If the join hasn't been applied (e.g. from an old cache or non-joined query), fallback gracefully
-      const pName = a.patient?.full_name || 'Patient';
-      const dName = a.doctor?.full_name || 'Doctor';
-      const pAvatar = a.patient?.avatar_url || null;
-      const dAvatar = a.doctor?.avatar_url || null;
+  private withNames(appointments: any[]): Promise<any[]> {
+    if (!appointments.length) return Promise.resolve([]);
+    return Promise.resolve(
+      appointments.map((a) => {
+        // If the join hasn't been applied (e.g. from an old cache or non-joined query), fallback gracefully
+        const pName = a.patient?.full_name || 'Patient';
+        const dName = a.doctor?.full_name || 'Doctor';
+        const pAvatar = a.patient?.avatar_url || null;
+        const dAvatar = a.doctor?.avatar_url || null;
 
-      const pricingLock = extractPricingLock(a);
-      const cleanNotes = stripPricingLockFromNotes(a.notes || a.reason);
+        const pricingLock = extractPricingLock(a);
+        const cleanNotes = stripPricingLockFromNotes(a.notes || a.reason);
 
-      const out = {
-        ...a,
-        notes: cleanNotes,
-        reason: cleanNotes || a.reason,
-        fee:
-          pricingLock?.patient_payable_amount ??
-          a.patient_payable_amount ??
-          a.fee ??
-          ((a.currency || 'INR') === 'USD' ? 29 : 799),
-        base_fee_amount:
-          pricingLock?.base_fee_amount ??
-          a.base_fee_amount ??
-          a.fee ??
-          ((a.currency || 'INR') === 'USD' ? 29 : 799),
-        base_fee_currency:
-          pricingLock?.base_fee_currency ??
-          a.base_fee_currency ??
-          a.currency ??
-          'INR',
-        patient_payable_amount:
-          pricingLock?.patient_payable_amount ??
-          a.patient_payable_amount ??
-          a.fee ??
-          ((a.currency || 'INR') === 'USD' ? 29 : 799),
-        patient_payable_currency:
-          pricingLock?.patient_payable_currency ??
-          a.patient_payable_currency ??
-          a.currency ??
-          'INR',
-        exchange_rate: pricingLock?.exchange_rate ?? a.exchange_rate ?? 1.0,
-        patientName: pName,
-        doctorName: dName,
-        patientAvatarUrl: pAvatar,
-        doctorAvatarUrl: dAvatar,
-      };
-      delete out.patient;
-      delete out.doctor;
-      return out;
-    });
+        const out = {
+          ...a,
+          notes: cleanNotes,
+          reason: cleanNotes || a.reason,
+          fee:
+            pricingLock?.patient_payable_amount ??
+            a.patient_payable_amount ??
+            a.fee ??
+            ((a.currency || 'INR') === 'USD' ? 29 : 799),
+          base_fee_amount:
+            pricingLock?.base_fee_amount ??
+            a.base_fee_amount ??
+            a.fee ??
+            ((a.currency || 'INR') === 'USD' ? 29 : 799),
+          base_fee_currency:
+            pricingLock?.base_fee_currency ??
+            a.base_fee_currency ??
+            a.currency ??
+            'INR',
+          patient_payable_amount:
+            pricingLock?.patient_payable_amount ??
+            a.patient_payable_amount ??
+            a.fee ??
+            ((a.currency || 'INR') === 'USD' ? 29 : 799),
+          patient_payable_currency:
+            pricingLock?.patient_payable_currency ??
+            a.patient_payable_currency ??
+            a.currency ??
+            'INR',
+          exchange_rate: pricingLock?.exchange_rate ?? a.exchange_rate ?? 1.0,
+          patientName: pName,
+          doctorName: dName,
+          patientAvatarUrl: pAvatar,
+          doctorAvatarUrl: dAvatar,
+        };
+        delete out.patient;
+        delete out.doctor;
+        return out;
+      }),
+    );
   }
 
   async list(user: AuthUser) {
@@ -425,7 +427,54 @@ export class AppointmentsService {
       exchange_rate_timestamp: rateTimestamp,
     };
 
-    const notesWithLock = embedPricingLock(body.reason, pricingLock);
+    const intakeLines = [
+      body.lastPeriodDate ? `LMP: ${body.lastPeriodDate}` : null,
+      body.pregnancyStatus
+        ? `Pregnancy/Lactation: ${body.pregnancyStatus}`
+        : null,
+      body.knownAllergies ? `Allergies: ${body.knownAllergies}` : null,
+    ].filter(Boolean);
+    const enrichedReason =
+      intakeLines.length > 0
+        ? [body.reason?.trim(), `[Pre-Visit Intake] ${intakeLines.join(' | ')}`]
+            .filter(Boolean)
+            .join('\n')
+        : body.reason;
+
+    if (body.knownAllergies?.trim()) {
+      const parsedAllergies = body.knownAllergies
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (parsedAllergies.length > 0) {
+        try {
+          const { data: rec } = await this.supabase.admin
+            .from('patient_records')
+            .select('id, allergies')
+            .eq('patient_id', user.id)
+            .is('deleted_at', null)
+            .order('updated_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (rec?.id) {
+            const existing = Array.isArray(rec.allergies) ? rec.allergies : [];
+            const merged = Array.from(
+              new Set([...existing, ...parsedAllergies]),
+            );
+            await this.supabase.admin
+              .from('patient_records')
+              .update({ allergies: merged })
+              .eq('id', rec.id);
+          }
+        } catch (err: any) {
+          this.logger.warn(
+            `Unable to sync booking intake allergies for ${user.id}: ${err?.message || err}`,
+          );
+        }
+      }
+    }
+
+    const notesWithLock = embedPricingLock(enrichedReason, pricingLock);
 
     const { data: saved, error: insertError } = await this.supabase.admin
       .from('appointments')
@@ -436,7 +485,7 @@ export class AppointmentsService {
         type: body.type,
         scheduled_date: body.scheduledDate,
         scheduled_time: body.scheduledTime,
-        reason: body.reason,
+        reason: enrichedReason,
         notes: notesWithLock,
         status: AppointmentStatus.REQUESTED,
         country: patientResolved.country,
@@ -1421,7 +1470,9 @@ export class AppointmentsService {
             variables: {
               patientName: patientProfile.full_name || 'Patient',
               doctorName: appointment.doctorName,
-              dashboardUrl: this.email.getUrl('/patient-dashboard/appointments'),
+              dashboardUrl: this.email.getUrl(
+                '/patient-dashboard/appointments',
+              ),
             },
             entityType: 'appointment',
             entityId: appointment.id,
@@ -2382,7 +2433,9 @@ export class AppointmentsService {
               doctorName: docName,
               delayMinutes,
               scheduledTime: timeByPatient.get(pe.id) || 'Today',
-              dashboardUrl: this.email.getUrl('/patient-dashboard/appointments'),
+              dashboardUrl: this.email.getUrl(
+                '/patient-dashboard/appointments',
+              ),
             },
             entityType: 'appointment_delay',
             entityId: `${user.id}_${today}_${pe.id}`,
@@ -2726,12 +2779,18 @@ export class AppointmentsService {
 
           await Promise.all(
             unpaid.map(async (a: any) => {
-              this.notifications.create(a.patient_id, {
-                type: 'appointment_cancelled',
-                title: 'Consultation Request Expired',
-                message: `Your consultation request with Dr. ${a.doctor?.full_name || 'your doctor'} has expired because payment was not completed within the time window. You can rebook whenever you are ready.`,
-                data: { appointmentId: a.id, path: '/doctors' },
-              });
+              await this.notifications
+                .create(a.patient_id, {
+                  type: 'appointment_cancelled',
+                  title: 'Consultation Request Expired',
+                  message: `Your consultation request with Dr. ${a.doctor?.full_name || 'your doctor'} has expired because payment was not completed within the time window. You can rebook whenever you are ready.`,
+                  data: { appointmentId: a.id, path: '/doctors' },
+                })
+                .catch((e: any) =>
+                  this.logger.warn(
+                    `Failed to send unpaid cancellation notification to ${a.patient_id}: ${e?.message || e}`,
+                  ),
+                );
 
               if (this.email.isConfigured && a.patient?.email) {
                 const when = a.scheduled_date

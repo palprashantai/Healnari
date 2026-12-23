@@ -1428,4 +1428,111 @@ describe('StaffService RBAC, HRMS & Isolation Boundaries', () => {
       ),
     ).rejects.toThrow('does not have "prescriptions.create" permission');
   });
+
+  it('scopes staffTeamOverview slices by role permissions (billing never sees prepQueue, nurse never sees collections)', async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const billingMembership = {
+      id: 'mem-bill',
+      doctor_id: 'doctor-1',
+      staff_user_id: 'bill-user',
+      role_key: 'billing',
+      status: 'active',
+      permissions_map: {
+        dashboard: ['view'],
+        billing: ['view', 'manage'],
+        payments: ['view', 'create'],
+      },
+      permissions: [],
+    };
+    const nurseMembership = {
+      id: 'mem-nurse',
+      doctor_id: 'doctor-1',
+      staff_user_id: 'nurse-user',
+      role_key: 'nurse',
+      status: 'active',
+      permissions_map: {
+        dashboard: ['view'],
+        vitals: ['view', 'create'],
+        appointments: ['view'],
+      },
+      permissions: [],
+    };
+
+    const mockFromFor = (membership: any) =>
+      jest.fn((table: string) => {
+        const node: any = {
+          select: jest.fn(() => node),
+          eq: jest.fn(() => node),
+          is: jest.fn(() => node),
+          gte: jest.fn(() => node),
+          order: jest.fn(() => node),
+          limit: jest.fn(() => node),
+          insert: jest.fn().mockResolvedValue({ error: null }),
+          maybeSingle: jest
+            .fn()
+            .mockResolvedValue({ data: membership, error: null }),
+          then: (resolve: any, reject?: any) => {
+            if (table === 'payments') {
+              return Promise.resolve({
+                data: [
+                  {
+                    id: 'pay-1',
+                    amount: 800,
+                    currency: 'INR',
+                    status: 'Paid',
+                    payment_method: 'cash',
+                    created_at: `${today}T09:00:00Z`,
+                  },
+                ],
+                error: null,
+              }).then(resolve, reject);
+            }
+            if (table === 'appointments') {
+              return Promise.resolve({
+                data: [
+                  {
+                    id: 'apt-1',
+                    patient_name: 'Ananya',
+                    scheduled_date: today,
+                    scheduled_time: '10:00',
+                    status: 'Waiting',
+                  },
+                ],
+                error: null,
+              }).then(resolve, reject);
+            }
+            return Promise.resolve({ data: [], error: null }).then(
+              resolve,
+              reject,
+            );
+          },
+        };
+        return node;
+      });
+
+    const billSvc = new StaffService(
+      { admin: { from: mockFromFor(billingMembership) } } as any,
+      {} as any,
+    );
+    const billOv = await billSvc.staffTeamOverview(
+      { ...user('staff'), id: 'bill-user' },
+      'doctor-1',
+    );
+    expect(billOv.todayCollectionAmount).toBe(800);
+    expect(billOv.prepQueuePreview).toEqual([]);
+    expect(billOv.pendingVitalsCount).toBe(0);
+
+    const nurseSvc = new StaffService(
+      { admin: { from: mockFromFor(nurseMembership) } } as any,
+      {} as any,
+    );
+    const nurseOv = await nurseSvc.staffTeamOverview(
+      { ...user('staff'), id: 'nurse-user' },
+      'doctor-1',
+    );
+    expect(nurseOv.pendingVitalsCount).toBe(1);
+    expect(nurseOv.prepQueuePreview).toHaveLength(1);
+    expect(nurseOv.todayCollectionAmount).toBe(0);
+    expect(nurseOv.recentTransactionsPreview).toEqual([]);
+  });
 });

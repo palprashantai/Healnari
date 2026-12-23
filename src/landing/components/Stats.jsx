@@ -32,8 +32,8 @@ function Stats() {
           </div>
         ))}
       </div>
-      <p className="text-[10px] text-slate-400 font-semibold text-center mt-3">
-        *Based on self-reported outcomes from HealNari patients who completed a minimum 12-week personalised protocol (n=patients on record). Outcomes are self-assessed and individual results vary significantly based on condition severity, adherence, and baseline health status. This is not a clinical trial result.
+      <p className="text-[11px] text-[#58685F] font-medium text-center mt-3">
+        HealNari connects patients with council-verified women’s health clinicians for teleconsultations, digital prescriptions, and structured care plans.
       </p>
     </section>
   );

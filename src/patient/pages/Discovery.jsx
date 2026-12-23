@@ -58,6 +58,9 @@ function BookingModal({ doc, patientCountry = 'IN', isOpen, onClose, toast, addA
   const [slots, setSlots] = useState([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [notes, setNotes] = useState('');
+  const [lastPeriodDate, setLastPeriodDate] = useState('');
+  const [pregnancyStatus, setPregnancyStatus] = useState('');
+  const [knownAllergies, setKnownAllergies] = useState('');
   const [booking, setBooking] = useState(false);
   const [bookedApt, setBookedApt] = useState(null);
 
@@ -79,9 +82,18 @@ function BookingModal({ doc, patientCountry = 'IN', isOpen, onClose, toast, addA
   const confirm = async () => {
     setBooking(true);
     try {
-      const apt = await addAppointment({ doctorId: doc.id, type, date, time: slot, reason: notes });
+      const apt = await addAppointment({
+        doctorId: doc.id,
+        type,
+        date,
+        time: slot,
+        reason: notes,
+        lastPeriodDate: lastPeriodDate || undefined,
+        pregnancyStatus: pregnancyStatus || undefined,
+        knownAllergies: knownAllergies.trim() || undefined,
+      });
       setBookedApt(apt);
-      toast(`Consultation request submitted! Dr. ${doc.name} will review and accept your request. You can pay to confirm once approved.`, 'success');
+      toast(`Consultation request submitted! Dr. ${doc.name} will confirm availability, then you can pay from My Appointments.`, 'success');
       reset();
     } catch (err) {
       toast(err.message || 'Failed to book appointment. Please try again.', 'error');
@@ -90,7 +102,16 @@ function BookingModal({ doc, patientCountry = 'IN', isOpen, onClose, toast, addA
     }
   };
 
-  const reset = () => { setStep(1); setSlot(''); setNotes(''); setBookedApt(null); onClose(); };
+  const reset = () => {
+    setStep(1);
+    setSlot('');
+    setNotes('');
+    setLastPeriodDate('');
+    setPregnancyStatus('');
+    setKnownAllergies('');
+    setBookedApt(null);
+    onClose();
+  };
 
   if (!doc) return null;
   return (
@@ -184,46 +205,79 @@ function BookingModal({ doc, patientCountry = 'IN', isOpen, onClose, toast, addA
             )}
           </div>
 
-          {/* Notes */}
+          {/* Notes & Pre-Visit Intake */}
           <div>
-            <label htmlFor="booking-notes" className="text-xs font-bold text-slate-500 mb-1.5 block">Consultation Notes (optional)</label>
+            <label htmlFor="booking-notes" className="text-xs font-bold text-[#26352F] mb-1.5 block">Main Health Concern (optional)</label>
             <textarea id="booking-notes" rows={2} value={notes} onChange={e => setNotes(e.target.value)}
-              placeholder="Describe your concerns briefly..."
-              className="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-aubergine-300 resize-none" />
+              placeholder="Describe your symptoms or questions for the doctor..."
+              className="w-full border border-[#E5E9E3] rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#789985] resize-none" />
           </div>
 
+          <details className="bg-[#F6F4EC] border border-[#E5E9E3] rounded-xl p-3 text-xs">
+            <summary className="font-bold text-[#244C40] cursor-pointer select-none">
+              + Pre-Visit Women’s Health Context (Optional — helps doctor prepare)
+            </summary>
+            <div className="mt-3 space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="text-[11px] font-semibold text-[#58685F] block mb-1">Last Menstrual Period (LMP)</label>
+                  <input type="date" max={todayLocalStr()} value={lastPeriodDate} onChange={e => setLastPeriodDate(e.target.value)}
+                    className="w-full border border-[#E5E9E3] bg-white rounded-lg px-2.5 py-1.5 text-xs text-[#26352F]" />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-[#58685F] block mb-1">Pregnancy / Lactation Status</label>
+                  <select value={pregnancyStatus} onChange={e => setPregnancyStatus(e.target.value)}
+                    className="w-full border border-[#E5E9E3] bg-white rounded-lg px-2.5 py-1.5 text-xs text-[#26352F]">
+                    <option value="">Select (optional)...</option>
+                    <option value="Not Pregnant">Not Pregnant</option>
+                    <option value="Trying to Conceive">Trying to Conceive</option>
+                    <option value="Pregnant">Currently Pregnant</option>
+                    <option value="Breastfeeding">Breastfeeding / Postpartum</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-[#58685F] block mb-1">Known Drug Allergies</label>
+                <input value={knownAllergies} onChange={e => setKnownAllergies(e.target.value)}
+                  placeholder="e.g. Penicillin, Sulfa, Ibuprofen (leave blank if none)"
+                  className="w-full border border-[#E5E9E3] bg-white rounded-lg px-2.5 py-1.5 text-xs text-[#26352F]" />
+              </div>
+            </div>
+          </details>
+
           <button disabled={!slot} onClick={() => setStep(2)}
-            className="w-full bg-aubergine-600 disabled:opacity-40 hover:bg-aubergine-700 text-white font-bold py-3 rounded-xl text-sm transition-colors">
-            Review & Pay →
+            className="w-full bg-[#244C40] disabled:opacity-40 hover:bg-[#1b3a30] text-white font-bold py-3 rounded-xl text-sm transition-colors">
+            Review Request Summary →
           </button>
         </div>
       )}
 
       {step === 2 && (
         <div className="space-y-4">
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs space-y-2">
-            <div className="flex justify-between"><span className="text-slate-500">Doctor</span><span className="font-bold text-slate-800">{doc.name}</span></div>
-            <div className="flex justify-between"><span className="text-slate-500">Type</span><span className="font-bold text-slate-800">{type}</span></div>
-            <div className="flex justify-between"><span className="text-slate-500">Date</span><span className="font-bold text-slate-800">{date}</span></div>
-            <div className="flex justify-between"><span className="text-slate-500">Slot</span><span className="font-bold text-slate-800">{slot}</span></div>
+          <div className="bg-[#F6F4EC] border border-[#E5E9E3] rounded-xl p-4 text-xs space-y-2">
+            <div className="flex justify-between"><span className="text-[#58685F]">Doctor</span><span className="font-bold text-[#26352F]">{doc.name}</span></div>
+            <div className="flex justify-between"><span className="text-[#58685F]">Type</span><span className="font-bold text-[#26352F]">{type}</span></div>
+            <div className="flex justify-between"><span className="text-[#58685F]">Date</span><span className="font-bold text-[#26352F]">{date}</span></div>
+            <div className="flex justify-between"><span className="text-[#58685F]">Slot</span><span className="font-bold text-[#26352F]">{slot}</span></div>
             <div className="flex justify-between items-center">
-              <span className="text-slate-500">Payable Fee</span>
+              <span className="text-[#58685F]">Consultation Fee (due after approval)</span>
               <div className="text-right">
-                <span className="font-black text-aubergine-800 text-sm">{pricing.formattedPayable}</span>
+                <span className="font-black text-[#244C40] text-sm">{pricing.formattedPayable}</span>
                 {pricing.hasConversion && (
-                  <p className="text-[10px] text-slate-400">{pricing.baseDisclosure}</p>
+                  <p className="text-[10px] text-[#58685F]">{pricing.baseDisclosure}</p>
                 )}
               </div>
             </div>
-            <p className="text-[10px] text-slate-500 pt-2 border-t border-slate-200">
-              🔒 Your booking uses your authenticated HealNari account.
+            <p className="text-[11px] text-[#58685F] pt-2 border-t border-[#E5E9E3]">
+              No payment is charged now. Once {doc.name} accepts your request, you can complete checkout securely under My Appointments.
             </p>
           </div>
 
           <div className="flex gap-3">
-            <button onClick={() => setStep(1)} disabled={booking} className="flex-1 border border-slate-200 text-slate-600 font-bold py-3 rounded-xl text-sm hover:bg-slate-50 transition-colors disabled:opacity-40">← Back</button>
-            <button onClick={confirm} disabled={booking} className="flex-1 bg-emerald-600 disabled:opacity-40 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm transition-colors flex items-center justify-center gap-2">
-              {booking ? <i className="fas fa-spinner fa-spin text-xs"></i> : <i className="fas fa-lock text-xs"></i>} {booking ? 'Locking Slot…' : 'Pay & Confirm'}
+            <button onClick={() => setStep(1)} disabled={booking} className="flex-1 border border-[#E5E9E3] text-[#58685F] font-bold py-3 rounded-xl text-sm hover:bg-[#F6F4EC] transition-colors disabled:opacity-40">← Back</button>
+            <button onClick={confirm} disabled={booking} className="flex-1 bg-[#244C40] disabled:opacity-40 hover:bg-[#1b3a30] text-white font-bold py-3 rounded-xl text-sm transition-colors flex items-center justify-center gap-2">
+              {booking ? <i className="fas fa-spinner fa-spin text-xs"></i> : <i className="fas fa-calendar-check text-xs"></i>} {booking ? 'Submitting…' : 'Submit Booking Request'}
             </button>
           </div>
         </div>

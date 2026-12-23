@@ -58,7 +58,7 @@ function LandingPage() {
     // Dynamic SEO, OpenGraph & Structured Data Schema Injection
     const originalTitle = document.title;
     const docTitle = "Online Doctor Consultations | Multi-Specialty Telemedicine | HealNari";
-    const docDesc = "Book 45-min video consultations with verified specialists. Multi-specialty telemedicine including Gynaecology, Endocrinology, Dermatology, Trichology, Clinical Nutrition, General Physician, and Yoga therapy. Personalized root-cause care with lab roadmap and 14-day free chat follow-up.";
+    const docDesc = "Consult council-verified Gynaecologists, Endocrinologists, Dermatologists, Trichologists, Clinical Nutritionists, and General Physicians online or in-clinic with structured digital prescriptions and clinician-guided follow-up.";
     const docUrl = "https://healnari.vercel.app";
 
     document.title = docTitle;

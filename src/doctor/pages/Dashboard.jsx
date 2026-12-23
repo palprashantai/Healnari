@@ -36,23 +36,6 @@ const STATUS_ICON = {
 };
 
 
-/* ─── EKG Line SVG Animation ─── */
-function EkgLine() {
-  return (
-    <svg viewBox="0 0 300 60" className="w-full h-full" preserveAspectRatio="none">
-      <polyline
-        points="0,30 20,30 30,30 40,10 50,50 60,30 80,30 90,5 100,55 110,30 130,30 140,30 160,30 170,15 180,45 190,30 210,30 220,30 240,30 250,10 260,50 270,30 300,30"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="ekg-animate"
-      />
-    </svg>
-  );
-}
-
 /* ─── Clinical Quick Notes Pad ─── */
 function QuickNotesPad() {
   const [notes, setNotes] = React.useState(() => localStorage.getItem('doctor_quick_notes') || '');
@@ -70,22 +53,25 @@ function QuickNotesPad() {
   };
 
   return (
-    <div className="bg-amber-50 border border-amber-200 rounded-3xl overflow-hidden">
-      <div className="px-5 py-3 border-b border-amber-200 bg-amber-100/50 flex items-center justify-between">
-        <h3 className="font-bold text-amber-900 text-sm flex items-center gap-2">
-          <i className="fas fa-note-sticky text-amber-600"></i> Clinical Quick Notes
-        </h3>
+    <div className="bg-white border border-[#E5E9E3] rounded-2xl overflow-hidden">
+      <div className="px-5 py-3 border-b border-[#E5E9E3] bg-[#F6F4EC] flex items-center justify-between">
+        <div>
+          <h3 className="font-bold text-[#26352F] text-sm flex items-center gap-2">
+            <i className="fas fa-note-sticky text-[#244C40]"></i> Private Scratchpad (Local Device Only)
+          </h3>
+          <p className="text-[11px] text-[#58685F]">Temporary personal reminders — official patient SOAP notes must be saved inside Telemedicine or Patient Chart.</p>
+        </div>
         <button onClick={handleSave}
-          className={`text-[10px] font-black px-3 py-1 rounded-lg transition-all ${saved ? 'bg-emerald-500 text-white' : 'bg-amber-200 text-amber-800 hover:bg-amber-300'}`}>
-          {saved ? '✓ Saved' : 'Save'}
+          className={`text-xs font-bold px-3.5 py-1.5 rounded-xl transition-all ${saved ? 'bg-[#244C40] text-white' : 'bg-white border border-[#E5E9E3] text-[#244C40] hover:border-[#244C40]'}`}>
+          {saved ? '✓ Saved Locally' : 'Save'}
         </button>
       </div>
       <textarea
         value={notes}
         onChange={handleChange}
-        placeholder="Jot down quick clinical notes, reminders, or observations for today..."
-        rows={4}
-        className="w-full bg-transparent px-5 py-4 text-sm text-amber-900 placeholder:text-amber-400 resize-none focus:outline-none font-mono leading-relaxed"
+        placeholder="Jot temporary shift reminders here..."
+        rows={3}
+        className="w-full bg-transparent px-5 py-4 text-sm text-[#26352F] placeholder:text-[#58685F]/60 resize-none focus:outline-none leading-relaxed"
       />
     </div>
   );
@@ -211,30 +197,63 @@ function PatientFileModal({ row, onClose, onPrimaryAction, capabilities }) {
 /* ─── KYC Modal ─── */
 function KYCModal({ isOpen, onClose, toast, onVerify }) {
   const [loading, setLoading] = useState(false);
-  const handleUpload = async () => {
-    setLoading(true);
-    try { await onVerify(); toast('Documents uploaded. Pending admin verification.', 'success'); onClose(); }
-    catch { toast('Failed to submit KYC.', 'error'); }
-    finally { setLoading(false); }
+  const [regFile, setRegFile] = useState(null);
+  const [idFile, setIdFile] = useState(null);
+
+  const handlePickFile = (setter) => (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast('File size must be under 5 MB.', 'error');
+      return;
+    }
+    setter(file);
   };
+
+  const handleUpload = async () => {
+    if (!regFile || !idFile) {
+      toast('Please select both your Medical Registration Certificate and Government ID before submitting.', 'warning');
+      return;
+    }
+    setLoading(true);
+    try {
+      await onVerify({ registrationFileName: regFile.name, governmentIdFileName: idFile.name });
+      toast('Documents submitted. Pending admin verification.', 'success');
+      onClose();
+    } catch {
+      toast('Failed to submit KYC.', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Submit KYC Documents" size="md">
       <div className="space-y-4">
-        <p className="text-sm text-slate-600">Upload your Medical Registration Certificate and a valid Government ID.</p>
-        {[{ label: 'Medical Registration Certificate', icon: 'fa-file-medical' }, { label: 'Government ID (Aadhar/Passport)', icon: 'fa-id-card' }].map(f => (
+        <p className="text-sm text-[#58685F]">Select your Medical Registration Certificate and a valid Government ID (PDF, JPG, or PNG under 5 MB).</p>
+        {[
+          { label: 'Medical Registration Certificate', icon: 'fa-file-medical', file: regFile, onChange: handlePickFile(setRegFile), id: 'kyc-reg-upload' },
+          { label: 'Government ID (Aadhaar / Passport / Driver License)', icon: 'fa-id-card', file: idFile, onChange: handlePickFile(setIdFile), id: 'kyc-id-upload' },
+        ].map(f => (
           <div key={f.label}>
-            <label className="text-xs font-bold text-slate-500 mb-1.5 block">{f.label}</label>
-            <div className="border-2 border-dashed border-slate-200 rounded-xl p-4 text-center hover:border-aubergine-300 transition-colors cursor-pointer bg-slate-50">
-              <i className={`fas ${f.icon} text-2xl text-slate-400 mb-2`}></i>
-              <p className="text-sm font-bold text-slate-700">Click to upload</p>
-              <p className="text-xs text-slate-500">PDF or JPG (Max 5MB)</p>
-            </div>
+            <label htmlFor={f.id} className="text-xs font-bold text-[#26352F] mb-1.5 block">{f.label}</label>
+            <label
+              htmlFor={f.id}
+              className={`block border-2 border-dashed rounded-xl p-4 text-center transition-colors cursor-pointer ${
+                f.file ? 'border-[#244C40] bg-[#EBF1EE]/50' : 'border-[#E5E9E3] bg-[#F6F4EC]/50 hover:border-[#789985]'
+              }`}
+            >
+              <input id={f.id} type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={f.onChange} className="sr-only" />
+              <i className={`fas ${f.file ? 'fa-circle-check text-[#244C40]' : `${f.icon} text-[#58685F]`} text-2xl mb-2`}></i>
+              <p className="text-sm font-bold text-[#26352F]">{f.file ? f.file.name : 'Click to choose file'}</p>
+              <p className="text-xs text-[#58685F]">{f.file ? `${Math.max(1, Math.round(f.file.size / 1024))} KB selected` : 'PDF, JPG, or PNG (Max 5 MB)'}</p>
+            </label>
           </div>
         ))}
-        <button onClick={handleUpload} disabled={loading}
-          className="w-full bg-aubergine-600 hover:bg-aubergine-700 disabled:opacity-50 text-white font-bold py-3 rounded-xl text-sm transition-colors flex items-center justify-center gap-2">
+        <button onClick={handleUpload} disabled={loading || !regFile || !idFile}
+          className="w-full bg-[#244C40] hover:bg-[#1b3a30] disabled:opacity-50 text-white font-bold py-3 rounded-xl text-sm transition-colors flex items-center justify-center gap-2">
           {loading ? <i className="fas fa-spinner fa-spin"></i> : <i className="fas fa-cloud-arrow-up"></i>}
-          {loading ? 'Uploading...' : 'Submit for Verification'}
+          {loading ? 'Submitting...' : 'Submit for Verification'}
         </button>
       </div>
     </Modal>
@@ -1305,27 +1324,27 @@ function DoctorDashboard() {
         <div className="space-y-6">
           
           {/* Patient Referral & Direct Booking Card */}
-          <div className="bg-gradient-to-br from-aubergine-900 via-slate-900 to-aubergine-950 text-white rounded-3xl p-5 shadow-lg border border-aubergine-500/30 relative overflow-hidden space-y-4">
-            <div className="absolute top-0 right-0 -mr-6 -mt-6 w-24 h-24 bg-forest-500/20 rounded-full blur-2xl pointer-events-none"></div>
+          <div className="bg-[#162E27] text-white rounded-3xl p-5 shadow-sm border border-[#244C40] relative overflow-hidden space-y-4">
+            <div className="absolute top-0 right-0 -mr-6 -mt-6 w-24 h-24 bg-[#789985]/20 rounded-full blur-2xl pointer-events-none"></div>
             
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
                 Direct Patient Booking Link
               </span>
-              <i className="fas fa-qrcode text-aubergine-300 text-sm"></i>
+              <i className="fas fa-qrcode text-[#C8D9CE] text-sm"></i>
             </div>
 
             <div>
               <h3 className="font-extrabold text-sm text-white">Share Your Clinical Profile</h3>
-              <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
-                Send your dedicated link or QR code to patients for direct video bookings.
+              <p className="text-xs text-[#C8D9CE] mt-0.5 leading-relaxed">
+                Send your dedicated link or QR code to patients for direct consultations.
               </p>
             </div>
 
             <div className="flex gap-2">
               <button
                 onClick={() => setShowShareModal(true)}
-                className="flex-1 bg-aubergine-600 hover:bg-aubergine-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95"
+                className="flex-1 bg-[#244C40] hover:bg-[#1b3a30] border border-[#789985]/40 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95"
               >
                 <i className="fas fa-share-nodes text-xs"></i> Share &amp; QR Poster
               </button>

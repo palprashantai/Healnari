@@ -165,6 +165,70 @@ describe('AppointmentsService.create — double-booking conflict handling', () =
     );
   });
 
+  it('appends women-health pre-visit intake to appointment reason and merges allergies into patient_records', async () => {
+    const savedAppointment = {
+      id: 'apt-intake-1',
+      patient_id: 'patient-1',
+      doctor_id: 'doctor-1',
+      type: 'video',
+      scheduled_date: '2099-01-02',
+      scheduled_time: '11:00 AM',
+      status: 'Requested',
+    };
+    const { supabase, calls } = createSupabaseMock({
+      profiles: [
+        { data: doctorProfile },
+        {
+          data: [
+            { id: 'patient-1', full_name: 'Priya' },
+            { id: 'doctor-1', full_name: 'Dr. Rao' },
+          ],
+        },
+      ],
+      appointments: [
+        { data: null, error: null },
+        { data: savedAppointment, error: null },
+      ],
+      patient_records: [
+        { data: { id: 'rec-1', allergies: ['Penicillin'] }, error: null },
+        { data: null, error: null },
+      ],
+    });
+    const service = new AppointmentsService(
+      supabase as any,
+      notifications as any,
+      ai as any,
+      email as any,
+      fxRateService as any,
+    );
+
+    await service.create(patient, {
+      ...body,
+      scheduledDate: '2099-01-02',
+      scheduledTime: '11:00 AM',
+      reason: 'Irregular periods',
+      lastPeriodDate: '2026-12-01',
+      pregnancyStatus: 'Not Pregnant',
+      knownAllergies: 'Sulfa, Penicillin',
+    });
+
+    const aptInsert = calls.find(
+      (c) => c.table === 'appointments' && c.method === 'insert',
+    );
+    expect(aptInsert?.args[0].reason).toContain('[Pre-Visit Intake]');
+    expect(aptInsert?.args[0].reason).toContain('LMP: 2026-12-01');
+    expect(aptInsert?.args[0].reason).toContain(
+      'Pregnancy/Lactation: Not Pregnant',
+    );
+
+    const allergyUpdate = calls.find(
+      (c) => c.table === 'patient_records' && c.method === 'update',
+    );
+    expect(allergyUpdate?.args[0]).toEqual({
+      allergies: ['Penicillin', 'Sulfa'],
+    });
+  });
+
   it('rejects patient reschedule when less than 8 hours before scheduled appointment', async () => {
     const tomorrow = new Date();
     tomorrow.setHours(tomorrow.getHours() + 2); // only 2 hours from now

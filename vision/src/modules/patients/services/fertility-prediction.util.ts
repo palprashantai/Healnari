@@ -348,14 +348,19 @@ export function computeQuickEstimate(
     i++;
   }
 
-  const confidenceScore = 0.55;
+  const isTypicalLength = cycleLengthDays >= 21 && cycleLengthDays <= 35;
+  const classification: 'regular' | 'irregular' =
+    pcosFlag || !isTypicalLength ? 'irregular' : 'regular';
+  const confidenceScore = classification === 'irregular' ? 0.35 : 0.5;
   const pcosNote = pcosFlag
     ? " Since you've noted PCOS/PCOD, treat this as a rough starting point — daily LH testing and BBT tracking will serve you far better than a calendar estimate alone."
-    : '';
-  const message = `Based on what you told us (period starting ${lastPeriodStart}, ~${periodDurationDays}-day bleeding, ~${cycleLengthDays}-day cycle with ${luteal}-day luteal phase), estimated ovulation is around ${estimatedOvulationDate}, with a fertile window of ${fertileWindow[0]} to ${fertileWindow[1]}.${pcosNote} Keep logging daily biomarkers for adaptive precision.`;
+    : !isTypicalLength
+      ? ' Because your reported cycle length is outside 21–35 days, ovulation timing can vary considerably.'
+      : '';
+  const message = `Calendar estimate only (do not rely on this to prevent pregnancy): based on what you shared (${lastPeriodStart}, ~${periodDurationDays}-day bleeding, ~${cycleLengthDays}-day cycle with ${luteal}-day luteal phase), estimated ovulation is around ${estimatedOvulationDate}, with an estimated fertile window of ${fertileWindow[0]} to ${fertileWindow[1]}.${pcosNote} Log at least two full cycles for personalized pattern learning.`;
 
   return {
-    classification: 'regular',
+    classification,
     source: 'manual',
     pcosFlag,
     cycleStats: { count: 1, meanLength: cycleLengthDays, stdDev: null },

@@ -5059,7 +5059,7 @@ export class AdminService {
         return {
           heroTitle: 'Specialized Medical Care, Delivered with Precision.',
           heroSubtitle:
-            'Consult verified General Physicians, Dermatologists, Gynecologists, Endocrinologists, and Nutritionists with built-in AI Lab Report Analysis and 24/7 symptom triage. Comprehensive 45-minute video consultations, digital prescriptions, and free 14-day follow-up.',
+            'Consult council-verified Gynaecologists, Endocrinologists, Dermatologists, General Physicians, and Nutritionists online or in-clinic with structured digital prescriptions and clinician-guided follow-up.',
           providerHeroTitle: 'Empower Your Practice with HealNari',
           providerHeroSubtitle:
             'Launch your independent digital practice on HealNari with zero overhead. Treat high-intent patients across multiple specialties with AI-powered EMR, instant digital prescriptions, and transparent weekly payouts.',

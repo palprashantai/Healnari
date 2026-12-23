@@ -100,22 +100,60 @@ export class DoctorsService {
    * AdminService.updateDoctorVerification() can set kyc_verified = true.
    * (Previously this flipped kyc_verified straight to true, letting any
    * self-registered account grant itself full doctor access on demand.) */
-  async verifyKyc(user: AuthUser) {
+  async verifyKyc(
+    user: AuthUser,
+    body?: {
+      registrationFileName?: string;
+      governmentIdFileName?: string;
+      registrationNo?: string;
+    },
+  ) {
     if (user.profile.role !== ProfileRole.DOCTOR)
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
     if (user.profile.kyc_verified) return user.profile;
 
-    const { data: updated } = await this.supabase.admin
+    const noteParts = [
+      body?.registrationFileName
+        ? `Registration Doc: ${body.registrationFileName}`
+        : null,
+      body?.governmentIdFileName
+        ? `ID Doc: ${body.governmentIdFileName}`
+        : null,
+    ].filter(Boolean);
+    const notesText = noteParts.length ? noteParts.join(' | ') : undefined;
+
+    const patch: Record<string, any> = {
+      kyc_submitted_at: new Date().toISOString(),
+      verification_status: 'Submitted',
+      ...(notesText ? { verification_notes: notesText } : {}),
+      ...(body?.registrationNo?.trim()
+        ? { registration_no: body.registrationNo.trim() }
+        : {}),
+    };
+
+    let res = await this.supabase.admin
       .from('profiles')
-      .update({
-        kyc_submitted_at: new Date().toISOString(),
-      })
+      .update(patch)
       .eq('id', user.id)
       .select()
       .maybeSingle();
 
-    if (!updated) throw new NotFoundException();
-    return updated;
+    if (res.error) {
+      res = await this.supabase.admin
+        .from('profiles')
+        .update({
+          kyc_submitted_at: patch.kyc_submitted_at,
+          ...(body?.registrationNo?.trim()
+            ? { registration_no: body.registrationNo.trim() }
+            : {}),
+        })
+        .eq('id', user.id)
+        .select()
+        .maybeSingle();
+    }
+
+    if (!res.data) throw new NotFoundException();
+    return res.data;
   }
 
   async getAnalytics(user: AuthUser, range?: string) {

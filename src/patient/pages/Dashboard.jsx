@@ -66,11 +66,9 @@ function SymptomCheckerModal({ isOpen, onClose, toast }) {
   const handleSubmit = async () => {
     setSaving(true);
     try {
-      // Merge with whatever's already logged today (e.g. via Tracking)
-      // instead of overwriting it — logCycle's PUT replaces the whole array.
       const existing = cycleLogs[todayLocalStr()]?.symptoms || [];
       const merged = Array.from(new Set([...existing, ...selected]));
-      await logCycle(todayLocalStr(), { symptoms: merged });
+      await logCycle(todayLocalStr(), { symptoms: merged, cramps: severity });
       setStep(3);
     } catch {
       toast('Could not save your symptom log. Please try again.', 'error');

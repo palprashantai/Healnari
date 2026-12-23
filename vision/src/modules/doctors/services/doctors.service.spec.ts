@@ -95,4 +95,43 @@ describe('DoctorsService — Slots & Timezone Safety', () => {
     expect(result.availableSlots).not.toContain('9:00 AM');
     expect(result.availableSlots).toContain('9:30 AM');
   });
+
+  it('persists submitted KYC document names without prematurely granting kyc_verified=true', async () => {
+    let capturedPatch: any = null;
+    const chain: any = {
+      update: jest.fn((patch: any) => {
+        capturedPatch = patch;
+        return chain;
+      }),
+      eq: jest.fn(() => chain),
+      select: jest.fn(() => chain),
+      maybeSingle: jest.fn().mockImplementation(() =>
+        Promise.resolve({
+          data: { id: 'doc-new', kyc_verified: false, ...capturedPatch },
+          error: null,
+        }),
+      ),
+    };
+    const service = new DoctorsService(
+      { admin: { from: jest.fn(() => chain) } } as any,
+      {} as any,
+    );
+
+    const updated = await service.verifyKyc(
+      {
+        id: 'doc-new',
+        email: 'doc@healnari.app',
+        profile: { role: ProfileRole.DOCTOR, kyc_verified: false } as any,
+      },
+      {
+        registrationFileName: 'state-medical-reg.pdf',
+        governmentIdFileName: 'gov-id.png',
+      },
+    );
+
+    expect(updated.kyc_verified).toBe(false);
+    expect(capturedPatch.verification_status).toBe('Submitted');
+    expect(capturedPatch.verification_notes).toContain('state-medical-reg.pdf');
+    expect(capturedPatch.verification_notes).toContain('gov-id.png');
+  });
 });

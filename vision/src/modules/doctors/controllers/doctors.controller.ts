@@ -185,11 +185,20 @@ export class DoctorsController {
   }
 
   @ApiOperation({
-    summary: "Submit / mark the caller's own KYC as verified (doctor only)",
+    summary:
+      "Submit / record doctor's KYC certificate metadata for admin review",
   })
   @Put('me/kyc')
-  async submitKyc(@CurrentUser() user: AuthUser) {
-    const data = await this.doctorsService.verifyKyc(user);
+  async submitKyc(
+    @CurrentUser() user: AuthUser,
+    @Body()
+    body?: {
+      registrationFileName?: string;
+      governmentIdFileName?: string;
+      registrationNo?: string;
+    },
+  ) {
+    const data = await this.doctorsService.verifyKyc(user, body);
     return ResponseHelper.success(data, SUCCESS_MESSAGES.KYC_SUBMITTED);
   }
 

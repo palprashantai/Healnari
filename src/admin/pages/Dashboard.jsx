@@ -550,19 +550,19 @@ function AdminDashboard() {
 
       {/* Product Health & Marketplace Decision Engine */}
       {scorecard?.diagnosis && (
-        <div className="bg-gradient-to-r from-slate-900 via-aubergine-950 to-slate-900 border border-aubergine-800/80 rounded-2xl p-5 shadow-lg text-white space-y-4">
+        <div className="bg-[#162E27] border border-[#244C40] rounded-2xl p-5 shadow-sm text-white space-y-4">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
             <div className="flex items-center gap-3">
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg font-black ${
                 scorecard.diagnosis.bottleneck === 'HEALTHY'
-                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                  : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                  : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
               }`}>
                 {scorecard.diagnosis.bottleneck === 'HEALTHY' ? '✓' : '⚡'}
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-black uppercase tracking-wider text-aubergine-300">Marketplace Health Diagnosis</span>
+                  <span className="text-xs font-black uppercase tracking-wider text-[#C8D9CE]">Marketplace Health Diagnosis</span>
                   <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
                     scorecard.diagnosis.bottleneck === 'HEALTHY' ? 'bg-emerald-500 text-slate-950' : 'bg-amber-400 text-slate-950'
                   }`}>
@@ -573,7 +573,7 @@ function AdminDashboard() {
               </div>
             </div>
             <div className="bg-white/10 px-3.5 py-1.5 rounded-xl border border-white/10 text-xs flex items-center gap-2 self-stretch md:self-auto">
-              <span className="text-aubergine-300 font-bold">Action:</span>
+              <span className="text-[#C8D9CE] font-bold">Action:</span>
               <span className="font-semibold text-slate-100">{scorecard.diagnosis.primaryAction}</span>
             </div>
           </div>

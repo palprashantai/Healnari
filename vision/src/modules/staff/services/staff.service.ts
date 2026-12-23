@@ -3136,7 +3136,7 @@ export class StaffService {
       'view',
     );
     const today = new Date().toISOString().slice(0, 10);
-    const [apptsRes, billingRes, tasksRes] = await Promise.all([
+    const canSeeQueueOrAppts =
       hasModulePermission(
         membership.permissions_map,
         membership.permissions,
@@ -3148,15 +3148,8 @@ export class StaffService {
         membership.permissions,
         'appointments',
         'view',
-      )
-        ? this.supabase.admin
-            .from('appointments')
-            .select('id, status, scheduled_date, scheduled_time, type')
-            .eq('doctor_id', doctorId)
-            .is('deleted_at', null)
-            .gte('scheduled_date', today)
-            .limit(50)
-        : Promise.resolve({ data: [] }),
+      );
+    const canSeeBilling =
       hasModulePermission(
         membership.permissions_map,
         membership.permissions,
@@ -3168,55 +3161,233 @@ export class StaffService {
         membership.permissions,
         'billing',
         'view',
-      )
+      );
+    const canSeeClinicalPrep =
+      hasModulePermission(
+        membership.permissions_map,
+        membership.permissions,
+        'vitals',
+        'view',
+      ) ||
+      hasModulePermission(
+        membership.permissions_map,
+        membership.permissions,
+        'consultations',
+        'view',
+      );
+    const canSeeTeamOps =
+      hasModulePermission(
+        membership.permissions_map,
+        membership.permissions,
+        'staff_management',
+        'view',
+      ) ||
+      hasModulePermission(
+        membership.permissions_map,
+        membership.permissions,
+        'attendance',
+        'approve',
+      ) ||
+      hasModulePermission(
+        membership.permissions_map,
+        membership.permissions,
+        'leave_management',
+        'approve',
+      );
+
+    const [
+      apptsRes,
+      billingRes,
+      tasksRes,
+      refundsRes,
+      staffTeamRes,
+      attendanceRes,
+      leavesRes,
+    ] = await Promise.all([
+      canSeeQueueOrAppts || canSeeClinicalPrep
+        ? this.supabase.admin
+            .from('appointments')
+            .select(
+              'id, patient_id, patient_name, queue_token, status, check_in_status, scheduled_date, scheduled_time, type, booking_source',
+            )
+            .eq('doctor_id', doctorId)
+            .is('deleted_at', null)
+            .gte('scheduled_date', today)
+            .order('scheduled_date', { ascending: true })
+            .order('scheduled_time', { ascending: true })
+            .limit(80)
+        : Promise.resolve({ data: [] as any[] }),
+      canSeeBilling
         ? this.supabase.admin
             .from('payments')
-            .select('id, amount, status, created_at')
+            .select(
+              'id, patient_id, appointment_id, amount, currency, status, payment_method, category, created_at',
+            )
             .eq('doctor_id', doctorId)
             .order('created_at', { ascending: false })
-            .limit(50)
-        : Promise.resolve({ data: [] }),
+            .limit(60)
+        : Promise.resolve({ data: [] as any[] }),
       this.supabase.admin
         .from('staff_tasks')
         .select(
-          'id, status, priority, due_date, staff:staff_members!staff_tasks_staff_id_fkey(staff_user_id)',
+          'id, title, status, priority, due_date, staff:staff_members!staff_tasks_staff_id_fkey(staff_user_id)',
         )
         .eq('doctor_id', doctorId)
         .limit(100),
+      canSeeBilling
+        ? this.supabase.admin
+            .from('refund_requests')
+            .select('id, status, amount')
+            .eq('status', 'Pending')
+            .limit(50)
+        : Promise.resolve({ data: [] as any[] }),
+      canSeeTeamOps
+        ? this.supabase.admin
+            .from('doctor_staff_memberships')
+            .select('id, status')
+            .eq('doctor_id', doctorId)
+        : Promise.resolve({ data: [] as any[] }),
+      canSeeTeamOps
+        ? this.supabase.admin
+            .from('staff_attendance')
+            .select('id, status')
+            .eq('doctor_id', doctorId)
+            .eq('attendance_date', today)
+        : Promise.resolve({ data: [] as any[] }),
+      canSeeTeamOps
+        ? this.supabase.admin
+            .from('staff_leaves')
+            .select('id, status')
+            .eq('doctor_id', doctorId)
+            .eq('status', 'Pending')
+        : Promise.resolve({ data: [] as any[] }),
     ]);
 
     const appts = apptsRes.data || [];
+    const todayAppts = appts.filter((a: any) => a.scheduled_date === today);
     const billing = billingRes.data || [];
     const myTasks = ((tasksRes as any).data || []).filter(
       (t: any) => t.staff?.staff_user_id === user.id,
     );
 
+    const paymentMethodsMap: Record<string, number> = {};
+    if (canSeeBilling) {
+      for (const b of billing) {
+        if (b.status !== 'Paid') continue;
+        const m = String(b.payment_method || 'Online').trim();
+        paymentMethodsMap[m] =
+          (paymentMethodsMap[m] || 0) + Number(b.amount || 0);
+      }
+    }
+
     return {
-      todayAppointments: appts.filter((a: any) => a.scheduled_date === today)
-        .length,
-      upcomingAppointments: appts.length,
-      waitingQueue: appts.filter((a: any) => a.status === 'Waiting').length,
-      inConsultation: appts.filter((a: any) => a.status === 'In Progress')
-        .length,
-      completedToday: appts.filter(
-        (a: any) => a.scheduled_date === today && a.status === 'Done',
-      ).length,
-      pendingApprovals: appts.filter(
-        (a: any) => a.status === 'Requested' || a.status === 'HOLD',
-      ).length,
-      billingRecordsCount: billing.length,
-      todayCollectionAmount: billing
-        .filter(
-          (b: any) =>
-            b.status === 'Paid' &&
-            String(b.created_at || '').slice(0, 10) === today,
-        )
-        .reduce((s: number, b: any) => s + Number(b.amount || 0), 0),
-      pendingPaymentsCount: billing.filter((b: any) => b.status === 'Pending')
-        .length,
+      todayAppointments:
+        canSeeQueueOrAppts || canSeeClinicalPrep ? todayAppts.length : 0,
+      upcomingAppointments: canSeeQueueOrAppts ? appts.length : 0,
+      waitingQueue:
+        canSeeQueueOrAppts || canSeeClinicalPrep
+          ? todayAppts.filter((a: any) => a.status === 'Waiting').length
+          : 0,
+      checkedInCount: canSeeQueueOrAppts
+        ? todayAppts.filter(
+            (a: any) =>
+              a.check_in_status === 'Arrived' ||
+              a.check_in_status === 'Checked In' ||
+              a.status === 'Waiting',
+          ).length
+        : 0,
+      walkInCount: canSeeQueueOrAppts
+        ? todayAppts.filter((a: any) => a.booking_source === 'walk_in').length
+        : 0,
+      inConsultation: canSeeQueueOrAppts
+        ? todayAppts.filter((a: any) => a.status === 'In Progress').length
+        : 0,
+      completedToday:
+        canSeeQueueOrAppts || canSeeClinicalPrep
+          ? todayAppts.filter((a: any) => a.status === 'Done').length
+          : 0,
+      pendingApprovals: canSeeQueueOrAppts
+        ? appts.filter(
+            (a: any) => a.status === 'Requested' || a.status === 'HOLD',
+          ).length
+        : 0,
+      todayQueuePreview: canSeeQueueOrAppts
+        ? todayAppts.slice(0, 8).map((a: any) => ({
+            id: a.id,
+            queueToken: a.queue_token || null,
+            patientName: a.patient_name || 'Patient',
+            scheduledTime: a.scheduled_time,
+            type: a.type,
+            status: a.status,
+            checkInStatus: a.check_in_status || null,
+            bookingSource: a.booking_source || 'online',
+          }))
+        : [],
+      pendingVitalsCount: canSeeClinicalPrep
+        ? todayAppts.filter(
+            (a: any) => a.status === 'Waiting' || a.status === 'Upcoming',
+          ).length
+        : 0,
+      prepQueuePreview: canSeeClinicalPrep
+        ? todayAppts
+            .filter((a: any) => a.status !== 'Done' && a.status !== 'Cancelled')
+            .slice(0, 6)
+            .map((a: any) => ({
+              id: a.id,
+              patientName: a.patient_name || 'Patient',
+              scheduledTime: a.scheduled_time,
+              status: a.status,
+              type: a.type,
+            }))
+        : [],
+      billingRecordsCount: canSeeBilling ? billing.length : 0,
+      todayCollectionAmount: canSeeBilling
+        ? billing
+            .filter(
+              (b: any) =>
+                b.status === 'Paid' &&
+                String(b.created_at || '').slice(0, 10) === today,
+            )
+            .reduce((s: number, b: any) => s + Number(b.amount || 0), 0)
+        : 0,
+      pendingPaymentsCount: canSeeBilling
+        ? billing.filter((b: any) => b.status === 'Pending').length
+        : 0,
+      failedPaymentsCount: canSeeBilling
+        ? billing.filter((b: any) => b.status === 'Failed').length
+        : 0,
+      refundRequestsCount: canSeeBilling ? (refundsRes.data || []).length : 0,
+      paymentMethodBreakdown: canSeeBilling ? paymentMethodsMap : {},
+      recentTransactionsPreview: canSeeBilling
+        ? billing.slice(0, 6).map((b: any) => ({
+            id: b.id,
+            amount: Number(b.amount || 0),
+            currency: b.currency || 'INR',
+            status: b.status,
+            paymentMethod: b.payment_method || 'Online',
+            category: b.category || 'Consultation',
+            createdAt: b.created_at,
+          }))
+        : [],
+      activeStaffCount: canSeeTeamOps
+        ? (staffTeamRes.data || []).filter((m: any) => m.status === 'active')
+            .length
+        : 0,
+      presentTodayCount: canSeeTeamOps
+        ? (attendanceRes.data || []).filter((a: any) => a.status === 'Present')
+            .length
+        : 0,
+      pendingLeaveApprovalsCount: canSeeTeamOps
+        ? (leavesRes.data || []).length
+        : 0,
       pendingTasks: myTasks.filter(
         (t: any) => t.status !== 'Completed' && t.status !== 'Cancelled',
       ).length,
+      assignedTasksPreview: myTasks
+        .filter(
+          (t: any) => t.status !== 'Completed' && t.status !== 'Cancelled',
+        )
+        .slice(0, 6),
     };
   }
 
