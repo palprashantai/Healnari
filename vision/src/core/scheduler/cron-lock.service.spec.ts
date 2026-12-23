@@ -8,12 +8,15 @@ describe('CronLockService — Distributed PostgreSQL Advisory Locking', () => {
   beforeEach(() => {
     const { supabase } = createSupabaseMock({});
     supabaseMock = supabase;
-    // Mock RPC calls for advisory locks
+    // Mock RPC calls for durable cron leases
     supabaseMock.admin.rpc = jest.fn().mockImplementation((fnName: string) => {
-      if (fnName === 'try_advisory_lock') {
+      if (fnName === 'claim_cron_job_lease') {
         return Promise.resolve({ data: true, error: null });
       }
-      if (fnName === 'release_advisory_lock') {
+      if (fnName === 'release_cron_job_lease') {
+        return Promise.resolve({ data: true, error: null });
+      }
+      if (fnName === 'renew_cron_job_lease') {
         return Promise.resolve({ data: true, error: null });
       }
       return Promise.resolve({ data: null, error: null });
@@ -32,12 +35,19 @@ describe('CronLockService — Distributed PostgreSQL Advisory Locking', () => {
     expect(result.executed).toBe(true);
     expect(taskExecuted).toBe(true);
     expect(supabaseMock.admin.rpc).toHaveBeenCalledWith(
-      'try_advisory_lock',
-      expect.objectContaining({ key: expect.any(String) }),
+      'claim_cron_job_lease',
+      expect.objectContaining({
+        p_job_name: 'test_job',
+        p_lease_owner: expect.any(String),
+        p_lease_seconds: 120,
+      }),
     );
     expect(supabaseMock.admin.rpc).toHaveBeenCalledWith(
-      'release_advisory_lock',
-      expect.objectContaining({ key: expect.any(String) }),
+      'release_cron_job_lease',
+      expect.objectContaining({
+        p_job_name: 'test_job',
+        p_lease_owner: expect.any(String),
+      }),
     );
   });
 
@@ -70,10 +80,10 @@ describe('CronLockService — Distributed PostgreSQL Advisory Locking', () => {
     await firstRunPromise;
   });
 
-  it('skips execution if PostgreSQL remote distributed advisory lock is held by another instance', async () => {
+  it('skips execution if another instance owns the distributed lease', async () => {
     // Simulate remote node holding lock
     supabaseMock.admin.rpc = jest.fn().mockImplementation((fnName: string) => {
-      if (fnName === 'try_advisory_lock') {
+      if (fnName === 'claim_cron_job_lease') {
         return Promise.resolve({ data: false, error: null });
       }
       return Promise.resolve({ data: null, error: null });
@@ -89,6 +99,41 @@ describe('CronLockService — Distributed PostgreSQL Advisory Locking', () => {
     expect(taskExecuted).toBe(false);
   });
 
+  it('fails closed when the distributed lease RPC is unavailable', async () => {
+    supabaseMock.admin.rpc = jest.fn().mockResolvedValue({
+      data: null,
+      error: { message: 'missing migration' },
+    });
+
+    const task = jest.fn().mockResolvedValue('must-not-run');
+    const result = await cronLockService.runWithLock('lease_unavailable', task);
+
+    expect(result.executed).toBe(false);
+    expect(result.error?.message).toBe('missing migration');
+    expect(task).not.toHaveBeenCalled();
+  });
+
+  it('reuses the manual execution lease for the job callback lock', async () => {
+    const nestedTask = jest.fn().mockResolvedValue('completed');
+    const result = await cronLockService.runManually('manual_job', async () => {
+      const nested = await cronLockService.runWithLock(
+        'manual_job',
+        nestedTask,
+      );
+      expect(nested.executed).toBe(true);
+      return nested.result;
+    });
+
+    expect(result.executed).toBe(true);
+    expect(result.result).toBe('completed');
+    expect(nestedTask).toHaveBeenCalledTimes(1);
+    expect(
+      supabaseMock.admin.rpc.mock.calls.filter(
+        ([name]) => name === 'claim_cron_job_lease',
+      ),
+    ).toHaveLength(1);
+  });
+
   it('releases lock and logs audit even when task throws an error', async () => {
     const errorTask = () =>
       Promise.reject(new Error('Test intentional failure'));
@@ -101,7 +146,7 @@ describe('CronLockService — Distributed PostgreSQL Advisory Locking', () => {
 
     // Released lock
     expect(supabaseMock.admin.rpc).toHaveBeenCalledWith(
-      'release_advisory_lock',
+      'release_cron_job_lease',
       expect.any(Object),
     );
   });

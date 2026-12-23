@@ -1,14 +1,17 @@
 import {
   BadRequestException,
+  InternalServerErrorException,
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
   OnApplicationBootstrap,
   OnModuleDestroy,
 } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { CronTime } from 'cron';
 import { SupabaseService } from '@/core/supabase/supabase.service';
+import { CronLockService } from '@/core/scheduler/cron-lock.service';
 
 export interface CronMetadata {
   name: string;
@@ -205,6 +208,7 @@ export class CronManagerService
   constructor(
     private readonly schedulerRegistry: SchedulerRegistry,
     private readonly supabase: SupabaseService,
+    @Optional() private readonly cronLock?: CronLockService,
   ) {}
 
   /**
@@ -407,6 +411,19 @@ export class CronManagerService
 
     const isRunning = job.running !== undefined ? Boolean(job.running) : true;
     const newState = shouldRun !== undefined ? shouldRun : !isRunning;
+    const meta = CRON_CATALOG[name] || this.inferJobMetadata(name);
+    const cronTime = job.cronTime;
+    const expression = cronTime?.source || meta.defaultSchedule;
+
+    // Persist desired state before applying it so an API success always means
+    // the setting will also survive a restart.
+    await this.persistCronConfig(
+      name,
+      meta.displayName,
+      meta.category,
+      String(expression),
+      newState,
+    );
     if (newState) {
       if (typeof job.start === 'function') job.start();
       this.logger.log(`Admin started cron job '${name}'`);
@@ -417,18 +434,6 @@ export class CronManagerService
 
     const currentRunning =
       job.running !== undefined ? Boolean(job.running) : newState;
-    const meta = CRON_CATALOG[name] || this.inferJobMetadata(name);
-    const cronTime = job.cronTime;
-    const expression = cronTime?.source || meta.defaultSchedule;
-
-    // Persist configuration in Supabase
-    await this.persistCronConfig(
-      name,
-      meta.displayName,
-      meta.category,
-      String(expression),
-      currentRunning,
-    ).catch(() => {});
 
     return {
       name,
@@ -446,20 +451,30 @@ export class CronManagerService
     const startTime = Date.now();
 
     try {
-      if (typeof job.fireOnTick === 'function') {
+      if (typeof job.fireOnTick !== 'function') {
+        throw new Error('The scheduled job does not support manual execution.');
+      }
+      if (this.cronLock) {
+        const execution = await this.cronLock.runManually(name, () =>
+          job.fireOnTick(),
+        );
+        if (!execution.executed) {
+          throw new Error('The job is already running on another worker.');
+        }
+        if (execution.error) throw execution.error;
+      } else {
         await job.fireOnTick();
       }
       const durationMs = Date.now() - startTime;
 
-      // Save execution audit log in Supabase
-      this.logExecution({
+      await this.logExecution({
         job_name: name,
         status: 'SUCCESS',
         triggered_by: 'MANUAL_ADMIN',
         duration_ms: durationMs,
-      }).catch(() => {});
+      });
 
-      this.updateLastRunAt(name).catch(() => {});
+      await this.updateLastRunAt(name);
 
       return {
         name,
@@ -475,13 +490,17 @@ export class CronManagerService
       );
 
       // Record failed execution log
-      this.logExecution({
+      await this.logExecution({
         job_name: name,
         status: 'FAILED',
         triggered_by: 'MANUAL_ADMIN',
         duration_ms: durationMs,
         error_message: err.message,
-      }).catch(() => {});
+      }).catch((logError) => {
+        this.logger.error(
+          `Could not persist failed manual execution for ${name}: ${logError.message}`,
+        );
+      });
 
       throw new BadRequestException(
         `Failed to execute cron job '${name}': ${err.message}`,
@@ -499,6 +518,14 @@ export class CronManagerService
       const isCurrentlyRunning =
         job.running !== undefined ? Boolean(job.running) : true;
       const newTime = new CronTime(expression);
+      const meta = CRON_CATALOG[name] || this.inferJobMetadata(name);
+      await this.persistCronConfig(
+        name,
+        meta.displayName,
+        meta.category,
+        expression,
+        isCurrentlyRunning,
+      );
       if (typeof job.setTime === 'function') {
         job.setTime(newTime);
       }
@@ -513,17 +540,7 @@ export class CronManagerService
 
       const nextDate =
         typeof job.nextDate === 'function' ? job.nextDate() : null;
-      const meta = CRON_CATALOG[name] || this.inferJobMetadata(name);
       const isRunning = job.running !== undefined ? Boolean(job.running) : true;
-
-      // Persist new schedule in Supabase
-      await this.persistCronConfig(
-        name,
-        meta.displayName,
-        meta.category,
-        expression,
-        isRunning,
-      ).catch(() => {});
 
       return {
         name,
@@ -533,6 +550,7 @@ export class CronManagerService
         message: `Schedule for '${name}' updated to '${expression}'`,
       };
     } catch (err) {
+      if (err instanceof InternalServerErrorException) throw err;
       throw new BadRequestException(
         `Invalid cron expression '${expression}': ${err.message}`,
       );
@@ -549,8 +567,9 @@ export class CronManagerService
     expression: string,
     isRunning: boolean,
   ) {
-    try {
-      await this.supabase.admin.from('cron_configurations').upsert(
+    const { error } = await this.supabase.admin
+      .from('cron_configurations')
+      .upsert(
         {
           name,
           display_name: displayName,
@@ -561,9 +580,12 @@ export class CronManagerService
         },
         { onConflict: 'name' },
       );
-    } catch (err) {
-      this.logger.warn(
-        `Could not save cron configuration for ${name} in Supabase: ${err.message}`,
+    if (error) {
+      this.logger.error(
+        `Could not save cron configuration for ${name} in Supabase: ${error.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to persist the automation configuration. Please retry.',
       );
     }
   }
@@ -573,12 +595,19 @@ export class CronManagerService
    */
   private async updateLastRunAt(name: string) {
     try {
-      await this.supabase.admin
+      const { error } = await this.supabase.admin
         .from('cron_configurations')
         .update({ last_run_at: new Date().toISOString() })
         .eq('name', name);
-    } catch {
-      /* best-effort last-run update */
+      if (error) {
+        this.logger.warn(
+          `Could not update last run for ${name}: ${error.message}`,
+        );
+      }
+    } catch (error) {
+      this.logger.warn(
+        `Could not update last run for ${name}: ${error.message}`,
+      );
     }
   }
 
@@ -595,19 +624,25 @@ export class CronManagerService
     details?: any;
   }) {
     try {
-      await this.supabase.admin.from('cron_execution_logs').insert({
-        job_name: log.job_name,
-        status: log.status,
-        triggered_by: log.triggered_by,
-        duration_ms: log.duration_ms || 0,
-        items_processed: log.items_processed || 0,
-        error_message: log.error_message || null,
-        details: log.details || {},
-        created_at: new Date().toISOString(),
-      });
+      const { error } = await this.supabase.admin
+        .from('cron_execution_logs')
+        .insert({
+          job_name: log.job_name,
+          status: log.status,
+          triggered_by: log.triggered_by,
+          duration_ms: log.duration_ms || 0,
+          items_processed: log.items_processed || 0,
+          error_message: log.error_message || null,
+          details: log.details || {},
+          created_at: new Date().toISOString(),
+        });
+      if (error) throw error;
     } catch (err) {
-      this.logger.warn(
+      this.logger.error(
         `Could not record execution log for ${log.job_name}: ${err.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to persist the automation execution log.',
       );
     }
   }
@@ -628,10 +663,15 @@ export class CronManagerService
       }
 
       const { data, error } = await query;
-      if (error) return [];
+      if (error) throw error;
       return data || [];
-    } catch {
-      return [];
+    } catch (error) {
+      this.logger.error(
+        `Failed to load automation execution logs: ${error.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Unable to load automation execution history. Please retry.',
+      );
     }
   }
 

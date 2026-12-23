@@ -39,10 +39,17 @@ export class AdminCronService {
         'Starting daily platform revenue reconciliation sweep (IST)...',
       );
 
-      const yesterday = new Date(
-        Date.now() - 24 * 60 * 60 * 1000,
+      const now = new Date();
+      const todayIst = new Date(now.getTime() + 330 * 60 * 1000)
+        .toISOString()
+        .slice(0, 10);
+      const endExclusive = new Date(`${todayIst}T00:00:00+05:30`).toISOString();
+      const startInclusive = new Date(
+        new Date(endExclusive).getTime() - 24 * 60 * 60 * 1000,
       ).toISOString();
-      const now = new Date().toISOString();
+      const reportDate = new Date(
+        new Date(endExclusive).getTime() - 1,
+      ).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
       const { data: payments, error } = await this.supabase.admin
         .from('payments')
@@ -50,14 +57,17 @@ export class AdminCronService {
           'id, amount, platform_fee_amount, provider_payout_amount, status, created_at, doctor_id',
         )
         .eq('status', 'Paid')
-        .gte('created_at', yesterday)
-        .lte('created_at', now);
+        .gte('created_at', startInclusive)
+        .lte(
+          'created_at',
+          new Date(new Date(endExclusive).getTime() - 1).toISOString(),
+        );
 
       if (error) {
         this.logger.error(
           `Daily revenue reconciliation failed: ${error.message}`,
         );
-        return;
+        throw new Error('Daily revenue reconciliation query failed.');
       }
 
       const totalGross = (payments || []).reduce(
@@ -94,11 +104,11 @@ export class AdminCronService {
                 type: 'admin_daily_revenue_summary',
                 title: 'Daily Platform Revenue Summary',
                 message: `Yesterday's Settlement: ₹${totalGross.toLocaleString('en-IN')} gross volume across ${payments?.length || 0} consults (Platform Net: ₹${platformCommission.toLocaleString('en-IN')}).`,
-                idempotencyKey: `admin_rev_${yesterday.slice(0, 10)}_${admin.id}`,
+                idempotencyKey: `admin_rev_${reportDate}_${admin.id}`,
                 data: {
                   gross: totalGross,
                   commission: platformCommission,
-                  date: yesterday.slice(0, 10),
+                  date: reportDate,
                   path: '/admin-dashboard/revenue',
                 },
               })
@@ -112,7 +122,7 @@ export class AdminCronService {
                   to: admin.email,
                   variables: {
                     adminName: admin.full_name || 'Admin',
-                    date: yesterday.slice(0, 10),
+                    date: reportDate,
                     totalGross: `₹${totalGross.toLocaleString('en-IN')}`,
                     platformCommission: `₹${platformCommission.toLocaleString('en-IN')}`,
                     doctorNetPayouts: `₹${doctorNetPayouts.toLocaleString('en-IN')}`,
@@ -120,7 +130,7 @@ export class AdminCronService {
                     analyticsUrl: this.email.getUrl('/admin-dashboard/revenue'),
                   },
                   entityType: 'daily_revenue',
-                  entityId: yesterday.slice(0, 10),
+                  entityId: reportDate,
                   event: 'admin_daily_revenue_reconciliation',
                 })
                 .catch(() => {});

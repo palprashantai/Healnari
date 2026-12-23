@@ -1152,6 +1152,33 @@ export class EmailService implements OnModuleInit {
 
       const nowIso = new Date().toISOString();
 
+      // Recover claims left behind by a process crash. SMTP delivery can take a
+      // while, so only reclaim rows whose worker lease has been stale for 15m.
+      const staleBefore = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+      const { error: recoveryError } = await this.supabase.admin
+        .from('email_logs')
+        .update({
+          status: 'PENDING_RETRY',
+          next_retry_at: nowIso,
+          retry_started_at: null,
+        })
+        .eq('status', 'RETRYING')
+        .lt('retry_started_at', staleBefore);
+      const { error: legacyRecoveryError } = await this.supabase.admin
+        .from('email_logs')
+        .update({
+          status: 'PENDING_RETRY',
+          next_retry_at: nowIso,
+          retry_started_at: null,
+        })
+        .eq('status', 'RETRYING')
+        .is('retry_started_at', null);
+      if (recoveryError || legacyRecoveryError) {
+        throw new Error(
+          `Failed to recover stale email retries: ${recoveryError?.message || legacyRecoveryError?.message}`,
+        );
+      }
+
       // 1. Process persistent retries from email_logs
       const { data: dbItems, error } = await this.supabase.admin
         .from('email_logs')
@@ -1162,20 +1189,32 @@ export class EmailService implements OnModuleInit {
         .order('next_retry_at', { ascending: true })
         .limit(20);
 
-      if (!error && dbItems && dbItems.length > 0) {
+      if (error) {
+        throw new Error(`Failed to load email retry queue: ${error.message}`);
+      }
+
+      if (dbItems && dbItems.length > 0) {
         this.logger.log(
           `Processing ${dbItems.length} persistent retry email(s) from database...`,
         );
 
         for (const item of dbItems) {
           // Atomically claim by transitioning status to RETRYING
-          const { data: claimed } = await this.supabase.admin
+          const { data: claimed, error: claimError } = await this.supabase.admin
             .from('email_logs')
-            .update({ status: 'RETRYING' })
+            .update({
+              status: 'RETRYING',
+              retry_started_at: new Date().toISOString(),
+            })
             .eq('id', item.id)
             .eq('status', 'PENDING_RETRY')
             .select('id');
 
+          if (claimError) {
+            throw new Error(
+              `Failed to claim email retry ${item.id}: ${claimError.message}`,
+            );
+          }
           if (!claimed || claimed.length === 0) continue;
 
           const p = item.payload as MailPayload;
@@ -1185,6 +1224,7 @@ export class EmailService implements OnModuleInit {
               .update({
                 status: 'FAILED',
                 error: 'Invalid payload in retry record',
+                retry_started_at: null,
               })
               .eq('id', item.id);
             continue;
@@ -1212,6 +1252,7 @@ export class EmailService implements OnModuleInit {
                 provider_message_id: info.messageId,
                 retry_attempts: currentAttempt,
                 error: null,
+                retry_started_at: null,
               })
               .eq('id', item.id);
           } catch (err: any) {
@@ -1231,6 +1272,7 @@ export class EmailService implements OnModuleInit {
                   retry_attempts: currentAttempt,
                   next_retry_at: nextRetry,
                   error: `[${classified.code}] ${classified.diagnostics}`,
+                  retry_started_at: null,
                 })
                 .eq('id', item.id);
             } else {
@@ -1240,6 +1282,7 @@ export class EmailService implements OnModuleInit {
                   status: 'FAILED',
                   retry_attempts: currentAttempt,
                   error: `[${classified.code}] ${classified.diagnostics}`,
+                  retry_started_at: null,
                 })
                 .eq('id', item.id);
             }

@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { Injectable, Logger } from '@nestjs/common';
 import { SupabaseService } from '@/core/supabase/supabase.service';
 
@@ -12,25 +14,16 @@ export interface RunWithLockResult<T = any> {
 export class CronLockService {
   private readonly logger = new Logger(CronLockService.name);
   private readonly localRunningJobs = new Set<string>();
+  private readonly leaseSeconds = 120;
+  private readonly renewalIntervalMs = 30_000;
+  private readonly manualExecution = new AsyncLocalStorage<string>();
 
   constructor(private readonly supabase: SupabaseService) {}
 
   /**
-   * Hashes a string job name into a 64-bit signed integer string for Postgres advisory locks.
-   */
-  private hashJobNameToLockKey(name: string): string {
-    let hash = 0n;
-    const prime = 31n;
-    const maxInt64 = 9223372036854775807n;
-    for (let i = 0; i < name.length; i++) {
-      hash = (hash * prime + BigInt(name.charCodeAt(i))) % maxInt64;
-    }
-    return hash.toString();
-  }
-
-  /**
-   * Executes jobFn only if this instance successfully acquires the Postgres advisory lock
-   * and is not currently running locally. Automatically logs execution metrics and handles cleanup.
+   * Uses a durable, expiring database lease. Session advisory locks are not a
+   * safe fit for HTTP RPC pools because acquire and release can use different
+   * PostgreSQL sessions.
    */
   async runWithLock<T = any>(
     jobName: string,
@@ -40,7 +33,14 @@ export class CronLockService {
       displayName?: string;
     } = {},
   ): Promise<RunWithLockResult<T>> {
-    // 1. Process-local guard against in-process overlapping ticks
+    if (this.manualExecution.getStore() === jobName) {
+      try {
+        return { executed: true, result: await jobFn() };
+      } catch (error: any) {
+        throw error;
+      }
+    }
+
     if (this.localRunningJobs.has(jobName)) {
       this.logger.warn(
         `[${jobName}] Skipped: Previous local execution is still in progress.`,
@@ -48,51 +48,94 @@ export class CronLockService {
       return { executed: false };
     }
 
-    // Mark as locally running immediately to avoid race conditions during async remote lock acquisition
     this.localRunningJobs.add(jobName);
+    const leaseOwner = randomUUID();
+    let leaseAcquired = false;
+    let leaseLost = false;
+    let renewalInFlight = false;
+    let renewalTimer: NodeJS.Timeout | undefined;
 
-    const lockKey = this.hashJobNameToLockKey(jobName);
-    let lockAcquired = false;
-
-    // 2. Distributed cluster lock via Supabase Postgres advisory lock
     try {
       const { data, error } = await this.supabase.admin.rpc(
-        'try_advisory_lock',
+        'claim_cron_job_lease',
         {
-          key: lockKey,
+          p_job_name: jobName,
+          p_lease_owner: leaseOwner,
+          p_lease_seconds: this.leaseSeconds,
         },
       );
 
-      if (!error && data === false) {
-        this.localRunningJobs.delete(jobName);
+      if (error) {
+        this.logger.error(
+          `[${jobName}] Could not claim distributed lease: ${error.message}`,
+        );
+        return { executed: false, error: new Error(error.message) };
+      }
+      if (data !== true) {
         this.logger.debug(
-          `[${jobName}] Skipped: Distributed advisory lock held by another cluster instance.`,
+          `[${jobName}] Skipped: Distributed lease is held by another cluster instance.`,
         );
         return { executed: false };
       }
-
-      if (!error && data === true) {
-        lockAcquired = true;
-      }
-    } catch {
-      // Fallback: If RPC not yet applied, localRunningJobs still protects this instance
-      this.logger.debug(
-        `[${jobName}] try_advisory_lock RPC fallback to local process lock.`,
+      leaseAcquired = true;
+    } catch (err: any) {
+      this.logger.error(
+        `[${jobName}] Distributed lease unavailable; refusing unsafe local-only execution: ${err?.message}`,
       );
+      return { executed: false, error: err };
     }
 
     const startTime = Date.now();
     this.logger.log(`[${jobName}] Started execution...`);
+    renewalTimer = setInterval(async () => {
+      if (renewalInFlight || !leaseAcquired) return;
+      renewalInFlight = true;
+      try {
+        const { data, error } = await this.supabase.admin.rpc(
+          'renew_cron_job_lease',
+          {
+            p_job_name: jobName,
+            p_lease_owner: leaseOwner,
+            p_lease_seconds: this.leaseSeconds,
+          },
+        );
+        if (error || data !== true) {
+          leaseLost = true;
+          this.logger.error(
+            `[${jobName}] Distributed lease renewal failed${error?.message ? `: ${error.message}` : '.'}`,
+          );
+        }
+      } catch (err: any) {
+        leaseLost = true;
+        this.logger.error(
+          `[${jobName}] Distributed lease renewal failed: ${err?.message}`,
+        );
+      } finally {
+        renewalInFlight = false;
+      }
+    }, this.renewalIntervalMs);
+    renewalTimer.unref?.();
 
     try {
       const result = await jobFn();
       const durationMs = Date.now() - startTime;
+      if (leaseLost) {
+        const error = new Error(
+          'Distributed cron lease was lost during execution.',
+        );
+        this.logExecution({
+          job_name: jobName,
+          status: 'FAILED',
+          triggered_by: 'SCHEDULE',
+          duration_ms: durationMs,
+          error_message: error.message,
+        }).catch(() => {});
+        return { executed: true, error, durationMs };
+      }
 
       this.logger.log(
         `[${jobName}] Completed successfully in ${durationMs}ms.`,
       );
-
-      // Observability: write execution audit log to database
       this.logExecution({
         job_name: jobName,
         status: 'SUCCESS',
@@ -105,9 +148,7 @@ export class CronLockService {
               ? result.length
               : undefined,
       }).catch(() => {});
-
       this.updateLastRunAt(jobName).catch(() => {});
-
       return { executed: true, result, durationMs };
     } catch (err: any) {
       const durationMs = Date.now() - startTime;
@@ -115,8 +156,6 @@ export class CronLockService {
         `[${jobName}] Failed after ${durationMs}ms: ${err?.message}`,
         err?.stack,
       );
-
-      // Record failed execution audit log
       this.logExecution({
         job_name: jobName,
         status: 'FAILED',
@@ -124,21 +163,37 @@ export class CronLockService {
         duration_ms: durationMs,
         error_message: err?.message || 'Unknown execution error',
       }).catch(() => {});
-
       return { executed: true, error: err, durationMs };
     } finally {
+      if (renewalTimer) clearInterval(renewalTimer);
       this.localRunningJobs.delete(jobName);
-
-      if (lockAcquired) {
+      if (leaseAcquired) {
         try {
-          await this.supabase.admin.rpc('release_advisory_lock', {
-            key: lockKey,
-          });
-        } catch {
-          /* best-effort lock/telemetry */
+          const { error } = await this.supabase.admin.rpc(
+            'release_cron_job_lease',
+            { p_job_name: jobName, p_lease_owner: leaseOwner },
+          );
+          if (error) {
+            this.logger.error(
+              `[${jobName}] Failed to release distributed lease: ${error.message}`,
+            );
+          }
+        } catch (err: any) {
+          this.logger.error(
+            `[${jobName}] Failed to release distributed lease: ${err?.message}`,
+          );
         }
       }
     }
+  }
+
+  /** Run a scheduler callback under its normal distributed lease. Any nested
+   * executeLocked call for the same job inherits that lease instead of
+   * deadlocking against itself. */
+  runManually<T = any>(jobName: string, jobFn: () => Promise<T>) {
+    return this.runWithLock(jobName, () =>
+      this.manualExecution.run(jobName, jobFn),
+    );
   }
 
   private async logExecution(log: {
@@ -162,7 +217,7 @@ export class CronLockService {
         created_at: new Date().toISOString(),
       });
     } catch {
-      /* best-effort lock/telemetry */
+      this.logger.warn(`[${log.job_name}] Could not persist execution log.`);
     }
   }
 
@@ -173,7 +228,7 @@ export class CronLockService {
         .update({ last_run_at: new Date().toISOString() })
         .eq('name', name);
     } catch {
-      /* best-effort lock/telemetry */
+      this.logger.warn(`[${name}] Could not persist last-run timestamp.`);
     }
   }
 }
