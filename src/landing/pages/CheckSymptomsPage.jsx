@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, Suspense, lazy, useRef } from 'react';
 import { NavLink, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, RotateCcw, User, LayoutDashboard } from 'lucide-react';
 import { HealNariLogo } from '../../components/HealNariLogo.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { triggerHaptic } from '../../lib/haptics.js';
@@ -495,15 +496,11 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
   return (
     <div className="min-h-screen bg-[#FAF9FD] text-slate-800 flex flex-col font-sans selection:bg-forest-100 selection:text-healnari-purple relative overflow-x-clip">
       
-      {/* ── Soft Ambient Healthcare Glows ── */}
-      <div 
-        aria-hidden="true" 
-        className="fixed -top-24 right-1/4 w-[550px] h-[550px] bg-gradient-to-br from-forest-200/35 via-blush-200/20 to-transparent rounded-full blur-3xl pointer-events-none -z-10" 
-      />
-      <div 
-        aria-hidden="true" 
-        className="fixed top-80 -left-20 w-[450px] h-[450px] bg-gradient-to-tr from-forest-200/25 via-forest-100/30 to-transparent rounded-full blur-3xl pointer-events-none -z-10" 
-      />
+      {/* ── Soft Ambient Healthcare Glows (single non-interactive layer) ── */}
+      <div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div className="absolute -top-24 right-1/4 w-[550px] h-[550px] bg-gradient-to-br from-forest-200/35 via-blush-200/20 to-transparent rounded-full blur-3xl" />
+        <div className="absolute top-80 -left-20 w-[450px] h-[450px] bg-gradient-to-tr from-forest-200/25 via-forest-100/30 to-transparent rounded-full blur-3xl" />
+      </div>
 
       {/* ── PRINT-SPECIFIC CSS ── */}
       <style>{`
@@ -542,14 +539,14 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
             <button
               type="button"
               onClick={handleBack}
-              className="w-10 h-10 min-w-[40px] rounded-full bg-slate-50 hover:bg-forest-50 border border-slate-200/80 hover:border-forest-300 text-slate-600 hover:text-healnari-purple flex items-center justify-center transition-all active:scale-95 shadow-2xs group shrink-0"
+              className="w-10 h-10 min-w-[40px] rounded-full bg-slate-50 hover:bg-forest-50 border border-slate-200/80 hover:border-forest-300 text-slate-600 hover:text-[#244C40] flex items-center justify-center transition-all active:scale-95 shadow-2xs group shrink-0"
               aria-label="Go back"
               title="Return to previous screen"
             >
-              <i className="fas fa-arrow-left text-xs transition-transform group-hover:-translate-x-0.5" />
+              <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
             </button>
 
-            <NavLink to="/" className="shrink-0 flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-healnari-purple rounded-lg group">
+            <NavLink to="/" className="shrink-0 min-h-[40px] flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-forest-700 rounded-lg group px-1">
               <HealNariLogo size="sm" />
               <span className="hidden lg:inline-flex items-center gap-1.5 ml-1 pl-2.5 border-l border-slate-200 text-[11px] font-bold tracking-wider uppercase text-forest-900/60 whitespace-nowrap">
                 <span>Care Navigator</span>
@@ -596,15 +593,15 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
           </div>
 
           {/* Right: Actions & Auth */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {currentStep > 1 && (
               <button
                 type="button"
                 onClick={handleResetAssessment}
-                className="text-xs font-bold text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-full transition-colors hidden sm:flex items-center gap-1.5 hover:bg-rose-50"
+                className="text-xs font-bold text-slate-500 hover:text-rose-600 h-10 px-3 rounded-full transition-colors hidden sm:flex items-center gap-1.5 hover:bg-rose-50"
                 title="Restart assessment"
               >
-                <i className="fas fa-rotate-left text-[11px]" />
+                <RotateCcw className="w-3.5 h-3.5" />
                 <span className="text-[11px]">Restart</span>
               </button>
             )}
@@ -613,17 +610,19 @@ Reported Symptoms: ${selectedSymptoms.map(id => ALL_SYMPTOMS_MAP[id]?.label || i
               <button
                 type="button"
                 onClick={() => setIsAuthOpen(true)}
-                className="text-xs font-bold text-healnari-purple bg-forest-50/90 hover:bg-forest-100 border border-forest-200/90 px-3.5 py-1.5 rounded-full transition-all shadow-2xs flex items-center gap-1.5"
+                aria-label="Log In"
+                className="text-xs font-bold text-[#244C40] bg-[#EBF1EE] hover:bg-[#dce6e0] border border-[#C8D9CE] w-10 h-10 sm:w-auto sm:px-3.5 rounded-full transition-all shadow-2xs flex items-center justify-center gap-1.5 shrink-0"
               >
-                <i className="fas fa-user-circle text-xs" />
+                <User className="w-4 h-4 shrink-0" />
                 <span className="hidden sm:inline">Log In</span>
               </button>
             ) : (
               <NavLink
                 to="/patient-dashboard"
-                className="text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 shadow-2xs"
+                aria-label="Dashboard"
+                className="text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 w-10 h-10 sm:w-auto sm:px-3.5 rounded-full transition-all flex items-center justify-center gap-1.5 shadow-2xs shrink-0"
               >
-                <i className="fas fa-columns text-[10px]" />
+                <LayoutDashboard className="w-4 h-4 shrink-0" />
                 <span className="hidden sm:inline">Dashboard</span>
               </NavLink>
             )}

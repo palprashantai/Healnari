@@ -1,23 +1,46 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 function FloatingCTA({ onBook }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  const [portalRoot, setPortalRoot] = useState(null);
+  const [promoOpen, setPromoOpen] = useState(() => {
+    try {
+      return sessionStorage.getItem('healnari_promo_open') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
+    setPortalRoot(document.body);
     const handleScroll = () => {
       setIsVisible(window.scrollY > 300);
     };
+    const handleOverlayChange = () => {
+      try {
+        setPromoOpen(sessionStorage.getItem('healnari_promo_open') === '1');
+      } catch {
+        setPromoOpen(false);
+      }
+    };
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('healnari-overlay-changed', handleOverlayChange);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('healnari-overlay-changed', handleOverlayChange);
+    };
   }, []);
+
+  if (promoOpen) return null;
 
   const whatsappNumber = '919258210347';
   const whatsappMsg = encodeURIComponent('Hi, I would like to book a consultation for my health concern.');
 
-  return (
+  const content = (
     <div
-      className={`fixed bottom-[6.5rem] md:bottom-6 left-4 md:left-5 z-50 flex flex-col items-start gap-3 transition-all duration-500 ${
+      className={`fixed bottom-[6.5rem] lg:bottom-6 left-4 md:left-5 z-50 flex flex-col items-start gap-3 transition-all duration-500 ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'
       }`}
     >
@@ -74,6 +97,7 @@ function FloatingCTA({ onBook }) {
       )}
     </div>
   );
+  return portalRoot ? createPortal(content, portalRoot) : content;
 }
 
 export default FloatingCTA;

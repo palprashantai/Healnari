@@ -95,8 +95,8 @@ function Header({ onStartConsult, onOpenAuth }) {
             <HealNariLogo size="md" />
           </NavLink>
 
-          {/* Desktop Navigation (from 1024px upward) */}
-          <nav className="hidden lg:flex items-center gap-1.5 xl:gap-2.5 2xl:gap-3.5">
+          {/* Desktop Navigation (from 1280px upward to prevent 1024px edge clipping) */}
+          <nav className="hidden xl:flex items-center gap-1.5 xl:gap-2.5 2xl:gap-3.5">
             {navLinks.map((link) => {
               if (link.isRoute) {
                 return (
@@ -141,7 +141,7 @@ function Header({ onStartConsult, onOpenAuth }) {
             onClick={() => {
               trackEvent(AnalyticsEvents.DOCTOR_PAGE_CLICKED, { source: 'header_nav' });
             }}
-            className="hidden lg:inline-flex text-xs font-bold text-aubergine-700 bg-aubergine-50/90 hover:bg-aubergine-100 border border-aubergine-200/80 px-2.5 py-1.5 rounded-xl transition-all shadow-2xs items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="hidden xl:inline-flex text-xs font-bold text-aubergine-700 bg-aubergine-50/90 hover:bg-aubergine-100 border border-aubergine-200/80 px-2.5 py-1.5 rounded-xl transition-all shadow-2xs items-center gap-1.5 whitespace-nowrap shrink-0"
             title="Join or login as a Healthcare Provider"
           >
             <i className="fas fa-stethoscope text-[11px] text-aubergine-600"></i>
@@ -182,7 +182,7 @@ function Header({ onStartConsult, onOpenAuth }) {
           {/* Mobile Menu Button */}
           <button 
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 active:scale-95 transition-colors btn-interactive"
+            className="xl:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 active:scale-95 transition-colors btn-interactive shrink-0"
             aria-label="Toggle menu"
             aria-expanded={isMobileMenuOpen}
           >
@@ -194,14 +194,14 @@ function Header({ onStartConsult, onOpenAuth }) {
       {/* Backdrop Scrim */}
       {isMobileMenuOpen && (
         <div
-          className="lg:hidden fixed inset-0 top-16 bg-slate-900/40 backdrop-blur-xs z-30 animate-fade-in"
+          className="xl:hidden fixed inset-0 top-16 bg-slate-900/40 backdrop-blur-xs z-30 animate-fade-in"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
 
       {/* Mobile Menu Dropdown */}
       <div 
-        className={`lg:hidden absolute inset-x-0 top-full bg-white border-b border-slate-200 shadow-xl transition-all duration-300 ease-out overflow-y-auto z-40 max-h-[calc(100dvh-4.5rem)] ${
+        className={`xl:hidden absolute inset-x-0 top-full bg-white border-b border-slate-200 shadow-xl transition-all duration-300 ease-out overflow-y-auto z-40 max-h-[calc(100dvh-4.5rem)] ${
           isMobileMenuOpen ? 'opacity-100 visible' : 'max-h-0 opacity-0 invisible pointer-events-none'
         }`}
       >

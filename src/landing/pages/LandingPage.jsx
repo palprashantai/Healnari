@@ -252,7 +252,7 @@ function LandingPage() {
         onOpenAuth={() => setIsAuthOpen(true)}
       />
       
-      <main className="flex-grow">
+      <main className={`flex-grow ${showMobileBar ? 'pb-28 md:pb-0' : ''}`}>
         <Hero 
           onStartConsult={() => openBooking('')} 
           onOpenChecker={() => navigate('/check-symptoms')} 
@@ -394,8 +394,8 @@ function LandingPage() {
 
       {/* Floating Bottom Sticky Bar on Mobile (Natural Thumb Zone for Patients) */}
       {showMobileBar && (
-        <div className="md:hidden fixed bottom-4 inset-x-4 z-40 animate-slide-up">
-          <div className="bg-slate-900/95 backdrop-blur-lg border border-sand-200/40 rounded-2xl p-3 shadow-2xl flex items-center justify-between gap-3 text-white">
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] animate-slide-up pointer-events-none">
+          <div className="bg-slate-900/95 backdrop-blur-lg border border-sand-200/40 rounded-2xl p-3 shadow-2xl flex items-center justify-between gap-3 text-white pointer-events-auto">
             <div className="min-w-0 pl-1">
               <span className="text-[10px] font-black uppercase tracking-wider text-rose-400 block">Next Slot: Today</span>
               <p className="text-xs font-bold text-slate-200 truncate">45-Min Detailed Video Call</p>

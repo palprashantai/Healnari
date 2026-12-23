@@ -36,14 +36,14 @@ function ProviderHeader({ onApply, onOpenAuth }) {
       }`}
       style={{ backgroundColor: isScrolled ? 'rgba(246,244,236,0.94)' : 'rgba(246,244,236,0.98)', backdropFilter: 'blur(12px)' }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-6">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-6">
         
         {/* Left Section: Logo + For Doctors Tag */}
-        <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3.5 shrink-0 min-w-0">
           <NavLink to="/" className="shrink-0 flex items-center">
             <HealNariLogo size="sm" />
           </NavLink>
-          <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider bg-[#EBF1EE] text-[#244C40] border border-[#C8D9CE] px-2.5 py-0.5 rounded-full shrink-0">
+          <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider bg-[#EBF1EE] text-[#244C40] border border-[#C8D9CE] px-1.5 sm:px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap">
             For Doctors
           </span>
         </div>
@@ -72,7 +72,7 @@ function ProviderHeader({ onApply, onOpenAuth }) {
         </nav>
 
         {/* Right Section: Doctor Actions */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <NavLink
             to="/"
             className="hidden 2xl:inline-flex text-xs font-bold text-slate-500 hover:text-aubergine-700 bg-sand-100/70 hover:bg-sand-200/70 border border-sand-200/80 px-2.5 py-1.5 rounded-xl transition-colors whitespace-nowrap"
@@ -89,7 +89,7 @@ function ProviderHeader({ onApply, onOpenAuth }) {
           
           <button 
             onClick={onApply}
-            className="bg-aubergine-700 hover:bg-aubergine-800 text-white font-extrabold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm shadow-md shadow-aubergine-100 transition-all hover:scale-105 items-center gap-1.5 flex whitespace-nowrap"
+            className="bg-aubergine-700 hover:bg-aubergine-800 text-white font-extrabold px-2.5 sm:px-5 min-h-[40px] py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm shadow-md shadow-aubergine-100 transition-all hover:scale-105 items-center gap-1.5 flex whitespace-nowrap shrink-0"
           >
             <i className="fas fa-stethoscope text-xs"></i>
             <span className="hidden sm:inline">Apply as Specialist</span>

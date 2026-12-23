@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { io } from 'socket.io-client';
 import { useLocation } from 'react-router-dom';
 import {
@@ -288,6 +289,7 @@ export const openAiChatWidget = (prompt = '') => {
 };
 
 export default function AiChatWidget({ context = 'landing', activePatient = null }) {
+  const [portalRoot, setPortalRoot] = useState(null);
   const theme = THEMES[context] || THEMES.landing;
   const location = useLocation();
   const isDoctor  = context === 'doctor';
@@ -666,11 +668,15 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
 
   const bottomClass = isDashboardRoute
     ? 'bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))] md:bottom-8'
-    : (isScrolled ? 'bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] md:bottom-8' : 'bottom-5 md:bottom-8');
+    : (isScrolled ? 'bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))] md:bottom-8' : 'bottom-5 md:bottom-8');
 
-  return (
+  useEffect(() => {
+    setPortalRoot(document.body);
+  }, []);
+
+  const content = (
     <div
-      className={`fixed ${bottomClass} right-3 sm:right-5 md:right-6 z-[60] flex flex-col items-end pointer-events-none transition-all duration-300`}
+      className={`fixed ${bottomClass} right-3 sm:right-5 md:right-6 z-[60] flex flex-col items-end pointer-events-none transition-[bottom] duration-150`}
       style={{
         '--primary': theme.primary,
         '--primary-deep': theme.primaryDeep,
@@ -1439,4 +1445,5 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
       />
     </div>
   );
+  return portalRoot ? createPortal(content, portalRoot) : content;
 }
