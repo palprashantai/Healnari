@@ -171,3 +171,4 @@ export {
   SidebarSkeleton,
   PageSkeleton,
 } from './Skeletons.jsx';
+export { MedicalLoader, MedicalInlineLoader, BodyPageSkeleton } from './MedicalLoader.jsx';

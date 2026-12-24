@@ -1,4 +1,5 @@
 import React from 'react';
+import { BodyPageSkeleton } from './MedicalLoader.jsx';
 
 /**
  * HealNari Reusable Skeleton Loader Suite
@@ -258,23 +259,6 @@ export function SidebarSkeleton() {
 
 export function PageSkeleton() {
   return (
-    <div role="status" aria-label="Loading page" className="min-h-screen bg-[#F6F4EC] flex">
-      <span className="sr-only">Loading HealNari...</span>
-      <div className="hidden md:block">
-        <SidebarSkeleton />
-      </div>
-      <div className="flex-1 flex flex-col min-w-0">
-        <div className="h-16 bg-white border-b border-[#E5E9E3] px-6 flex items-center justify-between">
-          <Bone className="h-4 w-36" />
-          <div className="flex items-center gap-3">
-            <Bone className="w-9 h-9 rounded-full" />
-            <Bone className="w-9 h-9 rounded-full" />
-          </div>
-        </div>
-        <div className="p-4 sm:p-6">
-          <DashboardSkeleton />
-        </div>
-      </div>
-    </div>
+    <BodyPageSkeleton />
   );
 }

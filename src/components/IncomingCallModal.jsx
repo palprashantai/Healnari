@@ -18,6 +18,10 @@ function useRingtone(active) {
     if (!AudioContextClass) return undefined;
     const ctx = new AudioContextClass();
 
+    // Browsers suspend new AudioContexts until a user gesture. Resume
+    // immediately (may resolve on first click) so the ringtone is audible.
+    ctx.resume().catch(() => {});
+
     const playNote = (freq, startTime, duration) => {
       const osc = ctx.createOscillator();
       const overtone = ctx.createOscillator();
@@ -51,8 +55,14 @@ function useRingtone(active) {
     ringOnce();
     const interval = setInterval(ringOnce, 2400);
 
+    // Resume the context on any page click — Accept/Decline buttons will
+    // unblock the AudioContext so the ringtone is heard.
+    const onPointerUp = () => ctx.resume().catch(() => {});
+    document.addEventListener('pointerup', onPointerUp);
+
     return () => {
       clearInterval(interval);
+      document.removeEventListener('pointerup', onPointerUp);
       ctx.close().catch(() => {});
     };
   }, [active]);
