@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Controller,
   Get,
+  Header,
   Param,
   ParseUUIDPipe,
   Put,
@@ -9,6 +10,7 @@ import {
   Post,
   Body,
   Delete,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -170,6 +172,7 @@ export class DoctorsController {
   constructor(private readonly doctorsService: DoctorsService) {}
 
   @Public()
+  @Header('Cache-Control', 'public, max-age=120, stale-while-revalidate=60')
   @ApiOperation({ summary: 'Get doctor reviews and overall rating metrics' })
   @ApiParam({ name: 'doctorId' })
   @Get(':doctorId/reviews')
@@ -195,13 +198,32 @@ export class DoctorsController {
   }
 
   @Public()
+  @Header('Cache-Control', 'public, max-age=60, stale-while-revalidate=30')
   @ApiOperation({ summary: 'Search verified doctors (public directory)' })
   @ApiQuery({ name: 'q', required: false })
   @ApiQuery({ name: 'specialty', required: false })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   @Get('search')
-  async search(@Query('q') q?: string, @Query('specialty') specialty?: string) {
-    const data = await this.doctorsService.search(q, specialty);
-    return ResponseHelper.success(data, SUCCESS_MESSAGES.DATA_RETRIEVED);
+  async search(
+    @Query('q') q?: string,
+    @Query('specialty') specialty?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    const data = await this.doctorsService.search(
+      q,
+      specialty,
+      page ? parseInt(page, 10) : 1,
+      limit ? parseInt(limit, 10) : 20,
+    );
+    return ResponseHelper.paginated(
+      data.data,
+      data.pagination.total,
+      data.pagination.page,
+      data.pagination.limit,
+      SUCCESS_MESSAGES.DATA_RETRIEVED,
+    );
   }
 
   @ApiOperation({
@@ -281,6 +303,7 @@ export class DoctorsController {
   }
 
   @Public()
+  @Header('Cache-Control', 'public, max-age=30, stale-while-revalidate=15')
   @ApiOperation({
     summary:
       'Get available time slots for a doctor on a date (static placeholder)',

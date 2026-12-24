@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -63,6 +63,16 @@ function StaffLayoutInner() {
   const location = useLocation();
   const { teams, activeTeam, switchTeam, can, isLoading } = useStaffScope();
   const [notifOpen, setNotifOpen] = useState(false);
+  const notifRef = useRef(null);
+
+  React.useEffect(() => {
+    if (!notifOpen) return undefined;
+    const closeOnOutsidePointer = event => {
+      if (!notifRef.current?.contains(event.target)) setNotifOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePointer);
+    return () => document.removeEventListener('pointerdown', closeOnOutsidePointer);
+  }, [notifOpen]);
 
   const [collapsed, toggleCollapse] = useSidebarState('staff_sidebar_collapsed');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -128,7 +138,7 @@ function StaffLayoutInner() {
   };
 
   return (
-    <div className="flex h-screen h-[100dvh] overflow-hidden font-sans bg-[#F6F4EC]">
+    <div className="flex h-[100dvh] overflow-hidden font-sans bg-[#F6F4EC]">
       <AppSidebar
         homePath="/staff-dashboard"
         roleLabel={activeTeam?.role_name || activeTeam?.designation || 'Clinic Staff'}
@@ -172,10 +182,12 @@ function StaffLayoutInner() {
 
           {/* Notifications & Multi-Clinic Team Switcher */}
           <div className="flex items-center gap-2 shrink-0 relative">
-            <div className="relative">
+            <div className="relative" ref={notifRef}>
               <button
                 type="button"
                 aria-label="Notifications"
+                aria-expanded={notifOpen}
+                aria-controls="staff-notification-panel"
                 onClick={() => setNotifOpen((v) => !v)}
                 className="relative w-11 h-11 sm:w-10 sm:h-10 rounded-xl border border-[#E5E9E3] bg-white text-[#26352F] hover:bg-[#F6F4EC] flex items-center justify-center shrink-0"
               >
@@ -187,7 +199,7 @@ function StaffLayoutInner() {
                 )}
               </button>
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 max-w-[90vw] bg-white rounded-2xl border border-[#E5E9E3] shadow-xl z-50 overflow-hidden">
+                <div id="staff-notification-panel" role="dialog" aria-label="Notifications" className="fixed right-2 top-[4.5rem] w-[calc(100vw-1rem)] max-w-96 sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-80 bg-white rounded-2xl border border-[#E5E9E3] shadow-xl z-[100] overflow-hidden">
                   <div className="px-4 py-2.5 border-b border-[#E5E9E3] flex items-center justify-between bg-[#FCFBF8]">
                     <span className="text-xs font-extrabold text-[#26352F]">Notifications</span>
                     {(notifCtx?.unreadCount || 0) > 0 && (
@@ -201,7 +213,11 @@ function StaffLayoutInner() {
                     )}
                   </div>
                   <div className="max-h-72 overflow-y-auto divide-y divide-[#F0EFE9]">
-                    {(notifCtx?.notifications || []).length === 0 ? (
+                    {(notifCtx?.notifications || []).length === 0 && notifCtx?.loading ? (
+                      <p className="p-4 text-xs text-[#58685F] text-center"><i className="fas fa-spinner fa-spin mr-1.5 text-[#244C40]"></i>Loading notifications…</p>
+                    ) : (notifCtx?.notifications || []).length === 0 && notifCtx?.loadError ? (
+                      <div className="p-4 text-xs text-rose-700 text-center">{notifCtx.loadError}<button type="button" onClick={notifCtx.refreshNotifications} className="block mx-auto mt-2 font-bold text-[#244C40] underline">Try again</button></div>
+                    ) : (notifCtx?.notifications || []).length === 0 ? (
                       <p className="p-4 text-xs text-[#718078] text-center">No notifications yet.</p>
                     ) : (
                       (notifCtx?.notifications || []).slice(0, 8).map((n) => (
@@ -221,6 +237,11 @@ function StaffLayoutInner() {
                           <p className="text-[11px] text-[#58685F] line-clamp-2 mt-0.5">{n.message}</p>
                         </button>
                       ))
+                    )}
+                    {notifCtx?.hasMore && (
+                      <button type="button" onClick={notifCtx.loadMore} disabled={notifCtx.loadingMore} className="w-full min-h-10 px-4 text-xs font-bold text-[#244C40] hover:bg-[#F6F4EC] disabled:text-[#8D9B93]">
+                        {notifCtx.loadingMore ? 'Loading…' : 'Load older notifications'}
+                      </button>
                     )}
                   </div>
                 </div>
@@ -248,7 +269,7 @@ function StaffLayoutInner() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto min-w-0 w-full max-w-full p-3.5 sm:p-5 md:p-6 pb-28 md:pb-6">
+        <main className="flex-1 overflow-y-auto overscroll-contain min-w-0 w-full max-w-full p-3.5 sm:p-5 md:p-6 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:pb-6">
           <PageTransition />
         </main>
       </div>

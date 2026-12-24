@@ -512,11 +512,14 @@ export class AiToolRegistry {
       },
       requiredRole: 'any',
       execute: async (params) => {
-        const doctors = await this.doctorsService.search(
+        const result = await this.doctorsService.search(
           params.query,
           params.specialty,
+          1,
+          5,
         );
-        return (doctors || []).slice(0, 5).map((d: any) => ({
+        const doctors = result?.data || result || [];
+        return doctors.slice(0, 5).map((d: any) => ({
           id: d.id,
           name: d.full_name,
           specialty: d.specialty || 'Gynecology & Women Health',

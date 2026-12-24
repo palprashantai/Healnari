@@ -125,7 +125,7 @@ function timeAgo(iso) {
 /* ─── Notification Panel ─────────────────────── */
 // System / informational feed only — urgent clinical items (labs needing a decision)
 // live exclusively in the Clinical Alerts drawer so the same event isn't triaged twice.
-function NotificationPanel({ isOpen, onClose, notifications, onMarkAll, onMarkOne, hasMore, loadMore, navigate }) {
+function NotificationPanel({ isOpen, onClose, notifications, onMarkAll, onMarkOne, hasMore, loadMore, navigate, loading, loadingMore, loadError, onRetry }) {
   const unread = notifications.filter(n => !n.read).length;
 
   if (!isOpen) return null;
@@ -150,13 +150,19 @@ function NotificationPanel({ isOpen, onClose, notifications, onMarkAll, onMarkOn
   };
 
   return (
-    <div className="fixed right-2 top-[4.5rem] w-[calc(100vw-1rem)] max-w-96 sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white/95 backdrop-blur-xl rounded-2xl border border-slate-200/90 shadow-[0_20px_50px_rgba(42,22,71,0.25)] z-[100] animate-fade-in overflow-hidden">
+    <div id="doctor-notification-panel" role="dialog" aria-label="Notifications" className="fixed right-2 top-[4.5rem] w-[calc(100vw-1rem)] max-w-96 sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white/95 backdrop-blur-xl rounded-2xl border border-slate-200/90 shadow-[0_20px_50px_rgba(42,22,71,0.25)] z-[100] animate-fade-in overflow-hidden">
       <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-white/90">
         <h3 className="font-bold text-slate-800 text-sm">Notifications {unread > 0 && <span className="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full ml-1">{unread}</span>}</h3>
         {unread > 0 && <button onClick={onMarkAll} className="text-xs text-aubergine-600 font-bold hover:underline">Mark all read</button>}
       </div>
       <div className="divide-y divide-slate-50 max-h-80 overflow-y-auto">
-        {notifications.length === 0 && (
+        {loading && notifications.length === 0 && (
+          <p className="text-xs text-slate-500 text-center py-8"><i className="fas fa-spinner fa-spin mr-2 text-forest-600"></i>Loading notifications…</p>
+        )}
+        {loadError && notifications.length === 0 && (
+          <p className="text-xs text-rose-700 text-center px-4 py-7">{loadError}<button type="button" onClick={onRetry} className="block mx-auto mt-2 font-bold text-forest-700 underline">Try again</button></p>
+        )}
+        {!loading && !loadError && notifications.length === 0 && (
           <p className="text-xs text-slate-500 text-center py-8">You're all caught up.</p>
         )}
         {notifications.map(n => {
@@ -184,10 +190,11 @@ function NotificationPanel({ isOpen, onClose, notifications, onMarkAll, onMarkOn
             </button>
           );
         })}
+        {loadError && notifications.length > 0 && <p className="px-4 py-2 text-center text-xs text-rose-700">{loadError} <button type="button" onClick={onRetry} className="font-bold underline">Retry</button></p>}
         {hasMore && (
           <div className="px-5 py-3 text-center border-t border-slate-50">
-            <button onClick={loadMore} className="text-xs text-aubergine-600 font-bold hover:underline">
-              Load Older Notifications
+            <button onClick={loadMore} disabled={loadingMore} className="min-h-10 text-xs text-forest-700 font-bold hover:underline disabled:text-slate-400">
+              {loadingMore ? 'Loading…' : 'Load Older Notifications'}
             </button>
           </div>
         )}
@@ -207,14 +214,24 @@ function DoctorLayout() {
   const location  = useLocation();
   const toast     = useToast();
   const { patients, loadError, retryLoad } = useClinicData();
-  const { notifications, unreadCount, markAllRead, markRead, hasMore, loadMore } = useNotifications();
+  const { notifications, unreadCount, markAllRead, markRead, hasMore, loadMore, loading: notificationsLoading, loadingMore, loadError: notificationsError, refreshNotifications } = useNotifications();
 
   const [drawerOpen, setDrawerOpen]       = useState(false);
   const [sidebarCollapsed, toggleSidebarCollapse] = useSidebarState('healnari_sidebar_collapsed');
   const [notifOpen, setNotifOpen]         = useState(false);
+  const notifRef = useRef(null);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [search, setSearch]               = useState('');
   const [searchResults, setSearchResults] = useState([]);
+
+  useEffect(() => {
+    if (!notifOpen) return undefined;
+    const closeOnOutsidePointer = event => {
+      if (!notifRef.current?.contains(event.target)) setNotifOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePointer);
+    return () => document.removeEventListener('pointerdown', closeOnOutsidePointer);
+  }, [notifOpen]);
 
   const doctorSidebarCategories = useMemo(() => (
     capabilities.navCategories.map((cat) => ({
@@ -326,7 +343,7 @@ function DoctorLayout() {
   const crumbs = ['Doctor', ...location.pathname.split('/').filter(Boolean).slice(1)];
 
   return (
-    <div className="flex h-screen h-[100dvh] overflow-hidden font-sans bg-[#F6F4EC]">
+    <div className="flex h-[100dvh] overflow-hidden font-sans bg-[#F6F4EC]">
       <AppSidebar
         homePath="/doctor-dashboard"
         roleLabel={capabilities.specialtyBadge || 'Doctor Portal'}
@@ -416,10 +433,12 @@ function DoctorLayout() {
             </button>
 
             {/* Notifications */}
-            <div className="relative">
+            <div className="relative" ref={notifRef}>
               <button
                 onClick={() => setNotifOpen(!notifOpen)}
                 aria-label="Notifications"
+                aria-expanded={notifOpen}
+                aria-controls="doctor-notification-panel"
                 className="relative w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:bg-[#EBF1EE] hover:text-[#244C40] transition-colors flex items-center justify-center">
                 <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (
@@ -428,10 +447,7 @@ function DoctorLayout() {
                   </span>
                 )}
               </button>
-              {notifOpen && (
-                <div className="fixed inset-0 z-[90]" onClick={() => setNotifOpen(false)} />
-              )}
-              <NotificationPanel isOpen={notifOpen} onClose={() => setNotifOpen(false)} notifications={notifications} onMarkAll={markAllRead} onMarkOne={markRead} hasMore={hasMore} loadMore={loadMore} navigate={navigate} />
+              <NotificationPanel isOpen={notifOpen} onClose={() => setNotifOpen(false)} notifications={notifications} onMarkAll={markAllRead} onMarkOne={markRead} hasMore={hasMore} loadMore={loadMore} navigate={navigate} loading={notificationsLoading} loadingMore={loadingMore} loadError={notificationsError} onRetry={refreshNotifications} />
             </div>
 
             {/* Share Profile & Booking Link Button */}

@@ -50,33 +50,93 @@ export function NotificationsProvider({ children }) {
 
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState(null);
+  const loadingMoreRef = useRef(false);
+  const activeUserIdRef = useRef(null);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const soundEnabledRef = useRef(true);
+
+  useEffect(() => {
+    let preferenceChanged = false;
+    const applyPreferences = (event) => {
+      preferenceChanged = true;
+      const enabled = event.detail?.sound_enabled !== false;
+      soundEnabledRef.current = enabled;
+      setSoundEnabled(enabled);
+    };
+    window.addEventListener('healnari_notification_preferences_updated', applyPreferences);
+
+    if (!user?.id) {
+      soundEnabledRef.current = true;
+      setSoundEnabled(true);
+      return () => window.removeEventListener('healnari_notification_preferences_updated', applyPreferences);
+    }
+
+    apiFetch('/notifications/preferences')
+      .then(preferences => {
+        if (preferenceChanged) return;
+        const enabled = preferences?.sound_enabled !== false;
+        soundEnabledRef.current = enabled;
+        setSoundEnabled(enabled);
+      })
+      .catch(() => {});
+
+    return () => window.removeEventListener('healnari_notification_preferences_updated', applyPreferences);
+  }, [user?.id]);
 
   const fetchNotifications = useCallback(async (pageNum = 1, append = false) => {
+    if (append && loadingMoreRef.current) return;
+    if (append) {
+      loadingMoreRef.current = true;
+      setLoadingMore(true);
+    } else {
+      setLoading(true);
+    }
+    setLoadError(null);
     try {
       const res = await apiFetch(`/notifications?page=${pageNum}&limit=20`);
-      const newItems = res.items || [];
-      if (append) {
-        setNotifications(prev => {
-          const existingIds = new Set(prev.map(n => n.id));
-          return [...prev, ...newItems.filter(n => !existingIds.has(n.id))];
+      const newItems = Array.isArray(res?.items) ? res.items : [];
+      setNotifications(prev => {
+        const merged = new Map();
+        (append ? [...prev, ...newItems] : [...newItems, ...prev]).forEach(item => {
+          if (item?.id && !merged.has(item.id)) merged.set(item.id, item);
         });
-      } else {
-        setNotifications(newItems);
-      }
+        return [...merged.values()].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      });
       setHasMore(pageNum < (res.totalPages || 0));
       setPage(pageNum);
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      setLoadError(error?.message || 'Notifications could not be loaded.');
+    }
+    finally {
+      if (append) {
+        loadingMoreRef.current = false;
+        setLoadingMore(false);
+      } else setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (!user) {
+    if (!user?.id) {
+      activeUserIdRef.current = null;
       setNotifications([]);
+      setHasMore(false);
+      setLoadError(null);
+      setLoading(false);
+      setLoadingMore(false);
+      loadingMoreRef.current = false;
       return;
     }
+    if (activeUserIdRef.current !== user.id) {
+      activeUserIdRef.current = user.id;
+      setNotifications([]);
+      setPage(1);
+      setHasMore(false);
+    }
     fetchNotifications(1);
-  }, [user, fetchNotifications]);
+  }, [user?.id, fetchNotifications]);
 
   const loadMore = useCallback(() => {
     if (hasMore) {
@@ -105,7 +165,10 @@ export function NotificationsProvider({ children }) {
     socketRef.current = socket;
 
     socket.on('notification', (notif) => {
-      setNotifications(prev => [notif, ...prev]);
+      setNotifications(prev => {
+        if (notif?.id && prev.some(item => item.id === notif.id)) return prev;
+        return [notif, ...prev].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      });
 
       const appointmentId = notif.data?.appointmentId;
       if (notif.type === 'appointment_called' && appointmentId) {
@@ -140,7 +203,7 @@ export function NotificationsProvider({ children }) {
       }
 
       // Play calm healthcare notification chime
-      if (notif.type !== 'call_cancelled') {
+      if (notif.type !== 'call_cancelled' && soundEnabledRef.current) {
         playNotificationSoundForType(notif.type);
       }
     });
@@ -169,24 +232,45 @@ export function NotificationsProvider({ children }) {
   const clearCallDeclined = useCallback(() => setCallDeclinedId(null), []);
 
   const markAllRead = useCallback(async () => {
+    const previous = notifications;
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
     try {
       await apiFetch('/notifications/read-all', { method: 'PUT' });
-    } catch { /* local state already optimistically updated */ }
-  }, []);
+      setLoadError(null);
+      return true;
+    } catch (error) {
+      setNotifications(previous);
+      setLoadError(error?.message || 'Notifications could not be updated.');
+      return false;
+    }
+  }, [notifications]);
 
   const markRead = useCallback(async (id) => {
+    const previous = notifications.find(item => item.id === id);
     setNotifications(prev => prev.map(n => (n.id === id ? { ...n, read: true } : n)));
     try {
       await apiFetch(`/notifications/${id}/read`, { method: 'PUT' });
-    } catch { /* local state already optimistically updated */ }
-  }, []);
+      setLoadError(null);
+      return true;
+    } catch (error) {
+      if (previous) setNotifications(items => items.map(item => item.id === id ? previous : item));
+      setLoadError(error?.message || 'Notification could not be updated.');
+      return false;
+    }
+  }, [notifications]);
+
+  const refreshNotifications = useCallback(() => fetchNotifications(1), [fetchNotifications]);
 
   const unreadCount = notifications.filter(n => !n.read).length;
 
   const value = useMemo(() => ({
     notifications,
     unreadCount,
+    loading,
+    loadingMore,
+    loadError,
+    refreshNotifications,
+    soundEnabled,
     markAllRead,
     markRead,
     incomingCall,
@@ -199,6 +283,11 @@ export function NotificationsProvider({ children }) {
   }), [
     notifications,
     unreadCount,
+    loading,
+    loadingMore,
+    loadError,
+    refreshNotifications,
+    soundEnabled,
     markAllRead,
     markRead,
     incomingCall,

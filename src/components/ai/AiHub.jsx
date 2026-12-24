@@ -457,16 +457,16 @@ export function AiHub({ role = 'doctor' }) {
   const isCurrencyMismatched = isPremium && activeSubCurrency && activeSubCurrency !== selectedCurrency;
 
   return (
-    <div className="space-y-6 pb-12 animate-fade-in max-w-6xl mx-auto">
+    <div className="space-y-4 sm:space-y-6 pb-32 sm:pb-12 animate-fade-in max-w-6xl mx-auto min-w-0">
       {/* ── TOP HEADER ── */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white border border-slate-200 rounded-3xl p-6 shadow-xs">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-forest-100 flex items-center justify-center text-forest-700 text-xl font-black shrink-0 shadow-xs">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-xs min-w-0">
+        <div className="flex items-start sm:items-center gap-3 sm:gap-4 w-full sm:w-auto min-w-0">
+          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-forest-100 flex items-center justify-center text-forest-700 text-xl font-black shrink-0 shadow-xs">
             <i className="fas fa-wand-magic-sparkles"></i>
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black text-slate-800 tracking-tight">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <h1 className="text-xl sm:text-2xl leading-tight font-black text-slate-800 tracking-tight">
                 {isDoctor ? 'Clinical AI Hub' : 'AI Health Companion'}
               </h1>
               <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
@@ -477,7 +477,7 @@ export function AiHub({ role = 'doctor' }) {
                 {isPremium ? (isDoctor ? 'Doctor AI Pro' : 'AI Premium') : 'Free Plan'}
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-1 max-w-xl">
               {isDoctor
                 ? 'Empowering consultations, clinical notes, and prescription intelligence.'
                 : 'Personalized biomarker insights, visit preparation, and cycle support.'}
@@ -486,7 +486,7 @@ export function AiHub({ role = 'doctor' }) {
         </div>
 
         {/* Quick actions in header */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-start sm:justify-end">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-start sm:justify-end">
           {/* Currency Pill */}
           <div className="h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200/90 text-xs font-bold text-slate-700 flex items-center gap-2 shrink-0 shadow-2xs">
             <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
@@ -510,7 +510,7 @@ export function AiHub({ role = 'doctor' }) {
           <button
             type="button"
             onClick={() => handleTabChange('plan')}
-            className={`h-10 px-4 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 shadow-2xs hover:shadow-xs cursor-pointer active:scale-95 ${
+            className={`col-span-2 sm:col-span-1 h-10 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center sm:justify-start gap-2 shrink-0 shadow-2xs hover:shadow-xs cursor-pointer active:scale-95 ${
               activeTab === 'plan'
                 ? 'bg-forest-700 text-white border border-forest-700 shadow-forest-700/20'
                 : 'bg-white hover:bg-forest-50/80 text-forest-700 border border-forest-200/90 hover:border-forest-300'
@@ -524,7 +524,7 @@ export function AiHub({ role = 'doctor' }) {
       </div>
 
       {/* ── NAVIGATION TABS ── */}
-      <div className="flex items-center gap-1 p-1.5 bg-slate-100/80 rounded-2xl max-w-max border border-slate-200 overflow-x-auto text-xs font-bold">
+      <div className="flex items-center gap-1 p-1.5 bg-slate-100/80 rounded-2xl w-full sm:w-fit max-w-full border border-slate-200 overflow-x-auto hide-scrollbar text-xs font-bold snap-x">
         {[
           { key: 'overview', label: 'AI Overview', icon: 'fa-gauge' },
           { key: 'features', label: 'AI Features', icon: 'fa-wand-magic-sparkles' },
@@ -535,7 +535,7 @@ export function AiHub({ role = 'doctor' }) {
           <button
             key={tab.key}
             onClick={() => handleTabChange(tab.key)}
-            className={`px-4 py-2 rounded-xl transition-all flex items-center gap-2 whitespace-nowrap ${
+            className={`px-3 sm:px-4 py-2.5 rounded-xl transition-all flex items-center gap-2 whitespace-nowrap snap-start min-h-10 ${
               activeTab === tab.key
                 ? 'bg-white text-slate-900 shadow-xs ring-1 ring-slate-200'
                 : 'text-slate-500 hover:text-slate-800'
@@ -601,7 +601,7 @@ export function AiHub({ role = 'doctor' }) {
           )}
 
           {/* Main Usage Meter Card */}
-          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs">
+          <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-xs min-w-0">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Monthly Allowance</span>
@@ -616,17 +616,17 @@ export function AiHub({ role = 'doctor' }) {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => navigate(`/${role}-dashboard/ai-billing`)}
-                  className="px-4 py-2.5 text-xs font-bold text-forest-700 bg-forest-50 hover:bg-forest-100 border border-forest-200 rounded-xl transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                  className="w-full sm:w-auto justify-center px-4 py-2.5 min-h-11 text-xs font-bold text-forest-700 bg-forest-50 hover:bg-forest-100 border border-forest-200 rounded-xl transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <i className="fas fa-bolt text-[11px] text-amber-500"></i> Top-Up Credits
                 </button>
                 <button
                   onClick={() => handleTabChange('plan')}
-                  className="px-5 py-2.5 text-xs font-bold text-white bg-forest-600 hover:bg-forest-700 rounded-xl transition-colors shadow-xs flex items-center gap-1.5"
+                  className="w-full sm:w-auto justify-center px-5 py-2.5 min-h-11 text-xs font-bold text-white bg-forest-600 hover:bg-forest-700 rounded-xl transition-colors shadow-xs flex items-center gap-1.5"
                 >
                   <i className="fas fa-crown text-[11px]"></i> View All Plans
                 </button>

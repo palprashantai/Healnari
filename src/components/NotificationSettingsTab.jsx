@@ -98,9 +98,12 @@ export function NotificationSettingsTab() {
         method: 'PUT',
         body: payload,
       });
+      window.dispatchEvent(new CustomEvent('healnari_notification_preferences_updated', { detail: payload }));
       toast('Notification preferences saved.', 'success');
+      return true;
     } catch {
       toast('Failed to save preferences.', 'error');
+      return false;
     } finally {
       setSaving(false);
     }
@@ -148,9 +151,10 @@ export function NotificationSettingsTab() {
     try {
       const res = await testPush();
       if (res?.success) {
-        toast('Test push notification sent! Check your device notification shade or lockscreen.', 'success');
+        const count = res.data?.deliveredTo;
+        toast(`Test push delivered${count ? ` to ${count} device${count === 1 ? '' : 's'}` : ''}. Check your notification shade.`, 'success');
       } else {
-        toast(res?.message || 'Could not send test notification.', 'error');
+        toast(res?.message || res?.data?.message || 'Could not send test notification.', 'error');
       }
     } catch {
       toast('Failed to trigger test push notification.', 'error');
@@ -178,18 +182,18 @@ export function NotificationSettingsTab() {
       />
 
       {/* Device Push Registration Card */}
-      <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex gap-3">
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div className="flex gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-aubergine-50 text-aubergine-600 flex items-center justify-center text-lg flex-shrink-0">
               <i className="fas fa-mobile-screen"></i>
             </div>
-            <div>
+            <div className="min-w-0">
               <h4 className="text-sm font-bold text-slate-800">Device Push Notifications</h4>
               <p className="text-xs text-slate-500 mt-0.5">
                 Receive instant alerts for ringing consultations and urgent health notices even when your tab is closed.
               </p>
-              <div className="flex items-center gap-2 mt-2">
+              <div className="flex items-center gap-2 mt-2 flex-wrap">
                 <span
                   className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                     isPushSubscribed
@@ -212,12 +216,16 @@ export function NotificationSettingsTab() {
                     ? 'Subscribed on this device'
                     : pushPermissionState === 'denied'
                     ? 'Blocked by browser settings'
+                    : !isPushSupported
+                    ? 'Unavailable on this browser'
+                    : pushLoading
+                    ? 'Checking this device…'
                     : 'Not subscribed'}
                 </span>
                 {isPushSubscribed && (
                   <button
                     onClick={handleTestPush}
-                    disabled={testingPush}
+                    disabled={testingPush || pushLoading}
                     className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-aubergine-50 text-aubergine-700 hover:bg-aubergine-100 transition-colors border border-aubergine-200 disabled:opacity-50"
                     title="Send a live test alert to your device"
                   >
@@ -243,7 +251,10 @@ export function NotificationSettingsTab() {
           <button
             onClick={handlePushToggle}
             disabled={pushLoading || !isPushSupported}
-            className={`w-12 h-6 rounded-full relative transition-all border flex-shrink-0 disabled:opacity-40 ${
+            role="switch"
+            aria-checked={isPushSubscribed}
+            aria-label={isPushSubscribed ? 'Disable push notifications on this device' : 'Enable push notifications on this device'}
+            className={`w-12 h-7 rounded-full relative transition-all border flex-shrink-0 self-end sm:self-start disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aubergine-500 focus-visible:ring-offset-2 ${
               isPushSubscribed
                 ? 'bg-aubergine-600 border-aubergine-600'
                 : 'bg-slate-200 border-slate-300'
@@ -252,7 +263,7 @@ export function NotificationSettingsTab() {
           >
             <div
               className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-all ${
-                isPushSubscribed ? 'right-1' : 'left-1'
+                isPushSubscribed ? 'right-1.5' : 'left-1.5'
               }`}
             ></div>
           </button>
@@ -274,7 +285,11 @@ export function NotificationSettingsTab() {
 
           <button
             onClick={() => toggleCategory('sound_enabled')}
-            className={`w-11 h-6 rounded-full relative transition-all border flex-shrink-0 ml-3 ${
+            type="button"
+            role="switch"
+            aria-checked={prefs.sound_enabled}
+            aria-label="Notification sounds"
+            className={`w-11 h-6 rounded-full relative transition-all border flex-shrink-0 ml-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aubergine-500 focus-visible:ring-offset-2 ${
               prefs.sound_enabled
                 ? 'bg-aubergine-600 border-aubergine-600'
                 : 'bg-slate-200 border-slate-300'
@@ -373,6 +388,12 @@ export function NotificationSettingsTab() {
               icon: 'fa-video',
             },
             {
+              key: 'doctor_messages',
+              title: 'Messages from Your Care Team',
+              desc: 'Secure messages and updates from your doctor or clinic team.',
+              icon: 'fa-message',
+            },
+            {
               key: 'medication_reminders',
               title: 'Prescription & Medication Refills',
               desc: 'Timely reminders when ongoing prescriptions near completion or require doctor review.',
@@ -399,13 +420,13 @@ export function NotificationSettingsTab() {
           ].map((cat) => (
             <div
               key={cat.key}
-              className="flex items-center justify-between p-3.5 bg-slate-50/70 hover:bg-slate-50 rounded-xl border border-slate-200/80 transition-colors"
+              className="flex items-start sm:items-center justify-between gap-3 p-3.5 bg-slate-50/70 hover:bg-slate-50 rounded-xl border border-slate-200/80 transition-colors"
             >
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-3 min-w-0 flex-1">
                 <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-600 flex items-center justify-center text-sm mt-0.5">
                   <i className={`fas ${cat.icon}`}></i>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm font-bold text-slate-700">{cat.title}</p>
                   <p className="text-xs text-slate-500 leading-snug">{cat.desc}</p>
                 </div>
@@ -413,7 +434,11 @@ export function NotificationSettingsTab() {
 
               <button
                 onClick={() => toggleCategory(cat.key)}
-                className={`w-11 h-6 rounded-full relative transition-all border flex-shrink-0 ml-3 ${
+                type="button"
+                role="switch"
+                aria-checked={Boolean(prefs[cat.key])}
+                aria-label={cat.title}
+                className={`w-11 h-6 rounded-full relative transition-all border flex-shrink-0 mt-1 sm:mt-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aubergine-500 focus-visible:ring-offset-2 ${
                   prefs[cat.key]
                     ? 'bg-aubergine-600 border-aubergine-600'
                     : 'bg-slate-200 border-slate-300'
@@ -466,7 +491,11 @@ export function NotificationSettingsTab() {
             </div>
             <button
               onClick={() => toggleCategory('quiet_hours_enabled')}
-              className={`w-11 h-6 rounded-full relative transition-all border flex-shrink-0 ${
+              type="button"
+              role="switch"
+              aria-checked={prefs.quiet_hours_enabled}
+              aria-label="Enable quiet hours"
+              className={`w-11 h-6 rounded-full relative transition-all border flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aubergine-500 focus-visible:ring-offset-2 ${
                 prefs.quiet_hours_enabled
                   ? 'bg-aubergine-600 border-aubergine-600'
                   : 'bg-slate-200 border-slate-300'

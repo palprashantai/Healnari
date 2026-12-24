@@ -49,11 +49,11 @@ export function NotificationPermissionModal({ isOpen, onClose, onPermissionHandl
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100 relative">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
+      <div role="dialog" aria-modal="true" aria-labelledby="notification-permission-title" className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 border border-slate-100 relative max-h-[90dvh] overflow-y-auto">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors p-1"
+          className="absolute top-3 right-3 w-11 h-11 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors"
           aria-label="Close"
         >
           <i className="fas fa-times text-sm"></i>
@@ -63,7 +63,7 @@ export function NotificationPermissionModal({ isOpen, onClose, onPermissionHandl
           <i className="fas fa-bell"></i>
         </div>
 
-        <h3 className="text-lg font-bold text-slate-800 mb-2">
+        <h3 id="notification-permission-title" className="text-lg font-bold text-slate-800 mb-2 pr-10">
           {isDenied ? 'Notifications Are Blocked' : 'Stay Connected to Your Care'}
         </h3>
 
@@ -84,10 +84,10 @@ export function NotificationPermissionModal({ isOpen, onClose, onPermissionHandl
           </div>
         </div>
 
-        <div className="flex items-center gap-3 justify-end">
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
+            className="min-h-11 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
           >
             {isDenied ? 'Close' : 'Not now'}
           </button>
@@ -96,7 +96,7 @@ export function NotificationPermissionModal({ isOpen, onClose, onPermissionHandl
             <button
               onClick={handleEnable}
               disabled={subscribing}
-              className="px-5 py-2 text-sm font-bold bg-aubergine-600 hover:bg-aubergine-700 text-white rounded-xl shadow-md shadow-aubergine-600/20 transition-all flex items-center gap-2 disabled:opacity-50"
+              className="min-h-11 justify-center px-5 py-2 text-sm font-bold bg-aubergine-600 hover:bg-aubergine-700 text-white rounded-xl shadow-md shadow-aubergine-600/20 transition-all flex items-center gap-2 disabled:opacity-50"
             >
               {subscribing && <i className="fas fa-spinner fa-spin text-xs"></i>}
               <span>{subscribing ? 'Enabling...' : 'Enable notifications'}</span>

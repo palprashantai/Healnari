@@ -8,6 +8,28 @@ import { setupPWA } from './pwa.js';
 const SpeedInsights = React.lazy(() => import('@vercel/speed-insights/react').then(m => ({ default: m.SpeedInsights })));
 const Analytics = React.lazy(() => import('@vercel/analytics/react').then(m => ({ default: m.Analytics })));
 
+function DeferredTelemetry() {
+  const [ready, setReady] = React.useState(false);
+
+  React.useEffect(() => {
+    if ('requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(() => setReady(true), { timeout: 2500 });
+      return () => window.cancelIdleCallback?.(idleId);
+    }
+
+    const timerId = window.setTimeout(() => setReady(true), 1200);
+    return () => window.clearTimeout(timerId);
+  }, []);
+
+  if (!ready) return null;
+  return (
+    <React.Suspense fallback={null}>
+      <SpeedInsights />
+      <Analytics />
+    </React.Suspense>
+  );
+}
+
 // Auto self-heal on new production deployments when old chunk hashes 404
 if (typeof window !== 'undefined') {
   window.addEventListener('vite:preloadError', (event) => {
@@ -27,10 +49,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <HelmetProvider>
       <App />
-      <React.Suspense fallback={null}>
-        <SpeedInsights />
-        <Analytics />
-      </React.Suspense>
+      <DeferredTelemetry />
     </HelmetProvider>
   </React.StrictMode>
 );

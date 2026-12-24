@@ -377,12 +377,23 @@ export function usePushSubscription(user) {
       if (!tokens?.accessToken) {
         return { success: false, message: 'Please log in to test push notifications.' };
       }
-      const res = await apiFetch('/push-subscriptions/test', { method: 'POST' });
-      return { success: true, data: res };
+      let res = await apiFetch('/push-subscriptions/test', { method: 'POST' });
+      // A browser subscription can outlive its server row (for example, after
+      // an expired endpoint was pruned). Re-register once before reporting a
+      // failed test so the device can recover without a manual off/on cycle.
+      if (!res?.sent) {
+        const synced = await subscribe({ force: true });
+        if (synced?.success) res = await apiFetch('/push-subscriptions/test', { method: 'POST' });
+      }
+      return {
+        success: Boolean(res?.sent),
+        data: res,
+        message: res?.message || (!res?.sent ? 'No push notification was delivered. Re-enable notifications on this device and try again.' : undefined),
+      };
     } catch (err) {
       return { success: false, message: err?.message || 'Failed to dispatch test notification.' };
     }
-  }, []);
+  }, [subscribe]);
 
   // If permission was already granted in a previous session, verify device registration
   useEffect(() => {

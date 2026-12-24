@@ -24,7 +24,7 @@ export class DoctorsService {
 
   private readonly searchCache = new Map<
     string,
-    { timestamp: number; data: any[] }
+    { timestamp: number; data: any }
   >();
   private readonly CACHE_TTL_MS = 60_000; // 60 seconds
   private readonly MAX_CACHE_ENTRIES = 150;
@@ -38,7 +38,7 @@ export class DoctorsService {
     this.searchCache.clear();
   }
 
-  private setSearchCache(key: string, data: any[]) {
+  private setSearchCache(key: string, data: any) {
     const now = Date.now();
     for (const [k, entry] of this.searchCache.entries()) {
       if (now - entry.timestamp >= this.CACHE_TTL_MS) {
@@ -64,22 +64,28 @@ export class DoctorsService {
       throw new ForbiddenException(ERROR_MESSAGES.DOCTOR_NOT_VERIFIED);
   }
 
-  async search(q?: string, specialty?: string) {
-    const cacheKey = `${(q || '').trim().toLowerCase()}:${(specialty || '').trim().toLowerCase()}`;
+  async search(q?: string, specialty?: string, page = 1, limit = 20): Promise<{ data: any[]; pagination: { page: number; limit: number; total: number; totalPages: number } }> {
+    const cacheKey = `${(q || '').trim().toLowerCase()}:${(specialty || '').trim().toLowerCase()}:${page}:${limit}`;
     const cached = this.searchCache.get(cacheKey);
     if (cached && Date.now() - cached.timestamp < this.CACHE_TTL_MS) {
       return cached.data;
     }
+
+    const offset = (page - 1) * limit;
+    const to = offset + limit - 1;
 
     // Public directory — only ever surface active, admin-verified doctors with safe public columns.
     let query = this.supabase.admin
       .from('profiles')
       .select(
         'id, full_name, avatar_url, specialty, registration_no, medical_council, bio, consultation_fee, currency, country, timezone, kyc_verified, min_advance_booking_minutes, max_advance_booking_days, doctor_schedules(day_of_week, start_time, end_time)',
+        { count: 'exact' },
       )
       .eq('role', ProfileRole.DOCTOR)
       .eq('kyc_verified', true)
-      .eq('status', 'Active');
+      .eq('status', 'Active')
+      .order('full_name', { ascending: true })
+      .range(offset, to);
 
     if (specialty) {
       query = query.eq('specialty', specialty);
@@ -88,9 +94,18 @@ export class DoctorsService {
       query = query.ilike('full_name', `%${q}%`);
     }
 
-    query = query.order('full_name', { ascending: true });
-    const { data } = await query;
-    const result = data || [];
+    const { data, count, error } = await query;
+    if (error) throw new InternalServerErrorException(error.message);
+
+    const result = {
+      data: data || [],
+      pagination: {
+        page,
+        limit,
+        total: count ?? 0,
+        totalPages: Math.ceil((count ?? 0) / limit),
+      },
+    };
     this.setSearchCache(cacheKey, result);
     return result;
   }

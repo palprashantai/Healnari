@@ -95,7 +95,7 @@ function timeAgo(iso) {
   return `${days} day${days === 1 ? '' : 's'} ago`;
 }
 
-function NotificationsPanel({ notifications, onMarkAllRead, onMarkRead, onClose, panelRef, navigate }) {
+function NotificationsPanel({ notifications, onMarkAllRead, onMarkRead, onClose, panelRef, navigate, hasMore, loadMore, loading, loadingMore, loadError, onRetry }) {
   const unread = notifications.filter(n => !n.read).length;
 
   const handleNotificationClick = (n) => {
@@ -124,8 +124,8 @@ function NotificationsPanel({ notifications, onMarkAllRead, onMarkRead, onClose,
   };
 
   return (
-    <div ref={panelRef}
-      className="absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] max-w-[20rem] bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden"
+    <div id="patient-notification-panel" ref={panelRef} role="dialog" aria-label="Notifications"
+      className="absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] max-w-[20rem] bg-white rounded-2xl shadow-2xl border border-slate-200 z-[100] overflow-hidden"
       style={{ animation: 'slideUp 0.2s ease-out' }}>
       <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50">
         <h3 className="font-bold text-slate-800 text-sm flex items-center gap-2">
@@ -138,7 +138,16 @@ function NotificationsPanel({ notifications, onMarkAllRead, onMarkRead, onClose,
         </div>
       </div>
       <div className="max-h-80 overflow-y-auto divide-y divide-slate-50">
-        {notifications.length === 0 && (
+        {loading && notifications.length === 0 && (
+          <p className="text-sm text-slate-500 text-center py-8"><i className="fas fa-spinner fa-spin mr-2 text-forest-600"></i>Loading notifications…</p>
+        )}
+        {loadError && notifications.length === 0 && (
+          <div className="text-center px-4 py-7">
+            <p className="text-sm text-rose-700">{loadError}</p>
+            <button type="button" onClick={onRetry} className="mt-2 text-xs font-bold text-forest-700 hover:underline">Try again</button>
+          </div>
+        )}
+        {!loading && !loadError && notifications.length === 0 && (
           <p className="text-sm text-slate-500 text-center py-8">You're all caught up.</p>
         )}
         {notifications.map(n => {
@@ -162,6 +171,18 @@ function NotificationsPanel({ notifications, onMarkAllRead, onMarkRead, onClose,
             </button>
           );
         })}
+        {loadError && notifications.length > 0 && (
+          <div className="px-4 py-2 text-center text-xs text-rose-700">
+            {loadError} <button type="button" onClick={onRetry} className="font-bold underline">Retry</button>
+          </div>
+        )}
+        {hasMore && (
+          <div className="px-4 py-3 text-center border-t border-slate-100">
+            <button type="button" onClick={loadMore} disabled={loadingMore} className="min-h-10 text-xs font-bold text-forest-700 disabled:text-slate-400">
+              {loadingMore ? <><i className="fas fa-spinner fa-spin mr-1.5"></i>Loading…</> : 'Load older notifications'}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -172,7 +193,7 @@ function PatientLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
-  const { notifications, unreadCount, markAllRead: markAllReadRemote, markRead } = useNotifications();
+  const { notifications, unreadCount, markAllRead: markAllReadRemote, markRead, hasMore, loadMore, loading: notificationsLoading, loadingMore, loadError: notificationsError, refreshNotifications } = useNotifications();
   const { loadError, retryLoad, patients, appointments } = useClinicData();
   const own = patients?.[0];
 
@@ -211,9 +232,9 @@ function PatientLayout() {
   // Close mobile sidebar on route change
   useEffect(() => { setMobileSidebarOpen(false); }, [location.pathname]);
 
-  const markAllRead = () => {
-    markAllReadRemote();
-    toast('All notifications marked as read.', 'success');
+  const markAllRead = async () => {
+    const updated = await markAllReadRemote();
+    toast(updated ? 'All notifications marked as read.' : 'Could not update notifications. Please try again.', updated ? 'success' : 'error');
   };
 
   const [discreet, setDiscreet] = useState(localStorage.getItem('discreet_mode') === 'true');
@@ -237,7 +258,7 @@ function PatientLayout() {
   };
 
   return (
-    <div className="flex h-screen h-[100dvh] overflow-hidden font-sans bg-[#F6F4EC]">
+    <div className="flex h-[100dvh] overflow-hidden font-sans bg-[#F6F4EC]">
       <AppSidebar
         homePath="/patient-dashboard"
         roleLabel="Patient Portal"
@@ -330,6 +351,8 @@ function PatientLayout() {
               <button
                 ref={notifBtnRef}
                 aria-label="Open notifications"
+                aria-expanded={notifOpen}
+                aria-controls="patient-notification-panel"
                 onClick={() => setNotifOpen(!notifOpen)}
                 className="relative w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:bg-[#EBF1EE] hover:text-[#244C40] transition-colors flex items-center justify-center"
               >
@@ -348,6 +371,12 @@ function PatientLayout() {
                   onClose={() => setNotifOpen(false)}
                   panelRef={notifRef}
                   navigate={navigate}
+                  hasMore={hasMore}
+                  loadMore={loadMore}
+                  loading={notificationsLoading}
+                  loadingMore={loadingMore}
+                  loadError={notificationsError}
+                  onRetry={refreshNotifications}
                 />
               )}
             </div>

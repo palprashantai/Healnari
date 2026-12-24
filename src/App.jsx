@@ -11,15 +11,15 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: (failureCount, error) => {
-        // Never retry client/auth/validation errors (4xx)
         if (error?.status >= 400 && error?.status < 500) return false;
         return failureCount < 2;
       },
       refetchOnWindowFocus: false,
-      staleTime: 1000 * 60 * 2, // 2 minutes safe client-side caching
+      staleTime: 1000 * 60 * 2,
+      gcTime: 1000 * 60 * 10,
+      structuralSharing: true,
     },
     mutations: {
-      // NEVER auto-retry clinical mutations, consultations, payments or prescriptions
       retry: false,
     },
   },

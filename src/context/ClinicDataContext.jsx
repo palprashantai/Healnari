@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useMemo, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
 import { apiFetch } from '../lib/apiClient.js';
 const ClinicDataContext = createContext(null);
@@ -9,6 +10,8 @@ export function useClinicData() {
 
 export function ClinicDataProvider({ children }) {
   const { user, loading: authLoading } = useAuth();
+  const { pathname } = useLocation();
+  const fetchSequence = useRef(0);
 
   const [patients, setPatients] = useState([]);
   const [appointments, setAppointments] = useState([]);
@@ -190,6 +193,7 @@ export function ClinicDataProvider({ children }) {
   });
 
   const fetchData = useCallback(async () => {
+    const requestId = ++fetchSequence.current;
     if (!user) {
       setPatients([]);
       setAppointments([]);
@@ -214,55 +218,73 @@ export function ClinicDataProvider({ children }) {
           apiFetch('/patients'),
           apiFetch('/appointments'),
         ]);
+        if (requestId !== fetchSequence.current) return;
         setPatients(Array.isArray(pts) ? pts.map(adaptPatient).filter(Boolean) : []);
         setAppointments(Array.isArray(apts) ? apts.map(adaptAppointment) : []);
       } else if (user.role === 'patient') {
+        const route = pathname.replace(/\/$/, '').split('/')[2] || 'home';
+        const dashboard = route === 'home';
+        const needsProfile = dashboard || ['prescriptions', 'records', 'profile'].includes(route);
+        const needsPrescriptions = dashboard || route === 'prescriptions';
+        const needsCycleLogs = dashboard || route === 'tracking' || route === 'fertility';
+        const needsVitals = dashboard || route === 'tracking';
+        const needsLifestyle = dashboard || ['tracking', 'prescriptions', 'lifestyle'].includes(route);
+        const needsConnections = dashboard || route === 'family';
+        const needsFavorites = dashboard || route === 'find-doctor';
+        const needsWaitlist = dashboard || route === 'appointments';
+        const needsTransactions = dashboard || ['appointments', 'billing'].includes(route);
+        const needsAppointments = dashboard || ['appointments', 'billing'].includes(route);
+
         const [me, rxRes, logs, vitalsData, lifestyle, connections, favs, wait, txns, apts] = await Promise.all([
-          apiFetch('/patients/me'),
-          apiFetch('/records/prescriptions?limit=100'),
-          apiFetch('/patients/me/cycle-logs'),
-          apiFetch('/patients/me/vitals'),
-          apiFetch('/patients/me/lifestyle-logs'),
-          apiFetch('/patients/me/care-connections'),
-          apiFetch('/patients/me/favorites'),
-          apiFetch('/patients/me/waitlist'),
-          apiFetch('/billing/transactions'),
-          apiFetch('/appointments'),
+          needsProfile ? apiFetch('/patients/me') : Promise.resolve(null),
+          needsPrescriptions ? apiFetch('/records/prescriptions?limit=100') : Promise.resolve([]),
+          needsCycleLogs ? apiFetch('/patients/me/cycle-logs') : Promise.resolve([]),
+          needsVitals ? apiFetch('/patients/me/vitals') : Promise.resolve({}),
+          needsLifestyle ? apiFetch('/patients/me/lifestyle-logs') : Promise.resolve([]),
+          needsConnections ? apiFetch('/patients/me/care-connections') : Promise.resolve([]),
+          needsFavorites ? apiFetch('/patients/me/favorites') : Promise.resolve([]),
+          needsWaitlist ? apiFetch('/patients/me/waitlist') : Promise.resolve([]),
+          needsTransactions ? apiFetch('/billing/transactions') : Promise.resolve([]),
+          needsAppointments ? apiFetch('/appointments') : Promise.resolve([]),
         ]);
 
-        if (me) {
+        if (requestId !== fetchSequence.current) return;
+
+        if (needsProfile && me) {
           const rxList = Array.isArray(rxRes) ? rxRes : (rxRes?.data || []);
           const mergedMeds = rxList.length > 0 ? rxList : (me.prescriptions || []);
           setPatients([adaptPatient({ ...me, prescriptions: mergedMeds })]);
         }
 
-        const logMap = {};
-        logs.forEach(l => {
-          logMap[l.log_date] = { phase: l.phase, flow: l.flow, cramps: l.cramps, mood: l.mood, symptoms: l.symptoms };
-        });
-        setCycleLogs(logMap);
-
-        setVitals(vitalsData);
-
-        const lifestyleMap = {};
-        lifestyle.forEach(l => {
-          lifestyleMap[l.log_date] = { items: l.items, completedCount: l.completed_count };
-        });
-        setLifestyleLogs(lifestyleMap);
-
-        setCareConnections(connections.map(adaptCareConnection));
-        setFavorites(favs.map(f => f.doctor_id));
-        setWaitlist(wait);
-        setTransactions(txns);
-        setAppointments(Array.isArray(apts) ? apts.map(adaptAppointment) : []);
+        if (needsCycleLogs) {
+          const logMap = {};
+          logs.forEach(l => {
+            logMap[l.log_date] = { phase: l.phase, flow: l.flow, cramps: l.cramps, mood: l.mood, symptoms: l.symptoms };
+          });
+          setCycleLogs(logMap);
+        }
+        if (needsVitals) setVitals(vitalsData || {});
+        if (needsLifestyle) {
+          const lifestyleMap = {};
+          lifestyle.forEach(l => {
+            lifestyleMap[l.log_date] = { items: l.items, completedCount: l.completed_count };
+          });
+          setLifestyleLogs(lifestyleMap);
+        }
+        if (needsConnections) setCareConnections(connections.map(adaptCareConnection));
+        if (needsFavorites) setFavorites(favs.map(f => f.doctor_id));
+        if (needsWaitlist) setWaitlist(wait);
+        if (needsTransactions) setTransactions(txns);
+        if (needsAppointments) setAppointments(Array.isArray(apts) ? apts.map(adaptAppointment) : []);
       }
     } catch (err) {
+      if (requestId !== fetchSequence.current) return;
       console.error('Failed to fetch clinic data:', err);
       setLoadError(err.message || "We couldn't load your data. Please try again.");
     } finally {
-      setLoading(false);
+      if (requestId === fetchSequence.current) setLoading(false);
     }
-  }, [user]);
+  }, [user, pathname]);
 
   useEffect(() => {
     if (!authLoading) fetchData();
@@ -992,17 +1014,7 @@ export function ClinicDataProvider({ children }) {
 
   return (
     <ClinicDataContext.Provider value={value}>
-      {loading && user ? (
-        <div className="fixed inset-0 bg-slate-900/10 backdrop-blur-xs flex flex-col items-center justify-center z-50 animate-fade-in">
-          <div className="w-12 h-12 rounded-2xl bg-white shadow-xl border border-slate-100 flex items-center justify-center p-2 mb-3 animate-pulse">
-            <img src="/brand/healnari-icon-v2.png" alt="HealNari" className="w-full h-full object-contain" onError={(e) => { e.target.src = "/brand/logo-icon.png"; }} />
-          </div>
-          <div className="flex items-center gap-2 text-aubergine-700 font-bold text-xs tracking-wide">
-            <div className="w-2 h-2 rounded-full bg-aubergine-600 animate-ping"></div>
-            <span>Loading HealNari Workspace…</span>
-          </div>
-        </div>
-      ) : children}
+      {children}
     </ClinicDataContext.Provider>
   );
 }

@@ -11,6 +11,7 @@ import * as webpush from 'web-push';
 import { SupabaseService } from '@/core/supabase/supabase.service';
 import { CronLockService } from '@/core/scheduler/cron-lock.service';
 import { AuthUser } from '@/core/decorators/current-user.decorator';
+import { ProfileRole } from '@/shared/interfaces/profile.interface';
 import { SubscribeDto } from '@/modules/push-subscriptions/controllers/push-subscriptions.controller';
 
 export interface PushPayload {
@@ -443,6 +444,15 @@ export class PushSubscriptionsService {
               data: {
                 type: 'system_test',
                 timestamp: Date.now(),
+                calleeRole: user.profile.role,
+                path:
+                  user.profile.role === ProfileRole.DOCTOR
+                    ? '/doctor-dashboard'
+                    : user.profile.role === ProfileRole.ADMIN
+                      ? '/admin-dashboard'
+                      : user.profile.role === ProfileRole.STAFF
+                        ? '/staff-dashboard'
+                        : '/patient-dashboard',
               },
             }),
             {

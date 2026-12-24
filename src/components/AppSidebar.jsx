@@ -147,7 +147,7 @@ export function AppSidebar({
               type="button"
               onClick={onCloseMobile}
               aria-label="Close navigation menu"
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-[#58685F] hover:text-[#26352F] hover:bg-[#F2F6F4] transition-colors focus-visible:ring-2 focus-visible:ring-[#244C40]/40"
+              className="w-11 h-11 rounded-xl flex items-center justify-center text-[#58685F] hover:text-[#26352F] hover:bg-[#F2F6F4] transition-colors focus-visible:ring-2 focus-visible:ring-[#244C40]/40"
             >
               <X className="w-5 h-5" strokeWidth={1.75} />
             </button>
@@ -220,7 +220,9 @@ export function AppSidebar({
                       `group relative flex items-center rounded-xl transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#244C40]/35 ${
                         isMini
                           ? 'justify-center h-10 w-10 mx-auto'
-                          : 'gap-3 px-3 py-2 text-[13.5px]'
+                          : isMobile
+                            ? 'min-h-11 gap-3 px-3 py-2.5 text-sm'
+                            : 'gap-3 px-3 py-2 text-[13.5px]'
                       } ${
                         isActive
                           ? 'bg-[#EBF1EE] text-[#244C40] font-semibold'
@@ -294,7 +296,7 @@ export function AppSidebar({
                 onBlur={hideTooltip}
                 aria-label="Help & Support"
                 className={`flex items-center rounded-xl text-[13px] font-medium text-[#58685F] hover:bg-[#F2F6F4] hover:text-[#26352F] transition-colors focus-visible:ring-2 focus-visible:ring-[#244C40]/35 ${
-                  isMini ? 'justify-center h-9 w-9 mx-auto' : 'gap-3 px-3 py-2'
+                  isMini ? 'justify-center h-9 w-9 mx-auto' : isMobile ? 'min-h-11 gap-3 px-3 py-2.5' : 'gap-3 px-3 py-2'
                 }`}
               >
                 <HelpCircle className="w-[17px] h-[17px] shrink-0" strokeWidth={1.75} />
@@ -311,7 +313,7 @@ export function AppSidebar({
                 onMouseLeave={hideTooltip}
                 aria-label="Help & Support"
                 className={`w-full flex items-center rounded-xl text-[13px] font-medium text-[#58685F] hover:bg-[#F2F6F4] hover:text-[#26352F] transition-colors focus-visible:ring-2 focus-visible:ring-[#244C40]/35 ${
-                  isMini ? 'justify-center h-9 w-9 mx-auto' : 'gap-3 px-3 py-2'
+                  isMini ? 'justify-center h-9 w-9 mx-auto' : isMobile ? 'min-h-11 gap-3 px-3 py-2.5' : 'gap-3 px-3 py-2'
                 }`}
               >
                 <HelpCircle className="w-[17px] h-[17px] shrink-0" strokeWidth={1.75} />
@@ -341,7 +343,7 @@ export function AppSidebar({
             onBlur={hideTooltip}
             aria-label={isMini ? user?.name || roleLabel : undefined}
             className={`flex items-center rounded-xl transition-colors focus-visible:ring-2 focus-visible:ring-[#244C40]/35 ${
-              isMini ? 'justify-center p-1' : 'gap-2.5 px-2.5 py-2'
+              isMini ? 'justify-center p-1' : isMobile ? 'min-h-11 gap-2.5 px-2.5 py-2' : 'gap-2.5 px-2.5 py-2'
             } ${onProfileClick ? 'cursor-pointer hover:bg-[#EBF1EE]/70' : ''}`}
           >
             <div className="w-9 h-9 rounded-full bg-[#EBF1EE] text-[#244C40] border border-[#C8D9CE] flex items-center justify-center text-xs font-bold overflow-hidden shrink-0">
@@ -380,7 +382,7 @@ export function AppSidebar({
             onBlur={hideTooltip}
             aria-label="Sign Out"
             className={`w-full flex items-center rounded-xl text-[13px] font-medium text-[#58685F] hover:bg-[#FBF0F0] hover:text-[#9E3A38] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B94A48]/30 ${
-              isMini ? 'justify-center h-9 w-9 mx-auto' : 'gap-3 px-3 py-2'
+              isMini ? 'justify-center h-9 w-9 mx-auto' : isMobile ? 'min-h-11 gap-3 px-3 py-2.5' : 'gap-3 px-3 py-2'
             }`}
           >
             <LogOut className="w-[17px] h-[17px] shrink-0" strokeWidth={1.75} />

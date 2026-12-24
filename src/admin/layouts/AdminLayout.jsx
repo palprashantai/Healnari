@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useNotifications, NOTIFICATION_STYLE, DEFAULT_NOTIFICATION_STYLE } from '../../context/NotificationsContext.jsx';
@@ -110,18 +110,24 @@ const ADMIN_NAV_CATEGORIES = [
 // a fabricated "Dr. Sarah Mitchell requested payout of ₹5,600"), never
 // backed by anything real. Now reads the same real notifications feed
 // (NotificationsContext) every other role's layout uses.
-function NotificationPanel({ isOpen, onClose, notifications, onMarkAllRead, onMarkRead, hasMore, loadMore }) {
+function NotificationPanel({ isOpen, onClose, notifications, onMarkAllRead, onMarkRead, hasMore, loadMore, loading, loadingMore, loadError, onRetry }) {
   const unread = notifications.filter(n => !n.read).length;
 
   if (!isOpen) return null;
   return (
-    <div className="absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl border border-slate-200 shadow-xl z-50 animate-fade-in overflow-hidden">
+    <div id="admin-notification-panel" role="dialog" aria-label="Notifications" className="fixed right-2 top-[4.5rem] w-[calc(100vw-1rem)] max-w-96 sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-80 bg-white rounded-2xl border border-slate-200 shadow-xl z-[100] animate-fade-in overflow-hidden">
       <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center">
         <h3 className="font-bold text-slate-800 text-sm">Alerts {unread > 0 && <span className="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full ml-1">{unread}</span>}</h3>
         {unread > 0 && <button onClick={onMarkAllRead} className="text-xs text-aubergine-600 font-bold hover:underline">Mark all read</button>}
       </div>
       <div className="divide-y divide-slate-50 max-h-80 overflow-y-auto">
-        {notifications.length === 0 && (
+        {loading && notifications.length === 0 && (
+          <p className="text-sm text-slate-500 text-center py-8"><i className="fas fa-spinner fa-spin mr-2 text-forest-600"></i>Loading notifications…</p>
+        )}
+        {loadError && notifications.length === 0 && (
+          <p className="text-sm text-rose-700 text-center px-4 py-7">{loadError}<button type="button" onClick={onRetry} className="block mx-auto mt-2 text-xs font-bold text-forest-700 underline">Try again</button></p>
+        )}
+        {!loading && !loadError && notifications.length === 0 && (
           <p className="text-sm text-slate-500 text-center py-8">You're all caught up.</p>
         )}
         {notifications.map(n => {
@@ -144,10 +150,11 @@ function NotificationPanel({ isOpen, onClose, notifications, onMarkAllRead, onMa
             </div>
           );
         })}
+        {loadError && notifications.length > 0 && <p className="px-4 py-2 text-center text-xs text-rose-700">{loadError} <button type="button" onClick={onRetry} className="font-bold underline">Retry</button></p>}
         {hasMore && (
           <div className="px-5 py-3 text-center border-t border-slate-50">
-            <button onClick={loadMore} className="text-xs text-aubergine-600 font-bold hover:underline">
-              Load Older Notifications
+            <button onClick={loadMore} disabled={loadingMore} className="min-h-10 text-xs text-forest-700 font-bold hover:underline disabled:text-slate-400">
+              {loadingMore ? 'Loading…' : 'Load Older Notifications'}
             </button>
           </div>
         )}
@@ -166,7 +173,7 @@ function AdminLayoutInner() {
   const navigate  = useNavigate();
   const location  = useLocation();
   const toast     = useToast();
-  const { notifications, unreadCount, markAllRead: markAllReadRemote, markRead, hasMore, loadMore } = useNotifications();
+  const { notifications, unreadCount, markAllRead: markAllReadRemote, markRead, hasMore, loadMore, loading: notificationsLoading, loadingMore, loadError: notificationsError, refreshNotifications } = useNotifications();
 
   const visibleNavCategories = useMemo(() => {
     return ADMIN_NAV_CATEGORIES.map((cat) => ({
@@ -178,7 +185,17 @@ function AdminLayoutInner() {
   const [drawerOpen, setDrawerOpen]       = useState(false);
   const [sidebarCollapsed, toggleSidebarCollapse] = useSidebarState('healnari_sidebar_collapsed');
   const [notifOpen, setNotifOpen]         = useState(false);
+  const notifRef = useRef(null);
   const [dynamicCrumbs, setDynamicCrumbs] = useState({});
+
+  React.useEffect(() => {
+    if (!notifOpen) return undefined;
+    const closeOnOutsidePointer = event => {
+      if (!notifRef.current?.contains(event.target)) setNotifOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePointer);
+    return () => document.removeEventListener('pointerdown', closeOnOutsidePointer);
+  }, [notifOpen]);
 
   const handleLogout = () => {
     logout();
@@ -192,16 +209,16 @@ function AdminLayoutInner() {
     return () => window.removeEventListener('set-breadcrumb', handler);
   }, []);
 
-  const markAllRead = () => {
-    markAllReadRemote();
-    toast('All notifications marked as read.', 'success');
+  const markAllRead = async () => {
+    const updated = await markAllReadRemote();
+    toast(updated ? 'All notifications marked as read.' : 'Could not update notifications. Please try again.', updated ? 'success' : 'error');
   };
 
   // Breadcrumb
   const crumbs = ['Admin', ...location.pathname.split('/').filter(Boolean).slice(1)];
 
   return (
-    <div className="flex h-screen h-[100dvh] overflow-hidden font-sans bg-[#F6F4EC]">
+    <div className="flex h-[100dvh] overflow-hidden font-sans bg-[#F6F4EC]">
       <AppSidebar
         homePath="/admin-dashboard"
         roleLabel="Admin Console"
@@ -255,10 +272,12 @@ function AdminLayoutInner() {
             <FacilityScopeSelector />
 
             {/* Notifications */}
-            <div className="relative">
+            <div className="relative" ref={notifRef}>
               <button
                 onClick={() => setNotifOpen(!notifOpen)}
                 aria-label="Notifications"
+                aria-expanded={notifOpen}
+                aria-controls="admin-notification-panel"
                 className="relative w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-slate-50 border border-slate-200 text-slate-600 hover:bg-[#EBF1EE] hover:text-[#244C40] transition-colors flex items-center justify-center">
                 <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (
@@ -267,7 +286,7 @@ function AdminLayoutInner() {
                   </span>
                 )}
               </button>
-              <NotificationPanel isOpen={notifOpen} onClose={() => setNotifOpen(false)} notifications={notifications} onMarkAllRead={markAllRead} onMarkRead={markRead} hasMore={hasMore} loadMore={loadMore} />
+              <NotificationPanel isOpen={notifOpen} onClose={() => setNotifOpen(false)} notifications={notifications} onMarkAllRead={markAllRead} onMarkRead={markRead} hasMore={hasMore} loadMore={loadMore} loading={notificationsLoading} loadingMore={loadingMore} loadError={notificationsError} onRetry={refreshNotifications} />
             </div>
 
             {/* Admin Avatar */}
@@ -284,7 +303,7 @@ function AdminLayoutInner() {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto min-w-0 w-full max-w-full p-3.5 sm:p-5 md:p-8 pb-28 md:pb-8">
+        <main className="flex-1 overflow-y-auto overscroll-contain min-w-0 w-full max-w-full p-3.5 sm:p-5 md:p-8 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:pb-8">
           <PageTransition />
         </main>
       </div>

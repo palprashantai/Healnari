@@ -1,17 +1,11 @@
 import { defineConfig, loadEnv } from 'vite';
-// Force Vite restart for recharts dependency
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command, mode }) => {
-  // AUDIT_REPORT.md OPS-5 — the dev server's /api proxy below never applies
-  // to a production build. Without VITE_API_URL set, the deployed bundle
-  // falls back to relative /api/... paths against whatever static host
-  // serves it — this app's frontend (Vercel) and backend (Render) are never
-  // same-origin, so that's a guaranteed silent 404 on every request. The
-  // build used to succeed cleanly while shipping a completely broken app;
-  // fail it loudly instead.
+  const isProd = mode === 'production' || command === 'build';
+
   if (command === 'build') {
     const env = loadEnv(mode, process.cwd(), '');
     if (!env.VITE_API_URL) {
@@ -28,7 +22,6 @@ export default defineConfig(({ command, mode }) => {
   const deferCss = () => ({
     name: 'defer-css',
     transformIndexHtml(html) {
-      // Convert Vite's render-blocking CSS link → async (print trick)
       return html.replace(
         /<link rel="stylesheet" crossorigin href="\/assets\/[^"]+\.css">/g,
         (match) => {
@@ -148,7 +141,6 @@ export default defineConfig(({ command, mode }) => {
         },
         '/sitemap.xml': {
           target: 'http://127.0.0.1:5000',
-          changeOrigin: true,
           rewrite: () => '/api/public/sitemap.xml',
         },
         '/socket.io': {
@@ -159,7 +151,22 @@ export default defineConfig(({ command, mode }) => {
       }
     },
     build: {
-      cssCodeSplit: false,
+      cssCodeSplit: true,
+      minify: 'terser',
+      terserOptions: {
+        compress: {
+          drop_console: isProd,
+          drop_debugger: isProd,
+          pure_funcs: isProd ? ['console.log', 'console.debug', 'console.info', 'console.warn'] : [],
+        },
+        mangle: true,
+        format: {
+          comments: false,
+        },
+      },
+      sourcemap: false,
+      reportCompressedSize: false,
+      chunkSizeWarningLimit: 600,
       rollupOptions: {
         output: {
           manualChunks(id) {
@@ -179,10 +186,20 @@ export default defineConfig(({ command, mode }) => {
             if (id.includes('socket.io-client') || id.includes('engine.io-client')) {
               return 'socket';
             }
+            if (id.includes('@vercel/analytics') || id.includes('@vercel/speed-insights')) {
+              return 'analytics';
+            }
+            if (id.includes('date-fns') || id.includes('date-fns-tz')) {
+              return 'date-utils';
+            }
             return undefined;
-          }
-        }
-      }
+          },
+          chunkFileNames: (chunkInfo) => {
+            const facadeModuleId = chunkInfo.facadeModuleId ? chunkInfo.facadeModuleId.split('/').pop() : 'chunk';
+            return 'assets/' + facadeModuleId.replace(/\.[jt]sx?$/, '') + '-[hash].js';
+          },
+        },
+      },
     }
   };
 });
