@@ -25,9 +25,9 @@ const queryClient = new QueryClient({
   },
 });
 
-import LandingPage from './landing/pages/LandingPage.jsx';
 import { lazyWithRetry } from './lib/lazyWithRetry.js';
 
+const LandingPage = lazyWithRetry(() => import('./landing/pages/LandingPage.jsx'), 'LandingPage');
 const DoctorLandingPage = lazyWithRetry(() => import('./landing/pages/DoctorLandingPage.jsx'), 'DoctorLandingPage');
 const DoctorPublicProfile = lazyWithRetry(() => import('./landing/pages/DoctorPublicProfile.jsx'), 'DoctorPublicProfile');
 const ConditionPage = lazyWithRetry(() => import('./landing/pages/ConditionPage.jsx'), 'ConditionPage');

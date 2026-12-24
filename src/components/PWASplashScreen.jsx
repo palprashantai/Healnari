@@ -16,6 +16,20 @@ export default function PWASplashScreen() {
 
     if (isStandalone) {
       setIsPWA(true);
+
+      // The operating system already shows its native launch screen. Avoid
+      // covering a returning user's dashboard with a second full-screen wait.
+      let hasRestoredSession = false;
+      try {
+        hasRestoredSession = Boolean(
+          localStorage.getItem('healnari_tokens') &&
+          localStorage.getItem('healnari_user')
+        );
+      } catch {}
+      if (hasRestoredSession) {
+        setShowSplash(false);
+        return;
+      }
       
       // Initial subtle haptic on splash launch
       triggerHaptic('light');
@@ -25,15 +39,15 @@ export default function PWASplashScreen() {
         setMounted(true);
       }, 20);
 
-      // Trigger closing animation
+      // Keep the first-launch brand cue brief; returning sessions skip it.
       const closingTimer = setTimeout(() => {
         setClosing(true);
-      }, 600);
+      }, 240);
 
       // Remove component completely
       const hideTimer = setTimeout(() => {
         setShowSplash(false);
-      }, 950);
+      }, 480);
       
       return () => {
         clearTimeout(mountTimer);

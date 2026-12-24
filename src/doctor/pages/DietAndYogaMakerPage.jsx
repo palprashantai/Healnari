@@ -608,7 +608,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
         {activeTab === 'diet' && (
           <div className="space-y-6">
             {/* Macro & Dietary Target Card */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
+            <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                 <div>
                   <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
@@ -654,7 +654,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
             </div>
 
             {/* Meal-by-Meal Schedule Table */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
+            <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
                   <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
@@ -755,7 +755,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
             {/* Do's & Don'ts Matrix */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Foods to Include */}
-              <div className="bg-white rounded-3xl border border-emerald-200 p-6 shadow-xs space-y-4">
+              <div className="bg-white rounded-3xl border border-emerald-200 p-4 sm:p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between pb-2 border-b border-emerald-100">
                   <h3 className="text-xs font-black text-emerald-900 uppercase tracking-wide flex items-center gap-2">
                     <i className="fas fa-circle-check text-emerald-600"></i> Foods to Prioritize &amp; Include
@@ -802,7 +802,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
               </div>
 
               {/* Foods to Avoid */}
-              <div className="bg-white rounded-3xl border border-rose-200 p-6 shadow-xs space-y-4">
+              <div className="bg-white rounded-3xl border border-rose-200 p-4 sm:p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between pb-2 border-b border-rose-100">
                   <h3 className="text-xs font-black text-rose-900 uppercase tracking-wide flex items-center gap-2">
                     <i className="fas fa-circle-xmark text-rose-600"></i> Foods to Strictly Avoid / Limit
@@ -855,7 +855,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
         {activeTab === 'yoga' && (
           <div className="space-y-6">
             {/* Protocol Meta */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
+            <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                 <div>
                   <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
@@ -928,7 +928,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
             </div>
 
             {/* Asana Routine Table */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
+            <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
                   <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
@@ -1044,7 +1044,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
             </div>
 
             {/* Precautions & Contraindications */}
-            <div className="bg-white rounded-3xl border border-amber-200 p-6 shadow-xs space-y-2">
+            <div className="bg-white rounded-3xl border border-amber-200 p-4 sm:p-6 shadow-xs space-y-2">
               <label className="text-xs font-black text-amber-900 uppercase tracking-wide flex items-center gap-2">
                 <i className="fas fa-triangle-exclamation text-amber-600"></i> Clinical Precautions &amp; Contraindications
               </label>
@@ -1062,7 +1062,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
         {/* TAB 3: HYDRATION, SLEEP & FOLLOW-UP */}
         {activeTab === 'lifestyle' && (
           <div className="space-y-6">
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
+            <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
               <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
                 <i className="fas fa-moon text-forest-600"></i> Sleep Hygiene &amp; Circadian Rhythm Targets
               </h3>
@@ -1088,7 +1088,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
               </div>
             </div>
 
-            <div className="bg-white rounded-3xl border border-forest-200 p-6 shadow-xs space-y-3">
+            <div className="bg-white rounded-3xl border border-forest-200 p-4 sm:p-6 shadow-xs space-y-3">
               <label className="text-xs font-black text-forest-900 uppercase tracking-wide flex items-center gap-2">
                 <i className="fas fa-calendar-check text-forest-600"></i> Follow-Up Consultation Target
               </label>
@@ -1101,7 +1101,7 @@ export default function DietAndYogaMakerPage({ patient, onBack, onSaveProtocol, 
               />
             </div>
 
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-3">
+            <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-3">
               <label className="text-xs font-black text-slate-800 uppercase tracking-wide flex items-center gap-2">
                 <i className="fas fa-clipboard-user text-slate-600"></i> Additional Clinical &amp; Supplement Advice
               </label>

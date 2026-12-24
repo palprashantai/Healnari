@@ -122,7 +122,7 @@ function DoctorPatientRequests() {
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#26352F] font-display">Patient Requests</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-[#26352F] font-display">Patient Requests</h1>
           <p className="text-sm text-[#58685F] mt-0.5">
             Review consultation leads from your profile link and Care Team pre-qualifications.
           </p>

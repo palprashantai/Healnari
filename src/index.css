@@ -237,6 +237,63 @@
     @apply h-10 px-3.5 w-full bg-white hover:bg-[#FCFBF8] border border-[#E5E9E3] rounded-xl text-[16px] sm:text-[14px] text-[#26352F] focus:bg-white focus:outline-none focus:border-[#244C40] focus:ring-2 focus:ring-[#244C40]/15 transition-all placeholder:text-[#8D9B93];
   }
 
+  /* Keep native selects visually consistent throughout the app. The option
+     list remains native for reliable keyboard, screen-reader, and mobile use. */
+  select:not([multiple]) {
+    color-scheme: light;
+    accent-color: var(--color-primary);
+    min-height: 2.75rem;
+    border: 1px solid var(--color-surface-border);
+    border-radius: 0.75rem;
+    background-color: var(--color-surface-card);
+    color: var(--color-text);
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  select:not([multiple]):hover:not(:disabled) {
+    border-color: var(--color-primary-border);
+    background-color: #FCFBF8;
+  }
+
+  select:not([multiple]):focus-visible {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(36, 76, 64, 0.14);
+  }
+
+  select:not([multiple]):disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    background-color: var(--color-surface-page);
+  }
+
+  select:not([multiple]):not(.appearance-none) {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2358685F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 1rem;
+    cursor: pointer;
+  }
+
+  select:not([multiple]) option {
+    color: #26352F;
+    background-color: #FFFFFF;
+    padding: 0.65rem 0.75rem;
+  }
+
+  select:not([multiple]) option:checked {
+    color: #FFFFFF;
+    background: #244C40 linear-gradient(0deg, #244C40 0%, #244C40 100%);
+  }
+
+  select:not([multiple]) option:hover {
+    color: #162E27;
+    background: #EBF1EE;
+  }
+
   .crm-table-container {
     @apply w-full overflow-x-auto rounded-2xl border border-[#E5E9E3] bg-white shadow-card;
     -webkit-overflow-scrolling: touch;

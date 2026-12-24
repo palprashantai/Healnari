@@ -353,8 +353,10 @@ function PatientLayout() {
             </div>
 
             {/* Profile */}
-            <div
-              className="flex items-center gap-2 md:gap-3 border-l border-slate-200 pl-2 md:pl-4 cursor-pointer group min-h-[44px]"
+            <button
+              type="button"
+              aria-label="Open your profile"
+              className="flex items-center gap-2 md:gap-3 border-l border-slate-200 pl-2 md:pl-4 cursor-pointer group min-h-[44px] text-left"
               onClick={() => navigate('/patient-dashboard/profile')}>
               <div className="w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-[#EBF1EE] text-[#244C40] flex items-center justify-center font-bold text-xs group-hover:ring-2 group-hover:ring-[#244C40]/40 transition-all overflow-hidden border border-[#C8D9CE] shrink-0 shadow-2xs">
                 {userAvatarUrl ? (
@@ -376,12 +378,12 @@ function PatientLayout() {
                 <p className="text-slate-500">Care Member</p>
               </div>
               <ChevronDown className="w-3.5 h-3.5 text-slate-500 hidden lg:block" />
-            </div>
+            </button>
           </div>
         </header>
 
         {/* Dynamic Content */}
-        <main className={`flex-1 overflow-y-auto min-w-0 w-full max-w-full p-3.5 sm:p-5 md:p-6 pb-28 md:pb-6 transition-all duration-100 ${discreet ? 'discreet-blur' : ''}`}>
+        <main className={`flex-1 overflow-y-auto overscroll-contain min-w-0 w-full max-w-full p-3.5 sm:p-5 md:p-6 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:pb-6 transition-all duration-100 ${discreet ? 'discreet-blur' : ''}`}>
           {loadError && <DataErrorBanner message={loadError} onRetry={retryLoad} />}
           <PageTransition />
         </main>

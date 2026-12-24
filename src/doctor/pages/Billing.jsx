@@ -370,12 +370,12 @@ function DoctorBilling() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900">Doctor Earnings &amp; Settlements</h1>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900">Doctor Earnings &amp; Settlements</h1>
           <p className="text-sm text-slate-500 mt-0.5">Track consultation revenue and manage available disbursements in {userCurrency}.</p>
         </div>
         <button 
           onClick={() => setShowPayout(true)}
-          className="bg-slate-900 hover:bg-aubergine-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors shadow-sm"
+          className="min-h-11 w-full sm:w-auto justify-center bg-slate-900 hover:bg-aubergine-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors shadow-sm"
         >
           <i className="fas fa-wallet"></i> Request Payout
         </button>

@@ -497,11 +497,12 @@ function PatientTracking() {
             variant="gradient"
             icon="fa-wand-magic-sparkles"
             size="sm"
+            className="min-h-11"
           >
             AI Cycle Forecast
           </AIButton>
           <button onClick={() => setShowCycleLog(true)}
-            className="bg-rose-500 hover:bg-rose-600 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 transition-colors shadow-sm">
+            className="min-h-11 bg-rose-500 hover:bg-rose-600 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center justify-center gap-2 transition-colors shadow-sm">
             <i className="fas fa-circle-dot"></i> Log Cycle
           </button>
         </div>
@@ -525,13 +526,13 @@ function PatientTracking() {
           const reading = vitals[key];
           const trend = reading ? computeTrend(reading.value, reading.previousValue, config.unit) : { text: 'No readings yet', color: 'text-slate-400' };
           return (
-            <div key={key} className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-aubergine-200 hover:shadow-md transition-all group">
+            <div key={key} className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-aubergine-200 hover:shadow-md transition-all group">
               <div className="flex justify-between items-start mb-3">
                 <div className={`w-11 h-11 rounded-xl ${config.color} flex items-center justify-center text-lg`}>
                   <i className={`fas ${config.icon}`}></i>
                 </div>
                 <button onClick={() => setLogModal({ key, config, currentValue: reading?.value ?? '' })}
-                  className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity bg-aubergine-50 hover:bg-aubergine-100 text-aubergine-600 w-8 h-8 rounded-lg flex items-center justify-center text-xs border border-aubergine-100"
+                  className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity bg-aubergine-50 hover:bg-aubergine-100 text-aubergine-600 w-11 h-11 rounded-xl flex items-center justify-center text-xs border border-aubergine-100"
                   aria-label="Update reading"
                   title="Update Reading">
                   <i className="fas fa-pen"></i>

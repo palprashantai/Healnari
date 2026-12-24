@@ -1850,12 +1850,14 @@ function PatientDashboard() {
 
       {/* ═══ HERO GREETING HEADER ══════════════════════════════════════════ */}
       <div className="relative rounded-2xl overflow-hidden bg-[#244C40] border border-[#1B3B31] shadow-card">
-        <div className="relative z-10 px-5 py-6 sm:px-8 sm:py-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-4 sm:gap-5">
+        <div className="relative z-10 px-4 py-5 sm:px-8 sm:py-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-start gap-3 sm:items-center sm:gap-5 min-w-0">
             {/* User Profile Avatar Ring */}
-            <div
+            <button
+              type="button"
+              aria-label="Edit your health profile"
               onClick={() => navigate('/patient-dashboard/profile')}
-              className="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/10 border border-white/25 flex items-center justify-center text-2xl cursor-pointer hover:border-white/50 transition-all overflow-hidden relative group"
+              className="shrink-0 mt-1 sm:mt-0 w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-white/10 border border-white/25 flex items-center justify-center text-2xl cursor-pointer hover:border-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-all overflow-hidden relative group"
               title="View & edit your health profile"
             >
               {userAvatarUrl ? (
@@ -1874,35 +1876,35 @@ function PatientDashboard() {
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white text-xs">
                 <i className="fas fa-camera text-sm drop-shadow" />
               </div>
-            </div>
+            </button>
 
-            <div>
-              <div className="flex items-center gap-2 mb-1 flex-wrap">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-col items-start gap-1 mb-1 sm:flex-row sm:items-center sm:gap-2 sm:flex-wrap">
                 <span className="text-[10px] font-mono font-black tracking-widest text-forest-200/90 uppercase bg-white/10 px-2.5 py-0.5 rounded-full border border-white/15">
                   HealNari Portal
                 </span>
                 <span className="text-[10px] text-white/60 font-medium">• {todayLabel}</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight drop-shadow-sm flex items-center gap-2">
+              <h1 className="text-xl sm:text-3xl font-black text-white tracking-tight leading-tight drop-shadow-sm">
                 <span>{greeting}, {user?.name?.split(' ')[0] || own?.name?.split(' ')[0] || 'Priya'}</span>
                 <span className="inline-block">👋</span>
               </h1>
-              <p className="text-xs sm:text-sm text-forest-100/80 mt-0.5 font-medium flex items-center gap-2 flex-wrap">
+              <div className="text-xs sm:text-sm text-forest-100/80 mt-0.5 font-medium leading-relaxed">
                 <span>Your personal health summary &amp; active care plan.</span>
                 <button
                   onClick={() => navigate('/patient-dashboard/profile')}
-                  className="text-forest-200 hover:text-white underline text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+                  className="mt-1 w-fit min-h-8 text-forest-200 hover:text-white underline text-xs font-semibold flex items-center gap-1 transition-colors"
                 >
                   <i className="fas fa-user-pen text-[10px]" /> Edit Profile
                 </button>
-              </p>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="grid grid-cols-2 gap-2.5 w-full lg:w-auto lg:flex lg:items-center">
             <button
               onClick={() => setShowCarePassModal(true)}
-              className="flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-white font-bold px-4 py-2.5 rounded-xl transition-all text-xs shadow-sm active:scale-95"
+              className="min-h-11 flex items-center justify-center gap-1.5 sm:gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-white font-bold px-2 sm:px-4 py-2.5 rounded-xl transition-all text-[11px] sm:text-xs shadow-sm active:scale-95 whitespace-nowrap"
               title="View your Emergency Care Card & QR Pass"
             >
               <i className="fas fa-id-card text-forest-200 text-xs" />
@@ -1910,7 +1912,7 @@ function PatientDashboard() {
             </button>
             <button
               onClick={() => setShowQuickBook(true)}
-              className="flex items-center gap-2 bg-white text-forest-900 hover:bg-forest-50 font-black px-5 py-2.5 rounded-xl transition-all text-xs shadow-md active:scale-95"
+              className="min-h-11 flex items-center justify-center gap-1.5 sm:gap-2 bg-white text-forest-900 hover:bg-forest-50 font-black px-2 sm:px-5 py-2.5 rounded-xl transition-all text-[11px] sm:text-xs shadow-md active:scale-95 whitespace-nowrap"
             >
               <i className="fas fa-calendar-plus text-forest-600 text-xs" />
               <span>Book Consultation</span>
@@ -2035,11 +2037,11 @@ function PatientDashboard() {
           <span className="text-[11px] text-slate-400 font-semibold bg-slate-100 px-2.5 py-1 rounded-full">Today's tasks</span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
           {/* Action 1 */}
           {pendingPaymentApt ? (
-            <div onClick={() => navigate('/patient-dashboard/appointments?tab=action_required')}
-              className="group relative p-4 rounded-2xl bg-[#FBF5EA] border border-[#EAD5B0] cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-card-hover active:scale-[0.98]">
+            <button type="button" onClick={() => navigate('/patient-dashboard/appointments?tab=action_required')}
+              className="w-full min-h-32 text-left group relative p-3.5 sm:p-4 rounded-2xl bg-[#FBF5EA] border border-[#EAD5B0] transition-all hover:-translate-y-0.5 hover:shadow-card-hover active:scale-[0.98]">
               <div className="w-9 h-9 rounded-xl bg-white border border-[#EAD5B0] flex items-center justify-center mb-3">
                 <i className="fas fa-credit-card text-[#8F601C]" />
               </div>
@@ -2048,10 +2050,10 @@ function PatientDashboard() {
               <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#8F601C]">
                 Pay Now <i className="fas fa-arrow-right text-[8px]" />
               </span>
-            </div>
+            </button>
           ) : !onboardingDone ? (
-            <div onClick={() => setShowOnboarding(true)}
-              className="group relative p-4 rounded-2xl bg-white border border-[#E5E9E3] cursor-pointer transition-all hover:-translate-y-0.5 hover:border-[#C8D9CE] hover:shadow-card-hover active:scale-[0.98]">
+            <button type="button" onClick={() => setShowOnboarding(true)}
+              className="w-full min-h-32 text-left group relative p-3.5 sm:p-4 rounded-2xl bg-white border border-[#E5E9E3] transition-all hover:-translate-y-0.5 hover:border-[#C8D9CE] hover:shadow-card-hover active:scale-[0.98]">
               <div className="w-9 h-9 rounded-xl bg-[#EBF1EE] border border-[#C8D9CE] flex items-center justify-center mb-3">
                 <i className="fas fa-user-check text-[#244C40]" />
               </div>
@@ -2060,7 +2062,7 @@ function PatientDashboard() {
               <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#244C40]">
                 Complete <i className="fas fa-arrow-right text-[8px]" />
               </span>
-            </div>
+            </button>
           ) : (
             <div className="relative p-4 rounded-2xl bg-[#EDF6F2] border border-[#C6E2D5]">
               <div className="w-9 h-9 rounded-xl bg-white border border-[#C6E2D5] flex items-center justify-center mb-3">
@@ -2072,8 +2074,8 @@ function PatientDashboard() {
           )}
 
           {/* Action 2: Medications */}
-          <div onClick={() => navigate('/patient-dashboard/prescriptions')}
-            className="group relative p-4 rounded-2xl bg-white border border-[#E5E9E3] cursor-pointer transition-all hover:-translate-y-0.5 hover:border-[#C8D9CE] hover:shadow-card-hover active:scale-[0.98]">
+          <button type="button" onClick={() => navigate('/patient-dashboard/prescriptions')}
+            className="w-full min-h-32 text-left group relative p-3.5 sm:p-4 rounded-2xl bg-white border border-[#E5E9E3] transition-all hover:-translate-y-0.5 hover:border-[#C8D9CE] hover:shadow-card-hover active:scale-[0.98]">
             <div className="w-9 h-9 rounded-xl bg-[#EBF1EE] border border-[#C8D9CE] flex items-center justify-center mb-3">
               <i className="fas fa-pills text-[#244C40]" />
             </div>
@@ -2084,11 +2086,11 @@ function PatientDashboard() {
             <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#244C40]">
               View <i className="fas fa-arrow-right text-[8px]" />
             </span>
-          </div>
+          </button>
 
           {/* Action 3: Lab Reports */}
-          <div onClick={() => setShowLabReports(true)}
-            className="group relative p-4 rounded-2xl bg-white border border-[#E5E9E3] cursor-pointer transition-all hover:-translate-y-0.5 hover:border-[#EED4D0] hover:shadow-card-hover active:scale-[0.98]">
+          <button type="button" onClick={() => setShowLabReports(true)}
+            className="w-full min-h-32 text-left group relative p-3.5 sm:p-4 rounded-2xl bg-white border border-[#E5E9E3] transition-all hover:-translate-y-0.5 hover:border-[#EED4D0] hover:shadow-card-hover active:scale-[0.98]">
             <div className="w-9 h-9 rounded-xl bg-[#FBF2F1] border border-[#EED4D0] flex items-center justify-center mb-3 relative">
               <i className="fas fa-flask text-[#824B45]" />
               {pendingReportCount > 0 && (
@@ -2102,11 +2104,11 @@ function PatientDashboard() {
             <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#824B45]">
               {pendingReportCount > 0 ? 'Review' : 'Manage'} <i className="fas fa-arrow-right text-[8px]" />
             </span>
-          </div>
+          </button>
 
           {/* Action 4: Daily Log */}
-          <div onClick={() => setShowSymptomChecker(true)}
-            className="group relative p-4 rounded-2xl bg-white border border-[#E5E9E3] cursor-pointer transition-all hover:-translate-y-0.5 hover:border-[#C8D9CE] hover:shadow-card-hover active:scale-[0.98]">
+          <button type="button" onClick={() => setShowSymptomChecker(true)}
+            className="w-full min-h-32 text-left group relative p-3.5 sm:p-4 rounded-2xl bg-white border border-[#E5E9E3] transition-all hover:-translate-y-0.5 hover:border-[#C8D9CE] hover:shadow-card-hover active:scale-[0.98]">
             <div className="w-9 h-9 rounded-xl bg-[#F0F4F1] border border-[#D0DFD5] flex items-center justify-center mb-3">
               <i className="fas fa-clipboard-user text-[#496655]" />
             </div>
@@ -2115,7 +2117,7 @@ function PatientDashboard() {
             <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#496655]">
               Log Today <i className="fas fa-arrow-right text-[8px]" />
             </span>
-          </div>
+          </button>
         </div>
       </div>
 

@@ -4161,16 +4161,16 @@ function DoctorTelemedicine() {
   if (loading) return <div className="p-10 text-center text-sm text-slate-500">Loading queue...</div>;
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-800 tracking-tight">Telemedicine</h1>
+    <div className="w-full min-w-0 max-w-full overflow-x-hidden space-y-5 sm:space-y-6 animate-fade-in">
+      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 sm:gap-4 min-w-0">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Telemedicine</h1>
           <p className="text-sm text-slate-500 mt-1">Private, doctor-only video consultations.</p>
         </div>
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
-          <div className="relative w-full sm:w-auto" ref={actionsMenuRef}>
+        <div className="flex flex-row flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 min-w-0 sm:flex-none sm:w-auto" ref={actionsMenuRef}>
             <button onClick={() => setShowActionsMenu(!showActionsMenu)}
-              className="w-full sm:w-auto bg-slate-800 hover:bg-slate-900 text-white font-bold px-5 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5">
+              className="min-h-11 w-full sm:w-auto bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 sm:px-5 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5">
               Bulk Actions <i className={`fas fa-chevron-down text-[10px] transition-transform ${showActionsMenu ? 'rotate-180' : ''}`}></i>
             </button>
             {showActionsMenu && (
@@ -4199,10 +4199,10 @@ function DoctorTelemedicine() {
           </div>
           <button onClick={() => loadQueue({ silent: true })} disabled={refreshing}
             title="Refresh queue"
-            className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-aubergine-600 hover:border-aubergine-200 flex items-center justify-center transition-all shadow-sm hover:shadow hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0">
+            className="w-11 h-11 shrink-0 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-aubergine-600 hover:border-aubergine-200 flex items-center justify-center transition-all shadow-sm hover:shadow hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0">
             <i className={`fas fa-rotate text-sm ${refreshing ? 'fa-spin' : ''}`}></i>
           </button>
-          <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-4 py-2.5 rounded-xl text-emerald-700 text-xs font-bold shadow-sm">
+          <div className="flex min-h-11 items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 sm:px-4 py-2.5 rounded-xl text-emerald-700 text-xs font-bold shadow-sm">
             <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shadow-sm shadow-emerald-500/50"></span> Live Queue
           </div>
         </div>
@@ -4220,119 +4220,65 @@ function DoctorTelemedicine() {
       ) : (
         <>
           {/* KPI Stats Overview */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 min-w-0">
             <button
               onClick={() => setActiveTab('queue')}
-              className={`text-left p-4 rounded-2xl border transition-all duration-200 ${
+              className={`min-w-0 text-left p-3 sm:p-4 rounded-2xl border transition-all duration-200 ${
                 activeTab === 'queue'
                   ? 'bg-aubergine-50/80 border-aubergine-300 ring-2 ring-aubergine-500/20 shadow-sm'
                   : 'bg-white border-slate-200 hover:border-slate-300 shadow-sm'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">Today's Queue</span>
+                <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-400">Today's Queue</span>
                 <span className={`w-2.5 h-2.5 rounded-full ${todaySessions.length > 0 ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}`}></span>
               </div>
               <div className="text-2xl font-black text-slate-800 mt-1">{todaySessions.length}</div>
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">
                 {waitingSessions.length > 0 ? `${waitingSessions.length} waiting in lobby` : 'Scheduled for today'}
               </p>
             </button>
 
             <button
               onClick={() => setActiveTab('history')}
-              className={`text-left p-4 rounded-2xl border transition-all duration-200 ${
+              className={`min-w-0 text-left p-3 sm:p-4 rounded-2xl border transition-all duration-200 ${
                 activeTab === 'history'
                   ? 'bg-aubergine-50/80 border-aubergine-300 ring-2 ring-aubergine-500/20 shadow-sm'
                   : 'bg-white border-slate-200 hover:border-slate-300 shadow-sm'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">Telemedicine History</span>
+                <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-400">Consult History</span>
                 <i className="fas fa-clock-rotate-left text-aubergine-600 text-xs"></i>
               </div>
               <div className="text-2xl font-black text-slate-800 mt-1">{historySessions.length}</div>
-              <p className="text-[11px] text-slate-500 mt-0.5">Completed video consults</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Completed visits</p>
             </button>
 
             <button
               onClick={() => setActiveTab('upcoming')}
-              className={`text-left p-4 rounded-2xl border transition-all duration-200 ${
+              className={`min-w-0 text-left p-3 sm:p-4 rounded-2xl border transition-all duration-200 ${
                 activeTab === 'upcoming'
                   ? 'bg-aubergine-50/80 border-aubergine-300 ring-2 ring-aubergine-500/20 shadow-sm'
                   : 'bg-white border-slate-200 hover:border-slate-300 shadow-sm'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">Upcoming Consults</span>
+                <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-400">Upcoming</span>
                 <i className="fas fa-calendar-days text-forest-500 text-xs"></i>
               </div>
               <div className="text-2xl font-black text-slate-800 mt-1">{upcomingSessions.length}</div>
-              <p className="text-[11px] text-slate-500 mt-0.5">Future booked slots</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Future visits</p>
             </button>
 
-            <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div className="min-w-0 p-3 sm:p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">Session Protocol</span>
+                <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-400">Session Length</span>
                 <i className="fas fa-shield-halved text-emerald-500 text-xs"></i>
               </div>
               <div className="text-2xl font-black text-slate-800 mt-1">45 Mins</div>
-              <p className="text-[11px] text-slate-500 mt-0.5">Consultation session</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Per consultation</p>
             </div>
-          </div>
-
-          {/* Sub-tab Navigation */}
-          <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
-            <button
-              onClick={() => setActiveTab('queue')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-                activeTab === 'queue'
-                  ? 'bg-aubergine-600 text-white shadow-sm shadow-aubergine-600/20'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              <i className="fas fa-video text-[11px]"></i>
-              Today's Queue
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                activeTab === 'queue' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
-              }`}>
-                {todaySessions.length}
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('history')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-                activeTab === 'history'
-                  ? 'bg-aubergine-600 text-white shadow-sm shadow-aubergine-600/20'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              <i className="fas fa-history text-[11px]"></i>
-              Telemedicine History
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                activeTab === 'history' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
-              }`}>
-                {historySessions.length}
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('upcoming')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-                activeTab === 'upcoming'
-                  ? 'bg-aubergine-600 text-white shadow-sm shadow-aubergine-600/20'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              <i className="fas fa-calendar-check text-[11px]"></i>
-              Upcoming Consultations
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                activeTab === 'upcoming' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
-              }`}>
-                {upcomingSessions.length}
-              </span>
-            </button>
           </div>
 
           {/* TAB 1: TODAY'S LIVE QUEUE */}
@@ -4375,9 +4321,9 @@ function DoctorTelemedicine() {
 
               {/* Sessions Queue Container */}
               <div className="bg-white/80 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between bg-slate-50/50 gap-2 min-w-0">
+                <div className="px-3.5 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 flex flex-wrap items-center justify-between bg-slate-50/50 gap-2 min-w-0">
                   <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <h2 className="font-bold text-slate-800 tracking-tight whitespace-nowrap sm:whitespace-normal">Today's Video Consultation Queue</h2>
+                    <h2 className="font-bold text-slate-800 tracking-tight min-w-0">Today's Video Consultation Queue</h2>
                     <div className="min-w-0 shrink-0"><LastUpdated at={lastUpdated} /></div>
                   </div>
                   {todaySessions.length > 0 && (

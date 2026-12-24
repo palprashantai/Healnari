@@ -666,9 +666,11 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
     }
   }, [isDashboardRoute]);
 
-  const bottomClass = isDashboardRoute
-    ? 'bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))] md:bottom-8'
-    : (isScrolled ? 'bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))] md:bottom-8' : 'bottom-5 md:bottom-8');
+  const bottomClass = isOpen
+    ? 'bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))] md:bottom-8'
+    : isDashboardRoute
+      ? 'bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:bottom-8'
+      : (isScrolled ? 'bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:bottom-8' : 'bottom-5 md:bottom-8');
 
   useEffect(() => {
     setPortalRoot(document.body);
@@ -676,7 +678,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
 
   const content = (
     <div
-      className={`fixed ${bottomClass} right-3 sm:right-5 md:right-6 z-[60] flex flex-col items-end pointer-events-none transition-[bottom] duration-150`}
+      className={`fixed ${bottomClass} right-2 sm:right-5 md:right-6 z-[60] flex flex-col items-end pointer-events-none transition-[bottom] duration-150`}
       style={{
         '--primary': theme.primary,
         '--primary-deep': theme.primaryDeep,
@@ -718,24 +720,23 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
         }`}
       >
         <div
-          className={`w-[calc(100vw-2rem)] sm:w-[410px] bg-white/95 backdrop-blur-2xl rounded-[2rem] shadow-[0_25px_60px_rgba(22,46,39,0.22)] flex flex-col overflow-hidden border border-[#E5E9E3] ${
+          className={`w-[calc(100vw-1rem)] sm:w-[410px] h-[calc(100dvh-4rem-env(safe-area-inset-bottom,0px))] sm:h-[600px] max-h-[calc(100dvh-4rem-env(safe-area-inset-bottom,0px))] sm:max-h-[calc(100dvh-120px)] bg-white/95 backdrop-blur-2xl rounded-[1.5rem] sm:rounded-[2rem] shadow-[0_25px_60px_rgba(22,46,39,0.22)] flex flex-col overflow-hidden border border-[#E5E9E3] ${
             isOpen ? 'hn-panel-open' : ''
           }`}
-          style={{ height: 600, maxHeight: 'calc(100dvh - 120px)' }}
         >
           {/* Header — robot icon for all contexts, dark slate for doctor, purple for others */}
-          <div className="hn-header relative px-5 pt-4 pb-5 shrink-0 overflow-hidden shadow-md">
+          <div className="hn-header relative px-4 pt-3 pb-4 sm:px-5 sm:pt-4 sm:pb-5 shrink-0 overflow-hidden shadow-md">
             <div className="flex items-center justify-between relative z-10">
               <div className="flex items-center gap-3">
                 <div className="relative">
-                  <div className={`w-10 h-10 rounded-2xl flex items-center justify-center border ${
-                    isDoctor
-                      ? 'bg-white/10 border-white/20'
-                      : 'bg-white/20 border-white/30 backdrop-blur-md'
+                  <div className={`w-10 h-10 rounded-2xl overflow-hidden flex items-center justify-center border ${
+                    isDoctor ? 'bg-white/10 border-white/20' : 'bg-white border-white/70'
                   }`}>
-                    <i className={`fas fa-robot text-[18px] ${
-                      isDoctor ? 'text-forest-300' : 'text-white'
-                    }`} />
+                    {isDoctor ? (
+                      <i className="fas fa-robot text-[18px] text-forest-300" aria-hidden="true" />
+                    ) : (
+                      <img src="/images/my-care-doctor.jpg" alt="" aria-hidden="true" className="w-full h-full object-cover object-center" />
+                    )}
                   </div>
                   <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 border-2 border-white rounded-full" />
                 </div>
@@ -847,7 +848,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                   className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
                 >
                   <div
-                    className={`max-w-[88%] rounded-2xl p-3.5 text-xs leading-relaxed shadow-xs transition-all ${
+                    className={`max-w-[92%] sm:max-w-[88%] rounded-2xl p-3.5 text-[13px] sm:text-xs leading-relaxed shadow-xs transition-all ${
                       msg.role === 'user'
                         ? 'bg-gradient-to-r from-aubergine-600 to-magenta-600 text-white rounded-br-xs font-medium shadow-md shadow-aubergine-500/10'
                         : isDoctor
@@ -971,6 +972,33 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                 </div>
               </div>
             )}
+
+            {isPatient && messages.length <= 1 && (
+              <div className="mt-2 px-0.5 pb-2">
+                <p className="text-[10px] font-black text-aubergine-400 uppercase tracking-wider mb-2">
+                  <i className={`fas ${patPageCtx?.icon} text-aubergine-400 mr-1 text-[9px]`} />
+                  {patPageCtx?.label} â€” Ask Me
+                </p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {patActions.map((action, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('light');
+                        if (action.isReportTool) setReportModalOpen(true);
+                        else sendQuery(action.prompt);
+                      }}
+                      style={{ animationDelay: `${i * 50}ms` }}
+                      className="min-h-11 text-left p-2.5 rounded-xl border border-aubergine-200/60 hover:border-aubergine-400 hover:bg-aubergine-50 transition-all active:scale-95 group bg-white"
+                    >
+                      <i className={`fas ${action.icon} text-aubergine-500 text-[10px] mb-1 block group-hover:text-aubergine-700`} />
+                      <span className="text-[11px] font-bold text-slate-700 group-hover:text-slate-900 leading-tight">{action.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div ref={messagesEndRef} />
           </div>
 
@@ -1029,35 +1057,6 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
             </div>
           )}
 
-          {/* Patient: contextual quick actions grid (changes per page) */}
-          {isPatient && messages.length <= 1 && (
-            <div className="px-3.5 pt-2 pb-3 border-b border-aubergine-100/60 bg-aubergine-50/40 shrink-0">
-              <p className="text-[10px] font-black text-aubergine-400 uppercase tracking-wider mb-2">
-                <i className={`fas ${patPageCtx?.icon} text-aubergine-400 mr-1 text-[9px]`} />
-                {patPageCtx?.label} — Ask Me
-              </p>
-              <div className="grid grid-cols-2 gap-1.5">
-                {patActions.map((action, i) => (
-                  <button
-                    key={i}
-                    onClick={() => {
-                      triggerHaptic('light');
-                      if (action.isReportTool) {
-                        setReportModalOpen(true);
-                      } else {
-                        sendQuery(action.prompt);
-                      }
-                    }}
-                    style={{ animationDelay: `${i * 50}ms` }}
-                    className="text-left p-2.5 rounded-xl border border-aubergine-200/60 hover:border-aubergine-400 hover:bg-aubergine-50 transition-all active:scale-95 group bg-white"
-                  >
-                    <i className={`fas ${action.icon} text-aubergine-500 text-[10px] mb-1 block group-hover:text-aubergine-700`} />
-                    <p className="text-[11px] font-bold text-slate-700 group-hover:text-slate-900 leading-tight">{action.label}</p>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
           {/* In-Chat Quota Exhausted Plan Upgrade Banner */}
           {isQuotaExhausted && (
             <div className="mx-4 mb-2 p-3.5 bg-gradient-to-r from-forest-50 to-blush-50 border border-forest-200 rounded-2xl shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 text-xs">
@@ -1411,13 +1410,19 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
           // Patient: Forest Care AI FAB
           <button
             onClick={() => { triggerHaptic('medium'); setIsOpen(true); }}
-            aria-label="Open Care Companion"
-            className="hn-toggle relative flex items-center gap-2.5 pl-3.5 pr-4 h-12 sm:h-14 rounded-full text-white shadow-[0_10px_25px_rgba(22,46,39,0.28)] transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none"
+            aria-label="Open My Care AI"
+            className="hn-toggle relative flex items-center gap-2.5 pl-3.5 pr-4 h-12 sm:h-14 rounded-full text-white shadow-[0_10px_25px_rgba(22,46,39,0.28)] transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#244C40]"
           >
-            <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center border border-white/30 shrink-0">
-              <Bot className={`w-4 h-4 transition-transform ${isHovering ? 'scale-110' : 'scale-100'}`} />
+            <div className={`w-9 h-9 rounded-full bg-white border-2 border-white/80 shrink-0 overflow-hidden shadow-sm transition-transform ${isHovering ? 'scale-105' : 'scale-100'}`}>
+              <img
+                src="/images/my-care-doctor.jpg"
+                alt=""
+                aria-hidden="true"
+                className="w-full h-full object-cover object-center"
+                style={{ transform: 'scale(1.65)', objectPosition: 'center 38%' }}
+              />
             </div>
-            <span className="text-[13px] font-black tracking-tight whitespace-nowrap">My Care AI</span>
+            <span className="text-[12px] sm:text-[13px] font-black tracking-tight whitespace-nowrap">My Care AI</span>
             <span className="absolute -top-0.5 -right-0.5 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-emerald-400 border-2 border-white rounded-full shadow-xs" />
           </button>
         )}

@@ -150,7 +150,7 @@ function NotificationPanel({ isOpen, onClose, notifications, onMarkAll, onMarkOn
   };
 
   return (
-    <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white/95 backdrop-blur-xl rounded-2xl border border-slate-200/90 shadow-[0_20px_50px_rgba(42,22,71,0.25)] z-[100] animate-fade-in overflow-hidden">
+    <div className="fixed right-2 top-[4.5rem] w-[calc(100vw-1rem)] max-w-96 sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white/95 backdrop-blur-xl rounded-2xl border border-slate-200/90 shadow-[0_20px_50px_rgba(42,22,71,0.25)] z-[100] animate-fade-in overflow-hidden">
       <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-white/90">
         <h3 className="font-bold text-slate-800 text-sm">Notifications {unread > 0 && <span className="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full ml-1">{unread}</span>}</h3>
         {unread > 0 && <button onClick={onMarkAll} className="text-xs text-aubergine-600 font-bold hover:underline">Mark all read</button>}
@@ -448,7 +448,7 @@ function DoctorLayout() {
 
 
             {/* Doctor Avatar */}
-            <div className="flex items-center gap-2 border-l border-slate-200 pl-2 sm:pl-3 cursor-pointer group min-h-[44px]" onClick={() => navigate('/doctor-dashboard/profile')}>
+            <button type="button" aria-label="Open doctor profile" className="flex items-center gap-2 border-l border-slate-200 pl-2 sm:pl-3 cursor-pointer group min-h-[44px] text-left" onClick={() => navigate('/doctor-dashboard/profile')}>
               <div className="w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-[#EBF1EE] text-[#244C40] flex items-center justify-center font-black text-xs group-hover:ring-2 group-hover:ring-[#244C40]/40 transition-all overflow-hidden border border-[#C8D9CE] shrink-0 shadow-2xs">
                 {docAvatarUrl ? (
                   <img
@@ -468,7 +468,7 @@ function DoctorLayout() {
                 <p className="font-bold text-slate-800 leading-tight">{capabilities.displayName}</p>
                 <p className="text-slate-500">{capabilities.specialtyBadge}</p>
               </div>
-            </div>
+            </button>
           </div>
         </header>
 
@@ -655,7 +655,7 @@ function DoctorLayout() {
         )}
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto min-w-0 w-full max-w-full p-4 md:p-6 pb-28 md:pb-6">
+        <main className="flex-1 overflow-y-auto overscroll-contain min-w-0 w-full max-w-full p-3.5 sm:p-5 md:p-6 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:pb-6">
           {loadError && <DataErrorBanner message={loadError} onRetry={retryLoad} />}
           <PageTransition />
         </main>

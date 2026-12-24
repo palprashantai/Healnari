@@ -633,15 +633,15 @@ function DoctorReports() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-800">Lab & Reports</h1>
+      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-black text-slate-800">Lab & Reports</h1>
           <p className="text-sm text-slate-500">Review diagnostic reports and record clinical actions.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <div className="relative" ref={actionsMenuRef}>
             <button onClick={() => setShowActionsMenu(!showActionsMenu)}
-              className="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition-colors shadow-sm">
+              className="min-h-11 flex-1 sm:flex-none justify-center bg-slate-800 hover:bg-slate-900 text-white font-bold px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition-colors shadow-sm">
               Actions <i className={`fas fa-chevron-down text-[10px] transition-transform ${showActionsMenu ? 'rotate-180' : ''}`}></i>
             </button>
             {showActionsMenu && (
@@ -665,7 +665,7 @@ function DoctorReports() {
             </span>
           )}
           <button onClick={() => setShowRequestModal(true)}
-            className="bg-aubergine-700 hover:bg-aubergine-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 transition-colors shadow-sm">
+            className="min-h-11 flex-1 sm:flex-none justify-center bg-aubergine-700 hover:bg-aubergine-800 text-white font-bold px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition-colors shadow-sm">
             <i className="fas fa-flask"></i> Request Report
           </button>
         </div>

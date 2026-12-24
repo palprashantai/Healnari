@@ -2315,6 +2315,23 @@ function PatientEMRFullPage({
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [showAiBrief, setShowAiBrief] = useState(false);
   const [showRecordVitals, setShowRecordVitals] = useState(false);
+  const [showPatientActions, setShowPatientActions] = useState(false);
+  const patientActionsRef = useRef(null);
+  useEffect(() => {
+    if (!showPatientActions) return undefined;
+    const dismiss = (event) => {
+      if (!patientActionsRef.current?.contains(event.target)) setShowPatientActions(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setShowPatientActions(false);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [showPatientActions]);
 
   const holisticPlans = useMemo(() => {
     const list = [];
@@ -2517,14 +2534,6 @@ function PatientEMRFullPage({
     return null;
   }, [patient.age, patient.dob]);
 
-  // Case-insensitive active prescription counter
-  const activeRxCount = useMemo(() => {
-    if (!patient || !patient.meds) return 0;
-    const actives = patient.meds.filter((m) => String(m.status).toLowerCase() === 'active');
-    if (actives.length > 0) return actives.length;
-    return patient.meds.length;
-  }, [patient]);
-
   // Vitals parsing and dynamic BMI calculations
   const heightNum = parseFloat(patient.height);
   const weightNum = parseFloat(patient.weight);
@@ -2559,22 +2568,22 @@ function PatientEMRFullPage({
       {/* Navigation Breadcrumb Bar */}
       <button
         onClick={onBack}
-        className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 shadow-xs transition-all"
+        className="min-h-11 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 shadow-xs transition-all"
       >
         <i className="fas fa-arrow-left text-aubergine-600"></i> Back to Patients
       </button>
 
       {/* Main Full Page EMR Banner */}
-      <div className="rounded-2xl p-5 text-white shadow-lg space-y-5 bg-gradient-to-br from-aubergine-900 via-aubergine-600 to-magenta-500">
+      <div className="rounded-2xl p-4 sm:p-5 text-white shadow-lg bg-gradient-to-br from-aubergine-900 via-aubergine-600 to-magenta-500">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-white/15 text-white font-black text-xl flex items-center justify-center border-2 border-white/20 shadow-inner flex-shrink-0">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0 w-full md:w-auto">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/15 text-white font-black text-lg sm:text-xl flex items-center justify-center border-2 border-white/20 shadow-inner flex-shrink-0">
               {patient.name.split(' ').map((n) => n[0]).join('')}
             </div>
-            <div className="space-y-1">
+            <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-white font-black text-xl tracking-tight">{patient.name}</h1>
-                <span className="bg-white/20 text-white text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border border-white/20" title={patient.id}>
+                <h1 className="text-white font-black text-lg sm:text-xl tracking-tight break-words">{patient.name}</h1>
+                <span className="bg-white/15 text-white/90 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border border-white/15" title={patient.id}>
                   #{String(patient.id).slice(0, 8).toUpperCase()}
                 </span>
                 {patient.status === 'active' && (
@@ -2583,52 +2592,24 @@ function PatientEMRFullPage({
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-2 text-aubergine-100 text-xs flex-wrap pt-0.5">
-                {displayAge ? (
-                  <span className="bg-white/10 px-2.5 py-0.5 rounded-full border border-white/10 font-bold">
-                    {displayAge}
-                  </span>
-                ) : (
-                  <span className="bg-white/10 px-2.5 py-0.5 rounded-full border border-white/10 text-white/70">
-                    Age: Not Recorded
-                  </span>
-                )}
-                {patient.gender && patient.gender !== '—' && (
-                  <span className="bg-white/10 px-2.5 py-0.5 rounded-full border border-white/10">
-                    {patient.gender}
-                  </span>
-                )}
-                <span className="bg-white/10 px-2.5 py-0.5 rounded-full border border-white/10">
-                  {patient.blood && patient.blood !== '—' ? (
-                    <>Blood Group <strong className="text-white font-black">{patient.blood}</strong></>
-                  ) : (
-                    <span className="text-white/70">Blood: Not Recorded</span>
-                  )}
-                </span>
-                {patient.phone && (
-                  <span className="bg-white/10 px-2.5 py-0.5 rounded-full border border-white/10 flex items-center gap-1">
-                    <i className="fas fa-phone text-[10px] opacity-75"></i> {patient.phone}
-                  </span>
-                )}
-                {patient.city && (
-                  <span className="bg-white/10 px-2.5 py-0.5 rounded-full border border-white/10 flex items-center gap-1">
-                    <i className="fas fa-location-dot text-[10px] opacity-75"></i> {patient.city}
-                  </span>
-                )}
+              <div className="flex items-center gap-1.5 text-aubergine-100 text-[11px] sm:text-xs flex-wrap pt-0.5">
+                {displayAge && <span className="bg-white/10 px-2 py-0.5 rounded-full border border-white/10 font-bold">{displayAge}</span>}
+                {patient.gender && patient.gender !== String.fromCharCode(8212) && <span className="bg-white/10 px-2 py-0.5 rounded-full border border-white/10">{patient.gender}</span>}
+                {patient.blood && patient.blood !== String.fromCharCode(8212) && <span className="bg-white/10 px-2 py-0.5 rounded-full border border-white/10">Blood <strong className="text-white font-black">{patient.blood}</strong></span>}
+                {patient.phone && <span className="hidden sm:inline-flex bg-white/10 px-2 py-0.5 rounded-full border border-white/10 items-center gap-1"><i className="fas fa-phone text-[10px] opacity-75" aria-hidden="true"></i>{patient.phone}</span>}
+                {patient.city && <span className="hidden sm:inline-flex bg-white/10 px-2 py-0.5 rounded-full border border-white/10 items-center gap-1"><i className="fas fa-location-dot text-[10px] opacity-75" aria-hidden="true"></i>{patient.city}</span>}
               </div>
-              <p className="text-aubergine-200 text-xs font-semibold flex items-center gap-1.5 pt-0.5">
-                <i className="fas fa-stethoscope text-magenta-200"></i>
-                {patient.diagnosis && patient.diagnosis !== 'Pending' ? (
-                  <span>{patient.diagnosis}</span>
-                ) : (
-                  <span className="text-white/75 font-normal italic">No active diagnosis recorded</span>
-                )}
-              </p>
+              {patient.diagnosis && patient.diagnosis !== 'Pending' && (
+                <p className="text-aubergine-200 text-xs font-semibold flex items-center gap-1.5 pt-0.5 min-w-0">
+                  <i className="fas fa-stethoscope text-magenta-200 shrink-0" aria-hidden="true"></i>
+                  <span className="truncate">{patient.diagnosis}</span>
+                </p>
+              )}
             </div>
           </div>
 
-          {/* Quick Header Actions */}
-          <div className="flex items-center gap-2 flex-wrap self-stretch md:self-center justify-end">
+          {/* Primary actions and secondary tools */}
+          <div className="flex w-full flex-wrap items-center gap-2 md:w-auto md:justify-end">
             <AiButton
               variant="glass"
               size="sm"
@@ -2641,78 +2622,48 @@ function PatientEMRFullPage({
             </AiButton>
             {capabilities.canPrescribeDrugs && (
               <button
+                type="button"
                 onClick={() => setShowWriteRx(true)}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm"
+                className="min-h-11 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-700"
               >
-                <i className="fas fa-file-prescription"></i> Rx
+                <i className="fas fa-file-prescription mr-1.5" aria-hidden="true"></i>Write Rx
               </button>
             )}
-            {(capabilities.canFormulateDiet || capabilities.canFormulateYoga) && (
+            <div className="relative ml-auto md:ml-0" ref={patientActionsRef}>
               <button
-                onClick={() => setShowDietYogaMaker(true)}
-                className={`${
-                  !capabilities.canPrescribeDrugs
-                    ? 'bg-emerald-600 hover:bg-emerald-700 ring-2 ring-emerald-300'
-                    : 'bg-sage-600 hover:bg-sage-700'
-                } text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm hover:scale-[1.02] active:scale-[0.98]`}
-                title="Open Clinical Diet Chart &amp; Yoga Protocol Maker"
+                type="button"
+                aria-expanded={showPatientActions}
+                aria-haspopup="menu"
+                onClick={() => setShowPatientActions(value => !value)}
+                className="min-h-11 rounded-xl border border-white/20 bg-white/15 px-3.5 text-xs font-bold text-white transition-colors hover:bg-white/25"
               >
-                <i className="fas fa-seedling"></i> Diet &amp; Yoga
+                More <i className={`fas fa-chevron-down ml-1.5 text-[10px] transition-transform ${showPatientActions ? 'rotate-180' : ''}`} aria-hidden="true"></i>
               </button>
-            )}
-            {capabilities.canOrderLabs && (
-              <button
-                onClick={() => setShowOrderLab(true)}
-                className="bg-aubergine-700 hover:bg-aubergine-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm"
-              >
-                <i className="fas fa-vial"></i> Lab
-              </button>
-            )}
-            <button
-              onClick={() => setShowRecordPayment(true)}
-              className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm"
-            >
-              <i className="fas fa-receipt"></i> Payment
-            </button>
-            <button
-              onClick={() => setShowRecordVitals(true)}
-              className="bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
-              title="Record or Update Patient Vitals & Measurements"
-            >
-              <i className="fas fa-heart-pulse"></i> Vitals
-            </button>
-            <button
-              onClick={() => openPatientEmrPrintWindow({ patient, doctor: user, groupedRx })}
-              title="Print Comprehensive Patient EMR & Health Record"
-              aria-label="Print Patient EMR"
-              className="w-9 h-9 bg-white/10 hover:bg-white/25 active:scale-95 text-white rounded-xl border border-white/20 transition-all flex items-center justify-center shadow-xs cursor-pointer"
-            >
-              <i className="fas fa-print text-xs"></i>
-            </button>
-          </div>
-        </div>
-
-        {/* Quick EMR Metrics Grid inside Header */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-4 border-t border-white/10 text-xs">
-          <div className="bg-white/10 rounded-xl p-2.5 border border-white/10">
-            <span className="text-white/60 text-[10px] block font-medium">Visits</span>
-            <span className="font-black text-white text-base">{patient.visits || 0}</span>
-          </div>
-          <div className="bg-white/10 rounded-xl p-2.5 border border-white/10">
-            <span className="text-white/60 text-[10px] block font-medium">Active Rx</span>
-            <span className="font-black text-white text-base">{activeRxCount}</span>
-          </div>
-          <div className="bg-white/10 rounded-xl p-2.5 border border-white/10">
-            <span className="text-white/60 text-[10px] block font-medium">Reports</span>
-            <span className="font-black text-white text-base">{patient.reports ? patient.reports.length : 0}</span>
-          </div>
-          <div className="bg-white/10 rounded-xl p-2.5 border border-white/10">
-            <span className="text-white/60 text-[10px] block font-medium">Billed</span>
-            <span className="font-black text-white text-base">{formatCurrency(totalPaid + totalPending, userCurrency)}</span>
-          </div>
-          <div className="bg-white/10 rounded-xl p-2.5 border border-white/10">
-            <span className="text-white/60 text-[10px] block font-medium">Last Visit</span>
-            <span className="font-black text-white text-base">{patient.lastVisit || 'Initial Visit'}</span>
+              {showPatientActions && (
+                <div role="menu" className="absolute right-0 top-full z-30 mt-2 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 text-slate-700 shadow-xl">
+                  {(capabilities.canFormulateDiet || capabilities.canFormulateYoga) && (
+                    <button type="button" onClick={() => { setShowPatientActions(false); setShowDietYogaMaker(true); }} className="w-full px-3.5 py-3 text-left text-xs font-semibold hover:bg-slate-50 flex items-center gap-3">
+                      <i className="fas fa-seedling w-4 text-center text-emerald-700" aria-hidden="true"></i> Diet &amp; Yoga
+                    </button>
+                  )}
+                  {capabilities.canOrderLabs && (
+                    <button type="button" onClick={() => { setShowPatientActions(false); setShowOrderLab(true); }} className="w-full px-3.5 py-3 text-left text-xs font-semibold hover:bg-slate-50 flex items-center gap-3">
+                      <i className="fas fa-vial w-4 text-center text-aubergine-700" aria-hidden="true"></i> Order lab test
+                    </button>
+                  )}
+                  <button type="button" onClick={() => { setShowPatientActions(false); setShowRecordVitals(true); }} className="w-full px-3.5 py-3 text-left text-xs font-semibold hover:bg-slate-50 flex items-center gap-3">
+                    <i className="fas fa-heart-pulse w-4 text-center text-rose-700" aria-hidden="true"></i> Record vitals
+                  </button>
+                  <button type="button" onClick={() => { setShowPatientActions(false); setShowRecordPayment(true); }} className="w-full px-3.5 py-3 text-left text-xs font-semibold hover:bg-slate-50 flex items-center gap-3">
+                    <i className="fas fa-receipt w-4 text-center text-amber-700" aria-hidden="true"></i> Record payment
+                  </button>
+                  <div className="my-1 border-t border-slate-100"></div>
+                  <button type="button" onClick={() => { setShowPatientActions(false); openPatientEmrPrintWindow({ patient, doctor: user, groupedRx }); }} className="w-full px-3.5 py-3 text-left text-xs font-semibold hover:bg-slate-50 flex items-center gap-3">
+                    <i className="fas fa-print w-4 text-center text-slate-500" aria-hidden="true"></i> Print patient record
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -2729,35 +2680,39 @@ function PatientEMRFullPage({
       )}
 
       {/* Main Full Page Tabs Navigation */}
-      <div className="bg-white rounded-xl border border-slate-200 p-1.5 shadow-sm">
-        <div className="flex gap-1 text-xs font-bold overflow-x-auto">
+      <div className="bg-white rounded-xl border border-slate-200 p-1.5 shadow-sm min-w-0">
+        <div className="flex gap-1 overflow-x-auto hide-scrollbar text-xs font-bold">
           {[
             { key: 'overview', label: 'Overview', icon: 'fa-clipboard-list' },
             { key: 'timeline', label: 'Timeline', icon: 'fa-timeline' },
-            { key: 'prescriptions', label: `Prescriptions (${patient.meds.length})`, icon: 'fa-pills' },
-            { key: 'lifestyle', label: `Diet & Yoga (${holisticPlans.length})`, icon: 'fa-seedling' },
-            { key: 'reports', label: `Lab & Reports (${patient.reports.length})`, icon: 'fa-vial' },
-            { key: 'payments', label: `Billing (${(patient.payments || []).length})`, icon: 'fa-receipt' },
-            { key: 'consultations', label: `Consultations (${patient.consultations.length})`, icon: 'fa-calendar-days' },
+            { key: 'prescriptions', label: 'Prescriptions', count: patient.meds.length, icon: 'fa-pills' },
+            { key: 'lifestyle', label: 'Diet & Yoga', count: holisticPlans.length, icon: 'fa-seedling' },
+            { key: 'reports', label: 'Lab & Reports', count: patient.reports.length, icon: 'fa-vial' },
+            { key: 'payments', label: 'Billing', count: (patient.payments || []).length, icon: 'fa-receipt' },
+            { key: 'consultations', label: 'Consultations', count: patient.consultations.length, icon: 'fa-calendar-days' },
             { key: 'history', label: 'History', icon: 'fa-notes-medical' },
-            { key: 'notes', label: `Notes (${patient.clinicalNotes.length})`, icon: 'fa-note-sticky' },
+            { key: 'notes', label: 'Notes', count: patient.clinicalNotes.length, icon: 'fa-note-sticky' },
           ].map((t) => (
             <button
               key={t.key}
+              type="button"
               onClick={() => setTab(t.key)}
-              className={`px-3 py-2 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${tab === t.key
+              aria-pressed={tab === t.key}
+              className={`min-h-11 shrink-0 px-3 py-2 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${tab === t.key
                 ? 'bg-aubergine-700 text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                 }`}
             >
-              <i className={`fas ${t.icon} text-[11px]`}></i> {t.label}
+              <i className={`fas ${t.icon} text-[11px]`} aria-hidden="true"></i>
+              {t.label}
+              {t.count !== undefined && <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${tab === t.key ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>{t.count}</span>}
             </button>
           ))}
         </div>
       </div>
 
       {/* TAB CONTENT AREAS */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm min-h-[400px]">
+      <div className="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-5 shadow-sm min-h-[400px]">
         {/* Tab: TIMELINE */}
         {tab === 'timeline' && (
           <div>
@@ -2986,20 +2941,42 @@ function PatientEMRFullPage({
                 </button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {patient.meds.slice(0, 2).map((m) => (
-                  <div key={m.id} className="flex justify-between items-center bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs">
-                    <div>
-                      <p className="font-black text-slate-900 text-sm">{m.medName}</p>
-                      <p className="text-slate-500 mt-1">{m.instructions}</p>
+                {patient.meds.slice(0, 2).map((m) => {
+                  let lifestylePlan = null;
+                  try {
+                    const parsed = typeof m.instructions === 'string' && m.instructions.trim().startsWith('{')
+                      ? JSON.parse(m.instructions)
+                      : null;
+                    if (parsed?.type === 'healnari-holistic-v1') lifestylePlan = parsed;
+                  } catch (_) {}
+
+                  return (
+                    <div key={m.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4 text-xs">
+                      <div className="min-w-0">
+                        <p className="font-black text-slate-900 text-sm truncate">
+                          {lifestylePlan ? 'Personalized lifestyle plan' : m.medName}
+                        </p>
+                        {lifestylePlan ? (
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            {lifestylePlan.dietPlan && <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">Nutrition</span>}
+                            {lifestylePlan.exercisePlan && <span className="rounded-full border border-aubergine-200 bg-aubergine-50 px-2 py-0.5 text-[10px] font-semibold text-aubergine-800">Movement</span>}
+                            {lifestylePlan.followUpAdvice && <span className="text-[10px] text-slate-500">Follow-up included</span>}
+                          </div>
+                        ) : (
+                          <p className="mt-1 text-slate-500 break-words">{m.instructions}</p>
+                        )}
+                      </div>
+                      <div className="text-right flex-shrink-0">
+                        {m.schedule && (
+                          <span className="bg-aubergine-100 text-aubergine-800 font-bold px-2.5 py-1 rounded-xl border border-aubergine-200 text-xs">
+                            {m.schedule}
+                          </span>
+                        )}
+                        {m.duration && <p className="text-[11px] text-slate-500 mt-1">{m.duration}</p>}
+                      </div>
                     </div>
-                    <div className="text-right flex-shrink-0">
-                      <span className="bg-aubergine-100 text-aubergine-800 font-bold px-3 py-1 rounded-xl border border-aubergine-200 text-xs">
-                        {m.schedule}
-                      </span>
-                      <p className="text-[11px] text-slate-500 mt-1">{m.duration}</p>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -4098,34 +4075,24 @@ function DoctorPatients() {
     setSelectedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
   };
 
-  const totalPrescriptionsCount = patients.reduce((acc, p) => acc + (p.meds?.length || 0), 0);
-  const totalReportsCount = patients.reduce((acc, p) => acc + (p.reports?.length || 0), 0);
 
   return (
     <div className="space-y-6 animate-fade-in pb-12">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="text-[10px] font-mono font-bold tracking-wider text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 uppercase">
-              Verified Clinical EMR
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            Patients &amp; Medical Records
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
-            Manage patient records, prescriptions, investigations, and ongoing care.
-          </p>
+      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Patients</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">{patients.length} patient records</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <div className="relative" ref={actionsMenuRef}>
             <button
               onClick={() => setShowActionsMenu(!showActionsMenu)}
-              className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs hover:border-slate-300"
+              aria-label="Patient list actions"
+              className="min-h-11 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs hover:border-slate-300"
             >
               <i className="fas fa-layer-group text-slate-500"></i>
-              <span>Batch Actions</span>
+              <span className="hidden sm:inline">List Actions</span>
               <i className={`fas fa-chevron-down text-[10px] text-slate-400 transition-transform ${showActionsMenu ? 'rotate-180' : ''}`}></i>
             </button>
             {showActionsMenu && (
@@ -4151,118 +4118,23 @@ function DoctorPatients() {
           </div>
           <button
             onClick={() => setShowAddPatient(true)}
-            className="bg-aubergine-800 hover:bg-aubergine-700 text-white font-bold px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs hover:shadow"
+            className="min-h-11 flex-1 sm:flex-none justify-center bg-aubergine-800 hover:bg-aubergine-700 text-white font-bold px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs hover:shadow"
           >
             <i className="fas fa-user-plus text-xs text-aubergine-200"></i>
-            <span>Add Walk-in Patient</span>
+            <span>Add Patient</span>
           </button>
-        </div>
-      </div>
-
-      {/* Unified Clinical Stats Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-        {/* Card 1: Total Patients */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs transition-all flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-              Total Patients
-            </span>
-            <div className="w-8 h-8 rounded-lg bg-aubergine-50 text-aubergine-700 border border-aubergine-100 flex items-center justify-center text-xs">
-              <i className="fas fa-hospital-user"></i>
-            </div>
-          </div>
-          <div className="mt-2">
-            <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{patients.length}</h3>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Synchronized records
-            </p>
-          </div>
-        </div>
-
-        {/* Card 2: Active Care */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs transition-all flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-              Active Care
-            </span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-xs">
-              <i className="fas fa-heart-pulse"></i>
-            </div>
-          </div>
-          <div className="mt-2">
-            <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              {patients.filter(p => p.status === 'active').length}
-            </h3>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Under care management
-            </p>
-          </div>
-        </div>
-
-        {/* Card 3: Clinical Alerts (Semantic state: neutral when 0, red only when > 0) */}
-        {(() => {
-          const alertCount = patients.filter(p => p.alert).length;
-          const hasAlerts = alertCount > 0;
-          return (
-            <div className={`rounded-2xl border p-4 sm:p-5 shadow-xs transition-all flex flex-col justify-between ${
-              hasAlerts
-                ? 'bg-rose-50/60 border-rose-200'
-                : 'bg-white border-slate-200'
-            }`}>
-              <div className="flex items-center justify-between">
-                <span className={`text-[10px] font-bold uppercase tracking-wider ${hasAlerts ? 'text-rose-700' : 'text-slate-500'}`}>
-                  Clinical Alerts
-                </span>
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs border ${
-                  hasAlerts
-                    ? 'bg-rose-100 text-rose-700 border-rose-200 animate-pulse'
-                    : 'bg-slate-100 text-slate-400 border-slate-200'
-                }`}>
-                  <i className={`fas ${hasAlerts ? 'fa-triangle-exclamation' : 'fa-check'}`}></i>
-                </div>
-              </div>
-              <div className="mt-2">
-                <h3 className={`text-2xl sm:text-3xl font-black tracking-tight ${hasAlerts ? 'text-rose-900' : 'text-slate-900'}`}>
-                  {alertCount}
-                </h3>
-                <p className={`text-xs font-medium mt-0.5 ${hasAlerts ? 'text-rose-700' : 'text-slate-500'}`}>
-                  {hasAlerts ? 'Requires doctor review' : 'No active clinical alerts'}
-                </p>
-              </div>
-            </div>
-          );
-        })()}
-
-        {/* Card 4: Rx & Diagnostics */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs transition-all flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-              Rx &amp; Diagnostics
-            </span>
-            <div className="w-8 h-8 rounded-lg bg-aubergine-50 text-aubergine-700 border border-aubergine-100 flex items-center justify-center text-xs">
-              <i className="fas fa-file-waveform"></i>
-            </div>
-          </div>
-          <div className="mt-2">
-            <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              {totalPrescriptionsCount + totalReportsCount}
-            </h3>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">
-              {totalPrescriptionsCount} prescriptions · {totalReportsCount} labs
-            </p>
-          </div>
         </div>
       </div>
 
       {/* Filter & Search Bar */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 space-y-3.5">
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-          <div className="relative flex-1 min-w-[220px]">
+          <div className="relative flex-1 min-w-0">
             <i className="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by patient name, diagnosis, MRN, or phone number..."
+              placeholder="Search patients by name or ID..."
               className="w-full border border-slate-200 rounded-xl pl-10 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-aubergine-400/20 focus:border-aubergine-600 bg-white hover:border-slate-300 transition-all font-medium text-slate-800 placeholder:text-slate-400"
             />
             {search && (
@@ -4338,155 +4210,74 @@ function DoctorPatients() {
         {filtered.map((p) => {
           const isSelected = selectedIds.includes(p.id);
           const initials = p.name ? p.name.split(' ').filter(Boolean).map(n => n[0]).slice(0, 2).join('').toUpperCase() : 'PT';
-          const rxCount = p.meds?.length || 0;
-          const labCount = p.reports?.length || 0;
 
           return (
             <div
               key={p.id}
-              className={`group bg-white rounded-2xl border transition-all duration-150 p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 shadow-xs hover:border-slate-300 ${
-                isSelected
-                  ? 'border-aubergine-300 bg-aubergine-50/20 ring-1 ring-aubergine-300/30'
-                  : 'border-slate-200'
+              className={`group flex items-center gap-3 rounded-2xl border bg-white p-3.5 sm:p-4 shadow-xs transition-colors hover:border-slate-300 ${
+                isSelected ? 'border-aubergine-300 bg-aubergine-50/20 ring-1 ring-aubergine-300/30' : 'border-slate-200'
               }`}
             >
-              {/* Left Column: Checkbox, Avatar, Identity */}
-              <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
-                {/* Selection Checkbox */}
-                <div className="pt-1.5 sm:pt-0 flex-shrink-0">
-                  <label className="flex items-center justify-center cursor-pointer">
-                    <input
-                      type="checkbox"
-                      className="rounded border-slate-300 text-aubergine-800 focus:ring-aubergine-400 h-4 w-4"
-                      checked={isSelected}
-                      onChange={() => toggleSelect(p.id)}
-                    />
-                  </label>
+              <input
+                type="checkbox"
+                aria-label={`Select ${p.name}`}
+                className="h-4 w-4 shrink-0 rounded border-slate-300 text-aubergine-800 focus:ring-aubergine-400"
+                checked={isSelected}
+                onChange={() => toggleSelect(p.id)}
+              />
+              <div className="relative shrink-0">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-aubergine-200 bg-aubergine-50 text-xs font-bold text-aubergine-800 sm:h-11 sm:w-11">
+                  {initials}
                 </div>
-
-                {/* Dignified Clinical Monogram Avatar */}
-                <div className="relative flex-shrink-0">
-                  <div className="w-11 h-11 rounded-xl bg-aubergine-50 text-aubergine-800 border border-aubergine-200/80 font-bold text-xs flex items-center justify-center shadow-2xs">
-                    {initials}
-                  </div>
-                  {p.status === 'active' ? (
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white shadow-xs" title="Active Patient"></span>
-                  ) : (
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-slate-400 rounded-full border-2 border-white shadow-xs" title="Inactive"></span>
-                  )}
+                <span className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white ${p.status === 'active' ? 'bg-emerald-500' : 'bg-slate-400'}`} aria-hidden="true" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                  <h3 className="max-w-full truncate text-sm font-bold leading-snug text-slate-900 sm:text-base">{p.name}</h3>
+                  <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-500">
+                    #{p.mrn || p.id?.slice(0, 8)}
+                  </span>
                 </div>
-
-                {/* Patient Primary Details */}
-                <div className="min-w-0 space-y-1.5">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-bold text-slate-900 text-base leading-snug group-hover:text-aubergine-800 transition-colors">
-                      {p.name}
-                    </h3>
-                    <span className="text-xs font-mono font-bold text-slate-500 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded">
-                      #{p.mrn || p.id?.slice(0, 8)}
-                    </span>
-                    <span className="text-xs text-slate-600 font-medium">
-                      Female · {p.age} yrs
-                    </span>
-                    {p.blood && (
-                      <span className="text-xs text-slate-500 font-medium">
-                        • Blood {p.blood}
-                      </span>
-                    )}
-                    {p.status === 'active' && (
-                      <span className="text-xs font-semibold text-emerald-700 inline-flex items-center gap-1 ml-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                        Active care
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2 flex-wrap pt-0.5">
-                    {/* Clean Clinical Diagnosis Tag */}
-                    <span className="text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md flex items-center gap-1.5">
-                      <i className="fas fa-notes-medical text-[10px] text-slate-500"></i>
-                      <span>{p.diagnosis || 'Clinical Evaluation'}</span>
-                    </span>
-
-                    {/* Semantic Clinical Alert (Red ONLY when alert exists) */}
-                    {p.alert && (
-                      <span className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-md flex items-center gap-1.5 animate-pulse">
-                        <i className="fas fa-triangle-exclamation text-[10px] text-rose-600"></i>
-                        <span>{p.alert}</span>
-                      </span>
-                    )}
-
-                    {/* Vitals: BP */}
-                    {p.bp && p.bp !== '—' && (
-                      <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
-                        <span>•</span>
-                        <span>BP: <strong className="text-slate-700 font-semibold">{p.bp}</strong></span>
-                      </span>
-                    )}
-
-                    {p.city && (
-                      <span className="text-xs text-slate-400 flex items-center gap-1">
-                        <span>•</span>
-                        <span>{p.city}</span>
-                      </span>
-                    )}
-                  </div>
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-slate-500">
+                  {p.age ? <span>{p.age} yrs</span> : null}
+                  <span>{p.status === 'active' ? 'Active' : 'Inactive'}</span>
+                  {p.alert && <span className="inline-flex items-center gap-1 font-semibold text-rose-700"><i className="fas fa-triangle-exclamation" aria-hidden="true" />Review needed</span>}
                 </div>
               </div>
-
-              {/* Middle Metrics: Prescriptions, Lab Reports, Visits */}
-              <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center border-y sm:border-y-0 sm:border-l sm:border-r border-slate-100 py-2.5 sm:py-0 sm:px-4 shrink-0 w-full sm:w-auto">
-                <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl px-2.5 py-1.5 min-w-[85px]">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Rx</span>
-                  <span className="text-xs font-bold text-slate-800 block mt-0.5">{rxCount} Active</span>
-                </div>
-                <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl px-2.5 py-1.5 min-w-[85px]">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Labs</span>
-                  <span className="text-xs font-bold text-slate-800 block mt-0.5">{labCount}</span>
-                </div>
-                <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl px-2.5 py-1.5 min-w-[85px]">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Last Visit</span>
-                  <span className="text-xs font-bold text-slate-800 block mt-0.5 truncate">{p.lastVisit || 'Initial'}</span>
-                </div>
-              </div>
-
-              {/* Right Column: Actions */}
-              <div className="flex items-center gap-2 self-end sm:self-center shrink-0 w-full sm:w-auto justify-end">
+              <div className="flex shrink-0 items-center gap-1.5">
                 <button
+                  type="button"
                   onClick={() => setWalkInTarget(p)}
-                  className="h-9 px-3 rounded-xl bg-[#F6F4EC] hover:bg-[#EBF1EE] text-[#244C40] border border-[#E5E9E3] flex items-center gap-1.5 transition-all font-bold text-xs"
-                  title={`Add offline visit or walk-in token for ${p.name}`}
+                  aria-label={`Book visit for ${p.name}`}
+                  title="Book visit"
+                  className="hidden h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#244C40] transition-colors hover:bg-[#EBF1EE] sm:flex"
                 >
-                  <i className="fas fa-ticket text-[11px]"></i>
-                  <span>Walk-In / Book</span>
+                  <i className="fas fa-calendar-plus text-xs" aria-hidden="true" />
                 </button>
-
                 <button
+                  type="button"
                   onClick={() => startInstantCall(p)}
                   disabled={callingPatientId === p.id}
-                  className="h-9 px-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 disabled:opacity-50 flex items-center gap-1.5 transition-all font-bold text-xs shadow-xs"
-                  title={`Start a live telemedicine video call with ${p.name}`}
+                  aria-label={`Start video call with ${p.name}`}
+                  title="Start video call"
+                  className="hidden h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 sm:flex"
                 >
-                  {callingPatientId === p.id ? (
-                    <i className="fas fa-circle-notch fa-spin text-slate-500"></i>
-                  ) : (
-                    <i className="fas fa-video text-emerald-600"></i>
-                  )}
-                  <span>Call</span>
+                  {callingPatientId === p.id ? <i className="fas fa-circle-notch fa-spin text-xs" aria-hidden="true" /> : <i className="fas fa-video text-xs text-emerald-600" aria-hidden="true" />}
                 </button>
-
                 <button
+                  type="button"
                   onClick={() => setSelectedPatientId(p.id)}
-                  className="h-9 px-4 rounded-xl bg-aubergine-800 hover:bg-aubergine-700 text-white font-bold text-xs transition-all flex items-center gap-1.5 shadow-xs hover:shadow"
+                  aria-label={`Open medical record for ${p.name}`}
+                  className="flex h-10 items-center gap-1.5 rounded-xl bg-aubergine-800 px-3 text-xs font-bold text-white transition-colors hover:bg-aubergine-700 sm:px-4"
                 >
-                  <i className="fas fa-notes-medical text-xs text-aubergine-200"></i>
-                  <span>View EMR</span>
+                  <span className="hidden sm:inline">Open record</span>
+                  <span className="sm:hidden">Open</span>
+                  <i className="fas fa-arrow-right text-[10px]" aria-hidden="true" />
                 </button>
               </div>
             </div>
           );
         })}
-
         {filtered.length === 0 && (
           <div className="bg-white rounded-2xl shadow-xs border border-slate-200 p-12 text-center">
             <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-slate-200">

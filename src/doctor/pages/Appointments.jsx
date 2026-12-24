@@ -599,7 +599,7 @@ function DoctorAppointments() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-2">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-black text-slate-800 tracking-tight">Queue Management</h1>
+            <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Queue Management</h1>
             <span className={`text-[11px] font-extrabold px-3 py-1 rounded-full border flex items-center gap-1.5 shadow-xs ${
               currentDelayMinutes > 0 
                 ? 'bg-amber-50 text-amber-800 border-amber-300 animate-pulse' 

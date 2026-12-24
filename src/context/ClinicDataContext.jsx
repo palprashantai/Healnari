@@ -47,7 +47,8 @@ export function ClinicDataProvider({ children }) {
     // map backend meds to frontend expected shape
     const meds = prescriptions.map(p => ({
       id: p.id,
-      groupId: p.group_id || p.groupId || (p.created_at ? `${p.created_at.slice(0,10)}_${p.doctor_id}` : p.id), // fallback for legacy rows without group_id
+      // Keep ungrouped legacy rows separate; date + doctor can merge distinct prescriptions.
+      groupId: p.group_id || p.groupId || p.id,
       diagnosis: p.diagnosis || '',
       name: p.med_name || p.name || 'Medication',
       dosage: p.dosage || '',

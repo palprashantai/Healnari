@@ -1480,7 +1480,7 @@ function PatientAppointments() {
           <p className="text-sm text-slate-500">Manage your appointment requests, payments, and consultations.</p>
         </div>
         <button onClick={() => { setBookPrefill({}); setShowBook(true); }}
-          className="crm-btn-primary flex items-center gap-2">
+          className="crm-btn-primary min-h-11 w-full sm:w-auto justify-center flex items-center gap-2">
           <i className="fas fa-plus"></i> Request Consultation
         </button>
       </div>
@@ -1533,7 +1533,7 @@ function PatientAppointments() {
 
       {/* Success Banner */}
       {successApt && (
-        <div className={`border rounded-2xl p-5 flex items-center justify-between gap-4 animate-fade-in bg-aubergine-50 border-aubergine-200`}>
+        <div className={`border rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 animate-fade-in bg-aubergine-50 border-aubergine-200`}>
           <div className="flex items-center gap-3">
             <div className={`w-10 h-10 rounded-full flex items-center justify-center bg-aubergine-100 text-aubergine-700`}>
               <i className="fas fa-clock"></i>
@@ -1547,13 +1547,13 @@ function PatientAppointments() {
               </p>
             </div>
           </div>
-          <button onClick={() => setSuccessApt(null)} className="text-aubergine-600 hover:text-aubergine-900"><i className="fas fa-xmark"></i></button>
+          <button onClick={() => setSuccessApt(null)} aria-label="Dismiss appointment confirmation" className="self-end sm:self-auto w-11 h-11 shrink-0 text-aubergine-600 hover:text-aubergine-900"><i className="fas fa-xmark"></i></button>
         </div>
       )}
 
       {/* Action Required Banner if any Approved appointments */}
       {pendingRequests.some(r => r.rawStatus === 'Approved') && tab !== 'action_required' && (
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between gap-4">
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold">
               <i className="fas fa-bell"></i>
@@ -1563,7 +1563,7 @@ function PatientAppointments() {
               <p className="text-xs text-amber-700">You have appointment(s) awaiting payment confirmation.</p>
             </div>
           </div>
-          <button onClick={() => setTab('action_required')} className="crm-btn-primary bg-amber-600 hover:bg-amber-700 text-xs py-2 px-3">
+          <button onClick={() => setTab('action_required')} className="crm-btn-primary bg-amber-600 hover:bg-amber-700 text-xs py-2.5 px-3 w-full sm:w-auto">
             Pay Now to Confirm →
           </button>
         </div>
@@ -1571,15 +1571,16 @@ function PatientAppointments() {
 
       {/* Tabs + Table */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div className="flex border-b border-slate-200 bg-slate-50 overflow-x-auto">
+        <div className="flex w-full border-b border-slate-200 bg-slate-50">
           {[
-            ['action_required', 'Action Required & Requests', pendingRequests.length, pendingRequests.some(r => r.rawStatus === 'Approved')],
-            ['upcoming', 'Confirmed Upcoming', upcoming.length, false],
-            ['past', 'Past History', past.length, false]
-          ].map(([key, label, count, hasAlert]) => (
-            <button key={key} onClick={() => setTab(key)}
-              className={`px-5 py-4 text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap ${tab === key ? 'bg-white text-aubergine-700 border-t-2 border-t-aubergine-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
-              {label}
+            ['action_required', 'Action Required & Requests', 'Requests', pendingRequests.length, pendingRequests.some(r => r.rawStatus === 'Approved')],
+            ['upcoming', 'Confirmed Upcoming', 'Upcoming', upcoming.length, false],
+            ['past', 'Past History', 'Past', past.length, false]
+          ].map(([key, label, mobileLabel, count, hasAlert]) => (
+            <button key={key} type="button" onClick={() => setTab(key)} aria-label={`${label}: ${count}`} aria-pressed={tab === key}
+              className={`min-h-12 min-w-0 flex-1 justify-center px-1.5 sm:px-5 py-3 sm:py-4 text-[10px] sm:text-sm font-bold transition-all flex items-center gap-1 sm:gap-2 ${tab === key ? 'bg-white text-aubergine-700 border-t-2 border-t-aubergine-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
+              <span className="sm:hidden truncate">{mobileLabel}</span>
+              <span className="hidden sm:inline">{label}</span>
               <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${hasAlert ? 'bg-amber-500 text-white animate-pulse' : tab === key ? 'bg-aubergine-100 text-aubergine-700' : 'bg-slate-200 text-slate-500'}`}>{count}</span>
             </button>
           ))}

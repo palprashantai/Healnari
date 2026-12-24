@@ -6792,7 +6792,7 @@ export class AdminService {
         this.supabase.admin
           .from('profiles')
           .select(
-            'id, full_name, avatar_url, specialty, registration_no, bio, experience_years, consultation_fee, currency, clinic_name, clinic_address, medical_council, languages, location, ethos, availability, timezone, country, kyc_verified, created_at',
+            'id, full_name, avatar_url, specialty, registration_no, bio, consultation_fee, currency, clinic_name, clinic_address, medical_council, languages, location, ethos, availability, timezone, country, kyc_verified, created_at',
           )
           .eq('role', 'doctor')
           .eq('kyc_verified', true)

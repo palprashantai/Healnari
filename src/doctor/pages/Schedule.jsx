@@ -256,7 +256,7 @@ export default function Schedule() {
       {/* ── Header ── */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2">
             <i className="fas fa-calendar-alt text-aubergine-600 text-xl"></i>
             My Schedule
           </h1>

@@ -10,6 +10,88 @@ import { openPrescriptionPrintWindow, openLifestylePlanPrintWindow } from '../..
 import { AiButton } from '../../components/AiButton.jsx';
 import { RxInstructionsDisplay } from '../../components/RxInstructionsDisplay.jsx';
 
+function PatientPicker({ patients, value, onSelect }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const rootRef = useRef(null);
+  const searchRef = useRef(null);
+  const selectedPatient = patients.find(patient => String(patient.id) === String(value));
+  const matches = patients.filter(patient => patient.name.toLowerCase().includes(query.trim().toLowerCase()));
+
+  useEffect(() => {
+    if (!open) return undefined;
+    searchRef.current?.focus();
+    const closeOnOutsideClick = event => {
+      if (!rootRef.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', closeOnOutsideClick);
+    document.addEventListener('touchstart', closeOnOutsideClick);
+    return () => {
+      document.removeEventListener('mousedown', closeOnOutsideClick);
+      document.removeEventListener('touchstart', closeOnOutsideClick);
+    };
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="relative z-20">
+      <button
+        id="prescription-patient-picker"
+        type="button"
+        role="combobox"
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-controls="prescription-patient-options"
+        onClick={() => { setOpen(current => !current); setQuery(''); }}
+        className="min-h-11 w-full rounded-xl border border-[#C8D9CE] bg-white px-4 py-2.5 text-left text-sm text-[#26352F] shadow-sm transition hover:border-[#789985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#244C40]/20 flex items-center justify-between gap-3"
+      >
+        <span className={selectedPatient ? 'truncate' : 'truncate text-[#8D9B93]'}>
+          {selectedPatient?.name || 'Choose a patient'}
+        </span>
+        <i className={`fas fa-chevron-down text-xs text-[#58685F] transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true"></i>
+      </button>
+
+      {open && (
+        <div className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-xl border border-[#C8D9CE] bg-white shadow-[0_16px_36px_rgba(22,46,39,0.18)]">
+          <div className="border-b border-[#E5E9E3] bg-[#F6F4EC]/70 p-2.5">
+            <div className="relative">
+              <i className="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[#789985]" aria-hidden="true"></i>
+              <input
+                ref={searchRef}
+                value={query}
+                onChange={event => setQuery(event.target.value)}
+                onKeyDown={event => { if (event.key === 'Escape') setOpen(false); }}
+                placeholder="Search patients..."
+                aria-label="Search patients"
+                className="min-h-10 w-full rounded-lg border border-[#E5E9E3] bg-white pl-9 pr-3 text-sm text-[#26352F] placeholder:text-[#8D9B93] outline-none transition focus:border-[#244C40] focus:ring-2 focus:ring-[#244C40]/15"
+              />
+            </div>
+          </div>
+          <div id="prescription-patient-options" role="listbox" aria-label="Patients" className="max-h-64 overflow-y-auto p-1.5">
+            {matches.length ? matches.map(patient => {
+              const isSelected = String(patient.id) === String(value);
+              return (
+                <button
+                  key={patient.id}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => { onSelect(patient); setOpen(false); setQuery(''); }}
+                  className={`flex min-h-10 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm transition-colors ${isSelected ? 'bg-[#EBF1EE] font-semibold text-[#244C40]' : 'text-[#26352F] hover:bg-[#F6F4EC]'}`}
+                >
+                  <span className="truncate">{patient.name}</span>
+                  {isSelected && <i className="fas fa-check text-xs text-[#244C40]" aria-hidden="true"></i>}
+                </button>
+              );
+            }) : (
+              <p className="px-3 py-6 text-center text-sm text-[#58685F]">No patients match “{query}”.</p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ─── Bulk Message Modal ──────────────────────── */
 function BulkMessageModal({ isOpen, onClose, channel, selectedCount, onSend }) {
   const [templateId, setTemplateId] = useState('');
@@ -1009,11 +1091,11 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in pb-12">
+    <div className="space-y-5 sm:space-y-6 animate-fade-in pb-12">
       {/* Breadcrumb bar */}
       <div className="flex items-center justify-between gap-4">
         <button onClick={onBack}
-          className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 shadow-xs transition-all">
+          className="min-h-11 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 shadow-xs transition-all">
           <i className="fas fa-arrow-left text-aubergine-600"></i> Back to Prescriptions
         </button>
         <p className="text-xs text-slate-500 font-medium hidden sm:block">
@@ -1022,66 +1104,63 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
       </div>
 
       {/* Page header with Mode Switcher */}
-      <div className="rounded-3xl p-6 text-white shadow-lg bg-gradient-to-br from-aubergine-900 via-aubergine-600 to-magenta-500 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-white/15 border-2 border-white/20 flex items-center justify-center text-2xl flex-shrink-0">
+      <div className="rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-white shadow-lg bg-gradient-to-br from-aubergine-900 via-aubergine-600 to-magenta-500 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex items-start gap-3 sm:items-center sm:gap-4 min-w-0">
+          <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-white/15 border-2 border-white/20 flex items-center justify-center text-xl sm:text-2xl flex-shrink-0">
             <i className={rxMode === 'handwritten' ? 'fas fa-pen-nib' : rxMode === 'upload' ? 'fas fa-camera' : 'fas fa-file-prescription'}></i>
           </div>
           <div>
-            <h1 className="font-black text-xl tracking-tight">
+            <h1 className="font-black text-lg sm:text-xl tracking-tight leading-tight">
               {rxMode === 'handwritten' ? 'Handwritten Stylus Prescription' : rxMode === 'upload' ? 'Upload Scanned Paper Rx' : 'Write Digital Prescription'}
             </h1>
-            <p className="text-aubergine-100 text-sm mt-0.5">
+            <p className="text-aubergine-100 text-xs sm:text-sm mt-1 leading-relaxed">
               {rxMode === 'handwritten' ? 'Draw directly on the digital pad with your stylus, Apple Pencil, or mouse.' : 'Fill in the structured medication details or select a quick clinical protocol.'}
             </p>
           </div>
         </div>
 
         {/* 3-Way Mode Switcher Tabs */}
-        <div className="bg-white/20 p-1 rounded-2xl border border-white/30 flex flex-wrap items-center shadow-inner self-start md:self-auto gap-1">
+        <div className="w-full md:w-auto bg-white/15 p-1 rounded-xl border border-white/25 grid grid-cols-3 md:flex items-center shadow-inner gap-1">
           <button
             type="button"
             onClick={() => setRxMode('digital')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 ${rxMode === 'digital' ? 'bg-white text-aubergine-900 shadow-md' : 'text-white/90 hover:text-white'}`}
+            aria-pressed={rxMode === 'digital'}
+            className={`min-h-10 min-w-0 px-1.5 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 sm:gap-1.5 ${rxMode === 'digital' ? 'bg-white text-aubergine-900 shadow-md' : 'text-white/90 hover:text-white'}`}
           >
-            <i className="fas fa-keyboard"></i> Digital Form
+            <i className="fas fa-keyboard shrink-0"></i><span className="truncate">Digital</span>
           </button>
           <button
             type="button"
             onClick={() => setRxMode('handwritten')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 ${rxMode === 'handwritten' ? 'bg-white text-aubergine-900 shadow-md' : 'text-white/90 hover:text-white'}`}
+            aria-pressed={rxMode === 'handwritten'}
+            className={`min-h-10 min-w-0 px-1.5 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 sm:gap-1.5 ${rxMode === 'handwritten' ? 'bg-white text-aubergine-900 shadow-md' : 'text-white/90 hover:text-white'}`}
           >
-            <i className="fas fa-pen-nib"></i> Handwritten Pad
+            <i className="fas fa-pen-nib shrink-0"></i><span className="truncate sm:hidden">Handwrite</span><span className="hidden sm:inline">Handwritten Pad</span>
           </button>
           <button
             type="button"
             onClick={() => setRxMode('upload')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 ${rxMode === 'upload' ? 'bg-white text-aubergine-900 shadow-md' : 'text-white/90 hover:text-white'}`}
+            aria-pressed={rxMode === 'upload'}
+            className={`min-h-10 min-w-0 px-1.5 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 sm:gap-1.5 ${rxMode === 'upload' ? 'bg-white text-aubergine-900 shadow-md' : 'text-white/90 hover:text-white'}`}
           >
-            <i className="fas fa-camera"></i> Upload Paper Rx
+            <i className="fas fa-camera shrink-0"></i><span className="truncate sm:hidden">Upload</span><span className="hidden sm:inline">Upload Paper Rx</span>
           </button>
         </div>
       </div>
 
       {/* Patient & Diagnosis Selector (Universal for all modes) */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
         <h2 className="text-xs font-black text-slate-500 uppercase tracking-wide flex items-center gap-2">
           <i className="fas fa-user text-aubergine-600"></i> Patient &amp; Clinical Diagnosis
         </h2>
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
           <div>
             <label className="text-xs font-bold text-slate-500 mb-1.5 block">Select Patient *</label>
-            <select 
-              value={form.patientId} 
-              onChange={e => {
-                const pt = patients.find(p => p.id === e.target.value);
-                setForm(p => ({ ...p, patientId: e.target.value, patient: pt?.name || '' }));
-              }} 
-              className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-aubergine-300"
-            >
-              <option value="">-- Choose patient --</option>
-              {patients.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
+            <PatientPicker
+              patients={patients}
+              value={form.patientId}
+              onSelect={patient => setForm(current => ({ ...current, patientId: patient.id, patient: patient.name }))}
+            />
           </div>
           <div>
             <label className="text-xs font-bold text-slate-500 mb-1.5 block">Clinical Diagnosis *</label>
@@ -1089,7 +1168,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
               value={form.diagnosis} 
               onChange={e => setForm(p => ({ ...p, diagnosis: e.target.value }))} 
               placeholder="e.g. PCOS — Insulin Resistance Subtype"
-              className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-aubergine-300" 
+              className="min-h-11 w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-aubergine-300" 
             />
           </div>
         </div>
@@ -1165,10 +1244,10 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
       {/* ── MODE 2: UPLOAD PAPER SCANNED RX ── */}
       {rxMode === 'upload' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4 shadow-sm">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-8 text-center space-y-4 shadow-sm">
             <div 
               onClick={() => document.getElementById('paper-rx-input')?.click()}
-              className="border-2 border-dashed border-aubergine-200 rounded-3xl p-10 bg-aubergine-50/40 hover:bg-aubergine-50 hover:border-aubergine-400 transition-all cursor-pointer flex flex-col items-center justify-center gap-3"
+              className="border-2 border-dashed border-aubergine-200 rounded-2xl sm:rounded-3xl p-5 sm:p-10 bg-aubergine-50/40 hover:bg-aubergine-50 hover:border-aubergine-400 transition-all cursor-pointer flex flex-col items-center justify-center gap-3"
             >
               <div className="w-16 h-16 rounded-full bg-aubergine-100 text-aubergine-700 flex items-center justify-center text-2xl shadow-xs">
                 <i className="fas fa-camera"></i>
@@ -1211,13 +1290,13 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
           {/* ── Form column ── */}
           <div className="lg:col-span-3 space-y-5 min-w-0 w-full">
             {/* ── 1-Click Clinical Protocol Bundles & Templates ── */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
                 <div className="min-w-0 flex-1">
                   <label className="text-xs font-black text-slate-700 uppercase tracking-wide flex items-center gap-2">
-                    <i className="fas fa-wand-magic-sparkles text-aubergine-600 shrink-0"></i> <span className="truncate">1-Click Clinical Protocol Bundles</span>
+                    <i className="fas fa-wand-magic-sparkles text-aubergine-600 shrink-0"></i> <span className="truncate">Quick clinical protocols</span>
                   </label>
-                  <p className="text-[11px] text-slate-500 mt-0.5 break-words">Pre-configured evidence-based medication bundles with standard dosages &amp; schedules</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Choose a protocol to fill in standard medicines and doses.</p>
                 </div>
                 {template && (
                   <button
@@ -1246,46 +1325,33 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                       key={protocol.id || protocol.name}
                       type="button"
                       onClick={() => applyProtocol(protocol)}
-                      className={`text-left p-3 rounded-2xl border transition-all relative overflow-hidden group ${
+                      aria-pressed={isSelected}
+                      className={`min-h-28 text-left p-3 rounded-2xl border transition-all relative overflow-hidden group ${
                         isSelected 
                           ? 'border-aubergine-500 bg-aubergine-50/70 ring-2 ring-aubergine-500/20 shadow-sm' 
                           : 'border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-aubergine-300 hover:shadow-xs'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-1 mb-1">
-                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 font-mono">
-                          {protocol.badge}
-                        </span>
+                      <div className="flex items-start justify-between gap-2 mb-1">
+                        <h4 className="font-bold text-xs text-slate-900 line-clamp-1">{protocol.name}</h4>
                         <span className="text-[10px] font-bold text-aubergine-700 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                          1-Click Apply <i className="fas fa-arrow-right text-[8px]"></i>
+                          {isSelected ? 'Selected' : 'Use'} <i className="fas fa-arrow-right text-[8px]"></i>
                         </span>
                       </div>
-                      <h4 className="font-bold text-xs text-slate-900 line-clamp-1">{protocol.name}</h4>
                       <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5 leading-snug">{protocol.description}</p>
                       <div className="flex items-center gap-1.5 mt-2 text-[10px] font-mono text-slate-600">
                         <i className="fas fa-pills text-aubergine-600 text-[9px]"></i>
-                        <span>{(protocol.meds || []).length} drugs: {(protocol.meds || []).map(m => m.name.split(' ')[0]).join(', ')}</span>
+                        <span>{(protocol.meds || []).length} medicines</span>
                       </div>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Dropdown Fallback */}
-              <div className="pt-2">
-                <select 
-                  value={template} 
-                  onChange={e => applyTemplate(e.target.value)}
-                  className="w-full border border-slate-200 rounded-xl px-4 py-2 text-xs bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-aubergine-300 font-medium"
-                >
-                  <option value="">— Or choose from protocol dropdown list —</option>
-                  {protocols.map(t => <option key={t.id || t.name} value={t.name}>{t.name}</option>)}
-                </select>
-              </div>
             </div>
 
             {/* Medicines */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs font-black text-slate-500 uppercase tracking-wide flex items-center gap-2">
                   <i className="fas fa-pills text-aubergine-600"></i> Medicines &amp; Dosage
@@ -1355,8 +1421,8 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                       }`}
                     >
                       {/* Header row: Form, Name with autocomplete, Strength, Route, Actions */}
-                      <div className="grid grid-cols-12 gap-2 items-center">
-                        <div className="col-span-4 sm:col-span-2">
+                      <div className="grid grid-cols-2 sm:grid-cols-12 gap-3 items-end">
+                        <div className="col-span-2 sm:col-span-2">
                           <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Form</label>
                           <select
                             value={med.dosageForm || 'Tablet'}
@@ -1367,7 +1433,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                           </select>
                         </div>
 
-                        <div className="col-span-8 sm:col-span-5 relative">
+                        <div className="col-span-2 sm:col-span-5 relative">
                           <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Medicine Name *</label>
                           <input
                             value={med.name}
@@ -1450,7 +1516,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                           )}
                         </div>
 
-                        <div className="col-span-4 sm:col-span-2">
+                        <div className="col-span-1 sm:col-span-2">
                           <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Strength</label>
                           <input
                             value={med.strength || ''}
@@ -1460,7 +1526,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                           />
                         </div>
 
-                        <div className="col-span-5 sm:col-span-2">
+                        <div className="col-span-1 sm:col-span-2">
                           <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Route</label>
                           <select
                             value={med.route || 'Oral'}
@@ -1471,7 +1537,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                           </select>
                         </div>
 
-                        <div className="col-span-3 sm:col-span-1 flex items-center justify-end gap-1 pt-4">
+                        <div className="col-span-2 sm:col-span-1 flex items-center justify-end gap-2 pt-1 sm:pt-4">
                           <AiButton
                             variant="compact"
                             size="sm"
@@ -1515,8 +1581,8 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                       </div>
 
                       {/* Row 2: Schedule, Food Relation, Duration, Quantity, SOS */}
-                      <div className="grid grid-cols-12 gap-2 items-center pt-1 border-t border-slate-100">
-                        <div className="col-span-6 sm:col-span-3">
+                      <div className="grid grid-cols-2 sm:grid-cols-12 gap-3 items-end pt-3 border-t border-slate-100">
+                        <div className="col-span-2 sm:col-span-3">
                           <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Dosing Schedule</label>
                           <input
                             value={med.schedule}
@@ -1526,7 +1592,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                           />
                         </div>
 
-                        <div className="col-span-6 sm:col-span-3">
+                        <div className="col-span-2 sm:col-span-3">
                           <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Food Relation</label>
                           <select
                             value={med.foodRelation || 'After Food'}
@@ -1537,7 +1603,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                           </select>
                         </div>
 
-                        <div className="col-span-4 sm:col-span-2">
+                        <div className="col-span-1 sm:col-span-2">
                           <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Duration</label>
                           <input
                             value={med.duration}
@@ -1547,7 +1613,7 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                           />
                         </div>
 
-                        <div className="col-span-4 sm:col-span-2">
+                        <div className="col-span-1 sm:col-span-2">
                           <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Total Qty</label>
                           <input
                             value={med.quantity || ''}
@@ -1557,11 +1623,11 @@ function WriteRxPage({ onBack, onSave, patients, amendTarget = null }) {
                           />
                         </div>
 
-                        <div className="col-span-4 sm:col-span-2 flex items-center gap-2 pt-4">
+                        <div className="col-span-2 sm:col-span-2 flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => updateMed(i, 'isSos', !med.isSos)}
-                            className={`w-full py-1.5 px-2 rounded-xl text-xs font-black transition-colors flex items-center justify-center gap-1 border ${
+                            className={`w-full min-h-10 py-2 px-3 rounded-xl text-xs font-black transition-colors flex items-center justify-center gap-1.5 border ${
                               med.isSos 
                                 ? 'bg-amber-500 text-white border-amber-600 shadow-xs' 
                                 : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
@@ -2219,8 +2285,9 @@ function toRxCards(patients) {
     if (!p.meds || !p.meds.length) return;
     const byGroup = new Map();
     p.meds.forEach(m => {
-      if (!byGroup.has(m.groupId)) byGroup.set(m.groupId, []);
-      byGroup.get(m.groupId).push(m);
+      const groupKey = m.groupId || m.id;
+      if (!byGroup.has(groupKey)) byGroup.set(groupKey, []);
+      byGroup.get(groupKey).push(m);
     });
     byGroup.forEach((meds, groupId) => {
       cards.push({
@@ -2558,15 +2625,15 @@ function DoctorPrescriptions() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-800">Prescriptions</h1>
+      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-black text-slate-800">Prescriptions</h1>
           <p className="text-sm text-slate-500">Issue, manage, and approve patient prescriptions.</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
           <div className="relative" ref={actionsMenuRef}>
             <button onClick={() => setShowActionsMenu(!showActionsMenu)}
-              className="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition-colors shadow-sm">
+              className="min-h-11 w-full sm:w-auto justify-center bg-slate-800 hover:bg-slate-900 text-white font-bold px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition-colors shadow-sm">
               Actions <i className={`fas fa-chevron-down text-[10px] transition-transform ${showActionsMenu ? 'rotate-180' : ''}`}></i>
             </button>
             {showActionsMenu && (
@@ -2603,7 +2670,7 @@ function DoctorPrescriptions() {
               setAmendTarget(null);
               setShowWrite(true);
             }}
-            className="bg-aubergine-700 hover:bg-aubergine-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 shadow-sm transition-colors"
+            className="min-h-11 w-full sm:w-auto justify-center bg-aubergine-700 hover:bg-aubergine-800 text-white font-bold px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-sm transition-colors"
           >
             <i className="fas fa-file-prescription"></i> Write Prescription
           </button>
@@ -2612,7 +2679,7 @@ function DoctorPrescriptions() {
 
       {/* Refill alerts */}
       {prescriptions.some(r => r.refillRequested) && (
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-4">
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4">
           <div className="w-10 h-10 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center">
             <i className="fas fa-pills"></i>
           </div>
@@ -2621,7 +2688,7 @@ function DoctorPrescriptions() {
             <p className="text-xs text-amber-700">{prescriptions.filter(r => r.refillRequested).length} patient(s) have requested a prescription refill.</p>
           </div>
           <button onClick={() => setRefillTarget(prescriptions.find(r => r.refillRequested))}
-            className="bg-amber-600 text-white font-bold px-4 py-2 rounded-xl text-xs hover:bg-amber-700 transition-colors flex-shrink-0">
+            className="min-h-10 bg-amber-600 text-white font-bold px-3 sm:px-4 py-2 rounded-xl text-xs hover:bg-amber-700 transition-colors flex-shrink-0">
             Review
           </button>
         </div>
@@ -2631,20 +2698,20 @@ function DoctorPrescriptions() {
       <div className="relative">
         <i className="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search patient or diagnosis..."
-          className="w-full border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-aubergine-300 bg-white shadow-sm" />
+          className="w-full min-h-11 border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-aubergine-300 bg-white shadow-sm" />
       </div>
 
       {/* Select All + Status filter tabs */}
-      <div className="flex flex-wrap gap-2 items-center justify-between">
-        <div className="flex flex-wrap gap-2">
+      <div className="space-y-3">
+        <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1 -mx-1 px-1">
           {STATUS_TABS.map(t => (
             <button key={t} onClick={() => setTab(t)}
-              className={`text-xs font-bold px-3.5 py-2 rounded-xl border transition-colors ${tab === t ? 'bg-aubergine-700 text-white border-aubergine-700' : 'bg-white text-slate-500 border-slate-200 hover:border-aubergine-300 hover:text-aubergine-600'}`}>
+              className={`min-h-10 text-xs font-bold px-3.5 py-2 rounded-xl border whitespace-nowrap shrink-0 transition-colors ${tab === t ? 'bg-aubergine-700 text-white border-aubergine-700' : 'bg-white text-slate-500 border-slate-200 hover:border-aubergine-300 hover:text-aubergine-600'}`}>
               {t} <span className={tab === t ? 'text-aubergine-200' : 'text-slate-500'}>({tabCount(t)})</span>
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3 px-1">
           {selectedIds.length > 0 && <span className="text-xs text-slate-500 font-bold">{selectedIds.length} selected</span>}
           <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-500 hover:text-aubergine-600 transition-colors">
             <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${selectedIds.length > 0 && selectedIds.length === filtered.length ? 'bg-aubergine-600 border-aubergine-600 text-white' : selectedIds.length > 0 ? 'bg-aubergine-100 border-aubergine-300 text-aubergine-600' : 'bg-white border-slate-300'}`}>
@@ -2666,22 +2733,22 @@ function DoctorPrescriptions() {
         {filtered.map(rx => (
           <div key={rx.id} className={`bg-white rounded-2xl border shadow-sm overflow-hidden hover:shadow-md transition-shadow ${selectedIds.includes(rx.id) ? 'border-aubergine-300 ring-1 ring-aubergine-200' : 'border-slate-200'}`}>
             <div 
-              className="p-5 border-b border-slate-100 flex justify-between items-center cursor-pointer hover:bg-slate-50 transition-colors"
+              className="p-3.5 sm:p-5 border-b border-slate-100 flex justify-between items-center gap-3 cursor-pointer hover:bg-slate-50 transition-colors"
               onClick={() => toggleExpand(rx.id)}
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                 <label className="cursor-pointer group flex-shrink-0" onClick={e => e.stopPropagation()}>
                   <div className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${selectedIds.includes(rx.id) ? 'bg-aubergine-600 border-aubergine-600 text-white' : 'bg-white border-slate-300 group-hover:border-aubergine-400'}`}>
                     {selectedIds.includes(rx.id) && <i className="fas fa-check text-[10px]"></i>}
                   </div>
                   <input type="checkbox" className="hidden" checked={selectedIds.includes(rx.id)} onChange={() => toggleSelect(rx.id)} />
                 </label>
-                <div className="w-11 h-11 bg-aubergine-50 text-aubergine-600 rounded-xl flex items-center justify-center text-lg">
+                <div className="hidden sm:flex w-11 h-11 bg-aubergine-50 text-aubergine-600 rounded-xl items-center justify-center text-lg shrink-0">
                   <i className="fas fa-file-prescription"></i>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-black text-slate-800">{rx.patient}</h3>
+                    <h3 className="font-black text-sm sm:text-base text-slate-800 truncate">{rx.patient}</h3>
                     {rx.version > 1 && (
                       <span className="text-[10px] bg-forest-100 text-forest-800 border border-forest-200 font-bold px-2 py-0.5 rounded-full">
                         v{rx.version} Amended
@@ -2694,26 +2761,21 @@ function DoctorPrescriptions() {
                     )}
                     {rx.refillRequested && <span className="text-[10px] bg-amber-100 text-amber-700 border border-amber-200 font-bold px-2 py-0.5 rounded-full">Refill Requested</span>}
                   </div>
-                  <p className="text-xs text-aubergine-700 font-bold">{rx.diagnosis}</p>
+                  <p className="text-[11px] sm:text-xs text-aubergine-700 font-semibold truncate">{rx.diagnosis || 'Prescription'}</p>
                   <p className="text-[10px] text-slate-500">{rx.date} → Valid till {rx.validTill}</p>
-                  {rx.amendmentReason && (
-                    <p className="text-[11px] text-forest-900 bg-forest-50 px-2 py-0.5 rounded-md border border-forest-100 mt-1 font-medium">
-                      <strong>Amendment note:</strong> {rx.amendmentReason}
-                    </p>
-                  )}
                 </div>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-[10px] text-slate-500 border border-slate-200 px-2 py-0.5 rounded">{rx.id}</span>
+              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span className="hidden sm:inline font-mono text-[10px] text-slate-500 border border-slate-200 px-2 py-0.5 rounded">{rx.id}</span>
                 <RxStatusBadge rx={rx} />
-                <button className="text-slate-400 hover:text-aubergine-600 transition-colors focus:outline-none ml-2">
+                <button type="button" aria-label={expandedIds.includes(rx.id) ? 'Collapse prescription' : 'Expand prescription'} className="w-8 h-8 rounded-lg text-slate-400 hover:text-aubergine-600 transition-colors focus:outline-none">
                   <i className={`fas fa-chevron-down transition-transform duration-300 ${expandedIds.includes(rx.id) ? 'rotate-180' : ''}`}></i>
                 </button>
               </div>
             </div>
 
             {expandedIds.includes(rx.id) && (
-            <div className="p-5 animate-fade-in">
+            <div className="p-3.5 sm:p-5 animate-fade-in">
               <div className="grid md:grid-cols-2 gap-3 mb-4">
                 {rx.meds.map((m, i) => (
                   <div key={i} className="bg-slate-50 border border-slate-100 rounded-xl p-3 text-xs">
@@ -2754,6 +2816,11 @@ function DoctorPrescriptions() {
                   </div>
                 ))}
               </div>
+              {rx.amendmentReason && (
+                <p className="mb-4 text-xs text-forest-900 bg-forest-50 px-3 py-2 rounded-xl border border-forest-100">
+                  <strong>Amendment note:</strong> {rx.amendmentReason}
+                </p>
+              )}
               {rx.instructions && (
                 <RxInstructionsDisplay instructions={rx.instructions} />
               )}

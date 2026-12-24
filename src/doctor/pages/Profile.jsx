@@ -238,13 +238,13 @@ function DoctorProfile() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <h1 className="text-2xl font-black text-slate-800">Doctor Profile</h1>
+      <h1 className="text-xl sm:text-2xl font-black text-slate-800">Doctor Profile</h1>
 
       {/* Profile Header */}
-      <div className="bg-gradient-to-r from-aubergine-900 to-aubergine-800 rounded-3xl p-8 text-white flex flex-col sm:flex-row items-center sm:items-start gap-6 relative overflow-hidden">
+      <div className="bg-gradient-to-r from-aubergine-900 to-aubergine-800 rounded-3xl p-5 sm:p-8 text-white flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 relative overflow-hidden">
         <div className="absolute -right-10 -top-10 w-48 h-48 bg-white/5 rounded-full blur-3xl"></div>
         <div className="relative flex-shrink-0">
-          <div className="w-24 h-24 rounded-3xl bg-white/20 border-4 border-white/30 flex items-center justify-center text-3xl font-black shadow-xl overflow-hidden">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white/20 border-4 border-white/30 flex items-center justify-center text-3xl font-black shadow-xl overflow-hidden">
             {user?.avatarUrl ? (
               <img
                 src={user.avatarUrl}
@@ -293,23 +293,25 @@ function DoctorProfile() {
 
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         {/* Tabs */}
-        <div className="flex border-b border-slate-200 bg-slate-50 overflow-x-auto hide-scrollbar">
+        <div className="grid grid-cols-2 sm:flex border-b border-slate-200 bg-slate-50">
           {[
-            ['profile', 'Practice Info', 'fa-stethoscope'],
-            ['share', 'Share & Booking Link', 'fa-share-nodes'],
-            ['schedule', 'Availability', 'fa-calendar'],
-            ['fees', 'Consultation Fees', (() => {
+            ['profile', 'Practice Info', 'Practice', 'fa-stethoscope'],
+            ['share', 'Share & Booking Link', 'Booking', 'fa-share-nodes'],
+            ['schedule', 'Availability', 'Hours', 'fa-calendar'],
+            ['fees', 'Consultation Fees', 'Fees', (() => {
               const code = (doc?.profile?.currency || 'INR').toUpperCase();
               if (code === 'USD') return 'fa-dollar-sign';
               return 'fa-indian-rupee-sign';
             })()],
-            ['payout', 'Payout & Bank Details', 'fa-building-columns'],
-            ['notifications', 'Notifications & Alerts', 'fa-bell'],
-            ['security', 'Security', 'fa-shield-halved'],
-          ].map(([key, label, icon]) => (
-            <button key={key} onClick={() => setTab(key)}
-              className={`px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 ${tab === key ? 'bg-white text-aubergine-700 border-t-2 border-t-aubergine-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
-              <i className={`fas ${icon} text-xs`}></i> {label}
+            ['payout', 'Payout & Bank Details', 'Payouts', 'fa-building-columns'],
+            ['notifications', 'Notifications & Alerts', 'Alerts', 'fa-bell'],
+            ['security', 'Security', 'Security', 'fa-shield-halved'],
+          ].map(([key, label, mobileLabel, icon]) => (
+            <button key={key} type="button" onClick={() => setTab(key)} aria-label={label} aria-pressed={tab === key}
+              className={`min-h-11 min-w-0 px-2 sm:px-6 py-3 sm:py-4 text-[11px] sm:text-sm font-bold transition-all flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 ${tab === key ? 'bg-white text-aubergine-700 border-t-2 border-t-aubergine-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
+              <i className={`fas ${icon} text-xs`}></i>
+              <span className="sm:hidden truncate">{mobileLabel}</span>
+              <span className="hidden sm:inline whitespace-nowrap">{label}</span>
             </button>
           ))}
         </div>

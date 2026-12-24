@@ -307,12 +307,14 @@ function DoctorCard({ doc, patientCountry = 'IN', onBook, onFavorite, favorites,
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:shadow-md transition-all">
-      <div className="p-5 flex-1 flex flex-col">
+      <div className="p-4 sm:p-5 flex-1 flex flex-col">
         {/* Header */}
         <div className="flex gap-3.5 mb-3.5">
           {/* Avatar */}
-          <div 
+          <button
+            type="button"
             onClick={() => onViewProfile(doc)}
+            aria-label={`View ${doc.name}'s profile and credentials`}
             className="relative w-14 h-14 rounded-2xl bg-aubergine-50 flex-shrink-0 border-2 border-aubergine-100 flex items-center justify-center text-lg font-black text-aubergine-700 overflow-hidden cursor-pointer group"
             title="View full doctor credentials"
           >
@@ -326,29 +328,36 @@ function DoctorCard({ doc, patientCountry = 'IN', onBook, onFavorite, favorites,
               <span>{doc.name.split(' ').filter(w => w).map(w => w[0]).join('').slice(0, 2).toUpperCase()}</span>
             )}
             <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white" />
-          </div>
+          </button>
 
           {/* Name & Title */}
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-1.5">
-              <h3 
-                onClick={() => onViewProfile(doc)}
-                className="font-black text-slate-900 text-base truncate hover:text-aubergine-700 cursor-pointer transition-colors"
-              >
-                {doc.name}
+              <h3 className="min-w-0 truncate">
+                <button
+                  type="button"
+                  onClick={() => onViewProfile(doc)}
+                  className="max-w-full font-black text-slate-900 text-base truncate hover:text-aubergine-700 cursor-pointer transition-colors text-left"
+                >
+                  {doc.name}
+                </button>
               </h3>
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <button
                   type="button"
                   onClick={() => onShare?.(doc)}
-                  className="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:bg-forest-100 hover:text-forest-700 flex items-center justify-center transition-all"
+                  aria-label={`Share ${doc.name}'s profile`}
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-slate-100 text-slate-500 hover:bg-forest-100 hover:text-forest-700 flex items-center justify-center transition-all"
                   title="Share / Refer Doctor"
                 >
                   <i className="fas fa-share-nodes text-xs"></i>
                 </button>
                 <button 
                   onClick={() => onFavorite(doc.id)}
-                  className={`w-7 h-7 rounded-full flex items-center justify-center transition-all ${isFav ? 'bg-rose-100 text-rose-500' : 'bg-slate-100 text-slate-400 hover:bg-rose-50 hover:text-rose-400'}`}
+                  type="button"
+                  aria-label={isFav ? `Remove ${doc.name} from favorites` : `Add ${doc.name} to favorites`}
+                  aria-pressed={isFav}
+                  className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center transition-all ${isFav ? 'bg-rose-100 text-rose-500' : 'bg-slate-100 text-slate-400 hover:bg-rose-50 hover:text-rose-400'}`}
                   title={isFav ? 'Remove from favorites' : 'Add to favorites'}
                 >
                   <i className="fas fa-heart text-xs"></i>
@@ -414,6 +423,15 @@ function DoctorCard({ doc, patientCountry = 'IN', onBook, onFavorite, favorites,
           </div>
         </div>
 
+        <button
+          type="button"
+          onClick={() => onBook(doc)}
+          className="w-full min-h-11 mb-3 bg-aubergine-600 hover:bg-aubergine-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition-colors flex items-center justify-between gap-3 shadow-sm"
+        >
+          <span className="flex items-center gap-2"><i className="fas fa-calendar-check"></i> Book Consultation</span>
+          <i className="fas fa-arrow-right text-xs" aria-hidden="true"></i>
+        </button>
+
         {/* Expand / Collapse Details Button */}
         <button
           type="button"
@@ -475,11 +493,11 @@ function DoctorCard({ doc, patientCountry = 'IN', onBook, onFavorite, favorites,
       </div>
 
       {/* Action Buttons */}
-      <div className="px-5 pb-5 pt-1 flex gap-2">
+      <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-1 grid grid-cols-2 gap-2">
         <button
           type="button"
           onClick={() => onShare?.(doc)}
-          className="border border-forest-200 hover:border-forest-300 bg-forest-50/50 hover:bg-forest-100/60 text-forest-700 font-bold py-2.5 px-3 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5"
+          className="min-h-11 border border-forest-200 hover:border-forest-300 bg-forest-50/50 hover:bg-forest-100/60 text-forest-700 font-bold py-2.5 px-3 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5"
           title="Refer this doctor to friends or family"
         >
           <i className="fas fa-share-nodes text-forest-600"></i>
@@ -489,20 +507,13 @@ function DoctorCard({ doc, patientCountry = 'IN', onBook, onFavorite, favorites,
         <button
           type="button"
           onClick={() => onViewProfile(doc)}
-          className="border border-slate-200 hover:border-aubergine-300 hover:bg-aubergine-50/40 text-slate-700 font-bold py-2.5 px-3 rounded-xl text-xs transition-colors flex items-center justify-center gap-1"
+          className="min-h-11 border border-slate-200 hover:border-aubergine-300 hover:bg-aubergine-50/40 text-slate-700 font-bold py-2.5 px-3 rounded-xl text-xs transition-colors flex items-center justify-center gap-1"
           title="View profile & reviews"
         >
           <i className="fas fa-user-doctor text-aubergine-600"></i>
           <span>Profile</span>
         </button>
 
-        <button 
-          onClick={() => onBook(doc)}
-          className="flex-1 bg-aubergine-600 hover:bg-aubergine-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
-        >
-          <i className="fas fa-calendar-check"></i> 
-          <span>Book Consultation</span>
-        </button>
       </div>
     </div>
   );
@@ -638,7 +649,7 @@ function PatientDiscovery() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap gap-3 items-center">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:flex-wrap gap-3 items-stretch sm:items-center">
         <div className="relative flex-1 min-w-40">
           <i className="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name or specialty..."
@@ -646,14 +657,14 @@ function PatientDiscovery() {
         </div>
 
         <button onClick={() => setShowConcernPicker(true)}
-          className="px-3.5 py-2.5 rounded-xl text-xs font-bold border border-aubergine-200 bg-aubergine-50 text-aubergine-700 hover:bg-aubergine-100 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+          className="min-h-11 w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl text-xs font-bold border border-aubergine-200 bg-aubergine-50 text-aubergine-700 hover:bg-aubergine-100 transition-colors flex items-center gap-1.5 whitespace-nowrap">
           <i className="fas fa-compass"></i> Not sure which specialist?
         </button>
 
-        <div className="flex gap-1.5 flex-wrap">
+        <div className="flex gap-1.5 flex-nowrap overflow-x-auto w-full hide-scrollbar sm:flex-wrap sm:overflow-visible">
           {specialties.map(s => (
             <button key={s} onClick={() => setSpecialty(s)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${specialty === s ? 'bg-aubergine-600 text-white border-aubergine-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-aubergine-300'}`}>
+              className={`min-h-10 shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${specialty === s ? 'bg-aubergine-600 text-white border-aubergine-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-aubergine-300'}`}>
               {s}
             </button>
           ))}

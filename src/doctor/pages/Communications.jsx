@@ -122,7 +122,7 @@ function DoctorCommunications() {
   return (
     <div className="space-y-6 animate-fade-in pb-10">
       <div>
-        <h1 className="text-2xl font-black text-slate-800">Communication Center</h1>
+        <h1 className="text-xl sm:text-2xl font-black text-slate-800">Communication Center</h1>
         <p className="text-sm text-slate-500">Send direct messages, reminders, and updates to your patients.</p>
       </div>
 
@@ -156,7 +156,7 @@ function DoctorCommunications() {
         {/* Left Column: Config */}
         <div className="lg:col-span-1 space-y-6">
           
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5">
             <div>
               <label className="text-xs font-bold text-slate-500 mb-2 block uppercase tracking-wider">1. Target Audience</label>
               <select value={audience} onChange={e => setAudience(e.target.value)} className="crm-input">

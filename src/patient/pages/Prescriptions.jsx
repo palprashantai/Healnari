@@ -202,8 +202,9 @@ function toRxCards(myPatient) {
   (myPatient.meds || [])
     .filter(m => m.status !== 'Draft' && m.status !== 'Cancelled')
     .forEach(m => {
-      if (!byGroup.has(m.groupId)) byGroup.set(m.groupId, []);
-      byGroup.get(m.groupId).push(m);
+      const groupKey = m.groupId || m.id;
+      if (!byGroup.has(groupKey)) byGroup.set(groupKey, []);
+      byGroup.get(groupKey).push(m);
     });
   return [...byGroup.entries()].map(([groupId, meds]) => {
     const rawInstr = meds.find(m => m.instructions)?.instructions || '';
@@ -461,6 +462,8 @@ function PatientPrescriptions() {
   const [safetyTargetRx, setSafetyTargetRx] = useState(null);
   const [submittingRefill, setSubmittingRefill] = useState(false);
   const [tab, setTab] = useState('All');
+  const [search, setSearch] = useState('');
+  const [expandedRxIds, setExpandedRxIds] = useState(() => new Set());
   const [labRequests, setLabRequests] = useState([]);
 
   React.useEffect(() => {
@@ -492,6 +495,11 @@ function PatientPrescriptions() {
 
   const tabFiltered = prescriptions
     .filter(rx => tab === 'All' || resolveRxStatus(rx) === tab)
+    .filter(rx => {
+      const term = search.trim().toLowerCase();
+      return !term || [rx.diagnosis, rx.doctor, ...rx.medicines.map(m => m.name)]
+        .some(value => String(value || '').toLowerCase().includes(term));
+    })
     .sort((a, b) => {
       const diff = (STATUS_PRIORITY[resolveRxStatus(a)] ?? 4) - (STATUS_PRIORITY[resolveRxStatus(b)] ?? 4);
       return diff !== 0 ? diff : new Date(b.date) - new Date(a.date);
@@ -608,7 +616,7 @@ function PatientPrescriptions() {
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-800">My Care Plan</h1>
           <p className="text-sm text-slate-500">View your prescriptions, diet & yoga protocols, and request refills.</p>
@@ -638,11 +646,24 @@ function PatientPrescriptions() {
         </button>
       </div>
 
+      {prescriptions.length > 0 && (
+        <div className="space-y-2">
+          <label className="relative block">
+            <i className="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm" aria-hidden="true"></i>
+            <input value={search} onChange={event => setSearch(event.target.value)} type="search"
+              placeholder="Search by condition, medicine, or doctor"
+              aria-label="Search prescriptions"
+              className="w-full min-h-12 rounded-xl border border-slate-200 bg-white pl-11 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-forest-500 focus:outline-none focus:ring-2 focus:ring-forest-100" />
+          </label>
+          <p className="text-xs text-slate-500">{prescriptions.length} prescription{prescriptions.length === 1 ? '' : 's'} · {prescriptions.reduce((total, rx) => total + rx.medicines.length, 0)} medicines</p>
+        </div>
+      )}
+
       {/* Status filter tabs */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-nowrap gap-2 overflow-x-auto -mx-3.5 px-3.5 pb-1 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible" aria-label="Filter care plan prescriptions">
         {STATUS_TABS.map(t => (
-          <button key={t} onClick={() => setTab(t)}
-            className={`text-xs font-bold px-3.5 py-2 rounded-xl border transition-colors ${tab === t ? 'bg-aubergine-700 text-white border-aubergine-700' : 'bg-white text-slate-500 border-slate-200 hover:border-aubergine-300 hover:text-aubergine-600'}`}>
+          <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}
+            className={`min-h-11 shrink-0 text-xs font-bold px-3.5 py-2 rounded-xl border transition-colors ${tab === t ? 'bg-aubergine-700 text-white border-aubergine-700' : 'bg-white text-slate-500 border-slate-200 hover:border-aubergine-300 hover:text-aubergine-600'}`}>
             {t} <span className={tab === t ? 'text-aubergine-200' : 'text-slate-500'}>({tabCount(t)})</span>
           </button>
         ))}
@@ -655,15 +676,16 @@ function PatientPrescriptions() {
             const effectiveStatus = resolveRxStatus(rx);
             const canRefill = effectiveStatus === 'Active' || effectiveStatus === 'Expiring Soon';
             const daysLeft = daysUntil(rx.validTill);
+            const isExpanded = expandedRxIds.has(rx.id);
             return (
               <div key={rx.id} className="bg-white rounded-2xl shadow-card border border-slate-200 overflow-hidden hover:shadow-card-hover transition-shadow">
                 {/* Card Header */}
-                <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                  <div className="flex items-center gap-3">
+                <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-slate-50">
+                  <div className="flex items-start sm:items-center gap-3 min-w-0">
                     <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${STATUS_CARD_STYLE[effectiveStatus] || STATUS_CARD_STYLE.Expired}`}>
                       <i className="fas fa-file-prescription text-lg"></i>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-black text-slate-800">{rx.diagnosis}</h3>
                         {rx.version > 1 && (
@@ -673,9 +695,10 @@ function PatientPrescriptions() {
                         )}
                       </div>
                       <p className="text-xs text-slate-500">{rx.doctor} • {rx.date}</p>
+                      <p className="text-[11px] font-semibold text-slate-400 mt-1">{rx.medicines.length} medicine{rx.medicines.length === 1 ? '' : 's'} in this prescription</p>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="flex flex-wrap items-center gap-2 sm:block sm:text-right">
                     <RxStatusBadge rx={rx} />
                     {effectiveStatus === 'Expiring Soon' && daysLeft !== null && (
                       <p className="text-[10px] text-amber-600 font-bold mt-1">
@@ -685,11 +708,32 @@ function PatientPrescriptions() {
                   </div>
                 </div>
 
-                {/* Medicines */}
-                <div className="p-5">
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  onClick={() => setExpandedRxIds(current => {
+                    const next = new Set(current);
+                    if (next.has(rx.id)) next.delete(rx.id);
+                    else next.add(rx.id);
+                    return next;
+                  })}
+                  className="w-full min-h-12 px-4 sm:px-5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-forest-500"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-xs font-bold text-slate-700">{isExpanded ? 'Hide prescription details' : 'View prescription details'}</span>
+                    <span className="block mt-0.5 text-[11px] text-slate-500 truncate">
+                      {rx.medicines.slice(0, 2).map(m => m.name).join(' · ')}
+                      {rx.medicines.length > 2 ? ` · +${rx.medicines.length - 2} more` : ''}
+                    </span>
+                  </span>
+                  <i className={`fas ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-slate-400 text-xs shrink-0`} aria-hidden="true"></i>
+                </button>
+
+                {/* Medicines and actions are expanded only for the selected prescription. */}
+                {isExpanded && <div className="p-4 sm:p-5 border-t border-slate-100">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
                     {rx.medicines.map((m, i) => (
-                      <div key={i} className="border border-slate-200 rounded-2xl p-4 bg-slate-50 space-y-2">
+                      <div key={i} className="border border-slate-200 rounded-2xl p-3.5 sm:p-4 bg-slate-50 space-y-2">
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <div className="flex items-center gap-1.5 flex-wrap mb-1">
@@ -803,25 +847,26 @@ function PatientPrescriptions() {
                   })()}
 
                   {/* Actions */}
-                  <div className="flex flex-wrap justify-between items-center gap-2 border-t border-slate-100 pt-4">
-                    <div className="flex items-center gap-2">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:justify-between sm:items-center gap-3 border-t border-slate-100 pt-4">
+                    <div className="grid grid-cols-2 gap-2">
                       <button onClick={() => setDetailRx(rx)}
-                        className="text-sm font-bold text-slate-600 hover:text-slate-800 px-4 py-2 rounded-xl hover:bg-slate-100 transition-colors flex items-center gap-1.5">
+                        className="min-h-11 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 px-3 sm:px-4 py-2 rounded-xl hover:bg-slate-100 transition-colors flex items-center justify-center gap-1.5">
                         <i className="fas fa-eye"></i> View Details
                       </button>
                       <AIButton
                         variant="safety"
                         size="sm"
                         icon="fa-shield-virus"
+                        className="min-h-11 w-full sm:w-auto"
                         onClick={() => setSafetyTargetRx(rx)}
                         title="View AI Food & Drug Safety Guide"
                       >
                         AI Safety Guide
                       </AIButton>
                     </div>
-                    <div className="flex gap-2 flex-wrap">
+                    <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
                       <button onClick={() => handleDownload(rx)}
-                        className="bg-aubergine-50 hover:bg-aubergine-100 text-aubergine-700 font-bold px-4 py-2 rounded-xl text-sm shadow-sm transition-colors border border-aubergine-200 flex items-center gap-1.5">
+                        className="min-h-11 bg-aubergine-50 hover:bg-aubergine-100 text-aubergine-700 font-bold px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm shadow-sm transition-colors border border-aubergine-200 flex items-center justify-center gap-1.5">
                         <i className="fas fa-download"></i> Medical Rx PDF
                       </button>
                       {(() => {
@@ -831,7 +876,7 @@ function PatientPrescriptions() {
                             if (parsed.type === 'healnari-holistic-v1' && (parsed.dietPlan || parsed.exercisePlan)) {
                               return (
                                 <button onClick={() => handleDownloadLifestyle(rx)}
-                                  className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold px-4 py-2 rounded-xl text-sm shadow-sm transition-colors border border-emerald-200 flex items-center gap-1.5">
+                                  className="min-h-11 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm shadow-sm transition-colors border border-emerald-200 flex items-center justify-center gap-1.5">
                                   <i className="fas fa-leaf"></i> Lifestyle Plan
                                 </button>
                               );
@@ -847,19 +892,19 @@ function PatientPrescriptions() {
                       )}
                       {canRefill && !rx.refillRequested && (
                         <button onClick={() => setRefillRx(rx)}
-                          className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold px-4 py-2 rounded-xl text-sm shadow-sm transition-colors border border-emerald-200 flex items-center gap-1.5">
+                          className="min-h-11 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm shadow-sm transition-colors border border-emerald-200 flex items-center justify-center gap-1.5">
                           <i className="fas fa-pills"></i> Request Refill
                         </button>
                       )}
                     </div>
                   </div>
-                </div>
+                </div>}
               </div>
             );
           })}
           {tabFiltered.length === 0 && prescriptions.length > 0 && (
             <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
-              No prescriptions in this category.
+              {search.trim() ? 'No prescriptions match your search.' : 'No prescriptions in this category.'}
             </div>
           )}
 

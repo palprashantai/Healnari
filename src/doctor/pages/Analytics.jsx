@@ -81,16 +81,16 @@ function DoctorAnalytics() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900">Practice Growth &amp; Clinical Analytics</h1>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900">Practice Growth &amp; Clinical Analytics</h1>
           <p className="text-sm text-slate-500 mt-0.5">Real-time consultation volume, patient demographics, and completion metrics from database.</p>
         </div>
 
-        <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200 shadow-xs">
+        <div className="flex w-full sm:w-auto overflow-x-auto bg-slate-100 p-1 rounded-xl border border-slate-200 shadow-xs">
           {['7 Days', '30 Days', '6 Months', 'Year to Date'].map((range) => (
             <button
               key={range}
               onClick={() => setTimeRange(range)}
-              className={`px-3 py-1 text-xs font-extrabold rounded-lg transition-all ${
+              className={`min-h-10 flex-1 sm:flex-none whitespace-nowrap px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-extrabold rounded-lg transition-all ${
                 timeRange === range
                   ? 'bg-white text-aubergine-700 shadow-xs'
                   : 'text-slate-500 hover:text-slate-800'
@@ -143,7 +143,7 @@ function DoctorAnalytics() {
       </div>
 
       {/* Level 2: Composed Trend Chart (Revenue + Consultations) */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-6">
           <div>
             <h2 className="text-sm font-black text-slate-900 flex items-center gap-2">
@@ -189,7 +189,7 @@ function DoctorAnalytics() {
       {/* Level 3: Diagnoses Breakdown, Completion, and Modality Split */}
       <div className="grid lg:grid-cols-3 gap-5">
         {/* Top Diagnoses */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 flex flex-col justify-between">
           <div>
             <h2 className="text-sm font-black text-slate-900 mb-1 flex items-center gap-2">
               <i className="fas fa-stethoscope text-aubergine-600"></i> Clinical Diagnoses Breakdown
@@ -224,7 +224,7 @@ function DoctorAnalytics() {
         </div>
 
         {/* Appointment Status */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 flex flex-col justify-between">
           <div>
             <h2 className="text-sm font-black text-slate-900 mb-1 flex items-center gap-2">
               <i className="fas fa-calendar-check text-emerald-600"></i> Session Completion Rate
@@ -258,7 +258,7 @@ function DoctorAnalytics() {
         </div>
 
         {/* Modality Delivery Split */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 flex flex-col justify-between">
           <div>
             <h2 className="text-sm font-black text-slate-900 mb-1 flex items-center gap-2">
               <i className="fas fa-video text-aubergine-600"></i> Consultation Modality
@@ -290,7 +290,7 @@ function DoctorAnalytics() {
 
       {/* Row 4: Age Demographics & Weekly Appointment Load */}
       <div className="grid lg:grid-cols-2 gap-5">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
           <h2 className="text-sm font-black text-slate-900 mb-1 flex items-center gap-2">
             <i className="fas fa-users text-aubergine-600"></i> Patient Age Demographics
           </h2>
@@ -316,7 +316,7 @@ function DoctorAnalytics() {
           )}
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
           <h2 className="text-sm font-black text-slate-900 mb-1 flex items-center gap-2">
             <i className="fas fa-calendar-week text-amber-500"></i> Weekly Consultation Load
           </h2>

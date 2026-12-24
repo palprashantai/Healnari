@@ -342,7 +342,7 @@ export default function DoctorStaff() {
       {/* Compact Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#26352F] font-display tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[#26352F] font-display tracking-tight">
             Staff Management
           </h1>
           <p className="text-xs sm:text-sm text-[#58685F] mt-0.5">

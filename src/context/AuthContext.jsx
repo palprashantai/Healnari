@@ -30,7 +30,10 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(() => {
     try {
       const tokens = JSON.parse(localStorage.getItem('healnari_tokens'));
-      return Boolean(tokens?.accessToken);
+      const cachedUser = JSON.parse(localStorage.getItem('healnari_user'));
+      // Let returning users reopen their dashboard from the locally cached
+      // identity while /auth/me verifies the session in the background.
+      return Boolean(tokens?.accessToken && !cachedUser);
     } catch {
       return false;
     }

@@ -194,10 +194,10 @@ function PatientProfile() {
       <h1 className="text-2xl font-black text-slate-800">My Profile</h1>
 
       {/* Profile Header */}
-      <div className={`bg-gradient-to-r ${FIELD_COLOR[activeTab] || 'from-aubergine-900 to-aubergine-700'} rounded-3xl p-8 text-white flex flex-col sm:flex-row items-center sm:items-start gap-6 relative overflow-hidden transition-all duration-500`}>
+      <div className={`bg-gradient-to-r ${FIELD_COLOR[activeTab] || 'from-aubergine-900 to-aubergine-700'} rounded-3xl p-5 sm:p-8 text-white flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 relative overflow-hidden transition-all duration-500`}>
         <div className="absolute -right-8 -top-8 w-40 h-40 bg-white/5 rounded-full blur-2xl"></div>
         <div className="relative">
-          <div className="w-24 h-24 rounded-3xl bg-white/20 border-4 border-white/30 flex items-center justify-center text-3xl font-black text-white shrink-0 shadow-xl overflow-hidden">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white/20 border-4 border-white/30 flex items-center justify-center text-3xl font-black text-white shrink-0 shadow-xl overflow-hidden">
             {user?.avatarUrl ? (
               <img
                 src={user.avatarUrl}
@@ -228,7 +228,7 @@ function PatientProfile() {
         </div>
         <div className="sm:ml-auto flex gap-2 shrink-0">
           <button onClick={() => setShowPhotoModal(true)}
-            className="bg-white/20 hover:bg-white/30 border border-white/20 text-white font-bold px-4 py-2 rounded-xl text-sm transition-colors flex items-center gap-2">
+            className="min-h-11 bg-white/20 hover:bg-white/30 border border-white/20 text-white font-bold px-4 py-2 rounded-xl text-sm transition-colors flex items-center gap-2">
             <i className="fas fa-camera"></i> Change Photo
           </button>
         </div>
@@ -236,17 +236,19 @@ function PatientProfile() {
 
       {/* Tabs */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div className="flex border-b border-slate-200 bg-slate-50 overflow-x-auto hide-scrollbar">
+        <div className="grid grid-cols-2 sm:flex border-b border-slate-200 bg-slate-50">
           {[
-            ['personal', 'Personal Info', 'fa-user'],
-            ['health', 'Health Details', 'fa-heart-pulse'],
-            ['preferences', 'Regional & Life Stage', 'fa-globe'],
-            ['notifications', 'Notifications & Alerts', 'fa-bell'],
-            ['security', 'Security', 'fa-shield-halved'],
-          ].map(([key, label, icon]) => (
-            <button key={key} onClick={() => setActiveTab(key)}
-              className={`px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 ${activeTab === key ? 'bg-white text-aubergine-700 border-t-2 border-t-aubergine-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
-              <i className={`fas ${icon} text-xs`}></i> {label}
+            ['personal', 'Personal Info', 'Personal', 'fa-user'],
+            ['health', 'Health Details', 'Health', 'fa-heart-pulse'],
+            ['preferences', 'Regional & Life Stage', 'Regional', 'fa-globe'],
+            ['notifications', 'Notifications & Alerts', 'Alerts', 'fa-bell'],
+            ['security', 'Security', 'Security', 'fa-shield-halved'],
+          ].map(([key, label, mobileLabel, icon]) => (
+            <button key={key} type="button" onClick={() => setActiveTab(key)} aria-label={label} aria-pressed={activeTab === key}
+              className={`min-h-11 min-w-0 px-2 sm:px-6 py-3 sm:py-4 text-[11px] sm:text-sm font-bold transition-all flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 ${activeTab === key ? 'bg-white text-aubergine-700 border-t-2 border-t-aubergine-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
+              <i className={`fas ${icon} text-xs`}></i>
+              <span className="sm:hidden truncate">{mobileLabel}</span>
+              <span className="hidden sm:inline whitespace-nowrap">{label}</span>
             </button>
           ))}
         </div>
@@ -313,11 +315,18 @@ function PatientProfile() {
                 </div>
               </div>
 
-              <button onClick={handleSave} disabled={saving}
-                className={`mt-2 px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 disabled:opacity-60 ${saved ? 'bg-emerald-500 text-white' : 'bg-aubergine-600 hover:bg-aubergine-700 text-white'}`}>
-                <i className={`fas ${saving ? 'fa-spinner fa-spin' : saved ? 'fa-check' : 'fa-floppy-disk'}`}></i>
-                {saving ? 'Saving…' : saved ? 'Saved!' : 'Save Changes'}
-              </button>
+              <div className="mt-2 flex flex-col sm:flex-row gap-2">
+                <button onClick={handleSave} disabled={saving}
+                  className={`min-h-11 w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60 ${saved ? 'bg-emerald-500 text-white' : 'bg-aubergine-600 hover:bg-aubergine-700 text-white'}`}>
+                  <i className={`fas ${saving ? 'fa-spinner fa-spin' : saved ? 'fa-check' : 'fa-floppy-disk'}`}></i>
+                  {saving ? 'Saving…' : saved ? 'Saved!' : 'Save Changes'}
+                </button>
+                <button type="button" onClick={() => setShowLogoutConfirm(true)}
+                  className="min-h-11 w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-sm transition-colors flex items-center justify-center gap-2 text-rose-700 border border-rose-200 bg-rose-50 hover:bg-rose-100">
+                  <i className="fas fa-right-from-bracket" aria-hidden="true"></i>
+                  Sign Out
+                </button>
+              </div>
             </div>
           )}
 
@@ -563,10 +572,6 @@ function PatientProfile() {
               <div className="border-t border-slate-100 pt-5">
                 <h3 className="font-bold text-rose-600 mb-3">Danger Zone</h3>
                 <div className="space-y-2">
-                  <button onClick={() => setShowLogoutConfirm(true)}
-                    className="flex items-center gap-2 text-sm font-bold text-rose-600 border border-rose-200 bg-rose-50 hover:bg-rose-100 px-5 py-2.5 rounded-xl transition-colors w-full justify-start">
-                    <i className="fas fa-right-from-bracket"></i> Sign Out
-                  </button>
                   <button onClick={() => setShowDeleteConfirm(true)}
                     className="flex items-center gap-2 text-sm font-bold text-rose-700 border border-rose-300 bg-rose-50 hover:bg-rose-100 px-5 py-2.5 rounded-xl transition-colors w-full justify-start">
                     <i className="fas fa-trash"></i> Delete Account
