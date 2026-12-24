@@ -1164,10 +1164,10 @@ function PatientAppointments() {
   }, [searchParams]);
 
   useEffect(() => {
-    apiFetch('/doctors/search').then(setDoctors).catch(() => setDoctors([]));
+    apiFetch('/doctors/search').then(d => setDoctors(Array.isArray(d) ? d : [])).catch(() => setDoctors([]));
   }, []);
 
-  const doctorById = useMemo(() => new Map(doctors.map(d => [d.id, d])), [doctors]);
+  const doctorById = useMemo(() => new Map((Array.isArray(doctors) ? doctors : []).map(d => [d.id, d])), [doctors]);
 
   // Track paid appointments from billing transactions
   const paidAppointmentIds = useMemo(() => {
