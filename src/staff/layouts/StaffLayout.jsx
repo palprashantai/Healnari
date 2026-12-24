@@ -12,7 +12,7 @@ import {
   Menu,
   ChevronDown,
   ShieldAlert,
-  Bell,
+  MessageCircle,
   ListOrdered,
   FileText,
   Stethoscope,
@@ -191,7 +191,7 @@ function StaffLayoutInner() {
                 onClick={() => setNotifOpen((v) => !v)}
                 className="relative w-11 h-11 sm:w-10 sm:h-10 rounded-xl border border-[#E5E9E3] bg-white text-[#26352F] hover:bg-[#F6F4EC] flex items-center justify-center shrink-0"
               >
-                <Bell className="w-4 h-4" />
+                <MessageCircle className="w-4 h-4" />
                 {(notifCtx?.unreadCount || 0) > 0 && (
                   <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#244C40] text-white text-[10px] font-bold flex items-center justify-center">
                     {notifCtx.unreadCount > 9 ? '9+' : notifCtx.unreadCount}
@@ -199,7 +199,7 @@ function StaffLayoutInner() {
                 )}
               </button>
               {notifOpen && (
-                <div id="staff-notification-panel" role="dialog" aria-label="Notifications" className="fixed right-2 top-[4.5rem] w-[calc(100vw-1rem)] max-w-96 sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-80 bg-white rounded-2xl border border-[#E5E9E3] shadow-xl z-[100] overflow-hidden">
+                <div id="staff-notification-panel" role="dialog" aria-label="Notifications" className="fixed right-2 top-[4.5rem] w-full sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[20rem] max-w-[20rem] bg-white rounded-2xl border border-[#E5E9E3] shadow-xl z-[60] overflow-hidden overflow-y-auto">
                   <div className="px-4 py-2.5 border-b border-[#E5E9E3] flex items-center justify-between bg-[#FCFBF8]">
                     <span className="text-xs font-extrabold text-[#26352F]">Notifications</span>
                     {(notifCtx?.unreadCount || 0) > 0 && (

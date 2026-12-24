@@ -29,7 +29,7 @@ import {
   Eye,
   EyeOff,
   Menu,
-  Bell,
+  MessageCircle,
   QrCode,
   ChevronRight,
   ChevronDown,
@@ -125,7 +125,7 @@ function NotificationsPanel({ notifications, onMarkAllRead, onMarkRead, onClose,
 
   return (
     <div id="patient-notification-panel" ref={panelRef} role="dialog" aria-label="Notifications"
-      className="absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] max-w-[20rem] bg-white rounded-2xl shadow-2xl border border-slate-200 z-[100] overflow-hidden"
+      className="absolute right-0 top-full mt-2 w-full sm:w-[20rem] max-w-[20rem] bg-white rounded-2xl shadow-2xl border border-slate-200 z-[60] overflow-hidden overflow-y-auto"
       style={{ animation: 'slideUp 0.2s ease-out' }}>
       <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50">
         <h3 className="font-bold text-slate-800 text-sm flex items-center gap-2">
@@ -356,7 +356,7 @@ function PatientLayout() {
                 onClick={() => setNotifOpen(!notifOpen)}
                 className="relative w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:bg-[#EBF1EE] hover:text-[#244C40] transition-colors flex items-center justify-center"
               >
-                <Bell className="w-4 h-4" strokeWidth={2} />
+                <MessageCircle className="w-4 h-4" strokeWidth={2} />
                 {unreadCount > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-rose-500 text-white rounded-full border-2 border-white text-[9px] font-black flex items-center justify-center">
                     {unreadCount}

@@ -33,7 +33,7 @@ import {
   Settings,
   KeyRound,
   Menu,
-  Bell,
+  MessageCircle,
   ChevronRight,
 } from 'lucide-react';
 
@@ -115,7 +115,7 @@ function NotificationPanel({ isOpen, onClose, notifications, onMarkAllRead, onMa
 
   if (!isOpen) return null;
   return (
-    <div id="admin-notification-panel" role="dialog" aria-label="Notifications" className="fixed right-2 top-[4.5rem] w-[calc(100vw-1rem)] max-w-96 sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-80 bg-white rounded-2xl border border-slate-200 shadow-xl z-[100] animate-fade-in overflow-hidden">
+    <div id="admin-notification-panel" role="dialog" aria-label="Notifications" className="fixed right-2 top-[4.5rem] w-full sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[20rem] max-w-[20rem] bg-white rounded-2xl border border-slate-200 shadow-xl z-[60] animate-fade-in overflow-hidden overflow-y-auto">
       <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center">
         <h3 className="font-bold text-slate-800 text-sm">Alerts {unread > 0 && <span className="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full ml-1">{unread}</span>}</h3>
         {unread > 0 && <button onClick={onMarkAllRead} className="text-xs text-aubergine-600 font-bold hover:underline">Mark all read</button>}
@@ -279,7 +279,7 @@ function AdminLayoutInner() {
                 aria-expanded={notifOpen}
                 aria-controls="admin-notification-panel"
                 className="relative w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-slate-50 border border-slate-200 text-slate-600 hover:bg-[#EBF1EE] hover:text-[#244C40] transition-colors flex items-center justify-center">
-                <Bell className="w-4 h-4" />
+                <MessageCircle className="w-4 h-4" />
                 {unreadCount > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white">
                     {unreadCount}

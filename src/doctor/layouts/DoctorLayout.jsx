@@ -35,7 +35,7 @@ import {
   Menu,
   Search,
   AlertTriangle,
-  Bell,
+  MessageCircle,
   Share2,
   ChevronRight,
   X,
@@ -150,7 +150,7 @@ function NotificationPanel({ isOpen, onClose, notifications, onMarkAll, onMarkOn
   };
 
   return (
-    <div id="doctor-notification-panel" role="dialog" aria-label="Notifications" className="fixed right-2 top-[4.5rem] w-[calc(100vw-1rem)] max-w-96 sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white/95 backdrop-blur-xl rounded-2xl border border-slate-200/90 shadow-[0_20px_50px_rgba(42,22,71,0.25)] z-[100] animate-fade-in overflow-hidden">
+    <div id="doctor-notification-panel" role="dialog" aria-label="Notifications" className="fixed right-2 top-[4.5rem] w-full sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[20rem] max-w-[20rem] bg-white/95 backdrop-blur-xl rounded-2xl border border-slate-200/90 shadow-[0_20px_50px_rgba(42,22,71,0.25)] z-[60] animate-fade-in overflow-hidden overflow-y-auto">
       <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-white/90">
         <h3 className="font-bold text-slate-800 text-sm">Notifications {unread > 0 && <span className="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full ml-1">{unread}</span>}</h3>
         {unread > 0 && <button onClick={onMarkAll} className="text-xs text-aubergine-600 font-bold hover:underline">Mark all read</button>}
@@ -440,7 +440,7 @@ function DoctorLayout() {
                 aria-expanded={notifOpen}
                 aria-controls="doctor-notification-panel"
                 className="relative w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:bg-[#EBF1EE] hover:text-[#244C40] transition-colors flex items-center justify-center">
-                <Bell className="w-4 h-4" />
+                <MessageCircle className="w-4 h-4" />
                 {unreadCount > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white">
                     {unreadCount}
