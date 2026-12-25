@@ -772,75 +772,81 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex bg-slate-100 p-1 rounded-2xl gap-1 text-xs font-bold overflow-x-auto hide-scrollbar sm:grid sm:grid-cols-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 bg-slate-100 p-1 rounded-2xl gap-1 text-xs font-bold">
           {isPatientView ? (
             <>
               <button
                 onClick={() => setActiveTab('refer')}
-                className={`flex-1 sm:flex-none py-2 px-2.5 sm:px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
-                  activeTab === 'refer' ? 'bg-white text-aubergine-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
+                className={`py-2 px-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                  activeTab === 'refer' ? 'bg-white text-[#244C40] shadow-xs' : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
-                <i className="fas fa-share-nodes text-forest-600"></i> Share &amp; Refer
+                <i className="fas fa-share-nodes text-[#244C40]"></i>
+                <span className="sm:hidden">Refer</span>
+                <span className="hidden sm:inline">Share &amp; Refer</span>
               </button>
               <button
                 onClick={() => setActiveTab('whatsapp')}
-                className={`flex-1 sm:flex-none py-2 px-2.5 sm:px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
-                  activeTab === 'whatsapp' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-500 hover:text-slate-900'
+                className={`py-2 px-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                  activeTab === 'whatsapp' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 <i className="fab fa-whatsapp text-emerald-600"></i> WhatsApp
               </button>
               <button
                 onClick={() => setActiveTab('qr')}
-                className={`flex-1 sm:flex-none py-2 px-2.5 sm:px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
-                  activeTab === 'qr' ? 'bg-white text-aubergine-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
+                className={`py-2 px-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                  activeTab === 'qr' ? 'bg-white text-[#244C40] shadow-xs' : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
-                <i className="fas fa-qrcode text-aubergine-600"></i> QR Code
+                <i className="fas fa-qrcode text-[#244C40]"></i> QR Code
               </button>
               <button
                 onClick={() => setActiveTab('link')}
-                className={`flex-1 sm:flex-none py-2 px-2.5 sm:px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
-                  activeTab === 'link' ? 'bg-white text-aubergine-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
+                className={`py-2 px-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                  activeTab === 'link' ? 'bg-white text-[#244C40] shadow-xs' : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
-                <i className="fas fa-link text-aubergine-600"></i> Direct Link
+                <i className="fas fa-link text-[#244C40]"></i> Direct Link
               </button>
             </>
           ) : (
             <>
               <button
                 onClick={() => setActiveTab('qr')}
-                className={`flex-1 sm:flex-none py-2 px-2.5 sm:px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
-                  activeTab === 'qr' ? 'bg-white text-aubergine-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
+                className={`py-2 px-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                  activeTab === 'qr' ? 'bg-white text-[#244C40] shadow-xs' : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
-                <i className="fas fa-qrcode text-aubergine-600"></i> QR Print Studio
+                <i className="fas fa-qrcode text-[#244C40]"></i>
+                <span className="sm:hidden">QR Studio</span>
+                <span className="hidden sm:inline">QR Print Studio</span>
               </button>
               <button
                 onClick={() => setActiveTab('link')}
-                className={`flex-1 sm:flex-none py-2 px-2.5 sm:px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
-                  activeTab === 'link' ? 'bg-white text-aubergine-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
+                className={`py-2 px-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                  activeTab === 'link' ? 'bg-white text-[#244C40] shadow-xs' : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
-                <i className="fas fa-link text-aubergine-600"></i> Direct Link
+                <i className="fas fa-link text-[#244C40]"></i> Direct Link
               </button>
               <button
                 onClick={() => setActiveTab('whatsapp')}
-                className={`flex-1 sm:flex-none py-2 px-2.5 sm:px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
-                  activeTab === 'whatsapp' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-500 hover:text-slate-900'
+                className={`py-2 px-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                  activeTab === 'whatsapp' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 <i className="fab fa-whatsapp text-emerald-600"></i> WhatsApp
               </button>
               <button
                 onClick={() => setActiveTab('embed')}
-                className={`flex-1 sm:flex-none py-2 px-2.5 sm:px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
-                  activeTab === 'embed' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
+                className={`py-2 px-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                  activeTab === 'embed' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
-                <i className="fas fa-code text-slate-600"></i> Website Button
+                <i className="fas fa-code text-slate-600"></i>
+                <span className="sm:hidden">Embed</span>
+                <span className="hidden sm:inline">Website Button</span>
               </button>
             </>
           )}
@@ -1001,12 +1007,13 @@ export function DoctorShareModal({ isOpen, onClose, doctor, mode = 'auto' }) {
 
             {/* Doctor Photo Picker */}
             <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5">
-              <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
-                <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <i className="fas fa-camera text-aubergine-600"></i> Doctor Portrait for Stand:
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5 min-w-0">
+                  <i className="fas fa-camera text-[#244C40] shrink-0"></i>
+                  <span className="truncate">Doctor Portrait</span>
                 </span>
-                <label className="text-[11px] font-bold text-aubergine-700 hover:text-aubergine-900 cursor-pointer bg-white px-2.5 py-1 rounded-lg border border-aubergine-200 shadow-2xs">
-                  <i className="fas fa-upload mr-1"></i> Upload Custom Photo
+                <label className="text-[11px] font-bold text-[#244C40] hover:bg-[#EBF1EE] cursor-pointer bg-white px-2.5 py-1.5 rounded-lg border border-[#C8D9CE] shadow-2xs whitespace-nowrap shrink-0 transition-colors">
+                  <i className="fas fa-upload mr-1"></i> Upload Photo
                   <input type="file" accept="image/*" onChange={handleCustomPhotoUpload} className="hidden" />
                 </label>
               </div>

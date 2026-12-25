@@ -152,10 +152,10 @@ const STATUS_TABS = ['All', 'Active', 'Expiring Soon', 'Completed', 'Expired'];
 const STATUS_PRIORITY = { 'Expiring Soon': 0, Active: 1, Completed: 2, Expired: 3 };
 
 const STATUS_CARD_STYLE = {
-  Active:          'bg-aubergine-100 text-aubergine-700',
-  'Expiring Soon': 'bg-amber-100 text-amber-700',
-  Expired:         'bg-slate-200 text-slate-500',
-  Completed:       'bg-slate-200 text-slate-500',
+  Active:          'bg-[#EBF1EE] text-[#244C40] border border-[#CFE0D5]',
+  'Expiring Soon': 'bg-amber-50 text-amber-700 border border-amber-200',
+  Expired:         'bg-slate-100 text-slate-500 border border-slate-200',
+  Completed:       'bg-slate-100 text-slate-500 border border-slate-200',
 };
 
 function parseRxInstructions(rawInstructions) {
@@ -614,32 +614,40 @@ function PatientPrescriptions() {
   }, [lifestyleLogs]);
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-4 sm:space-y-5 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-800">My Care Plan</h1>
-          <p className="text-sm text-slate-500">View your prescriptions, diet & yoga protocols, and request refills.</p>
-        </div>
-        <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl text-emerald-700 text-xs font-bold">
-          <i className="fas fa-shield-halved"></i> Digitally Signed
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+        <div className="min-w-0">
+          <div className="flex items-center justify-between sm:justify-start gap-2.5">
+            <h1 className="text-xl sm:text-2xl font-black text-[#1E2E28] tracking-tight">My Care Plan</h1>
+            <span className="inline-flex items-center gap-1.5 bg-[#EBF1EE] border border-[#CFE0D5] px-2.5 py-1 rounded-full text-[#244C40] text-[11px] font-bold shrink-0">
+              <i className="fas fa-shield-halved text-[10px]"></i>
+              Digitally Signed
+            </span>
+          </div>
+          <p className="text-[13px] sm:text-sm text-[#58685F] mt-1 leading-snug">
+            View prescriptions, diet &amp; yoga protocols, and request refills.
+          </p>
         </div>
       </div>
 
       {/* Quick Banner to Diet & Yoga Plan */}
-      <div className="bg-gradient-to-r from-emerald-50 via-sage-50 to-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shadow-xs">
+      <div className="bg-[#EBF1EE] border border-[#CFE0D5] rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-[#244C40] text-white flex items-center justify-center text-sm shadow-xs shrink-0">
             <i className="fas fa-seedling"></i>
           </div>
-          <div>
-            <h4 className="text-xs font-black text-emerald-950 uppercase tracking-wide">Looking for your Doctor's Diet &amp; Yoga Regimen?</h4>
-            <p className="text-[11px] text-emerald-800 font-medium">Access your meal timing, macronutrient targets, and cycle-aligned yoga routines in your dedicated hub.</p>
+          <div className="min-w-0">
+            <h4 className="text-[13px] font-extrabold text-[#162E27] leading-snug">Diet &amp; Yoga Regimen</h4>
+            <p className="text-xs text-[#435B51] mt-0.5 leading-relaxed">
+              Meal timing, macro targets, and cycle-aligned yoga routines from your doctor.
+            </p>
           </div>
         </div>
         <button
+          type="button"
           onClick={() => navigate('/patient-dashboard/lifestyle')}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all flex items-center gap-1.5 shrink-0 shadow-2xs"
+          className="w-full sm:w-auto justify-center bg-[#244C40] hover:bg-[#1B3A31] text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-colors flex items-center gap-1.5 shrink-0 active:scale-[0.98]"
         >
           <span>Open Diet &amp; Yoga Hub</span>
           <i className="fas fa-arrow-right text-[10px]"></i>
@@ -649,60 +657,62 @@ function PatientPrescriptions() {
       {prescriptions.length > 0 && (
         <div className="space-y-2">
           <label className="relative block">
-            <i className="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm" aria-hidden="true"></i>
+            <i className="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A8C83] text-xs" aria-hidden="true"></i>
             <input value={search} onChange={event => setSearch(event.target.value)} type="search"
-              placeholder="Search by condition, medicine, or doctor"
+              placeholder="Search condition, medicine, doctor"
               aria-label="Search prescriptions"
-              className="w-full min-h-12 rounded-xl border border-slate-200 bg-white pl-11 pr-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-forest-500 focus:outline-none focus:ring-2 focus:ring-forest-100" />
+              className="w-full min-h-11 rounded-xl border border-[#DCE3DE] bg-white pl-10 pr-4 text-sm text-[#1E2E28] placeholder:text-[#7A8C83] focus:border-[#244C40] focus:outline-none focus:ring-2 focus:ring-[#244C40]/15 shadow-2xs" />
           </label>
-          <p className="text-xs text-slate-500">{prescriptions.length} prescription{prescriptions.length === 1 ? '' : 's'} · {prescriptions.reduce((total, rx) => total + rx.medicines.length, 0)} medicines</p>
+          <p className="text-[11px] font-medium text-[#58685F] px-0.5">
+            {prescriptions.length} prescription{prescriptions.length === 1 ? '' : 's'} · {prescriptions.reduce((total, rx) => total + rx.medicines.length, 0)} medicines
+          </p>
         </div>
       )}
 
       {/* Status filter tabs */}
-      <div className="flex flex-nowrap gap-2 overflow-x-auto -mx-3.5 px-3.5 pb-1 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible" aria-label="Filter care plan prescriptions">
+      <div className="flex flex-nowrap gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-3.5 px-3.5 pb-0.5 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible" aria-label="Filter care plan prescriptions">
         {STATUS_TABS.map(t => (
           <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}
-            className={`min-h-11 shrink-0 text-xs font-bold px-3.5 py-2 rounded-xl border transition-colors ${tab === t ? 'bg-aubergine-700 text-white border-aubergine-700' : 'bg-white text-slate-500 border-slate-200 hover:border-aubergine-300 hover:text-aubergine-600'}`}>
-            {t} <span className={tab === t ? 'text-aubergine-200' : 'text-slate-500'}>({tabCount(t)})</span>
+            className={`min-h-9 shrink-0 text-xs font-bold px-3.5 py-1.5 rounded-full border transition-colors ${tab === t ? 'bg-[#244C40] text-white border-[#244C40] shadow-xs' : 'bg-white text-[#4E5F57] border-[#DCE3DE] hover:border-[#9FBAA9] hover:text-[#244C40]'}`}>
+            {t} <span className={tab === t ? 'text-white/75' : 'text-[#7A8C83]'}>({tabCount(t)})</span>
           </button>
         ))}
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-6 min-w-0 w-full">
+      <div className="grid lg:grid-cols-3 gap-5 sm:gap-6 min-w-0 w-full">
         {/* Prescription Cards */}
-        <div className="lg:col-span-2 space-y-5 min-w-0 w-full">
+        <div className="lg:col-span-2 space-y-4 min-w-0 w-full">
           {tabFiltered.map(rx => {
             const effectiveStatus = resolveRxStatus(rx);
             const canRefill = effectiveStatus === 'Active' || effectiveStatus === 'Expiring Soon';
             const daysLeft = daysUntil(rx.validTill);
             const isExpanded = expandedRxIds.has(rx.id);
             return (
-              <div key={rx.id} className="bg-white rounded-2xl shadow-card border border-slate-200 overflow-hidden hover:shadow-card-hover transition-shadow">
+              <div key={rx.id} className="bg-white rounded-2xl shadow-xs border border-[#DCE3DE] overflow-hidden hover:border-[#B8CEC1] transition-all">
                 {/* Card Header */}
-                <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-slate-50">
-                  <div className="flex items-start sm:items-center gap-3 min-w-0">
-                    <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${STATUS_CARD_STYLE[effectiveStatus] || STATUS_CARD_STYLE.Expired}`}>
-                      <i className="fas fa-file-prescription text-lg"></i>
+                <div className="p-4 sm:p-5 border-b border-[#EDF1EE] flex items-start justify-between gap-3 bg-[#FCFBF8]">
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${STATUS_CARD_STYLE[effectiveStatus] || STATUS_CARD_STYLE.Expired}`}>
+                      <i className="fas fa-file-prescription text-base"></i>
                     </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-black text-slate-800">{rx.diagnosis}</h3>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <h3 className="font-extrabold text-[#1E2E28] text-[15px] leading-snug">{rx.diagnosis}</h3>
                         {rx.version > 1 && (
-                          <span className="text-[10px] font-bold bg-forest-50 text-forest-700 border border-forest-200 px-2 py-0.5 rounded-md">
-                            v{rx.version} (Amended)
+                          <span className="text-[10px] font-bold bg-[#EBF1EE] text-[#244C40] border border-[#CFE0D5] px-1.5 py-0.5 rounded-md">
+                            v{rx.version}
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-500">{rx.doctor} • {rx.date}</p>
-                      <p className="text-[11px] font-semibold text-slate-400 mt-1">{rx.medicines.length} medicine{rx.medicines.length === 1 ? '' : 's'} in this prescription</p>
+                      <p className="text-xs text-[#58685F] mt-0.5 truncate">{rx.doctor} · {rx.date}</p>
+                      <p className="text-[11px] font-semibold text-[#7A8C83] mt-1">{rx.medicines.length} medicine{rx.medicines.length === 1 ? '' : 's'} prescribed</p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 sm:block sm:text-right">
+                  <div className="shrink-0 text-right">
                     <RxStatusBadge rx={rx} />
                     {effectiveStatus === 'Expiring Soon' && daysLeft !== null && (
-                      <p className="text-[10px] text-amber-600 font-bold mt-1">
-                        {daysLeft <= 0 ? 'Expires today' : `Expires in ${daysLeft} day${daysLeft === 1 ? '' : 's'}`}
+                      <p className="text-[10px] text-amber-600 font-bold mt-1 whitespace-nowrap">
+                        {daysLeft <= 0 ? 'Expires today' : `${daysLeft}d left`}
                       </p>
                     )}
                   </div>

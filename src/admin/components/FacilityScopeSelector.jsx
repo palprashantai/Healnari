@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Building2, ChevronDown, X } from 'lucide-react';
 import { useAdminScope, GLOBAL_SCOPE } from '../../context/AdminScopeContext.jsx';
 import { useToast } from '../../components/Toast.jsx';
+import { NotificationPopover } from '../../components/NotificationPopover.jsx';
 
 export function FacilityScopeSelector() {
   const { scope, setScope, resetScope, clinics, specialties, regions, loadingClinics } = useAdminScope();
@@ -10,19 +11,6 @@ export function FacilityScopeSelector() {
   const [searchQuery, setSearchQuery] = useState('');
   const menuRef = useRef(null);
   const toast = useToast();
-
-  // Click outside listener
-  useEffect(() => {
-    function handleClickOutside(e) {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
-        setIsOpen(false);
-      }
-    }
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isOpen]);
 
   const isGlobal = scope.type === 'global' || scope.id === 'ALL';
 
@@ -99,9 +87,16 @@ export function FacilityScopeSelector() {
         )}
       </div>
 
-      {/* Floating Dropdown Modal */}
-      {isOpen && (
-        <div className="fixed sm:absolute inset-x-4 top-24 sm:inset-auto sm:right-0 sm:top-full sm:mt-2 w-auto sm:w-96 max-w-[380px] bg-white rounded-2xl shadow-2xl border border-slate-200/90 z-50 overflow-hidden animate-fade-in text-slate-800">
+      {/* Floating Dropdown Portal (escapes header backdrop-blur stacking context) */}
+      <NotificationPopover
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        anchorRef={menuRef}
+        id="admin-facility-scope-panel"
+        ariaLabel="Facility domain scope"
+        className="sm:w-96 text-slate-800 border-slate-200/90"
+      >
+        <div className="flex flex-col max-h-[inherit] overflow-hidden">
           {/* Header */}
           <div className="p-3.5 bg-slate-50/90 border-b border-slate-100 space-y-2.5">
             <div className="flex items-center justify-between">
@@ -344,14 +339,14 @@ export function FacilityScopeSelector() {
           </div>
 
           {/* Footer Info */}
-          <div className="p-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium">
+          <div className="p-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium shrink-0">
             <span>Scoped context applies across Telemetry &amp; Directory</span>
             <span className="font-extrabold text-aubergine-800 uppercase text-[9px] tracking-wider">
               {scope.type}
             </span>
           </div>
         </div>
-      )}
+      </NotificationPopover>
     </div>
   );
 }

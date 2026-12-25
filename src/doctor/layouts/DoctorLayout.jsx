@@ -11,6 +11,7 @@ import { PageTransition } from '../../components/PageTransition.jsx';
 import { DataErrorBanner } from '../../components/DataErrorBanner.jsx';
 import { ModuleAccentBar } from '../../components/ModuleAccentBar.jsx';
 import { AppSidebar } from '../../components/AppSidebar.jsx';
+import { NotificationPopover } from '../../components/NotificationPopover.jsx';
 import { useSidebarState } from '../../hooks/useSidebarState.js';
 import AiChatWidget from '../../tools/AiChatWidget.jsx';
 import { getProviderCapabilities } from '../../lib/providerCapabilities.js';
@@ -35,7 +36,7 @@ import {
   Menu,
   Search,
   AlertTriangle,
-  MessageCircle,
+  Bell,
   Share2,
   ChevronRight,
   X,
@@ -125,10 +126,8 @@ function timeAgo(iso) {
 /* ─── Notification Panel ─────────────────────── */
 // System / informational feed only — urgent clinical items (labs needing a decision)
 // live exclusively in the Clinical Alerts drawer so the same event isn't triaged twice.
-function NotificationPanel({ isOpen, onClose, notifications, onMarkAll, onMarkOne, hasMore, loadMore, navigate, loading, loadingMore, loadError, onRetry }) {
+function NotificationPanel({ isOpen, onClose, anchorRef, notifications, onMarkAll, onMarkOne, hasMore, loadMore, navigate, loading, loadingMore, loadError, onRetry }) {
   const unread = notifications.filter(n => !n.read).length;
-
-  if (!isOpen) return null;
 
   const handleNotificationClick = (n) => {
     if (!n.read) onMarkOne(n.id);
@@ -150,12 +149,24 @@ function NotificationPanel({ isOpen, onClose, notifications, onMarkAll, onMarkOn
   };
 
   return (
-    <div id="doctor-notification-panel" role="dialog" aria-label="Notifications" className="fixed right-2 top-[4.5rem] w-full sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[20rem] max-w-[20rem] bg-white/95 backdrop-blur-xl rounded-2xl border border-slate-200/90 shadow-[0_20px_50px_rgba(42,22,71,0.25)] z-[60] animate-fade-in overflow-hidden overflow-y-auto">
-      <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-white/90">
+    <NotificationPopover
+      isOpen={isOpen}
+      onClose={onClose}
+      anchorRef={anchorRef}
+      id="doctor-notification-panel"
+      ariaLabel="Notifications"
+      className="bg-white/98 backdrop-blur-xl"
+    >
+      <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-white/95 shrink-0">
         <h3 className="font-bold text-slate-800 text-sm">Notifications {unread > 0 && <span className="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full ml-1">{unread}</span>}</h3>
-        {unread > 0 && <button onClick={onMarkAll} className="text-xs text-aubergine-600 font-bold hover:underline">Mark all read</button>}
+        <div className="flex items-center gap-3">
+          {unread > 0 && <button onClick={onMarkAll} className="text-xs text-aubergine-600 font-bold hover:underline">Mark all read</button>}
+          <button type="button" onClick={onClose} aria-label="Close notifications" className="sm:hidden w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
       </div>
-      <div className="divide-y divide-slate-50 max-h-80 overflow-y-auto">
+      <div className="divide-y divide-slate-50 flex-1 min-h-0 sm:max-h-80 overflow-y-auto overscroll-contain">
         {loading && notifications.length === 0 && (
           <p className="text-xs text-slate-500 text-center py-8"><i className="fas fa-spinner fa-spin mr-2 text-forest-600"></i>Loading notifications…</p>
         )}
@@ -199,10 +210,10 @@ function NotificationPanel({ isOpen, onClose, notifications, onMarkAll, onMarkOn
           </div>
         )}
       </div>
-      <div className="px-5 py-3 border-t border-slate-100">
+      <div className="px-5 py-3 border-t border-slate-100 shrink-0 bg-white">
         <button onClick={onClose} className="w-full text-xs text-center text-slate-500 hover:text-aubergine-600 font-medium transition-colors">Close</button>
       </div>
-    </div>
+    </NotificationPopover>
   );
 }
 
@@ -223,15 +234,6 @@ function DoctorLayout() {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [search, setSearch]               = useState('');
   const [searchResults, setSearchResults] = useState([]);
-
-  useEffect(() => {
-    if (!notifOpen) return undefined;
-    const closeOnOutsidePointer = event => {
-      if (!notifRef.current?.contains(event.target)) setNotifOpen(false);
-    };
-    document.addEventListener('pointerdown', closeOnOutsidePointer);
-    return () => document.removeEventListener('pointerdown', closeOnOutsidePointer);
-  }, [notifOpen]);
 
   const doctorSidebarCategories = useMemo(() => (
     capabilities.navCategories.map((cat) => ({
@@ -433,21 +435,23 @@ function DoctorLayout() {
             </button>
 
             {/* Notifications */}
-            <div className="relative" ref={notifRef}>
+            <div className="relative">
               <button
+                ref={notifRef}
+                type="button"
                 onClick={() => setNotifOpen(!notifOpen)}
                 aria-label="Notifications"
                 aria-expanded={notifOpen}
                 aria-controls="doctor-notification-panel"
                 className="relative w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:bg-[#EBF1EE] hover:text-[#244C40] transition-colors flex items-center justify-center">
-                <MessageCircle className="w-4 h-4" />
+                <Bell className="w-4 h-4" strokeWidth={2} />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white">
-                    {unreadCount}
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white">
+                    {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
               </button>
-              <NotificationPanel isOpen={notifOpen} onClose={() => setNotifOpen(false)} notifications={notifications} onMarkAll={markAllRead} onMarkOne={markRead} hasMore={hasMore} loadMore={loadMore} navigate={navigate} loading={notificationsLoading} loadingMore={loadingMore} loadError={notificationsError} onRetry={refreshNotifications} />
+              <NotificationPanel isOpen={notifOpen} onClose={() => setNotifOpen(false)} anchorRef={notifRef} notifications={notifications} onMarkAll={markAllRead} onMarkOne={markRead} hasMore={hasMore} loadMore={loadMore} navigate={navigate} loading={notificationsLoading} loadingMore={loadingMore} loadError={notificationsError} onRetry={refreshNotifications} />
             </div>
 
             {/* Share Profile & Booking Link Button */}

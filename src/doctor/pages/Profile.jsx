@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useClinicData } from '../../context/ClinicDataContext.jsx';
 import { useToast } from '../../components/Toast.jsx';
@@ -11,9 +12,16 @@ import NotificationSettingsTab from '../../components/NotificationSettingsTab.js
 
 /* ─── Main Component ─────────────────────────── */
 function DoctorProfile() {
+  const navigate = useNavigate();
   const { user, updateUser, updatePassword, uploadAvatar, removeAvatar, logout, subscribePush } = useAuth();
   const { kycVerified } = useClinicData();
   const toast = useToast();
+
+  const handleLogout = () => {
+    logout();
+    toast('Signed out. See you soon!', 'info');
+    navigate('/');
+  };
 
   const [pushEnabled, setPushEnabled] = useState(typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted');
   const handlePushToggle = async () => {
@@ -402,10 +410,19 @@ function DoctorProfile() {
                 </div>
               </div>
 
-              <button onClick={handleSave}
-                className={`px-6 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition-all ${saved ? 'bg-emerald-500 text-white' : 'bg-aubergine-600 hover:bg-aubergine-700 text-white'}`}>
-                <i className={`fas ${saved ? 'fa-check' : 'fa-floppy-disk'}`}></i> {saved ? 'Saved!' : 'Save Changes'}
-              </button>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                <button onClick={handleSave}
+                  className={`w-full sm:w-auto justify-center px-6 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition-all ${saved ? 'bg-emerald-500 text-white' : 'bg-[#244C40] hover:bg-[#1B3A31] text-white'}`}>
+                  <i className={`fas ${saved ? 'fa-check' : 'fa-floppy-disk'}`}></i> {saved ? 'Saved!' : 'Save Changes'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors"
+                >
+                  <i className="fas fa-right-from-bracket"></i> Log Out
+                </button>
+              </div>
             </div>
           )}
 

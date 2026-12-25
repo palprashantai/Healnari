@@ -873,54 +873,69 @@ function DoctorDashboard() {
       {/* ═══ DOCTOR HERO HEADER ═══ */}
       <div className="relative rounded-2xl overflow-hidden bg-[#244C40] border border-[#1B3B31] shadow-card">
         <div className="relative z-10 px-4 py-5 sm:px-8 sm:py-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
-          <div className="flex items-start gap-3 sm:items-center sm:gap-5 min-w-0">
-            {/* Doctor Avatar */}
-            <button
-              type="button"
-              aria-label="Edit doctor profile"
-              onClick={() => navigate('/doctor-dashboard/profile')}
-              className="shrink-0 mt-1 sm:mt-0 w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-xl sm:text-2xl cursor-pointer hover:border-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-all overflow-hidden relative group"
-              title="View & Edit Doctor Profile"
-            >
-              {userAvatarUrl ? (
-                <img
-                  src={userAvatarUrl}
-                  alt={capabilities.displayName}
-                  className="w-full h-full object-cover"
-                  onError={() => setAvatarError(true)}
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-tr from-forest-600 to-forest-500 text-white font-black">
-                  <span>{doctorInitials}</span>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-5 min-w-0">
+            {/* Mobile top row: Avatar + status/specialty/date side-by-side */}
+            <div className="flex items-center gap-3.5 min-w-0 sm:contents">
+              {/* Doctor Avatar */}
+              <button
+                type="button"
+                aria-label="Edit doctor profile"
+                onClick={() => navigate('/doctor-dashboard/profile')}
+                className="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/10 border border-white/25 flex items-center justify-center text-xl sm:text-2xl cursor-pointer hover:border-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-all overflow-hidden relative group"
+                title="View & Edit Doctor Profile"
+              >
+                {userAvatarUrl ? (
+                  <img
+                    src={userAvatarUrl}
+                    alt={capabilities.displayName}
+                    className="w-full h-full object-cover"
+                    onError={() => setAvatarError(true)}
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-tr from-forest-600 to-forest-500 text-white font-black">
+                    <span>{doctorInitials}</span>
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white text-xs">
+                  <i className="fas fa-camera text-sm drop-shadow" />
                 </div>
-              )}
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white text-xs">
-                <i className="fas fa-camera text-sm drop-shadow" />
+              </button>
+
+              {/* Mobile-only metadata right of avatar */}
+              <div className="sm:hidden min-w-0 flex-1 space-y-1.5">
+                <span className="text-[10px] font-bold text-emerald-300 bg-emerald-950/50 border border-emerald-400/40 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" /> Clinic Active
+                </span>
+                <p className="text-[10.5px] font-bold tracking-wider text-forest-200 uppercase truncate">
+                  {capabilities.specialtyLabel || 'Specialist Physician'}
+                </p>
+                <p className="text-[11px] text-white/70 font-medium leading-none">{todayLabel}</p>
               </div>
-            </button>
+            </div>
 
             <div className="min-w-0 flex-1">
-              <div className="flex flex-col items-start gap-1 mb-1 sm:flex-row sm:items-center sm:gap-2 sm:flex-wrap">
-                <span className="text-[10px] font-mono font-black tracking-widest text-forest-200/90 uppercase bg-white/10 px-2.5 py-0.5 rounded-full border border-white/15">
+              {/* Desktop metadata row */}
+              <div className="hidden sm:flex flex-wrap items-center gap-2 mb-1.5">
+                <span className="text-[10px] font-bold text-emerald-300 bg-emerald-950/50 border border-emerald-400/40 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" /> Clinic Active
+                </span>
+                <span className="text-[10px] font-mono font-bold tracking-wider text-forest-200/90 uppercase bg-white/10 px-2.5 py-0.5 rounded-full border border-white/15 truncate max-w-full">
                   {capabilities.specialtyLabel || 'Specialist Physician'}
                 </span>
                 <span className="text-[10px] text-white/60 font-medium">• {todayLabel}</span>
-                <span className="text-[10px] font-bold text-emerald-300 bg-emerald-950/50 border border-emerald-400/40 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Clinic Active
-                </span>
               </div>
-              <h1 className="text-lg sm:text-3xl font-black text-white tracking-tight leading-tight drop-shadow-sm break-words">
-                <span>{greeting}, {capabilities.displayName}</span>
+              <h1 className="text-[21px] sm:text-3xl font-black text-white tracking-tight leading-tight drop-shadow-sm break-words">
+                <span>{greeting}, {capabilities.displayName}</span>{' '}
                 <span className="inline-block">🩺</span>
               </h1>
-              <div className="text-xs sm:text-sm text-forest-100/80 mt-0.5 font-medium leading-relaxed">
+              <div className="text-xs sm:text-sm text-forest-100/85 mt-1.5 font-medium leading-relaxed flex flex-wrap items-center gap-x-2.5 gap-y-1">
                 <span>
-                  <strong className="text-white font-bold">{queue.filter(q => q.status !== 'Done' && q.status !== 'No Show').length}</strong> {capabilities.clientLabel.toLowerCase()}(s) scheduled for today
+                  <strong className="text-white font-bold">{queue.filter(q => q.status !== 'Done' && q.status !== 'No Show').length}</strong> {capabilities.clientLabel.toLowerCase()}(s) scheduled today
                 </span>
-                <span className="text-forest-300/50 hidden sm:inline">•</span>
+                <span className="text-forest-300/50">•</span>
                 <button
                   onClick={() => navigate('/doctor-dashboard/profile')}
-                  className="mt-1 w-fit min-h-8 text-forest-200 hover:text-white underline text-xs font-semibold flex items-center gap-1 transition-colors"
+                  className="w-fit text-forest-200 hover:text-white underline text-xs font-semibold inline-flex items-center gap-1 transition-colors"
                 >
                   <i className="fas fa-user-pen text-[10px]" /> Profile &amp; Settings
                 </button>
@@ -931,18 +946,19 @@ function DoctorDashboard() {
           <div className="grid grid-cols-2 gap-2.5 w-full lg:w-auto lg:flex lg:items-center">
             <button
               onClick={() => setShowShareModal(true)}
-              className="min-h-11 flex items-center justify-center gap-1.5 sm:gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-white font-bold px-2 sm:px-4 py-2.5 rounded-xl transition-all text-[11px] sm:text-xs shadow-sm active:scale-95"
+              className="min-h-11 flex items-center justify-center gap-1.5 sm:gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-white font-bold px-3 sm:px-4 py-2.5 rounded-xl transition-all text-xs shadow-sm active:scale-95 whitespace-nowrap"
               title="Share verified appointment booking link"
             >
-              <i className="fas fa-share-nodes text-forest-200 text-xs" />
-              <span>Share Booking Link</span>
+              <i className="fas fa-share-nodes text-forest-200 text-xs shrink-0" />
+              <span className="sm:hidden">Share Link</span>
+              <span className="hidden sm:inline">Share Booking Link</span>
             </button>
             <button
               onClick={callNext}
               disabled={!nextPatient && !currentPatient}
-              className="min-h-11 flex items-center justify-center gap-1.5 sm:gap-2 bg-white text-forest-950 hover:bg-forest-50 disabled:opacity-40 disabled:hover:bg-white font-black px-2 sm:px-5 py-2.5 rounded-xl transition-all text-[11px] sm:text-xs shadow-md active:scale-95"
+              className="min-h-11 flex items-center justify-center gap-1.5 sm:gap-2 bg-white text-forest-950 hover:bg-forest-50 disabled:opacity-45 disabled:hover:bg-white font-black px-3 sm:px-5 py-2.5 rounded-xl transition-all text-xs shadow-md active:scale-95 whitespace-nowrap"
             >
-              <i className="fas fa-bullhorn text-forest-600 text-xs" />
+              <i className="fas fa-bullhorn text-forest-600 text-xs shrink-0" />
               <span>Call Next {nextPatient?.token ? `(${nextPatient.token})` : ''}</span>
             </button>
           </div>
@@ -1018,13 +1034,13 @@ function DoctorDashboard() {
           </div>
         </div>
       ) : (
-        <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl px-4 py-3 flex items-center justify-between text-xs text-emerald-800 shadow-2xs">
-          <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span className="font-bold">All Clinical Triage Indicators Normal</span>
+        <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs text-emerald-800 shadow-2xs">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+            <span className="font-bold leading-snug">All Clinical Triage Indicators Normal</span>
             <span className="text-emerald-700/80 hidden sm:inline">— No urgent lab flags, pending critical refills, or high vitals alerts in queue.</span>
           </div>
-          <span className="text-[11px] font-bold text-emerald-700 bg-white border border-emerald-200 px-2.5 py-0.5 rounded-full">
+          <span className="text-[11px] font-bold text-emerald-700 bg-white border border-emerald-200 px-2.5 py-1 rounded-full whitespace-nowrap shrink-0">
             OPD On Schedule
           </span>
         </div>

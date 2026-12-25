@@ -12,7 +12,7 @@ import {
   Menu,
   ChevronDown,
   ShieldAlert,
-  MessageCircle,
+  Bell,
   ListOrdered,
   FileText,
   Stethoscope,
@@ -21,6 +21,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useNotifications } from '../../context/NotificationsContext.jsx';
 import { useToast } from '../../components/Toast.jsx';
 import { AppSidebar } from '../../components/AppSidebar.jsx';
+import { NotificationPopover } from '../../components/NotificationPopover.jsx';
 import { ModuleAccentBar } from '../../components/ModuleAccentBar.jsx';
 import { PageTransition } from '../../components/PageTransition.jsx';
 import { useSidebarState } from '../../hooks/useSidebarState.js';
@@ -64,15 +65,6 @@ function StaffLayoutInner() {
   const { teams, activeTeam, switchTeam, can, isLoading } = useStaffScope();
   const [notifOpen, setNotifOpen] = useState(false);
   const notifRef = useRef(null);
-
-  React.useEffect(() => {
-    if (!notifOpen) return undefined;
-    const closeOnOutsidePointer = event => {
-      if (!notifRef.current?.contains(event.target)) setNotifOpen(false);
-    };
-    document.addEventListener('pointerdown', closeOnOutsidePointer);
-    return () => document.removeEventListener('pointerdown', closeOnOutsidePointer);
-  }, [notifOpen]);
 
   const [collapsed, toggleCollapse] = useSidebarState('staff_sidebar_collapsed');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -159,7 +151,7 @@ function StaffLayoutInner() {
 
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <ModuleAccentBar color="#244C40" className="rounded-none" />
-        <header className="h-16 border-b border-[#E5E9E3] bg-white/95 backdrop-blur-md flex items-center justify-between px-3 sm:px-6 shrink-0 gap-3">
+        <header className="h-16 border-b border-[#E5E9E3] bg-white/95 backdrop-blur-md flex items-center justify-between px-3 sm:px-6 shrink-0 gap-3 relative z-40">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               aria-label="Open staff menu"
@@ -182,8 +174,9 @@ function StaffLayoutInner() {
 
           {/* Notifications & Multi-Clinic Team Switcher */}
           <div className="flex items-center gap-2 shrink-0 relative">
-            <div className="relative" ref={notifRef}>
+            <div className="relative">
               <button
+                ref={notifRef}
                 type="button"
                 aria-label="Notifications"
                 aria-expanded={notifOpen}
@@ -191,61 +184,66 @@ function StaffLayoutInner() {
                 onClick={() => setNotifOpen((v) => !v)}
                 className="relative w-11 h-11 sm:w-10 sm:h-10 rounded-xl border border-[#E5E9E3] bg-white text-[#26352F] hover:bg-[#F6F4EC] flex items-center justify-center shrink-0"
               >
-                <MessageCircle className="w-4 h-4" />
+                <Bell className="w-4 h-4" strokeWidth={2} />
                 {(notifCtx?.unreadCount || 0) > 0 && (
                   <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#244C40] text-white text-[10px] font-bold flex items-center justify-center">
                     {notifCtx.unreadCount > 9 ? '9+' : notifCtx.unreadCount}
                   </span>
                 )}
               </button>
-              {notifOpen && (
-                <div id="staff-notification-panel" role="dialog" aria-label="Notifications" className="fixed right-2 top-[4.5rem] w-full sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[20rem] max-w-[20rem] bg-white rounded-2xl border border-[#E5E9E3] shadow-xl z-[60] overflow-hidden overflow-y-auto">
-                  <div className="px-4 py-2.5 border-b border-[#E5E9E3] flex items-center justify-between bg-[#FCFBF8]">
-                    <span className="text-xs font-extrabold text-[#26352F]">Notifications</span>
-                    {(notifCtx?.unreadCount || 0) > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => notifCtx?.markAllRead?.()}
-                        className="text-[11px] font-bold text-[#244C40] hover:underline"
-                      >
-                        Mark all read
-                      </button>
-                    )}
-                  </div>
-                  <div className="max-h-72 overflow-y-auto divide-y divide-[#F0EFE9]">
-                    {(notifCtx?.notifications || []).length === 0 && notifCtx?.loading ? (
-                      <p className="p-4 text-xs text-[#58685F] text-center"><i className="fas fa-spinner fa-spin mr-1.5 text-[#244C40]"></i>Loading notifications…</p>
-                    ) : (notifCtx?.notifications || []).length === 0 && notifCtx?.loadError ? (
-                      <div className="p-4 text-xs text-rose-700 text-center">{notifCtx.loadError}<button type="button" onClick={notifCtx.refreshNotifications} className="block mx-auto mt-2 font-bold text-[#244C40] underline">Try again</button></div>
-                    ) : (notifCtx?.notifications || []).length === 0 ? (
-                      <p className="p-4 text-xs text-[#718078] text-center">No notifications yet.</p>
-                    ) : (
-                      (notifCtx?.notifications || []).slice(0, 8).map((n) => (
-                        <button
-                          key={n.id}
-                          type="button"
-                          onClick={() => {
-                            if (!n.read) notifCtx?.markRead?.(n.id);
-                            setNotifOpen(false);
-                            if (n.data?.path && String(n.data.path).startsWith('/staff-dashboard')) {
-                              navigate(n.data.path);
-                            }
-                          }}
-                          className={`w-full text-left px-4 py-2.5 hover:bg-[#F6F4EC] transition-colors ${!n.read ? 'bg-[#F8FAF9]' : ''}`}
-                        >
-                          <p className="text-xs font-bold text-[#26352F]">{n.title}</p>
-                          <p className="text-[11px] text-[#58685F] line-clamp-2 mt-0.5">{n.message}</p>
-                        </button>
-                      ))
-                    )}
-                    {notifCtx?.hasMore && (
-                      <button type="button" onClick={notifCtx.loadMore} disabled={notifCtx.loadingMore} className="w-full min-h-10 px-4 text-xs font-bold text-[#244C40] hover:bg-[#F6F4EC] disabled:text-[#8D9B93]">
-                        {notifCtx.loadingMore ? 'Loading…' : 'Load older notifications'}
-                      </button>
-                    )}
-                  </div>
+              <NotificationPopover
+                isOpen={notifOpen}
+                onClose={() => setNotifOpen(false)}
+                anchorRef={notifRef}
+                id="staff-notification-panel"
+                ariaLabel="Notifications"
+                className="border-[#E5E9E3]"
+              >
+                <div className="px-4 py-2.5 border-b border-[#E5E9E3] flex items-center justify-between bg-[#FCFBF8] shrink-0">
+                  <span className="text-xs font-extrabold text-[#26352F]">Notifications</span>
+                  {(notifCtx?.unreadCount || 0) > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => notifCtx?.markAllRead?.()}
+                      className="text-[11px] font-bold text-[#244C40] hover:underline"
+                    >
+                      Mark all read
+                    </button>
+                  )}
                 </div>
-              )}
+                <div className="flex-1 min-h-0 sm:max-h-72 overflow-y-auto overscroll-contain divide-y divide-[#F0EFE9]">
+                  {(notifCtx?.notifications || []).length === 0 && notifCtx?.loading ? (
+                    <p className="p-4 text-xs text-[#58685F] text-center"><i className="fas fa-spinner fa-spin mr-1.5 text-[#244C40]"></i>Loading notifications…</p>
+                  ) : (notifCtx?.notifications || []).length === 0 && notifCtx?.loadError ? (
+                    <div className="p-4 text-xs text-rose-700 text-center">{notifCtx.loadError}<button type="button" onClick={notifCtx.refreshNotifications} className="block mx-auto mt-2 font-bold text-[#244C40] underline">Try again</button></div>
+                  ) : (notifCtx?.notifications || []).length === 0 ? (
+                    <p className="p-4 text-xs text-[#718078] text-center">No notifications yet.</p>
+                  ) : (
+                    (notifCtx?.notifications || []).slice(0, 8).map((n) => (
+                      <button
+                        key={n.id}
+                        type="button"
+                        onClick={() => {
+                          if (!n.read) notifCtx?.markRead?.(n.id);
+                          setNotifOpen(false);
+                          if (n.data?.path && String(n.data.path).startsWith('/staff-dashboard')) {
+                            navigate(n.data.path);
+                          }
+                        }}
+                        className={`w-full text-left px-4 py-2.5 hover:bg-[#F6F4EC] transition-colors ${!n.read ? 'bg-[#F8FAF9]' : ''}`}
+                      >
+                        <p className="text-xs font-bold text-[#26352F]">{n.title}</p>
+                        <p className="text-[11px] text-[#58685F] line-clamp-2 mt-0.5">{n.message}</p>
+                      </button>
+                    ))
+                  )}
+                  {notifCtx?.hasMore && (
+                    <button type="button" onClick={notifCtx.loadMore} disabled={notifCtx.loadingMore} className="w-full min-h-10 px-4 text-xs font-bold text-[#244C40] hover:bg-[#F6F4EC] disabled:text-[#8D9B93]">
+                      {notifCtx.loadingMore ? 'Loading…' : 'Load older notifications'}
+                    </button>
+                  )}
+                </div>
+              </NotificationPopover>
             </div>
 
             {!isLoading && teams.length > 0 && (

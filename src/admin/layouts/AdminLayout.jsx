@@ -6,6 +6,7 @@ import { useToast } from '../../components/Toast.jsx';
 import { PageTransition } from '../../components/PageTransition.jsx';
 import { ModuleAccentBar } from '../../components/ModuleAccentBar.jsx';
 import { AppSidebar } from '../../components/AppSidebar.jsx';
+import { NotificationPopover } from '../../components/NotificationPopover.jsx';
 import { useSidebarState } from '../../hooks/useSidebarState.js';
 import { AdminScopeProvider } from '../../context/AdminScopeContext.jsx';
 import { AdminAccessProvider, useAdminAccess } from '../../context/AdminAccessContext.jsx';
@@ -33,7 +34,7 @@ import {
   Settings,
   KeyRound,
   Menu,
-  MessageCircle,
+  Bell,
   ChevronRight,
 } from 'lucide-react';
 
@@ -110,17 +111,22 @@ const ADMIN_NAV_CATEGORIES = [
 // a fabricated "Dr. Sarah Mitchell requested payout of ₹5,600"), never
 // backed by anything real. Now reads the same real notifications feed
 // (NotificationsContext) every other role's layout uses.
-function NotificationPanel({ isOpen, onClose, notifications, onMarkAllRead, onMarkRead, hasMore, loadMore, loading, loadingMore, loadError, onRetry }) {
+function NotificationPanel({ isOpen, onClose, anchorRef, notifications, onMarkAllRead, onMarkRead, hasMore, loadMore, loading, loadingMore, loadError, onRetry }) {
   const unread = notifications.filter(n => !n.read).length;
 
-  if (!isOpen) return null;
   return (
-    <div id="admin-notification-panel" role="dialog" aria-label="Notifications" className="fixed right-2 top-[4.5rem] w-full sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[20rem] max-w-[20rem] bg-white rounded-2xl border border-slate-200 shadow-xl z-[60] animate-fade-in overflow-hidden overflow-y-auto">
-      <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center">
+    <NotificationPopover
+      isOpen={isOpen}
+      onClose={onClose}
+      anchorRef={anchorRef}
+      id="admin-notification-panel"
+      ariaLabel="Notifications"
+    >
+      <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center shrink-0 bg-white">
         <h3 className="font-bold text-slate-800 text-sm">Alerts {unread > 0 && <span className="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full ml-1">{unread}</span>}</h3>
         {unread > 0 && <button onClick={onMarkAllRead} className="text-xs text-aubergine-600 font-bold hover:underline">Mark all read</button>}
       </div>
-      <div className="divide-y divide-slate-50 max-h-80 overflow-y-auto">
+      <div className="divide-y divide-slate-50 flex-1 min-h-0 sm:max-h-80 overflow-y-auto overscroll-contain">
         {loading && notifications.length === 0 && (
           <p className="text-sm text-slate-500 text-center py-8"><i className="fas fa-spinner fa-spin mr-2 text-forest-600"></i>Loading notifications…</p>
         )}
@@ -159,10 +165,10 @@ function NotificationPanel({ isOpen, onClose, notifications, onMarkAllRead, onMa
           </div>
         )}
       </div>
-      <div className="px-5 py-3 border-t border-slate-100">
+      <div className="px-5 py-3 border-t border-slate-100 shrink-0 bg-white">
         <button onClick={onClose} className="w-full text-xs text-center text-slate-400 hover:text-aubergine-600 font-medium transition-colors">Close</button>
       </div>
-    </div>
+    </NotificationPopover>
   );
 }
 
@@ -187,15 +193,6 @@ function AdminLayoutInner() {
   const [notifOpen, setNotifOpen]         = useState(false);
   const notifRef = useRef(null);
   const [dynamicCrumbs, setDynamicCrumbs] = useState({});
-
-  React.useEffect(() => {
-    if (!notifOpen) return undefined;
-    const closeOnOutsidePointer = event => {
-      if (!notifRef.current?.contains(event.target)) setNotifOpen(false);
-    };
-    document.addEventListener('pointerdown', closeOnOutsidePointer);
-    return () => document.removeEventListener('pointerdown', closeOnOutsidePointer);
-  }, [notifOpen]);
 
   const handleLogout = () => {
     logout();
@@ -237,7 +234,7 @@ function AdminLayoutInner() {
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <ModuleAccentBar color={DEFAULT_ACCENT} className="rounded-none" />
         {/* Topbar */}
-        <header className="h-16 border-b border-[#E5E9E3] flex items-center justify-between px-3 sm:px-4 md:px-6 shrink-0 bg-white/95 backdrop-blur-md">
+        <header className="h-16 border-b border-[#E5E9E3] flex items-center justify-between px-3 sm:px-4 md:px-6 shrink-0 bg-white/95 backdrop-blur-md relative z-40">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button 
               onClick={() => setDrawerOpen(true)} 
@@ -272,21 +269,23 @@ function AdminLayoutInner() {
             <FacilityScopeSelector />
 
             {/* Notifications */}
-            <div className="relative" ref={notifRef}>
+            <div className="relative">
               <button
+                ref={notifRef}
+                type="button"
                 onClick={() => setNotifOpen(!notifOpen)}
                 aria-label="Notifications"
                 aria-expanded={notifOpen}
                 aria-controls="admin-notification-panel"
                 className="relative w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-slate-50 border border-slate-200 text-slate-600 hover:bg-[#EBF1EE] hover:text-[#244C40] transition-colors flex items-center justify-center">
-                <MessageCircle className="w-4 h-4" />
+                <Bell className="w-4 h-4" strokeWidth={2} />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white">
-                    {unreadCount}
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white">
+                    {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
               </button>
-              <NotificationPanel isOpen={notifOpen} onClose={() => setNotifOpen(false)} notifications={notifications} onMarkAllRead={markAllRead} onMarkRead={markRead} hasMore={hasMore} loadMore={loadMore} loading={notificationsLoading} loadingMore={loadingMore} loadError={notificationsError} onRetry={refreshNotifications} />
+              <NotificationPanel isOpen={notifOpen} onClose={() => setNotifOpen(false)} anchorRef={notifRef} notifications={notifications} onMarkAllRead={markAllRead} onMarkRead={markRead} hasMore={hasMore} loadMore={loadMore} loading={notificationsLoading} loadingMore={loadingMore} loadError={notificationsError} onRetry={refreshNotifications} />
             </div>
 
             {/* Admin Avatar */}

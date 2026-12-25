@@ -10,6 +10,7 @@ import { PatientCarePassModal } from '../../components/PatientCarePassModal.jsx'
 import { DataErrorBanner } from '../../components/DataErrorBanner.jsx';
 import { ModuleAccentBar } from '../../components/ModuleAccentBar.jsx';
 import { AppSidebar } from '../../components/AppSidebar.jsx';
+import { NotificationPopover } from '../../components/NotificationPopover.jsx';
 import { useSidebarState } from '../../hooks/useSidebarState.js';
 import AiChatWidget from '../../tools/AiChatWidget.jsx';
 import {
@@ -29,7 +30,7 @@ import {
   Eye,
   EyeOff,
   Menu,
-  MessageCircle,
+  Bell,
   QrCode,
   ChevronRight,
   ChevronDown,
@@ -79,7 +80,7 @@ const BOTTOM_TABS = [
   { name: 'Home', icon: Home, path: '/patient-dashboard' },
   { name: 'Find Care', icon: Stethoscope, path: '/patient-dashboard/find-doctor' },
   { name: 'Visits', icon: CalendarCheck, path: '/patient-dashboard/appointments' },
-  { name: 'Health', icon: Activity, path: '/patient-dashboard/tracking' },
+  { name: 'Rx', icon: Pill, path: '/patient-dashboard/prescriptions' },
   { name: 'Profile', icon: UserCircle, path: '/patient-dashboard/profile' },
 ];
 
@@ -95,7 +96,7 @@ function timeAgo(iso) {
   return `${days} day${days === 1 ? '' : 's'} ago`;
 }
 
-function NotificationsPanel({ notifications, onMarkAllRead, onMarkRead, onClose, panelRef, navigate, hasMore, loadMore, loading, loadingMore, loadError, onRetry }) {
+function NotificationsPanel({ isOpen, anchorRef, notifications, onMarkAllRead, onMarkRead, onClose, navigate, hasMore, loadMore, loading, loadingMore, loadError, onRetry }) {
   const unread = notifications.filter(n => !n.read).length;
 
   const handleNotificationClick = (n) => {
@@ -124,10 +125,14 @@ function NotificationsPanel({ notifications, onMarkAllRead, onMarkRead, onClose,
   };
 
   return (
-    <div id="patient-notification-panel" ref={panelRef} role="dialog" aria-label="Notifications"
-      className="absolute right-0 top-full mt-2 w-full sm:w-[20rem] max-w-[20rem] bg-white rounded-2xl shadow-2xl border border-slate-200 z-[60] overflow-hidden overflow-y-auto"
-      style={{ animation: 'slideUp 0.2s ease-out' }}>
-      <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50">
+    <NotificationPopover
+      isOpen={isOpen}
+      onClose={onClose}
+      anchorRef={anchorRef}
+      id="patient-notification-panel"
+      ariaLabel="Notifications"
+    >
+      <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50 shrink-0">
         <h3 className="font-bold text-slate-800 text-sm flex items-center gap-2">
           Notifications
           {unread > 0 && <span className="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">{unread}</span>}
@@ -137,7 +142,7 @@ function NotificationsPanel({ notifications, onMarkAllRead, onMarkRead, onClose,
           <button onClick={onClose} aria-label="Close notifications panel" className="text-slate-500 hover:text-slate-600 ml-1"><i className="fas fa-xmark"></i></button>
         </div>
       </div>
-      <div className="max-h-80 overflow-y-auto divide-y divide-slate-50">
+      <div className="flex-1 min-h-0 sm:max-h-80 overflow-y-auto overscroll-contain divide-y divide-slate-50">
         {loading && notifications.length === 0 && (
           <p className="text-sm text-slate-500 text-center py-8"><i className="fas fa-spinner fa-spin mr-2 text-forest-600"></i>Loading notifications…</p>
         )}
@@ -164,7 +169,9 @@ function NotificationsPanel({ notifications, onMarkAllRead, onMarkRead, onClose,
               </div>
               <div className="flex-1 min-w-0">
                 <p className={`text-sm font-bold text-slate-800 ${!n.read ? '' : 'text-slate-600'}`}>{n.title}</p>
-                <p className="text-xs text-slate-500 truncate">{n.message}</p>
+                <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed mt-0.5">
+                  {String(n.message || '').replace(/\b(Dr\.\s*)+/gi, 'Dr. ')}
+                </p>
                 <p className="text-[10px] text-slate-500 mt-0.5">{timeAgo(n.created_at)}</p>
               </div>
               {!n.read && <div className="w-2 h-2 bg-aubergine-500 rounded-full mt-2 flex-shrink-0"></div>}
@@ -184,7 +191,7 @@ function NotificationsPanel({ notifications, onMarkAllRead, onMarkRead, onClose,
           </div>
         )}
       </div>
-    </div>
+    </NotificationPopover>
   );
 }
 
@@ -215,19 +222,7 @@ function PatientLayout() {
   const [sidebarCollapsed, toggleSidebarCollapse] = useSidebarState('healnari_sidebar_collapsed');
   const [notifOpen, setNotifOpen] = useState(false);
   const [carePassOpen, setCarePassOpen] = useState(false);
-  const notifRef = useRef(null);
   const notifBtnRef = useRef(null);
-
-  // Close notification panel on outside click
-  useEffect(() => {
-    const handler = (e) => {
-      if (notifRef.current && !notifRef.current.contains(e.target) && !notifBtnRef.current?.contains(e.target)) {
-        setNotifOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
 
   // Close mobile sidebar on route change
   useEffect(() => { setMobileSidebarOpen(false); }, [location.pathname]);
@@ -297,7 +292,7 @@ function PatientLayout() {
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <ModuleAccentBar color={DEFAULT_ACCENT} className="rounded-none" />
         {/* Topbar */}
-        <header className="h-16 border-b border-[#E5E9E3] bg-white/95 backdrop-blur-md flex items-center justify-between px-3 sm:px-4 md:px-6 shrink-0">
+        <header className="h-16 border-b border-[#E5E9E3] bg-white/95 backdrop-blur-md flex items-center justify-between px-3 sm:px-4 md:px-6 shrink-0 relative z-40">
           {/* Mobile hamburger */}
           <button
             aria-label="Open navigation menu"
@@ -350,35 +345,35 @@ function PatientLayout() {
             <div className="relative">
               <button
                 ref={notifBtnRef}
+                type="button"
                 aria-label="Open notifications"
                 aria-expanded={notifOpen}
                 aria-controls="patient-notification-panel"
                 onClick={() => setNotifOpen(!notifOpen)}
                 className="relative w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:bg-[#EBF1EE] hover:text-[#244C40] transition-colors flex items-center justify-center"
               >
-                <MessageCircle className="w-4 h-4" strokeWidth={2} />
+                <Bell className="w-4 h-4" strokeWidth={2} />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-rose-500 text-white rounded-full border-2 border-white text-[9px] font-black flex items-center justify-center">
-                    {unreadCount}
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 bg-rose-500 text-white rounded-full border-2 border-white text-[9px] font-black flex items-center justify-center">
+                    {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
               </button>
-              {notifOpen && (
-                <NotificationsPanel
-                  notifications={notifications}
-                  onMarkAllRead={markAllRead}
-                  onMarkRead={markRead}
-                  onClose={() => setNotifOpen(false)}
-                  panelRef={notifRef}
-                  navigate={navigate}
-                  hasMore={hasMore}
-                  loadMore={loadMore}
-                  loading={notificationsLoading}
-                  loadingMore={loadingMore}
-                  loadError={notificationsError}
-                  onRetry={refreshNotifications}
-                />
-              )}
+              <NotificationsPanel
+                isOpen={notifOpen}
+                anchorRef={notifBtnRef}
+                notifications={notifications}
+                onMarkAllRead={markAllRead}
+                onMarkRead={markRead}
+                onClose={() => setNotifOpen(false)}
+                navigate={navigate}
+                hasMore={hasMore}
+                loadMore={loadMore}
+                loading={notificationsLoading}
+                loadingMore={loadingMore}
+                loadError={notificationsError}
+                onRetry={refreshNotifications}
+              />
             </div>
 
             {/* Profile */}

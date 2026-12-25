@@ -639,21 +639,21 @@ function DoctorAppointments() {
       </div>
 
       {/* Top Clinical KPI Overview Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 mb-4">
         {[
-          { label: 'Waiting', value: waitingPatients.length, color: 'text-amber-600', bg: 'bg-amber-50/50 border-amber-200/70', icon: 'fa-hourglass-half', iconColor: 'text-amber-300' },
-          { label: 'In Consultation', value: activeConsultation ? 1 : 0, color: 'text-emerald-700', bg: 'bg-emerald-50/50 border-emerald-200/70', icon: 'fa-stethoscope', iconColor: 'text-emerald-300' },
-          { label: 'Next Patient', value: nextPatient ? nextPatient.token : 'None', color: 'text-aubergine-700', bg: 'bg-aubergine-50/50 border-aubergine-200/70', icon: 'fa-user-check', iconColor: 'text-aubergine-300' },
-          { label: 'Delay', value: currentDelayMinutes > 0 ? `+${currentDelayMinutes}m` : '0m', color: currentDelayMinutes > 0 ? 'text-rose-600' : 'text-slate-700', bg: 'bg-slate-50 border-slate-200', icon: 'fa-clock', iconColor: 'text-slate-300' },
-          { label: 'Completed Today', value: completedToday.length, color: 'text-slate-700', bg: 'bg-slate-50 border-slate-200', icon: 'fa-circle-check', iconColor: 'text-slate-300' },
-          { label: 'Requests', value: requests.length, color: 'text-rose-600', bg: 'bg-rose-50/50 border-rose-200/70', icon: 'fa-inbox', iconColor: 'text-rose-300' },
+          { label: 'Waiting', value: waitingPatients.length, color: 'text-amber-600', bg: 'bg-amber-50/50 border-amber-200/70', icon: 'fa-hourglass-half', iconColor: 'text-amber-400' },
+          { label: 'In Consultation', value: activeConsultation ? 1 : 0, color: 'text-emerald-700', bg: 'bg-emerald-50/50 border-emerald-200/70', icon: 'fa-stethoscope', iconColor: 'text-emerald-400' },
+          { label: 'Next Patient', value: nextPatient ? nextPatient.token : 'None', color: 'text-aubergine-700', bg: 'bg-aubergine-50/50 border-aubergine-200/70', icon: 'fa-user-check', iconColor: 'text-aubergine-400' },
+          { label: 'Delay', value: currentDelayMinutes > 0 ? `+${currentDelayMinutes}m` : '0m', color: currentDelayMinutes > 0 ? 'text-rose-600' : 'text-slate-700', bg: 'bg-slate-50 border-slate-200', icon: 'fa-clock', iconColor: 'text-slate-400' },
+          { label: 'Completed Today', value: completedToday.length, color: 'text-slate-700', bg: 'bg-slate-50 border-slate-200', icon: 'fa-circle-check', iconColor: 'text-slate-400' },
+          { label: 'Requests', value: requests.length, color: 'text-rose-600', bg: 'bg-rose-50/50 border-rose-200/70', icon: 'fa-inbox', iconColor: 'text-rose-400' },
         ].map(s => (
-          <div key={s.label} className={`${s.bg} rounded-2xl border p-4 shadow-xs hover:shadow-sm transition-all relative overflow-hidden group`}>
-            <div className="relative z-10">
-              <div className={`text-2xl font-black ${s.color} font-mono tracking-tight`}>{s.value}</div>
-              <div className="text-[11px] text-slate-500 font-bold mt-0.5 uppercase tracking-wider">{s.label}</div>
+          <div key={s.label} className={`${s.bg} rounded-2xl border p-3.5 sm:p-4 shadow-2xs hover:shadow-xs transition-all relative overflow-hidden group`}>
+            <div className="relative z-10 pr-6">
+              <div className={`text-xl sm:text-2xl font-black ${s.color} font-mono tracking-tight leading-none`}>{s.value}</div>
+              <div className="text-[10.5px] sm:text-[11px] text-slate-500 font-bold mt-1.5 uppercase tracking-wide leading-tight">{s.label}</div>
             </div>
-            <i className={`fas ${s.icon} absolute -right-2 -bottom-2 text-5xl ${s.iconColor} opacity-40 group-hover:scale-105 transition-transform duration-300`}></i>
+            <i className={`fas ${s.icon} pointer-events-none absolute right-2.5 bottom-2.5 text-2xl sm:text-3xl ${s.iconColor} opacity-25 group-hover:scale-105 transition-transform duration-300`}></i>
           </div>
         ))}
       </div>
@@ -741,66 +741,76 @@ function DoctorAppointments() {
       {/* Main Tabs Container */}
       <div className="bg-white/90 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6">
         {/* Navigation Tabs */}
-        <div className="p-2 border-b border-slate-200 bg-slate-50/50 flex flex-wrap gap-2">
+        <div className="p-2 border-b border-slate-200 bg-slate-50/60 grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 sm:gap-2">
           {[
-            ['queue',    'Live Queue', queue.length],
-            ['upcoming', 'Upcoming', upcoming.length],
-            ['requests', 'New Requests', requests.length],
-            ['past',     'Completed & History', past.length],
-          ].map(([key, label, count]) => (
+            ['queue',    'Live Queue', 'Live Queue', queue.length],
+            ['upcoming', 'Upcoming', 'Upcoming', upcoming.length],
+            ['requests', 'New Requests', 'Requests', requests.length],
+            ['past',     'Completed & History', 'Completed', past.length],
+          ].map(([key, label, shortLabel, count]) => (
             <button key={key} onClick={() => setTab(key)}
-              className={`px-5 py-2.5 text-sm font-bold rounded-xl transition-all flex items-center gap-2 ${
-                tab === key 
-                  ? 'bg-white text-aubergine-800 shadow-sm ring-1 ring-slate-200/70' 
-                  : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100/60'
+              className={`px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-between sm:justify-center gap-2 min-w-0 ${
+                tab === key
+                  ? 'bg-white text-[#244C40] shadow-xs ring-1 ring-[#C8D9CE]'
+                  : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100/70'
               }`}>
-              {label}
-              <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
-                tab === key ? 'bg-aubergine-100 text-aubergine-700' : 'bg-slate-200 text-slate-600'
+              <span className="truncate sm:hidden">{shortLabel}</span>
+              <span className="hidden sm:inline">{label}</span>
+              <span className={`text-[10px] font-black px-2 py-0.5 rounded-full shrink-0 ${
+                tab === key ? 'bg-[#EBF1EE] text-[#244C40]' : 'bg-slate-200/80 text-slate-600'
               }`}>{count}</span>
             </button>
           ))}
         </div>
 
         {/* Filters & Delay Broadcast Toolbar */}
-        <div className="p-4 border-b border-slate-100 flex flex-col gap-3 bg-white">
-          <div className="flex flex-col lg:flex-row gap-4 justify-between items-center">
-            <div className="flex flex-col sm:flex-row gap-3 flex-1 w-full max-w-2xl">
+        <div className="p-3.5 sm:p-4 border-b border-slate-100 flex flex-col gap-3 bg-white">
+          <div className="flex flex-col lg:flex-row gap-2.5 sm:gap-3 justify-between items-stretch lg:items-center">
+            <div className="flex flex-col sm:flex-row gap-2.5 flex-1 w-full lg:max-w-2xl">
               <div className="relative flex-1 group">
-                <i className="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-aubergine-500 transition-colors"></i>
+                <i className="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs group-focus-within:text-[#244C40] transition-colors"></i>
                 <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search patient name or token..."
-                  className="w-full border border-slate-200 rounded-xl pl-11 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-aubergine-300 bg-slate-50/50 focus:bg-white transition-all shadow-inner" />
+                  className="w-full border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#244C40]/15 focus:border-[#244C40] bg-slate-50/50 focus:bg-white transition-all" />
               </div>
               {tab === 'upcoming' && (
-                <div className="relative group min-w-[160px]">
-                  <i className="fas fa-calendar absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-aubergine-500 transition-colors z-10"></i>
-                  <input type="date" value={upcomingDateFilter} onChange={e => setUpcomingDateFilter(e.target.value)} className="w-full border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-aubergine-300 bg-slate-50/50 focus:bg-white transition-all shadow-inner" />
+                <div className="relative group sm:min-w-[160px]">
+                  <i className="fas fa-calendar absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs group-focus-within:text-[#244C40] transition-colors z-10"></i>
+                  <input type="date" value={upcomingDateFilter} onChange={e => setUpcomingDateFilter(e.target.value)} className="w-full border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#244C40]/15 focus:border-[#244C40] bg-slate-50/50 focus:bg-white transition-all" />
                 </div>
               )}
-              <div className="relative group min-w-[160px]">
-                <i className="fas fa-filter absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-aubergine-500 transition-colors z-10"></i>
-                <select value={modeFilter} onChange={e => setModeFilter(e.target.value)} className="w-full border border-slate-200 rounded-xl pl-10 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-aubergine-300 bg-slate-50/50 focus:bg-white transition-all appearance-none cursor-pointer">
+              <div className="hidden sm:block relative group min-w-[156px]">
+                <i className="fas fa-filter absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs group-focus-within:text-[#244C40] transition-colors z-10"></i>
+                <select value={modeFilter} onChange={e => setModeFilter(e.target.value)} className="w-full border border-slate-200 rounded-xl pl-9 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#244C40]/15 focus:border-[#244C40] bg-slate-50/50 focus:bg-white transition-all appearance-none cursor-pointer">
                   <option value="All Modes">All Formats</option>
                   <option value="Video">Video Consult</option>
                   <option value="Clinic">In-Clinic Visit</option>
                 </select>
-                <i className="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs"></i>
+                <i className="fas fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs"></i>
               </div>
             </div>
 
-            {/* Contextual Bulk Actions */}
-            <div className="relative w-full sm:w-auto" ref={actionsMenuRef}>
-              <button 
+            {/* Mobile side-by-side Format + Bulk Actions row */}
+            <div className="grid grid-cols-2 gap-2 sm:block relative w-full sm:w-auto" ref={actionsMenuRef}>
+              <div className="sm:hidden relative group">
+                <i className="fas fa-filter absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px] z-10"></i>
+                <select value={modeFilter} onChange={e => setModeFilter(e.target.value)} className="w-full border border-slate-200 rounded-xl pl-8 pr-7 py-2.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#244C40]/15 focus:border-[#244C40] bg-slate-50/50 focus:bg-white transition-all appearance-none cursor-pointer">
+                  <option value="All Modes">All Formats</option>
+                  <option value="Video">Video</option>
+                  <option value="Clinic">In-Clinic</option>
+                </select>
+                <i className="fas fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-[10px]"></i>
+              </div>
+              <button
                 onClick={() => setShowActionsMenu(!showActionsMenu)}
                 disabled={selectedIds.length === 0}
-                className={`w-full sm:w-auto font-bold px-5 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition-all ${
-                  selectedIds.length > 0 
-                    ? 'bg-slate-800 hover:bg-slate-900 text-white shadow-md cursor-pointer' 
+                className={`w-full sm:w-auto font-bold px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 transition-all ${
+                  selectedIds.length > 0
+                    ? 'bg-slate-800 hover:bg-slate-900 text-white shadow-md cursor-pointer'
                     : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
                 }`}
               >
-                Bulk Actions {selectedIds.length > 0 ? `(${selectedIds.length})` : ''} 
-                <i className={`fas fa-chevron-down text-[10px] transition-transform ${showActionsMenu ? 'rotate-180' : ''}`}></i>
+                <span className="truncate">Bulk Actions{selectedIds.length > 0 ? ` (${selectedIds.length})` : ''}</span>
+                <i className={`fas fa-chevron-down text-[10px] transition-transform shrink-0 ${showActionsMenu ? 'rotate-180' : ''}`}></i>
               </button>
               {showActionsMenu && selectedIds.length > 0 && (
                 <div className="absolute right-0 top-full mt-2 w-full sm:w-64 bg-white rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 animate-fade-in origin-top-right">
@@ -845,30 +855,33 @@ function DoctorAppointments() {
 
           {/* ── Contextual Delay Broadcast Toolbar (Live Queue tab only) ── */}
           {tab === 'queue' && (
-            <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-slate-100 mt-1">
-              <div className="flex items-center gap-1.5 text-[11px] font-black text-slate-500 uppercase tracking-widest">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 pt-2.5 border-t border-slate-100">
+              <div className="flex items-center gap-1.5 text-[11px] font-black text-slate-500 uppercase tracking-wider shrink-0">
                 <i className="fas fa-clock-rotate-left text-amber-500"></i>
                 Notify Delay:
               </div>
-              {[10, 20, 30].map(mins => (
-                <button
-                  key={mins}
-                  onClick={() => sendDelayBroadcast(mins)}
-                  disabled={waitingPatients.length === 0 || !!delayBroadcastLoading}
-                  className={`flex items-center gap-1.5 text-[11px] font-bold px-3.5 py-1.5 rounded-xl border transition-all ${
-                    waitingPatients.length > 0
-                      ? 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100 hover:border-amber-400 hover:-translate-y-0.5 cursor-pointer shadow-2xs'
-                      : 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed opacity-60'
-                  }`}
-                >
-                  {delayBroadcastLoading === mins ? (
-                    <i className="fas fa-spinner fa-spin text-[10px]"></i>
-                  ) : (
-                    <i className="fas fa-broadcast-tower text-[10px]"></i>
-                  )}
-                  +{mins} Min Delay
-                </button>
-              ))}
+              <div className="grid grid-cols-3 sm:flex gap-2 w-full sm:w-auto">
+                {[10, 20, 30].map(mins => (
+                  <button
+                    key={mins}
+                    onClick={() => sendDelayBroadcast(mins)}
+                    disabled={waitingPatients.length === 0 || !!delayBroadcastLoading}
+                    className={`flex items-center justify-center gap-1.5 text-[11px] font-bold px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-xl border transition-all whitespace-nowrap ${
+                      waitingPatients.length > 0
+                        ? 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100 hover:border-amber-400 cursor-pointer shadow-2xs'
+                        : 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed opacity-70'
+                    }`}
+                  >
+                    {delayBroadcastLoading === mins ? (
+                      <i className="fas fa-spinner fa-spin text-[10px]"></i>
+                    ) : (
+                      <i className="fas fa-broadcast-tower text-[10px]"></i>
+                    )}
+                    <span className="sm:hidden">+{mins}m</span>
+                    <span className="hidden sm:inline">+{mins} Min Delay</span>
+                  </button>
+                ))}
+              </div>
               <span className="text-[11px] text-slate-400 font-medium ml-1">
                 {waitingPatients.length > 0 ? (
                   <>Broadcasts to all <strong className="text-amber-700 font-bold">{waitingPatients.length}</strong> waiting patient(s)</>

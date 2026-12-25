@@ -74,8 +74,8 @@ const THEMES = {
     primaryDeep: '#162E27',
     tint: '#EBF1EE',
     ring: 'rgba(36,76,64,0.22)',
-    label: 'HealNari Care Assistant',
-    greeting: "Hi! I'm HealNari AI — ask me about specialists, conditions, PCOS, hormone health, or how the platform works.",
+    label: 'Nari Care Assistant',
+    greeting: "Hi! I'm Nari AI — ask me about specialists, conditions, PCOS, hormone health, or how the platform works.",
     discoveryChips: [
       '📄 Upload & Analyze Report',
       '🔍 Find a PCOS specialist',
@@ -92,12 +92,12 @@ const THEMES = {
     label: 'Your Care Companion',
   },
   doctor: {
-    primary: '#1e293b',       /* slate-800 — clinical dark */
-    primaryDeep: '#0f172a',   /* slate-900 */
+    primary: '#244C40',
+    primaryDeep: '#162E27',
     tint: '#EBF1EE',
     ring: 'rgba(36,76,64,0.22)',
-    label: 'AI Copilot',
-    greeting: "Hello, Doctor. I can summarize charts, draft notes, check interactions, or query clinical guidelines.",
+    label: 'Clinical Intelligence',
+    greeting: "Hello, Doctor. I'm Nari AI. I can summarize charts, draft notes, check interactions, or query clinical guidelines.",
   },
 };
 
@@ -469,7 +469,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
     {
       id: 'welcome',
       role: 'assistant',
-      text: theme.greeting || "Hello! I'm your HealNari AI Care Companion. Ask me about PCOS symptoms, lab reports, hormonal nutrition, or cycle tracking.",
+      text: theme.greeting || "Hello! I'm Nari AI, your care companion. Ask me about PCOS symptoms, lab reports, hormonal nutrition, or cycle tracking.",
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
@@ -505,9 +505,9 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
 
       if (data?.status === 'paywall') {
         setPaywallData(data.paywallData || {
-          title: 'Unlock HealNari AI Assistant',
+          title: 'Unlock Nari AI Assistant',
           description: 'You have reached your free monthly AI allowance. Upgrade to continue your personalized health companion.',
-          planName: context === 'doctor' ? 'Doctor AI Pro' : 'HealNari AI Premium',
+          planName: context === 'doctor' ? 'Doctor AI Pro' : 'Nari AI Premium',
           features: [
             'Unlimited AI Health Companion questions',
             'Full clinical tool integrations',
@@ -667,10 +667,10 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
   }, [isDashboardRoute]);
 
   const bottomClass = isOpen
-    ? 'bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))] md:bottom-8'
+    ? 'inset-x-2 top-[calc(0.5rem+env(safe-area-inset-top,0px))] bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))] sm:inset-auto sm:right-5 md:right-6 sm:bottom-8'
     : isDashboardRoute
-      ? 'bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:bottom-8'
-      : (isScrolled ? 'bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:bottom-8' : 'bottom-5 md:bottom-8');
+      ? 'right-2 sm:right-5 md:right-6 bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:bottom-8'
+      : (isScrolled ? 'right-2 sm:right-5 md:right-6 bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:bottom-8' : 'right-2 sm:right-5 md:right-6 bottom-5 md:bottom-8');
 
   useEffect(() => {
     setPortalRoot(document.body);
@@ -678,7 +678,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
 
   const content = (
     <div
-      className={`fixed ${bottomClass} right-2 sm:right-5 md:right-6 z-[60] flex flex-col items-end pointer-events-none transition-[bottom] duration-150`}
+      className={`fixed ${bottomClass} ${isOpen ? 'z-[95]' : 'z-[60]'} flex flex-col items-end pointer-events-none transition-[bottom] duration-150`}
       style={{
         '--primary': theme.primary,
         '--primary-deep': theme.primaryDeep,
@@ -715,52 +715,46 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
 
       {/* CHAT PANEL */}
       <div
-        className={`transition-all duration-300 origin-bottom-right ${
-          isOpen ? 'pointer-events-auto mb-4 opacity-100' : 'pointer-events-none opacity-0 absolute bottom-0 right-0 scale-95'
+        className={`transition-all duration-300 origin-bottom-right w-full sm:w-auto ${
+          isOpen ? 'pointer-events-auto flex-1 min-h-0 flex flex-col opacity-100 sm:flex-none sm:mb-4' : 'pointer-events-none opacity-0 absolute bottom-0 right-0 scale-95'
         }`}
       >
         <div
-          className={`w-[calc(100vw-1rem)] sm:w-[410px] h-[calc(100dvh-4rem-env(safe-area-inset-bottom,0px))] sm:h-[600px] max-h-[calc(100dvh-4rem-env(safe-area-inset-bottom,0px))] sm:max-h-[calc(100dvh-120px)] bg-white/95 backdrop-blur-2xl rounded-[1.5rem] sm:rounded-[2rem] shadow-[0_25px_60px_rgba(22,46,39,0.22)] flex flex-col overflow-hidden border border-[#E5E9E3] ${
+          className={`w-full h-full sm:w-[410px] sm:h-[600px] sm:max-h-[calc(100dvh-120px)] bg-white rounded-[1.5rem] sm:rounded-[2rem] shadow-[0_24px_60px_rgba(22,46,39,0.24)] flex flex-col overflow-hidden border border-[#DCE5DF] ${
             isOpen ? 'hn-panel-open' : ''
           }`}
         >
-          {/* Header — robot icon for all contexts, dark slate for doctor, purple for others */}
-          <div className="hn-header relative px-4 pt-3 pb-4 sm:px-5 sm:pt-4 sm:pb-5 shrink-0 overflow-hidden shadow-md">
-            <div className="flex items-center justify-between relative z-10">
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <div className={`w-10 h-10 rounded-2xl overflow-hidden flex items-center justify-center border ${
-                    isDoctor ? 'bg-white/10 border-white/20' : 'bg-white border-white/70'
-                  }`}>
-                    {isDoctor ? (
-                      <i className="fas fa-robot text-[18px] text-forest-300" aria-hidden="true" />
-                    ) : (
-                      <img src="/images/my-care-doctor.jpg" alt="" aria-hidden="true" className="w-full h-full object-cover object-center" />
-                    )}
+          {/* Header — robot icon for all contexts, dark slate for doctor, forest green for others */}
+          <div className="hn-header relative px-4 py-3.5 sm:px-5 sm:py-4 shrink-0 overflow-hidden rounded-t-[1.4rem] sm:rounded-t-[1.9rem]">
+            <div className="flex items-center justify-between gap-2 relative z-10">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="relative shrink-0">
+                  <div className="w-10 h-10 rounded-2xl overflow-hidden flex items-center justify-center border bg-white border-white/70">
+                    <img src="/images/my-care-doctor.jpg" alt="" aria-hidden="true" className="w-full h-full object-cover object-center" />
                   </div>
-                  <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 border-2 border-white rounded-full" />
+                  <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 border-2 border-[#244C40] rounded-full" />
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="hn-display font-bold text-white text-[15px] tracking-tight leading-none">
-                      {isDoctor ? 'AI Copilot' : 'HealNari AI'}
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="hn-display font-bold text-white text-[15px] tracking-tight leading-none whitespace-nowrap">
+                      Nari AI
                     </h3>
-                    <span className="bg-white/20 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-full border border-white/20">
+                    <span className="bg-white/15 text-white/95 text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full border border-white/20 whitespace-nowrap leading-none">
                       {currentPlanName}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 mt-1">
-                    <p className="hn-body text-[11px] font-semibold text-white/80 flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                    <p className="hn-body text-[11px] font-medium text-white/85 flex items-center gap-1.5 leading-none">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                       {isDoctor ? 'Clinical Intelligence' : isPatient ? 'Your Care Companion' : theme.label}
                     </p>
                     {remainingUses !== null && (
-                      <span className={`text-[9.5px] font-bold px-2 py-0.2 rounded-full ${
+                      <span className={`text-[9.5px] font-bold px-2 py-0.5 rounded-full leading-none ${
                         remainingUses > 5
-                          ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/30'
+                          ? 'bg-emerald-400/20 text-emerald-100 border border-emerald-400/30'
                           : remainingUses > 0
-                          ? 'bg-amber-400/25 text-amber-200 border border-amber-400/40'
-                          : 'bg-rose-400/30 text-rose-200 border border-rose-400/40'
+                          ? 'bg-amber-400/25 text-amber-100 border border-amber-400/40'
+                          : 'bg-rose-400/30 text-rose-100 border border-rose-400/40'
                       }`}>
                         {remainingUses} uses left
                       </span>
@@ -768,13 +762,13 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 shrink-0">
                 {messages.length > 2 && (
                   <button
                     onClick={() => { triggerHaptic('light'); setMessages([messages[0]]); setSaveConfirm(null); setSavedNotes(new Set()); }}
                     title="Clear Conversation"
                     aria-label="Clear conversation"
-                    className="w-10 h-10 flex items-center justify-center rounded-xl text-white/80 hover:text-white hover:bg-white/20 transition-colors"
+                    className="w-9 h-9 flex items-center justify-center rounded-xl text-white/80 hover:text-white hover:bg-white/20 transition-colors"
                   >
                     <RotateCcw className="w-4 h-4" />
                   </button>
@@ -782,19 +776,23 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                 <button
                   onClick={() => { triggerHaptic('light'); setIsOpen(false); }}
                   aria-label="Minimize chat"
-                  className="w-10 h-10 flex items-center justify-center rounded-xl text-white/90 hover:bg-white/20 transition-colors focus:outline-none"
+                  className="w-9 h-9 flex items-center justify-center rounded-xl text-white/90 hover:bg-white/20 transition-colors focus:outline-none"
                 >
                   <ChevronDown size={20} />
                 </button>
               </div>
             </div>
-            <PulseLine color="#ffffff" opacity={0.25} />
+            <PulseLine color="#ffffff" opacity={0.12} />
           </div>
 
+          {/* Single clean clinical disclaimer — patient/landing only */}
           {!isDoctor && (
-            <p className="px-4 py-2 bg-amber-50 border-b border-amber-100 text-[10px] leading-snug text-amber-900">
-              AI-generated information is for education and does not replace advice from a qualified clinician.
-            </p>
+            <div className="px-4 py-2 bg-[#F8F5EC] border-b border-[#EAE3CE] shrink-0 flex items-center gap-2">
+              <i className="fas fa-shield-heart text-[#8B6B2E] text-[11px] flex-shrink-0" />
+              <p className="hn-body text-[10.5px] font-medium text-[#5E4A22] leading-snug">
+                Educational assistant only — not a substitute for diagnosis or emergency care.
+              </p>
+            </div>
           )}
 
           {/* Doctor: page context + patient strip under header */}
@@ -814,16 +812,6 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                   </div>
                 </>
               )}
-            </div>
-          )}
-
-          {/* Clinical Governance Banner — patient/landing only */}
-          {!isDoctor && (
-            <div className="px-4 py-2 bg-aubergine-50/80 border-b border-aubergine-100 shrink-0 flex items-center gap-2">
-              <i className="fas fa-shield-heart text-aubergine-600 text-xs flex-shrink-0" />
-              <p className="hn-body text-[10.5px] font-medium text-aubergine-900 leading-snug">
-                Educational care assistant. Not a substitute for direct medical diagnosis or emergency care.
-              </p>
             </div>
           )}
 
@@ -877,7 +865,7 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                           isDoctor ? 'text-forest-700' : 'text-aubergine-700'
                         }`}>
                           <i className={`fas ${isDoctor ? 'fa-wand-magic-sparkles text-forest-500' : 'fa-stethoscope text-aubergine-500'}`} />
-                          {isDoctor ? 'AI Copilot' : 'HealNari Care Intelligence'}
+                          {isDoctor ? 'Nari Clinical Intelligence' : 'Nari Care Intelligence'}
                         </div>
 
                         {status && (
@@ -976,8 +964,8 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
             {isPatient && messages.length <= 1 && (
               <div className="mt-2 px-0.5 pb-2">
                 <p className="text-[10px] font-black text-aubergine-400 uppercase tracking-wider mb-2">
-                  <i className={`fas ${patPageCtx?.icon} text-aubergine-400 mr-1 text-[9px]`} />
-                  {patPageCtx?.label} â€” Ask Me
+                  <i className={`fas ${patPageCtx?.icon} text-aubergine-400 mr-1.5 text-[9px]`} />
+                  {patPageCtx?.label} — Ask Me
                 </p>
                 <div className="grid grid-cols-2 gap-1.5">
                   {patActions.map((action, i) => (
@@ -1093,30 +1081,30 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
           {/* INPUT FORM */}
           <div className="p-2.5 sm:p-3 bg-white border-t border-slate-100 shrink-0">
             {/* Quick tool pill bar above input */}
-            <div className="flex items-center gap-1.5 mb-2 overflow-x-auto no-scrollbar py-0.5">
+            <div className="flex items-center gap-1.5 mb-2 overflow-x-auto no-scrollbar py-1">
               <button
                 type="button"
                 onClick={() => { triggerHaptic('light'); setReportModalOpen(true); }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-gradient-to-r from-forest-50 to-forest-50 hover:from-forest-100 hover:to-forest-100 text-forest-800 border border-forest-200 transition-all shrink-0 active:scale-95 shadow-2xs group"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#EEF4F0] hover:bg-[#E1ECE5] text-[#244C40] border border-[#CFE0D5] transition-all shrink-0 active:scale-95 group"
               >
-                <FileText size={12} className="text-forest-600 group-hover:scale-110 transition-transform" />
-                <span>Upload Report &amp; Next Steps</span>
-                <span className="text-[8.5px] bg-forest-200 text-forest-900 px-1 py-0.2 rounded font-black tracking-wider">TOOL</span>
+                <FileText size={13} className="text-[#244C40] shrink-0 group-hover:scale-105 transition-transform" />
+                <span className="leading-none">Upload Report &amp; Next Steps</span>
+                <span className="inline-flex items-center text-[8.5px] leading-none bg-[#D4E6DA] text-[#1A3B31] px-1.5 py-0.5 rounded-full font-black tracking-wider">TOOL</span>
               </button>
             </div>
 
             <form
               onSubmit={handleSend}
-              className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-full pl-2 pr-3 py-1.5 focus-within:ring-2 focus-within:ring-aubergine-500/20 focus-within:border-aubergine-600 transition-all"
+              className="hn-input-wrap flex items-center gap-2 bg-[#F6F7F5] border border-[#DCE3DE] rounded-full pl-2 pr-1.5 py-1.5 transition-all"
             >
               <button
                 type="button"
                 onClick={() => { triggerHaptic('light'); setReportModalOpen(true); }}
-                title="Upload &amp; Analyze Lab Report"
+                title="Upload & Analyze Lab Report"
                 aria-label="Upload and analyze lab report"
-                className="w-7 h-7 rounded-full flex items-center justify-center text-forest-600 hover:text-forest-800 hover:bg-forest-100/60 transition-all active:scale-95 shrink-0"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#244C40] hover:bg-[#E3ECE7] transition-all active:scale-95 shrink-0"
               >
-                <FileUp size={15} />
+                <FileUp size={16} />
               </button>
 
               <input
@@ -1125,28 +1113,28 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={
                   isQuotaExhausted
-                    ? `Monthly limit reached (${currentPlanName}). Upgrade to continue...`
+                    ? `Limit reached (${currentPlanName})`
                     : isDoctor
-                    ? "Ask clinical question or analyze patient case..."
-                    : "Ask about symptoms, reports, diet..."
+                    ? "Ask clinical question..."
+                    : "Ask about symptoms, reports..."
                 }
-                className="hn-body flex-1 bg-transparent border-none text-base sm:text-[13px] text-slate-800 placeholder-slate-400 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+                className="hn-body flex-1 min-w-0 bg-transparent border-none text-base sm:text-[13px] text-slate-800 placeholder-slate-400 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
                 disabled={isLoading || isQuotaExhausted}
               />
               <button
                 type="submit"
                 disabled={!input.trim() || isLoading || isQuotaExhausted}
                 aria-label="Send message"
-                className="hn-send w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-white transition-transform disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95 shadow-sm"
+                className="hn-send w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-white transition-transform disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95 shadow-sm"
               >
                 <ArrowUp size={16} strokeWidth={2.5} />
               </button>
             </form>
             <div className="flex items-center justify-between px-2 mt-2">
               <span className="hn-body text-[9.5px] font-medium text-slate-400 flex items-center gap-1">
-                <Lock size={10} className="text-emerald-500" /> Account-protected access
+                <Lock size={10} className="text-emerald-600" /> Account-protected access
               </span>
-              <span className="text-[9.5px] font-bold text-slate-400">Press Enter ↵</span>
+              <span className="hidden sm:inline text-[9.5px] font-bold text-slate-400">Press Enter ↵</span>
             </div>
             {/* Landing: sign-in boundary */}
             {context === 'landing' && (
@@ -1380,52 +1368,23 @@ Please evaluate this diagnostic report thoroughly and explain in clear, structur
         onMouseLeave={() => setIsHovering(false)}
       >
         <span className="hn-ring-pulse absolute inset-0 rounded-full pointer-events-none" />
-        {isLanding ? (
-          // Landing: pill-shaped "Ask HealNari" FAB
-          <button
-            onClick={() => { triggerHaptic('medium'); setIsOpen(true); }}
-            aria-label="Ask HealNari AI"
-            className="hn-toggle relative flex items-center gap-2.5 pl-4 pr-5 h-12 sm:h-14 rounded-full text-white shadow-[0_10px_25px_rgba(22,46,39,0.28)] transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none group"
-          >
-            <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center border border-white/30 shrink-0">
-              <Bot className={`w-4 h-4 transition-transform ${isHovering ? 'scale-110' : 'scale-100'}`} />
-            </div>
-            <span className="text-[13px] font-black tracking-tight whitespace-nowrap">Ask HealNari</span>
-            <span className="absolute -top-0.5 -right-0.5 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-emerald-400 border-2 border-white rounded-full shadow-xs" />
-          </button>
-        ) : isDoctor ? (
-          // Doctor: dark pill "Copilot" FAB
-          <button
-            onClick={() => { triggerHaptic('medium'); setIsOpen(true); }}
-            aria-label="Open AI Copilot"
-            className="hn-toggle relative flex items-center gap-2 pl-3.5 pr-4 h-12 sm:h-14 rounded-full text-white shadow-[0_10px_30px_rgba(15,23,42,0.4)] transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none"
-          >
-            <div className="w-7 h-7 rounded-xl bg-forest-500/25 flex items-center justify-center border border-forest-400/30 shrink-0">
-              <Bot className={`w-4 h-4 text-[#9FBAA9] ${isHovering ? 'scale-110' : 'scale-100'} transition-transform`} />
-            </div>
-            <span className="text-[13px] font-black tracking-tight whitespace-nowrap">Copilot</span>
-            <span className="absolute -top-0.5 -right-0.5 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-emerald-400 border-2 border-white rounded-full shadow-xs" />
-          </button>
-        ) : (
-          // Patient: Forest Care AI FAB
-          <button
-            onClick={() => { triggerHaptic('medium'); setIsOpen(true); }}
-            aria-label="Open My Care AI"
-            className="hn-toggle relative flex items-center gap-2.5 pl-3.5 pr-4 h-12 sm:h-14 rounded-full text-white shadow-[0_10px_25px_rgba(22,46,39,0.28)] transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#244C40]"
-          >
-            <div className={`w-9 h-9 rounded-full bg-white border-2 border-white/80 shrink-0 overflow-hidden shadow-sm transition-transform ${isHovering ? 'scale-105' : 'scale-100'}`}>
-              <img
-                src="/images/my-care-doctor.jpg"
-                alt=""
-                aria-hidden="true"
-                className="w-full h-full object-cover object-center"
-                style={{ transform: 'scale(1.65)', objectPosition: 'center 38%' }}
-              />
-            </div>
-            <span className="text-[12px] sm:text-[13px] font-black tracking-tight whitespace-nowrap">My Care AI</span>
-            <span className="absolute -top-0.5 -right-0.5 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-emerald-400 border-2 border-white rounded-full shadow-xs" />
-          </button>
-        )}
+        <button
+          onClick={() => { triggerHaptic('medium'); setIsOpen(true); }}
+          aria-label="Open Nari AI"
+          className="hn-toggle relative flex items-center gap-2.5 pl-3.5 pr-4 h-12 sm:h-14 rounded-full text-white shadow-[0_10px_25px_rgba(22,46,39,0.28)] transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#244C40]"
+        >
+          <div className={`w-9 h-9 rounded-full bg-white border-2 border-white/80 shrink-0 overflow-hidden shadow-sm transition-transform ${isHovering ? 'scale-105' : 'scale-100'}`}>
+            <img
+              src="/images/my-care-doctor.jpg"
+              alt=""
+              aria-hidden="true"
+              className="w-full h-full object-cover object-center"
+              style={{ transform: 'scale(1.65)', objectPosition: 'center 38%' }}
+            />
+          </div>
+          <span className="text-[12px] sm:text-[13px] font-black tracking-tight whitespace-nowrap">Nari AI</span>
+          <span className="absolute -top-0.5 -right-0.5 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-emerald-400 border-2 border-white rounded-full shadow-xs" />
+        </button>
       </div>
 
       <AIUsageUpgradeModal

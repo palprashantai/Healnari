@@ -1871,10 +1871,14 @@ export class AppointmentsService {
     }
 
     // 5. Notify patient that they are being called
+    const calledDoctorName =
+      String(user.profile.full_name || 'Your doctor')
+        .replace(/^(Dr\.?\s*)+/i, '')
+        .trim() || 'Your doctor';
     await this.notifications.create(candidate.patient_id, {
       type: 'appointment_called',
       title: 'Doctor Ready: Join Consultation Now',
-      message: `Dr. ${user.profile.full_name} is ready for your consultation. Please tap to join your room immediately.`,
+      message: `Dr. ${calledDoctorName} is ready for your consultation. Please tap to join your room immediately.`,
       data: {
         appointmentId: candidate.id,
         calleeRole: ProfileRole.PATIENT,
@@ -2395,7 +2399,10 @@ export class AppointmentsService {
     }
 
     const patientIds = [...new Set(waitingList.map((p) => p.patient_id))];
-    const docName = user.profile.full_name || 'Specialist';
+    const docName =
+      String(user.profile.full_name || 'Specialist')
+        .replace(/^(Dr\.?\s*)+/i, '')
+        .trim() || 'Specialist';
     const message = `Dear Patient, Dr. ${docName} is running approximately ${delayMinutes} minutes behind schedule. We apologize for the wait and appreciate your patience. Your token will be called as soon as possible.`;
 
     await Promise.all(
@@ -3029,11 +3036,15 @@ export class AppointmentsService {
       for (const row of claimed || []) {
         const c = candidates.get(row.id);
         if (!c) continue;
+        const delayDocName =
+          String(doctorNameById.get(c.doctorId) || 'Your doctor')
+            .replace(/^(Dr\.?\s*)+/i, '')
+            .trim() || 'Your doctor';
         this.notifications
           .create(c.patientId, {
             type: 'appointment_delayed',
             title: 'Consultation Schedule Update',
-            message: `Dr. ${doctorNameById.get(c.doctorId) || 'Your doctor'} is running approximately ${Math.round(c.delayMinutes)} minutes behind schedule for your ${c.scheduledTime} appointment. Thank you for your patience; we will notify you when your consultation begins.`,
+            message: `Dr. ${delayDocName} is running approximately ${Math.round(c.delayMinutes)} minutes behind schedule for your ${c.scheduledTime} appointment. Thank you for your patience; we will notify you when your consultation begins.`,
             idempotencyKey: `apt_delay_${row.id}_${today}`,
             data: {
               appointmentId: row.id,
