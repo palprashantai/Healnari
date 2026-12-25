@@ -53,9 +53,15 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   async handleConnection(client: Socket) {
     client.data.history = [] as AiChatMessage[];
 
-    const token = client.handshake.auth?.token || client.handshake.query?.token;
+    // Only accept tokens from handshake auth payload (avoid query-string leakage in logs).
+    const token = client.handshake.auth?.token;
     if (typeof token === 'string' && token) {
-      client.data.user = await this.resolveUser(token);
+      const resolved = await this.resolveUser(token);
+      if (resolved?.profile?.status === 'Suspended') {
+        client.disconnect(true);
+        return;
+      }
+      client.data.user = resolved;
     } else {
       client.data.user = null;
     }
@@ -85,7 +91,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @ConnectedSocket() client: Socket,
   ) {
     try {
-      const { message } = data;
+      const { message, context } = data;
       if (!message || typeof message !== 'string' || !message.trim()) {
         return;
       }
@@ -114,6 +120,8 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         message: message.trim(),
         history,
         user,
+        // Public landing widget must always use the free LANDING agent, even for signed-in users.
+        agentType: context === 'landing' ? 'LANDING' : undefined,
         onEvent: (event) => {
           if (event.type === 'tool_start') {
             client.emit('tool_activity', {

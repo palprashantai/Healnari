@@ -62,6 +62,8 @@ export class DoctorsService {
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
     if (!user.profile.kyc_verified)
       throw new ForbiddenException(ERROR_MESSAGES.DOCTOR_NOT_VERIFIED);
+    if (user.profile.status && user.profile.status !== 'Active')
+      throw new ForbiddenException('Doctor account is not active.');
   }
 
   async search(q?: string, specialty?: string, page = 1, limit = 20): Promise<{ data: any[]; pagination: { page: number; limit: number; total: number; totalPages: number } }> {

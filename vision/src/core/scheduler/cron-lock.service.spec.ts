@@ -150,4 +150,38 @@ describe('CronLockService — Distributed PostgreSQL Advisory Locking', () => {
       expect.any(Object),
     );
   });
+
+  it('clears localRunningJobs when distributed lease claim fails so subsequent runs succeed', async () => {
+    supabaseMock.admin.rpc
+      .mockResolvedValueOnce({ data: null, error: { message: 'RPC timeout' } })
+      .mockResolvedValueOnce({ data: true, error: null })
+      .mockResolvedValueOnce({ data: true, error: null });
+
+    const task = jest.fn().mockResolvedValue('ok');
+
+    const first = await cronLockService.runWithLock('flaky_lease_job', task);
+    expect(first.executed).toBe(false);
+    expect(task).not.toHaveBeenCalled();
+
+    const second = await cronLockService.runWithLock('flaky_lease_job', task);
+    expect(second.executed).toBe(true);
+    expect(task).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears localRunningJobs when distributed lease is held by another node', async () => {
+    supabaseMock.admin.rpc
+      .mockResolvedValueOnce({ data: false, error: null })
+      .mockResolvedValueOnce({ data: true, error: null })
+      .mockResolvedValueOnce({ data: true, error: null });
+
+    const task = jest.fn().mockResolvedValue('ok');
+
+    const first = await cronLockService.runWithLock('busy_lease_job', task);
+    expect(first.executed).toBe(false);
+    expect(task).not.toHaveBeenCalled();
+
+    const second = await cronLockService.runWithLock('busy_lease_job', task);
+    expect(second.executed).toBe(true);
+    expect(task).toHaveBeenCalledTimes(1);
+  });
 });

@@ -9,6 +9,7 @@ import { openPrescriptionPrintWindow, openLifestylePlanPrintWindow } from '../..
 import { apiFetch } from '../../lib/apiClient.js';
 import { AIButton } from '../../components/AiButton.jsx';
 import { RxInstructionsDisplay } from '../../components/RxInstructionsDisplay.jsx';
+import { WhatsAppShareButton } from '../../components/WhatsAppShareButton.jsx';
 
 /* ─── AI Food & Drug Safety Modal ────────────── */
 function AiDrugSafetyModal({ rx, onClose }) {
@@ -879,6 +880,12 @@ function PatientPrescriptions() {
                         className="min-h-11 bg-aubergine-50 hover:bg-aubergine-100 text-aubergine-700 font-bold px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm shadow-sm transition-colors border border-aubergine-200 flex items-center justify-center gap-1.5">
                         <i className="fas fa-download"></i> Medical Rx PDF
                       </button>
+                      <WhatsAppShareButton
+                        type="prescription"
+                        resourceId={rx.id}
+                        label="WhatsApp"
+                        className="min-h-11 inline-flex items-center justify-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm shadow-sm transition-colors border border-emerald-200 disabled:opacity-50"
+                      />
                       {(() => {
                         try {
                           if (rx.instructions && rx.instructions.startsWith('{')) {

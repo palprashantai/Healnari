@@ -27,6 +27,7 @@ import { CommunicationsModule } from '@/modules/communications/communications.mo
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
 import { PushSubscriptionsModule } from '@/modules/push-subscriptions/push-subscriptions.module';
 import { LeadsModule } from '@/modules/leads/leads.module';
+import { WhatsAppModule } from '@/modules/whatsapp/whatsapp.module';
 
 @Module({
   imports: [
@@ -56,6 +57,7 @@ import { LeadsModule } from '@/modules/leads/leads.module';
     NotificationsModule,
     PushSubscriptionsModule,
     LeadsModule,
+    WhatsAppModule,
   ],
   controllers: [AppController],
   providers: [

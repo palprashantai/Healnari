@@ -84,6 +84,8 @@ export class PatientsService {
     this.requireDoctor(user);
     if (!user.profile.kyc_verified)
       throw new ForbiddenException(ERROR_MESSAGES.DOCTOR_NOT_VERIFIED);
+    if (user.profile.status && user.profile.status !== 'Active')
+      throw new ForbiddenException('Doctor account is not active.');
   }
 
   /** Verified-doctor role alone used to be treated as "may reach any

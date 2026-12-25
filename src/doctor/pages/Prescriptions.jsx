@@ -9,6 +9,7 @@ import { apiFetch } from '../../lib/apiClient.js';
 import { openPrescriptionPrintWindow, openLifestylePlanPrintWindow } from '../../lib/prescriptionPrint.js';
 import { AiButton } from '../../components/AiButton.jsx';
 import { RxInstructionsDisplay } from '../../components/RxInstructionsDisplay.jsx';
+import { WhatsAppShareButton } from '../../components/WhatsAppShareButton.jsx';
 
 function PatientPicker({ patients, value, onSelect }) {
   const [open, setOpen] = useState(false);
@@ -2855,6 +2856,11 @@ function DoctorPrescriptions() {
                   className="text-xs font-bold text-aubergine-600 border border-aubergine-200 px-4 py-2 rounded-xl hover:bg-aubergine-50 transition-colors flex items-center gap-1.5">
                   <i className="fas fa-paper-plane"></i> Resend to Patient
                 </button>
+                <WhatsAppShareButton
+                  type="prescription"
+                  resourceId={rx.id}
+                  label="Share via WhatsApp"
+                />
                 {rx.refillRequested && (
                   <button onClick={() => setRefillTarget(rx)}
                     className="text-xs font-bold bg-amber-500 text-white px-4 py-2 rounded-xl hover:bg-amber-600 transition-colors flex items-center gap-1.5">

@@ -174,8 +174,8 @@ export class DoctorsCronService {
           timeZone: 'Asia/Kolkata',
         }).format(new Date());
 
-        // Safe update: Sets cancellation_reason instead of overwriting clinical notes,
-        // and explicitly excludes 'In Progress' sessions.
+        // Only auto-archive unpaid stale Requested/Waiting consultations so we never
+        // silently cancel a paid Waiting appointment without initiating a refund.
         const { data: staleApts, error } = await this.supabase.admin
           .from('appointments')
           .update({
@@ -184,6 +184,7 @@ export class DoctorsCronService {
           })
           .lt('scheduled_date', todayStr)
           .in('status', ['Waiting', 'Requested'])
+          .is('payment_id', null)
           .select('id');
 
         if (error) {

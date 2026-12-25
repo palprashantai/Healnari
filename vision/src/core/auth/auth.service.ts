@@ -533,7 +533,20 @@ export class AuthService {
   }
 
   async uploadAvatar(user: AuthUser, file: Express.Multer.File) {
-    const ext = (file.originalname.split('.').pop() || 'jpg').toLowerCase();
+    const MIME_TO_EXT: Record<string, string> = {
+      'image/jpeg': 'jpg',
+      'image/jpg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp',
+      'image/gif': 'gif',
+    };
+    const ext = MIME_TO_EXT[String(file.mimetype || '').toLowerCase()];
+    if (!ext) {
+      throw new BadRequestException({
+        message: 'Unsupported image format. Please upload JPG, PNG, WebP, or GIF.',
+        errorCode: ERROR_CODES.BAD_REQUEST,
+      });
+    }
     const path = `${user.id}/avatar.${ext}`;
 
     const { error: uploadError } = await this.supabase.admin.storage

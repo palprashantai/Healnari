@@ -47,6 +47,7 @@ import {
 import { NotificationsService } from '@/modules/notifications/services/notifications.service';
 import { AiService } from '@/modules/ai/services/ai.service';
 import { EmailService } from '@/core/email/email.service';
+import { WhatsAppService } from '@/modules/whatsapp/whatsapp.service';
 import { FXRateService } from '@/core/fx/fx-rate.service';
 import { CronLockService } from '@/core/scheduler/cron-lock.service';
 import {
@@ -68,6 +69,7 @@ export class AppointmentsService {
     private readonly email: EmailService,
     private readonly fxRateService: FXRateService,
     @Optional() private readonly cronLock?: CronLockService,
+    @Optional() private readonly whatsapp?: WhatsAppService,
   ) {}
 
   private async executeLocked(name: string, fn: () => Promise<any>) {
@@ -701,6 +703,7 @@ export class AppointmentsService {
         reschedule_reason: body.reason || null,
       })
       .eq('id', id)
+      .eq('status', appointment.status)
       .select(
         '*, patient:profiles!appointments_patient_id_fkey(full_name, avatar_url, email), doctor:profiles!appointments_doctor_id_fkey(full_name, avatar_url, email)',
       )
@@ -1068,6 +1071,7 @@ export class AppointmentsService {
       .from('appointments')
       .update(updatePayload)
       .eq('id', id)
+      .eq('status', appointment.status)
       .select(
         '*, patient:profiles!appointments_patient_id_fkey(full_name, avatar_url), doctor:profiles!appointments_doctor_id_fkey(full_name, avatar_url)',
       )
@@ -1270,12 +1274,31 @@ export class AppointmentsService {
         },
       });
 
-      // Send approval/payment request email to patient
+      // Send approval/payment request email (+ non-PHI WhatsApp link) to patient
       const { data: patientProfile } = await this.supabase.admin
         .from('profiles')
-        .select('email, full_name')
+        .select('email, phone, full_name')
         .eq('id', appointment.patient_id)
         .maybeSingle();
+      if (this.whatsapp?.isReady && patientProfile?.phone) {
+        const payUrl = this.email.getUrl(
+          '/patient-dashboard/appointments?tab=action_required',
+        );
+        const aptAny = appointment as any;
+        const feeLabel =
+          aptAny.fee != null
+            ? `${aptAny.currency || 'INR'} ${aptAny.fee}`
+            : 'your consultation fee';
+        void this.whatsapp
+          .sendPaymentLink({
+            phone: patientProfile.phone,
+            patientName: patientProfile.full_name || 'Patient',
+            doctorName: appointment.doctorName || 'Your doctor',
+            amountLabel: feeLabel,
+            paymentUrl: payUrl,
+          })
+          .catch(() => {});
+      }
       if (patientProfile?.email) {
         this.email
           .sendTemplateEmail({
@@ -1887,6 +1910,22 @@ export class AppointmentsService {
       },
     });
 
+    if (this.whatsapp?.isReady) {
+      void (async () => {
+        const { data: pat } = await this.supabase.admin
+          .from('profiles')
+          .select('phone, full_name')
+          .eq('id', candidate.patient_id)
+          .maybeSingle();
+        if (pat?.phone) {
+          await this.whatsapp!.sendText(
+            pat.phone,
+            `Hi ${pat.full_name || 'there'}, Dr. ${calledDoctorName} is ready for your consultation on HealNari. Please join now:\n${this.email.getUrl('/patient-dashboard/appointments')}`,
+          );
+        }
+      })().catch(() => {});
+    }
+
     return this.list(user);
   }
 
@@ -2294,12 +2333,9 @@ export class AppointmentsService {
       return (await this.withNames([appointment]))[0];
     }
 
-    if (
-      appointment.status === AppointmentStatus.DONE ||
-      appointment.status === AppointmentStatus.CANCELLED
-    ) {
+    if (appointment.status !== AppointmentStatus.UPCOMING) {
       throw new BadRequestException(
-        `Cannot check in for an appointment that is already ${appointment.status.toLowerCase()}.`,
+        `Cannot check in for an appointment in status '${appointment.status}'. Only confirmed upcoming appointments can check in.`,
       );
     }
 
@@ -2342,6 +2378,7 @@ export class AppointmentsService {
         check_in_status: CheckInStatus.CHECKED_IN,
       })
       .eq('id', id)
+      .eq('status', AppointmentStatus.UPCOMING)
       .select(
         '*, patient:profiles!appointments_patient_id_fkey(full_name, avatar_url), doctor:profiles!appointments_doctor_id_fkey(full_name, avatar_url)',
       )
@@ -2869,7 +2906,7 @@ export class AppointmentsService {
         )
         .is('reminder_sent_at', null)
         .select(
-          'id, patient_id, doctor_id, scheduled_time, type, patient:profiles!appointments_patient_id_fkey(full_name, email)',
+          'id, patient_id, doctor_id, scheduled_time, type, patient:profiles!appointments_patient_id_fkey(full_name, email, phone)',
         );
 
       if (claimError || !claimed?.length) return;
@@ -2901,6 +2938,19 @@ export class AppointmentsService {
               },
             })
             .catch(() => {});
+
+          if (this.whatsapp?.isReady && apt.patient?.phone) {
+            void this.whatsapp
+              .sendAppointmentReminder({
+                phone: apt.patient.phone,
+                patientName: apt.patient.full_name || 'Patient',
+                doctorName: doctorNameById.get(apt.doctor_id) || 'Your doctor',
+                date: 'today',
+                time: apt.scheduled_time,
+                joinUrl: this.email.getUrl('/patient-dashboard/appointments'),
+              })
+              .catch(() => {});
+          }
 
           if (apt.patient?.email) {
             this.email

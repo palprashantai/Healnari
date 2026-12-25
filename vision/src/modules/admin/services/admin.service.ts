@@ -546,7 +546,7 @@ export class AdminService {
             .in('status', ['Paid', 'paid', 'success', 'Success', 'active']),
         ),
         this.supabase.admin
-          .from('doctor_payouts')
+          .from('payouts')
           .select('amount, currency')
           .eq('status', 'Pending'),
         applyWindow(
@@ -3325,12 +3325,30 @@ export class AdminService {
       : null;
 
     let cfRefundId: string | null = null;
+    const deterministicRefundId = payment?.id
+      ? `rf_auto_${payment.id}`
+      : `rf_req_${refundId}`;
+
+    // Already refunded by cron or another request — keep idempotent and reconcile request row
+    if (payment?.status === 'Refunded') {
+      const { data: reconciled } = await this.supabase.admin
+        .from('refund_requests')
+        .update({
+          status: 'Processed',
+          cf_refund_id: payment.txn_ref || null,
+        })
+        .eq('id', refundId)
+        .eq('status', 'Pending')
+        .select()
+        .maybeSingle();
+      return reconciled || refund;
+    }
 
     if (payment?.cf_order_id) {
       const result = await this.cashfree.createRefund(
         payment.cf_order_id,
         Number(refund.amount),
-        `rf-${randomUUID()}`,
+        deterministicRefundId,
         refund.reason,
       );
       if (result.refund_status === 'FAILED') {
@@ -3338,18 +3356,34 @@ export class AdminService {
           `Cashfree refund failed: ${result.refund_arn || result.refund_status}`,
         );
       }
-      cfRefundId = result.cf_refund_id ? String(result.cf_refund_id) : null;
+      cfRefundId = result.cf_refund_id ? String(result.cf_refund_id) : deterministicRefundId;
       await this.supabase.admin
         .from('payments')
-        .update({ status: 'Refunded' })
+        .update({
+          status: 'Refunded',
+          txn_ref: cfRefundId,
+          refund_amount: Number(refund.amount),
+          refund_currency: payment.paid_currency || payment.currency || 'INR',
+        })
         .eq('id', payment.id);
     } else if (payment) {
       // No gateway order to refund against (e.g. a doctor-recorded cash
       // charge) — this confirms the admin handled it out-of-band.
       await this.supabase.admin
         .from('payments')
-        .update({ status: 'Refunded' })
+        .update({
+          status: 'Refunded',
+          refund_amount: Number(refund.amount),
+          refund_currency: payment.paid_currency || payment.currency || 'INR',
+        })
         .eq('id', payment.id);
+    }
+
+    if (payment?.appointment_id) {
+      await this.supabase.admin
+        .from('appointments')
+        .update({ refund_processed_at: new Date().toISOString() })
+        .eq('id', payment.appointment_id);
     }
 
     const { data: updated } = await this.supabase.admin
@@ -3359,8 +3393,18 @@ export class AdminService {
         cf_refund_id: cfRefundId,
       })
       .eq('id', refundId)
+      .eq('status', 'Pending')
       .select()
       .maybeSingle();
+
+    if (!updated) {
+      const { data: latest } = await this.supabase.admin
+        .from('refund_requests')
+        .select()
+        .eq('id', refundId)
+        .maybeSingle();
+      return latest || refund;
+    }
 
     this.writeAudit(
       admin,

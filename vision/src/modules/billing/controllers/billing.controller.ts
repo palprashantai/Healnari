@@ -172,8 +172,8 @@ export class BillingController {
     @Headers('x-webhook-timestamp') timestamp?: string,
     @Req() req?: Request,
   ) {
-    const isProduction = process.env.NODE_ENV === 'production';
-    const requiresSignature = isProduction || this.cashfreeService.isConfigured;
+    const isDev = process.env.NODE_ENV === 'development';
+    const requiresSignature = !isDev || this.cashfreeService.isConfigured;
 
     if (requiresSignature && (!signature || !timestamp)) {
       throw new UnauthorizedException(
@@ -198,14 +198,11 @@ export class BillingController {
 
     const orderId = body?.data?.order?.order_id || body?.order_id;
     if (orderId) {
+      // Allow transient gateway/DB failures to return 5xx so Cashfree retries delivery.
       if (orderId.startsWith('ai_sub_') || orderId.startsWith('ai_topup_')) {
-        await this.aiSubscriptionService
-          .reconcileSubscriptionOrder(orderId)
-          .catch(() => {});
+        await this.aiSubscriptionService.reconcileSubscriptionOrder(orderId);
       } else {
-        await this.billingService
-          .reconcileCashfreeOrder(orderId)
-          .catch(() => {});
+        await this.billingService.reconcileCashfreeOrder(orderId);
       }
     }
     return { ok: true };

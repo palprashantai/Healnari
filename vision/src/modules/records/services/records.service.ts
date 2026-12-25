@@ -6,10 +6,12 @@ import {
   Logger,
   NotFoundException,
   OnModuleInit,
+  Optional,
 } from '@nestjs/common';
 import { createHash, randomUUID } from 'crypto';
 import { SupabaseService } from '@/core/supabase/supabase.service';
 import { NotificationsService } from '@/modules/notifications/services/notifications.service';
+import { WhatsAppService } from '@/modules/whatsapp/whatsapp.service';
 import { ProfileRole } from '@/shared/interfaces/profile.interface';
 import { AuthUser } from '@/core/decorators/current-user.decorator';
 import { ERROR_MESSAGES, ERROR_CODES } from '@/core/constants/errors.constant';
@@ -83,6 +85,7 @@ export class RecordsService implements OnModuleInit {
     private readonly supabase: SupabaseService,
     private readonly notifications: NotificationsService,
     private readonly email: EmailService,
+    @Optional() private readonly whatsapp?: WhatsAppService,
   ) {}
 
   async onModuleInit() {
@@ -125,6 +128,8 @@ export class RecordsService implements OnModuleInit {
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
     if (!user.profile.kyc_verified)
       throw new ForbiddenException(ERROR_MESSAGES.DOCTOR_NOT_VERIFIED);
+    if (user.profile.status && user.profile.status !== 'Active')
+      throw new ForbiddenException('Doctor account is not active.');
   }
 
   /** Verified-doctor role alone used to be treated as "may reach any
@@ -203,12 +208,11 @@ export class RecordsService implements OnModuleInit {
     }
 
     const head = rows[0];
+    const normalizedHash = typeof hash === 'string' ? hash.trim().toLowerCase() : '';
     const hashMatches =
-      !hash ||
-      (typeof head.signature_hash === 'string' &&
-        head.signature_hash
-          .toLowerCase()
-          .startsWith(hash.trim().toLowerCase()));
+      normalizedHash.length >= 8 &&
+      typeof head.signature_hash === 'string' &&
+      head.signature_hash.toLowerCase().startsWith(normalizedHash);
 
     const [{ data: doctor }, { data: patient }] = await Promise.all([
       head.doctor_id
@@ -1024,6 +1028,16 @@ export class RecordsService implements OnModuleInit {
           `Failed to notify patient about prescription ${groupId}: ${error?.message}`,
         );
       });
+
+    if (this.whatsapp?.isReady && patient?.phone) {
+      void this.whatsapp
+        .sendPrescriptionReady({
+          phone: patient.phone,
+          patientName: patient.full_name || 'Patient',
+          portalUrl: this.email.getUrl('/patient-dashboard/prescriptions'),
+        })
+        .catch(() => {});
+    }
 
     if (patient?.email) {
       const isLifestyleDoc =

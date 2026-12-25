@@ -6,6 +6,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -358,6 +359,7 @@ export class AiController {
 
   @Post('landing/chat')
   @Public()
+  @Throttle({ default: { limit: 15, ttl: 60000 } })
   @ApiOperation({
     summary:
       'Public Landing Page AI Assistant (Ask HealNari) - Zero Auth / Informational & Booking Guide',

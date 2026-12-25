@@ -7,12 +7,14 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { SupabaseService } from '@/core/supabase/supabase.service';
 import { CashfreeService } from '@/core/cashfree/cashfree.service';
 import { InvoiceService } from '@/modules/billing/services/invoice.service';
 import { NotificationsService } from '@/modules/notifications/services/notifications.service';
 import { EmailService } from '@/core/email/email.service';
+import { WhatsAppService } from '@/modules/whatsapp/whatsapp.service';
 import { AppointmentsService } from '@/modules/appointments/services/appointments.service';
 import { AppointmentStatus } from '@/shared/interfaces/appointment.interface';
 import { ProfileRole } from '@/shared/interfaces/profile.interface';
@@ -54,6 +56,7 @@ export class BillingService {
     private readonly appointmentsService: AppointmentsService,
     private readonly fxRateService: FXRateService,
     private readonly commissionService: CommissionService,
+    @Optional() private readonly whatsapp?: WhatsAppService,
   ) {}
 
   private async withNames(payments: any[]) {
@@ -555,18 +558,13 @@ export class BillingService {
       cf_order_id: cfOrderId,
     };
 
-    const { data: saved, error } = pending
-      ? await this.supabase.admin
-          .from('payments')
-          .update(row)
-          .eq('id', pending.id)
-          .select()
-          .maybeSingle()
-      : await this.supabase.admin
-          .from('payments')
-          .insert(row)
-          .select()
-          .maybeSingle();
+    // Never overwrite cf_order_id on an existing Pending row: if the patient
+    // completed an earlier order in another tab, its webhook must still find it.
+    const { data: saved, error } = await this.supabase.admin
+      .from('payments')
+      .insert(row)
+      .select()
+      .maybeSingle();
 
     if (error || !saved) {
       throw new InternalServerErrorException(
@@ -606,7 +604,14 @@ export class BillingService {
       .maybeSingle();
     if (!payment) return null;
 
-    if (payment.status === 'Paid') return (await this.withNames([payment]))[0];
+    if (
+      payment.status === 'Paid' ||
+      payment.status === 'Refunded' ||
+      payment.status === 'Refund Pending' ||
+      payment.status === 'Disputed'
+    ) {
+      return (await this.withNames([payment]))[0];
+    }
 
     const order = await this.cashfree.getOrder(cfOrderId);
 
@@ -665,7 +670,7 @@ export class BillingService {
           fx_rate_timestamp: new Date().toISOString(),
         })
         .eq('id', payment.id)
-        .neq('status', 'Paid')
+        .in('status', ['Pending', 'Failed'])
         .select()
         .maybeSingle();
 
@@ -794,6 +799,35 @@ export class BillingService {
         path: '/patient-dashboard/billing',
       },
     });
+
+    if (this.whatsapp?.isReady && payment.patient_id) {
+      void (async () => {
+        const [{ data: pat }, { data: apt }] = await Promise.all([
+          this.supabase.admin
+            .from('profiles')
+            .select('phone, full_name')
+            .eq('id', payment.patient_id)
+            .maybeSingle(),
+          payment.appointment_id
+            ? this.supabase.admin
+                .from('appointments')
+                .select('scheduled_date, scheduled_time')
+                .eq('id', payment.appointment_id)
+                .maybeSingle()
+            : Promise.resolve({ data: null }),
+        ]);
+        if (pat?.phone) {
+          await this.whatsapp!.sendBookingConfirmation({
+            phone: pat.phone,
+            patientName: pat.full_name || payment.patientName || 'Patient',
+            doctorName: payment.doctorName || 'Your doctor',
+            date: apt?.scheduled_date || 'your scheduled date',
+            time: apt?.scheduled_time || 'your scheduled time',
+            portalUrl: this.email.getUrl('/patient-dashboard/appointments'),
+          });
+        }
+      })().catch(() => {});
+    }
 
     if (payment.doctor_id) {
       void this.notifications.create(payment.doctor_id, {

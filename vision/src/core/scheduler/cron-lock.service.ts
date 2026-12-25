@@ -56,67 +56,67 @@ export class CronLockService {
     let renewalTimer: NodeJS.Timeout | undefined;
 
     try {
-      const { data, error } = await this.supabase.admin.rpc(
-        'claim_cron_job_lease',
-        {
-          p_job_name: jobName,
-          p_lease_owner: leaseOwner,
-          p_lease_seconds: this.leaseSeconds,
-        },
-      );
-
-      if (error) {
-        this.logger.error(
-          `[${jobName}] Could not claim distributed lease: ${error.message}`,
-        );
-        return { executed: false, error: new Error(error.message) };
-      }
-      if (data !== true) {
-        this.logger.debug(
-          `[${jobName}] Skipped: Distributed lease is held by another cluster instance.`,
-        );
-        return { executed: false };
-      }
-      leaseAcquired = true;
-    } catch (err: any) {
-      this.logger.error(
-        `[${jobName}] Distributed lease unavailable; refusing unsafe local-only execution: ${err?.message}`,
-      );
-      return { executed: false, error: err };
-    }
-
-    const startTime = Date.now();
-    this.logger.log(`[${jobName}] Started execution...`);
-    renewalTimer = setInterval(async () => {
-      if (renewalInFlight || !leaseAcquired) return;
-      renewalInFlight = true;
       try {
         const { data, error } = await this.supabase.admin.rpc(
-          'renew_cron_job_lease',
+          'claim_cron_job_lease',
           {
             p_job_name: jobName,
             p_lease_owner: leaseOwner,
             p_lease_seconds: this.leaseSeconds,
           },
         );
-        if (error || data !== true) {
+
+        if (error) {
+          this.logger.error(
+            `[${jobName}] Could not claim distributed lease: ${error.message}`,
+          );
+          return { executed: false, error: new Error(error.message) };
+        }
+        if (data !== true) {
+          this.logger.debug(
+            `[${jobName}] Skipped: Distributed lease is held by another cluster instance.`,
+          );
+          return { executed: false };
+        }
+        leaseAcquired = true;
+      } catch (err: any) {
+        this.logger.error(
+          `[${jobName}] Distributed lease unavailable; refusing unsafe local-only execution: ${err?.message}`,
+        );
+        return { executed: false, error: err };
+      }
+
+      const startTime = Date.now();
+      this.logger.log(`[${jobName}] Started execution...`);
+      renewalTimer = setInterval(async () => {
+        if (renewalInFlight || !leaseAcquired) return;
+        renewalInFlight = true;
+        try {
+          const { data, error } = await this.supabase.admin.rpc(
+            'renew_cron_job_lease',
+            {
+              p_job_name: jobName,
+              p_lease_owner: leaseOwner,
+              p_lease_seconds: this.leaseSeconds,
+            },
+          );
+          if (error || data !== true) {
+            leaseLost = true;
+            this.logger.error(
+              `[${jobName}] Distributed lease renewal failed${error?.message ? `: ${error.message}` : '.'}`,
+            );
+          }
+        } catch (err: any) {
           leaseLost = true;
           this.logger.error(
-            `[${jobName}] Distributed lease renewal failed${error?.message ? `: ${error.message}` : '.'}`,
+            `[${jobName}] Distributed lease renewal failed: ${err?.message}`,
           );
+        } finally {
+          renewalInFlight = false;
         }
-      } catch (err: any) {
-        leaseLost = true;
-        this.logger.error(
-          `[${jobName}] Distributed lease renewal failed: ${err?.message}`,
-        );
-      } finally {
-        renewalInFlight = false;
-      }
-    }, this.renewalIntervalMs);
-    renewalTimer.unref?.();
+      }, this.renewalIntervalMs);
+      renewalTimer.unref?.();
 
-    try {
       const result = await jobFn();
       const durationMs = Date.now() - startTime;
       if (leaseLost) {
@@ -151,9 +151,9 @@ export class CronLockService {
       this.updateLastRunAt(jobName).catch(() => {});
       return { executed: true, result, durationMs };
     } catch (err: any) {
-      const durationMs = Date.now() - startTime;
+      const durationMs = 0;
       this.logger.error(
-        `[${jobName}] Failed after ${durationMs}ms: ${err?.message}`,
+        `[${jobName}] Failed: ${err?.message}`,
         err?.stack,
       );
       this.logExecution({

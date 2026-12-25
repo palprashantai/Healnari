@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../components/Toast.jsx';
+import { WhatsAppShareButton } from '../../components/WhatsAppShareButton.jsx';
 import { ConfirmModal } from '../../components/Modal.jsx';
 import { PaymentModal } from '../../components/PaymentModal.jsx';
 import { useClinicData } from '../../context/ClinicDataContext.jsx';
@@ -255,7 +256,13 @@ function PatientBilling() {
                 </div>
               </div>
 
-              <div className="pt-1 flex justify-end">
+              <div className="pt-1 flex flex-col sm:flex-row sm:justify-end gap-2">
+                <WhatsAppShareButton
+                  type="invoice"
+                  resourceId={txn.id}
+                  label="Share Invoice on WhatsApp"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2.5 px-3.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition-colors disabled:opacity-50"
+                />
                 <button
                   onClick={() => downloadReceipt(txn)}
                   className="w-full sm:w-auto crm-btn-secondary text-xs font-bold py-2.5 flex items-center justify-center gap-1.5 touch-target text-aubergine-700 hover:text-aubergine-900"
@@ -307,10 +314,18 @@ function PatientBilling() {
                     </span>
                   </td>
                   <td className="text-right">
-                    <button onClick={() => downloadReceipt(txn)}
-                      className="text-aubergine-600 hover:text-aubergine-800 text-xs font-bold inline-flex items-center gap-1 hover:underline">
-                      <i className="fas fa-file-invoice"></i> Download
-                    </button>
+                    <div className="inline-flex items-center justify-end gap-3">
+                      <WhatsAppShareButton
+                        type="invoice"
+                        resourceId={txn.id}
+                        label="WhatsApp"
+                        compact
+                      />
+                      <button onClick={() => downloadReceipt(txn)}
+                        className="text-aubergine-600 hover:text-aubergine-800 text-xs font-bold inline-flex items-center gap-1 hover:underline">
+                        <i className="fas fa-file-invoice"></i> Download
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

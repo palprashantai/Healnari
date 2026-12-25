@@ -176,12 +176,20 @@ export class CommunicationsService {
                   doctorTitleName,
                 );
 
+                const safeHtmlBody = personalizedBody
+                  .replace(/&/g, '&amp;')
+                  .replace(/</g, '&lt;')
+                  .replace(/>/g, '&gt;')
+                  .replace(/"/g, '&quot;')
+                  .replace(/'/g, '&#39;')
+                  .replace(/\n/g, '<br>');
+
                 return this.email
                   .sendMail({
                     to: p.email,
                     subject: body.subject,
                     text: personalizedBody,
-                    html: `<p>${personalizedBody.replace(/\n/g, '<br>')}</p>`,
+                    html: `<p>${safeHtmlBody}</p>`,
                   })
                   .catch((err) =>
                     console.error(

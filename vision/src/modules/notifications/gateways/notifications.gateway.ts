@@ -28,12 +28,25 @@ export class NotificationsGateway
   constructor(private readonly supabase: SupabaseService) {}
 
   async handleConnection(client: Socket) {
-    const token = client.handshake.auth?.token || client.handshake.query?.token;
+    // Only accept tokens from handshake auth payload (avoid query-string leakage in logs).
+    const token = client.handshake.auth?.token;
     if (typeof token !== 'string' || !token) return;
 
     const identity = await resolveSupabaseToken(this.supabase.anon, token);
-    if (identity) void client.join(`user:${identity.id}`);
-    // Invalid/expired token — leave the socket unjoined rather than failing the connection.
+    if (!identity) return;
+
+    const { data: profile } = await this.supabase.admin
+      .from('profiles')
+      .select('status')
+      .eq('id', identity.id)
+      .maybeSingle();
+
+    if (profile?.status === 'Suspended') {
+      client.disconnect(true);
+      return;
+    }
+
+    void client.join(`user:${identity.id}`);
   }
 
   handleDisconnect(@ConnectedSocket() _client: Socket) {}

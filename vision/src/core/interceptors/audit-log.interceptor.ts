@@ -8,6 +8,7 @@ import {
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { SupabaseService } from '@/core/supabase/supabase.service';
+import { ProfileRole } from '@/shared/interfaces/profile.interface';
 
 @Injectable()
 export class AuditLogInterceptor implements NestInterceptor {
@@ -36,14 +37,18 @@ export class AuditLogInterceptor implements NestInterceptor {
       originalUrl.includes('/records') ||
       originalUrl.includes('/appointments') ||
       originalUrl.includes('/prescriptions') ||
-      originalUrl.includes('/reports');
+      originalUrl.includes('/reports') ||
+      originalUrl.includes('/telemedicine') ||
+      originalUrl.includes('/billing') ||
+      originalUrl.includes('/ai') ||
+      originalUrl.includes('/admin');
 
     if (!isPhiEndpoint) {
       return next.handle();
     }
 
     let targetPatientId = null;
-    if (actorRole === 'Patient') {
+    if (actorRole === ProfileRole.PATIENT) {
       targetPatientId = actorId;
     } else {
       const match = originalUrl.match(
@@ -92,8 +97,9 @@ export class AuditLogInterceptor implements NestInterceptor {
     status: string,
   ) {
     try {
+      const sanitizedUrl = url.split('?')[0];
       const details = {
-        url,
+        url: sanitizedUrl,
         ...(targetPatientId ? { target_patient_id: targetPatientId } : {}),
       };
 

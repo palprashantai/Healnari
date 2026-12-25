@@ -111,7 +111,7 @@ describe('Background Cron Services Suite', () => {
       expect(cashfree.createRefund).toHaveBeenCalledWith(
         'cf_order_999',
         500,
-        expect.stringContaining('ref_pay-123_'),
+        'rf_auto_pay-123',
         'Automated refund for cancelled consultation',
       );
 

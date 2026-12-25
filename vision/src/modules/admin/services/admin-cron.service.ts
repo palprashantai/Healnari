@@ -54,7 +54,7 @@ export class AdminCronService {
       const { data: payments, error } = await this.supabase.admin
         .from('payments')
         .select(
-          'id, amount, platform_fee_amount, provider_payout_amount, status, created_at, doctor_id',
+          'id, amount, currency, paid_currency, platform_fee_amount, provider_payout_amount, status, created_at, doctor_id',
         )
         .eq('status', 'Paid')
         .gte('created_at', startInclusive)
@@ -70,23 +70,40 @@ export class AdminCronService {
         throw new Error('Daily revenue reconciliation query failed.');
       }
 
-      const totalGross = (payments || []).reduce(
-        (sum, p) => sum + (Number(p.amount) || 0),
-        0,
-      );
-      // Use STORED per-transaction commission instead of a hardcoded rate
-      const platformCommission = (payments || []).reduce(
-        (sum, p) => sum + (Number(p.platform_fee_amount) || 0),
-        0,
-      );
-      const doctorNetPayouts = (payments || []).reduce(
-        (sum, p) =>
-          sum + (Number(p.provider_payout_amount) || Number(p.amount) || 0),
-        0,
+      // Group totals per currency so INR and USD are never summed together.
+      const totalsByCurrency = new Map<
+        string,
+        { gross: number; commission: number; net: number; count: number }
+      >();
+      for (const p of payments || []) {
+        const curr = String(
+          p.paid_currency || p.currency || 'INR',
+        ).toUpperCase();
+        const bucket = totalsByCurrency.get(curr) || {
+          gross: 0,
+          commission: 0,
+          net: 0,
+          count: 0,
+        };
+        bucket.gross += Number(p.amount) || 0;
+        bucket.commission += Number(p.platform_fee_amount) || 0;
+        bucket.net += Number(p.provider_payout_amount) || Number(p.amount) || 0;
+        bucket.count += 1;
+        totalsByCurrency.set(curr, bucket);
+      }
+
+      const formatMoney = (amount: number, curr: string) =>
+        curr === 'INR'
+          ? `₹${amount.toLocaleString('en-IN')}`
+          : `${curr} ${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      const summaryParts = [...totalsByCurrency.entries()].map(
+        ([curr, b]) =>
+          `Gross = ${formatMoney(b.gross, curr)}, Commission = ${formatMoney(b.commission, curr)}, Net Doctor Payouts = ${formatMoney(b.net, curr)} (${b.count} tx)`,
       );
 
       this.logger.log(
-        `Daily Financial Settlement Reconciled: Gross = ₹${totalGross.toLocaleString('en-IN')}, Commission = ₹${platformCommission.toLocaleString('en-IN')}, Net Doctor Payouts = ₹${doctorNetPayouts.toLocaleString('en-IN')} across ${payments?.length || 0} transaction(s).`,
+        `Daily Financial Settlement Reconciled: ${summaryParts.length ? summaryParts.join(' | ') : 'No transactions'} across ${payments?.length || 0} transaction(s).`,
       );
 
       // Notify Admins of daily settlement summary
@@ -95,7 +112,18 @@ export class AdminCronService {
         .select('id, email, full_name')
         .eq('role', 'admin');
 
-      if (admins?.length && totalGross > 0) {
+      const grossSummary = [...totalsByCurrency.entries()]
+        .map(([curr, b]) => formatMoney(b.gross, curr))
+        .join(' + ');
+      const commissionSummary = [...totalsByCurrency.entries()]
+        .map(([curr, b]) => formatMoney(b.commission, curr))
+        .join(' + ');
+      const netPayoutSummary = [...totalsByCurrency.entries()]
+        .map(([curr, b]) => formatMoney(b.net, curr))
+        .join(' + ');
+      const inrBucket = totalsByCurrency.get('INR');
+
+      if (admins?.length && (payments?.length || 0) > 0) {
         await Promise.all(
           admins.map(async (admin) => {
             // 1. In-App + Web Push
@@ -103,11 +131,11 @@ export class AdminCronService {
               .create(admin.id, {
                 type: 'admin_daily_revenue_summary',
                 title: 'Daily Platform Revenue Summary',
-                message: `Yesterday's Settlement: ₹${totalGross.toLocaleString('en-IN')} gross volume across ${payments?.length || 0} consults (Platform Net: ₹${platformCommission.toLocaleString('en-IN')}).`,
+                message: `Yesterday's Settlement: ${grossSummary} gross volume across ${payments?.length || 0} consults (Platform Net: ${commissionSummary}).`,
                 idempotencyKey: `admin_rev_${reportDate}_${admin.id}`,
                 data: {
-                  gross: totalGross,
-                  commission: platformCommission,
+                  gross: inrBucket?.gross ?? 0,
+                  commission: inrBucket?.commission ?? 0,
                   date: reportDate,
                   path: '/admin-dashboard/revenue',
                 },
@@ -123,9 +151,9 @@ export class AdminCronService {
                   variables: {
                     adminName: admin.full_name || 'Admin',
                     date: reportDate,
-                    totalGross: `₹${totalGross.toLocaleString('en-IN')}`,
-                    platformCommission: `₹${platformCommission.toLocaleString('en-IN')}`,
-                    doctorNetPayouts: `₹${doctorNetPayouts.toLocaleString('en-IN')}`,
+                    totalGross: grossSummary,
+                    platformCommission: commissionSummary,
+                    doctorNetPayouts: netPayoutSummary,
                     paidCount: payments?.length || 0,
                     analyticsUrl: this.email.getUrl('/admin-dashboard/revenue'),
                   },

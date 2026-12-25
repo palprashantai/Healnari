@@ -53,3 +53,7 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# WhatsApp Web LocalAuth session & cache
+wwebjs_auth/
+.wwebjs_cache/

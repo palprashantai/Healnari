@@ -4,6 +4,7 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
+  InternalServerErrorException,
   HttpException,
   HttpStatus,
   Optional,
@@ -375,25 +376,31 @@ export class AiSubscriptionService {
     const newCreditsUsed = (current.credits_used || 0) + count;
     const creditsAfter = Math.max(0, maxCredits - newCreditsUsed);
 
-    // 3. Update ai_subscriptions in database
-    let updatedSub: any = null;
-    try {
-      const { data, error } = await this.supabase.admin
-        .from('ai_subscriptions')
-        .update({
-          credits_used: newCreditsUsed,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('user_id', user.id)
-        .select()
-        .single();
+    // 3. Optimistically guarded update on ai_subscriptions (fail closed on error/race)
+    const previousCreditsUsed = current.credits_used || 0;
+    const { data: updatedSub, error: updateError } = await this.supabase.admin
+      .from('ai_subscriptions')
+      .update({
+        credits_used: newCreditsUsed,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', user.id)
+      .eq('credits_used', previousCreditsUsed)
+      .select()
+      .maybeSingle();
 
-      if (!error && data) {
-        updatedSub = data;
-      }
-    } catch (err: any) {
+    if (updateError) {
       this.logger.error(
-        `Error updating subscription credit usage: ${err?.message}`,
+        `Error updating subscription credit usage: ${updateError.message}`,
+      );
+      throw new InternalServerErrorException(
+        'Could not deduct AI credits. Please try again.',
+      );
+    }
+    if (!updatedSub) {
+      throw new HttpException(
+        'Concurrent AI credit update detected. Please retry your request.',
+        HttpStatus.CONFLICT,
       );
     }
 
@@ -435,10 +442,7 @@ export class AiSubscriptionService {
       /* non-blocking best-effort */
     }
 
-    const resultSub = (updatedSub || {
-      ...current,
-      credits_used: newCreditsUsed,
-    }) as AiSubscription;
+    const resultSub = updatedSub as AiSubscription;
     return {
       ...resultSub,
       creditsRemaining: creditsAfter,
@@ -457,26 +461,57 @@ export class AiSubscriptionService {
     featureKey?: string,
   ): Promise<AiSubscription & { creditsRemaining: number }> {
     const current = await this.getSubscription(user);
-    const newCreditsUsed = Math.max(0, (current.credits_used || 0) - count);
     const maxCredits =
       current.monthly_ai_credits ||
       (user.profile?.role === ProfileRole.DOCTOR ? 25 : 15);
+
+    // Prevent unbounded or duplicate refunds when requestId is supplied
+    if (requestId) {
+      const { data: consumed } = await this.supabase.admin
+        .from('ai_credit_ledger')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('reference_id', requestId)
+        .eq('entry_type', 'CONSUME')
+        .maybeSingle();
+
+      const { data: alreadyRefunded } = await this.supabase.admin
+        .from('ai_credit_ledger')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('reference_id', requestId)
+        .eq('entry_type', 'REFUND')
+        .maybeSingle();
+
+      if (!consumed || alreadyRefunded) {
+        const rem = Math.max(0, maxCredits - (current.credits_used || 0));
+        return { ...current, creditsRemaining: rem };
+      }
+    }
+
+    const previousCreditsUsed = current.credits_used || 0;
+    const newCreditsUsed = Math.max(0, previousCreditsUsed - count);
     const creditsAfter = Math.max(0, maxCredits - newCreditsUsed);
 
     let updatedSub: any = null;
     try {
-      const { data } = await this.supabase.admin
+      const { data, error } = await this.supabase.admin
         .from('ai_subscriptions')
         .update({
           credits_used: newCreditsUsed,
           updated_at: new Date().toISOString(),
         })
         .eq('user_id', user.id)
+        .eq('credits_used', previousCreditsUsed)
         .select()
-        .single();
-      if (data) updatedSub = data;
-    } catch {
-      /* non-blocking best-effort */
+        .maybeSingle();
+      if (error) {
+        this.logger.error(`Failed to refund AI credits: ${error.message}`);
+      } else if (data) {
+        updatedSub = data;
+      }
+    } catch (err: any) {
+      this.logger.error(`Failed to refund AI credits: ${err?.message}`);
     }
 
     try {
@@ -512,10 +547,7 @@ export class AiSubscriptionService {
       /* non-blocking best-effort */
     }
 
-    const resultSub = (updatedSub || {
-      ...current,
-      credits_used: newCreditsUsed,
-    }) as AiSubscription;
+    const resultSub = updatedSub as AiSubscription;
     return {
       ...resultSub,
       creditsRemaining: creditsAfter,
@@ -733,6 +765,33 @@ export class AiSubscriptionService {
 
       const role = profile?.role || 'patient';
 
+      // Atomic claim guard: ensure concurrent webhook + synchronous verify cannot
+      // double-grant top-up credits or subscription periods for the same transaction.
+      const { data: claimedTx, error: claimTxError } = await this.supabase.admin
+        .from('ai_transactions')
+        .update({ status: 'paid', updated_at: new Date().toISOString() })
+        .eq('id', tx.id)
+        .neq('status', 'paid')
+        .select('id')
+        .maybeSingle();
+
+      if (claimTxError) {
+        this.logger.error(
+          `Failed to claim AI transaction ${tx.id}: ${claimTxError.message}`,
+        );
+        throw new InternalServerErrorException(
+          'Could not settle AI transaction. Please retry.',
+        );
+      }
+      if (!claimedTx) {
+        const { data: sub } = await this.supabase.admin
+          .from('ai_subscriptions')
+          .select('*')
+          .eq('user_id', tx.user_id)
+          .maybeSingle();
+        return sub as AiSubscription;
+      }
+
       // ── CASE A: AI Credit Top-Up ──
       if (orderId.startsWith('ai_topup_')) {
         let creditsToAdd = 100;
@@ -807,11 +866,6 @@ export class AiSubscriptionService {
             currency: tx.original_currency,
           },
         });
-
-        await this.supabase.admin
-          .from('ai_transactions')
-          .update({ status: 'paid', updated_at: new Date().toISOString() })
-          .eq('id', tx.id);
 
         await this.notifications
           .create(tx.user_id, {
@@ -898,12 +952,6 @@ export class AiSubscriptionService {
         orderId,
         'GRANT',
       );
-
-      // Settle transaction record
-      await this.supabase.admin
-        .from('ai_transactions')
-        .update({ status: 'paid', updated_at: new Date().toISOString() })
-        .eq('id', tx.id);
 
       // Deliver in-app notification
       await this.notifications

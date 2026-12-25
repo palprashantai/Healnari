@@ -47,6 +47,8 @@ export class LeadsService {
       throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
     if (!user.profile.kyc_verified)
       throw new ForbiddenException(ERROR_MESSAGES.DOCTOR_NOT_VERIFIED);
+    if (user.profile.status && user.profile.status !== 'Active')
+      throw new ForbiddenException('Doctor account is not active.');
   }
 
   async subscribeNewsletter(input: string | NewsletterSubscribeDto) {

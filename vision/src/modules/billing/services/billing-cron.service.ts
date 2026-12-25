@@ -5,6 +5,7 @@ import { CashfreeService } from '@/core/cashfree/cashfree.service';
 import { NotificationsService } from '@/modules/notifications/services/notifications.service';
 import { EmailService } from '@/core/email/email.service';
 import { CronLockService } from '@/core/scheduler/cron-lock.service';
+import { WhatsAppService } from '@/modules/whatsapp/whatsapp.service';
 
 @Injectable()
 export class BillingCronService {
@@ -16,6 +17,7 @@ export class BillingCronService {
     private readonly notifications: NotificationsService,
     private readonly email: EmailService,
     @Optional() private readonly cronLock?: CronLockService,
+    @Optional() private readonly whatsapp?: WhatsAppService,
   ) {}
 
   private async executeLocked(name: string, fn: () => Promise<any>) {
@@ -50,27 +52,15 @@ export class BillingCronService {
         return 0;
       }
 
-      // Atomic claim guard: only process payments this instance successfully claimed
-      const candidateIds = pendingPayments.map((p) => p.id);
-      const { data: claimedPayments, error: claimError } =
-        await this.supabase.admin
-          .from('payments')
-          .update({
-            status: 'Processing Refund',
-            updated_at: new Date().toISOString(),
-          })
-          .in('id', candidateIds)
-          .eq('status', 'Refund Pending')
-          .select(
-            'id, patient_id, appointment_id, amount, cf_order_id, status, currency',
-          );
-
-      if (claimError || !claimedPayments?.length) {
-        return 0;
-      }
+      // Note: payments_status_check allows only
+      // ('Paid','Pending','Insurance Claimed','Refunded','Failed','Refund Pending','Disputed').
+      // This cron already runs under CronLockService distributed lock, so we keep status as
+      // 'Refund Pending' while in flight and use a deterministic refund_id per payment
+      // so Cashfree deduplicates any retried call.
+      const claimedPayments = pendingPayments;
 
       this.logger.log(
-        `Claimed ${claimedPayments.length} payment(s) for automated refund processing.`,
+        `Processing ${claimedPayments.length} payment(s) for automated refund.`,
       );
 
       let processedCount = 0;
@@ -79,7 +69,7 @@ export class BillingCronService {
         try {
           const appointmentId = payment.appointment_id;
           let refundSuccessful = false;
-          let refundRef = `ref_${payment.id.slice(0, 8)}_${Date.now()}`;
+          let refundRef = `rf_auto_${payment.id}`;
 
           // Attempt automated Cashfree refund if cf_order_id is present
           if (payment.cf_order_id) {
@@ -116,15 +106,25 @@ export class BillingCronService {
           }
 
           if (refundSuccessful) {
-            // Mark Payment and Appointment as Refunded
-            await this.supabase.admin
+            // Mark Payment and Appointment as Refunded (guarded against double updates)
+            const currency = payment.currency || 'INR';
+            const { data: updatedPayment } = await this.supabase.admin
               .from('payments')
               .update({
                 status: 'Refunded',
                 txn_ref: refundRef,
+                refund_amount: Number(payment.amount),
+                refund_currency: currency,
                 updated_at: new Date().toISOString(),
               })
-              .eq('id', payment.id);
+              .eq('id', payment.id)
+              .eq('status', 'Refund Pending')
+              .select('id')
+              .maybeSingle();
+
+            if (!updatedPayment) {
+              continue;
+            }
 
             if (appointmentId) {
               await this.supabase.admin
@@ -133,17 +133,18 @@ export class BillingCronService {
                 .eq('id', appointmentId);
             }
 
-            // Update refund_requests record
+            // Update refund_requests record (allowed statuses: 'Pending', 'Processed')
             await this.supabase.admin
               .from('refund_requests')
               .update({
                 status: 'Processed',
+                cf_refund_id: refundRef,
                 updated_at: new Date().toISOString(),
               })
-              .eq('payment_id', payment.id);
+              .eq('payment_id', payment.id)
+              .eq('status', 'Pending');
 
             // Send patient confirmation alert
-            const currency = payment.currency || 'INR';
             const formattedAmount =
               currency === 'INR'
                 ? `₹${payment.amount}`
@@ -162,30 +163,38 @@ export class BillingCronService {
               },
             });
 
+            if (this.whatsapp?.isReady && payment.patient_id) {
+              void (async () => {
+                const { data: pat } = await this.supabase.admin
+                  .from('profiles')
+                  .select('phone, full_name')
+                  .eq('id', payment.patient_id)
+                  .maybeSingle();
+                if (pat?.phone) {
+                  await this.whatsapp!.sendText(
+                    pat.phone,
+                    `Hello ${pat.full_name || 'there'}, your HealNari refund of *${formattedAmount}* (Ref: HN-REF-${payment.id.slice(0, 6).toUpperCase()}) has been processed to your original payment method.\nView billing: ${this.email.getUrl('/patient-dashboard/billing')}`,
+                  );
+                }
+              })().catch(() => {});
+            }
+
             this.logger.log(
               `Successfully refunded ${formattedAmount} for payment ${payment.id}`,
             );
             processedCount++;
           } else {
-            // Mark as 'Refund Failed' so administrators can manually inspect
+            // Keep 'Refund Pending' / 'Pending' to satisfy DB CHECK constraints and allow retry/review.
             await this.supabase.admin
               .from('payments')
               .update({
-                status: 'Refund Failed',
                 updated_at: new Date().toISOString(),
               })
-              .eq('id', payment.id);
-
-            await this.supabase.admin
-              .from('refund_requests')
-              .update({
-                status: 'Failed',
-                updated_at: new Date().toISOString(),
-              })
-              .eq('payment_id', payment.id);
+              .eq('id', payment.id)
+              .eq('status', 'Refund Pending');
 
             this.logger.error(
-              `Automated refund failed for payment ${payment.id}. Marked as 'Refund Failed' for manual review.`,
+              `Automated refund failed for payment ${payment.id}. Kept as 'Refund Pending' for manual review/retry.`,
             );
           }
         } catch (err: any) {

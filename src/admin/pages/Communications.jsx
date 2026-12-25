@@ -3,6 +3,7 @@ import { useToast } from '../../components/Toast.jsx';
 import { Modal } from '../../components/Modal.jsx';
 import { apiFetch } from '../../lib/apiClient.js';
 import { AIButton } from '../../components/AiButton.jsx';
+import { WhatsAppPairingPanel } from '../components/WhatsAppPairingPanel.jsx';
 
 function AdminCommunications() {
   const toast = useToast();
@@ -177,6 +178,8 @@ function AdminCommunications() {
           </AIButton>
         </div>
       </div>
+
+      <WhatsAppPairingPanel />
 
       <div className="grid lg:grid-cols-5 gap-6">
         {/* Composer */}
